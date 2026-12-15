@@ -227,7 +227,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <div class="res" id="resF" aria-live="polite"></div></section>
  <section class="box"><h2><span class="n">NFs</span>NFs pendentes de entrada</h2><p class="sub">Exportação de NFs de transferência por item, a mesma do módulo NFs Pendentes (aba Export). Contam como pendentes os itens de NF com Situação NR "Sem NR": a nota foi emitida e a filial ainda não deu entrada. Cada pedido de ajuste é cruzado pelo código BSeller e pela loja; a carga mais recente vale.</p>
   <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar exportação de NFs</div><div class="nt">Dica: filtre a exportação só por Situação NR "Sem NR". O arquivo fica pequeno e não estoura o limite de 150 mil linhas do sistema.</div></div><button type="button" class="btn pri" data-up="upN">Selecionar arquivo</button><input type="file" id="upN" accept=".xlsx,.xlsm,.xls,.csv"></div>
-  <div class="res" id="resN" aria-live="polite"></div><div id="nfInfo"></div></section>
+  <div class="res" id="resN" aria-live="polite"></div><div id="nfInfo"></div><div id="nrInfo" class="sub" style="margin-top:6px"></div></section>
  <section class="box"><h2><span class="n">ESTOQUE</span>Estoque com restrição</h2><p class="sub">Exportação SIGEQ150 · Estoque Geral, a mesma do módulo Estoque. Ficam só os itens fora do vendável: EX, WA, MC, LT e WT. Pedido de ganho: aviso quando o item tem saldo em outro depósito da loja. Pedido de perda: aviso quando o item está em WT.</p>
   <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar posição de estoque</div><div class="nt">Pode ser o arquivo da rede ou de algumas lojas: a loja que não vier no arquivo mantém a posição da carga anterior.</div></div><button type="button" class="btn pri" data-up="upE">Selecionar arquivo</button><input type="file" id="upE" accept=".xlsx,.xlsm,.xls,.csv"></div>
   <div class="res" id="resE" aria-live="polite"></div><div id="estInfo"></div></section>
@@ -417,7 +417,38 @@ function montaNfp(){const c=CARGAS.filter(c=>c.tipo==='nfs'&&CC.has(c.key)).sort
     NFP=M;NFP_INFO={quando:c.quando,nome:c.nome,itens:CC.get(c.key).rows.length,nfs:new Set(CC.get(c.key).rows.map(r=>r[7]||r[1])).size,ate:c.ate||null};}
   painel();dadosRender();}
 /* um pedido tem NF pendente quando o mesmo código BSeller está numa NF sem entrada que sai da loja ou vai para ela */
-function nfPend(loja,bseller){if(!NFP||!bseller)return [];return (NFP.get(+bseller)||[]).filter(e=>e.o===loja||e.d===loja);}
+function nfPend(loja,bseller){if(!NFP||!bseller)return [];return (NFP.get(+bseller)||[]).filter(e=>(e.o===loja||e.d===loja)&&!nfComNR(e));}
+/* NRs incluídas à mão no módulo NFs Pendentes (quando a exportação falha): a NF já teve entrada, então sai do aviso de NF pendente.
+   No claude.ai chegam pelo módulo NFs aberto embutido e escondido (só para a Prevenção) e ficam guardadas em config/nfsNR;
+   no site do GitHub são lidas direto da base do módulo NFs. A NF é reconhecida por NF/Série + filial de origem + filial de destino. */
+let NRF=new Map(),NRF_INFO=null,NRF_EMB=null;
+const nkNF=s=>norm(String(s??'')).replace(/[^a-z0-9]/g,'');
+const nrChave=(nf,o,d)=>nkNF(nf)+'|'+o+'|'+d;
+const nrFil=v=>typeof v==='number'?v:(v==null||v===''?null:(/^\d+$/.test(String(v))?+v:filialNum(v)));
+function nfComNR(e){return NRF.size>0&&NRF.has(nrChave(e.nf,e.o,e.d));}
+function setNRF(lista,info){const M=new Map();(Array.isArray(lista)?lista:[]).forEach(x=>{const o=nrFil(x.o),d=nrFil(x.d);if(!x.nf||o==null||d==null)return;M.set(nrChave(x.nf,o,d),{nf:String(x.nf),o,d,nr:x.nr||null,idnr:x.idnr||null});});
+  const antes=[...NRF.keys()].sort().join(','),depois=[...M.keys()].sort().join(',');NRF=M;NRF_INFO=info||NRF_INFO;
+  if(antes!==depois){painel();dadosRender();if(typeof filaRender==='function')try{filaRender();}catch(e){}}else dadosRender();
+  return antes!==depois;}
+async function ligarNRs(){if(!EDIT)return;
+  if(window.SENNA&&typeof SENNA.fs==='function'){   /* site do GitHub: mesma base, leitura direta */
+    try{await SENNA.pronto;const fs=SENNA.fs();fs.onSnapshot(fs.collection(SENNA.base(),'modulos/nfs/nrs'),q=>setNRF(q.docs.map(d=>d.data()),{quando:Date.now(),origem:'ao vivo'}),()=>{});}catch(e){}
+    return;}
+  if(!DB)return;
+  DB.doc('config/nfsNR').onSnapshot(s=>{if(!s.exists)return;const d=s.data();if(NRF_EMB)return;setNRF(d.lista,{quando:d.quando,origem:'cópia'});},()=>{});
+  if(!EDIT)return;
+  let emb=null;try{emb=await window.claude.use('embed');}catch(e){emb=null;}if(!emb||typeof emb.render!=='function')return;
+  const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.title='NFs Pendentes';
+  el.style.cssText='position:fixed;left:-10000px;top:0;width:900px;height:600px;overflow:hidden;pointer-events:none;';
+  el.textContent='NFs Pendentes';document.body.appendChild(el);
+  let h=null;const fim=setTimeout(()=>{try{h&&h.remove();}catch(e){}el.remove();},120000);
+  try{h=await emb.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:'XWtoCAYhVnEho5RAxd1vUa',input:{senna:'nrs'}}});
+    h.onMessage(async m=>{if(!m||m.senna!=='nrs'||!Array.isArray(m.lista))return;
+      const lista=m.lista.slice(0,5000).map(x=>({nf:String(x.nf||'').slice(0,40),o:typeof x.o==='number'?x.o:null,d:typeof x.d==='number'?x.d:null,nr:typeof x.nr==='number'?x.nr:null,idnr:x.idnr==null?null:String(x.idnr).slice(0,30)}));
+      NRF_EMB=true;setNRF(lista,{quando:Date.now(),origem:'ao vivo'});
+      try{const s=await DB.doc('config/nfsNR').get();const atual=s.exists?JSON.stringify(s.data().lista||[]):'';if(atual!==JSON.stringify(lista))await DB.doc('config/nfsNR').set({lista,quando:Date.now()});}catch(e){}
+      clearTimeout(fim);setTimeout(()=>{try{h.remove();}catch(e){}el.remove();},500);});
+  }catch(e){clearTimeout(fim);el.remove();}}
 const diasDe=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5)):null;
 function nfTxt(e,loja){return `<div class="nfp"><b>NF ${esc(e.nf)}</b> · ${esc(filialTxt(e.o))} → ${esc(filialTxt(e.d))}${e.d===loja?' <span class="chip nf">chegando na loja</span>':' <span class="chip nf">saindo da loja</span>'}<br>Emitida em ${esc(fD(e.em))}${e.em?` · há ${diasDe(e.em)} dia${diasDe(e.em)===1?'':'s'} sem entrada`:''} · ${esc(e.q??'—')} peça${e.q===1?'':'s'}${e.v!=null?' · '+brl(e.v):''}</div>`;}
 function abrirModal(t,html,acoes){$('#mdlT').innerHTML=t;$('#mdlC').innerHTML=html;const A=$('#mdlA');A.innerHTML='';
@@ -534,6 +565,8 @@ function dadosRender(){if($('#vDados').hidden)return;
     const top=[...por.entries()].sort((a,b)=>b[1]-a[1]);
     $('#nfInfo').innerHTML=`<div class="kpis" style="margin:4px 0 8px">${[['NFs sem entrada',fN(NFP_INFO.nfs),'na carga mais recente'],['Itens pendentes',fN(NFP_INFO.itens),`${fN(NFP.size)} códigos BSeller`],['Carga',new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'),NFP_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>${top.length?`<div class="bars">${top.slice(0,8).map(([l,v])=>`<div class="b"><span>${esc(lojaNome(l))}</span><span class="t"><i style="width:${v/top[0][1]*100}%"></i></span><span style="text-align:right;font-weight:700">${fN(v)}</span></div>`).join('')}</div><p class="carga" style="margin:6px 0 0">Itens pendentes por loja.</p>`:''}`;}
   else $('#nfInfo').innerHTML='<p class="vazio">Nenhuma exportação de NFs carregada. Sem ela, os pedidos não passam pela verificação de NF pendente.</p>';
+  {const el=$('#nrInfo');if(el){let tirou=0;if(NFP)NFP.forEach(es=>es.forEach(e=>{if(nfComNR(e))tirou++;}));
+    el.innerHTML=NRF_INFO?`<b>NRs incluídas à mão no módulo NFs Pendentes:</b> ${fN(NRF.size)} NF${NRF.size===1?'':'s'}${NFP?` · ${fN(tirou)} ite${tirou===1?'m':'ns'} desta carga saí${tirou===1?'u':'ram'} do aviso de NF pendente`:''} · ${NRF_INFO.origem==='cópia'?'cópia de '+esc(new Date(NRF_INFO.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})):'lida agora'}.`:'NRs incluídas à mão no módulo NFs Pendentes: ainda não lidas nesta tela.';}}
   if(EST_INFO){const por={};EST.forEach(es=>es.forEach(e=>{por[e.dep]=(por[e.dep]||0)+1;}));
     $('#estInfo').innerHTML=`<div class="kpis" style="margin:4px 0 0">${[['Lojas com posição',fN(EST_INFO.lojas),'a mais recente de cada loja'],['Itens fora do vendável',fN(EST_INFO.itens),Object.keys(EST_DEP).filter(k=>por[k]).map(k=>k+' '+fN(por[k])).join(' · ')],['Última carga',fD(EST_INFO.dia),EST_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>`;}
   else $('#estInfo').innerHTML='<p class="vazio">Nenhuma posição de estoque carregada. Sem ela, os pedidos não passam pela verificação de estoque.</p>';
@@ -708,6 +741,7 @@ window.addEventListener('hashchange',rota);rota();
       DB.collection('sol').onSnapshot(snap=>{snap.docs.forEach(d=>{const uid=d.id;if(SUBS.has(uid))return;SUBS.add(uid);
         DB.collection('sol/'+uid+'/i').onSnapshot(s2=>{for(const k of [...ITENS.keys()])if(ITENS.get(k)._uid===uid)ITENS.delete(k);s2.docs.forEach(x=>{if(x.exists)ITENS.set(x.id,{...x.data(),_id:x.id,_uid:uid});});juntaSol();},erro);});},erro);
       carregaHist();}
+    ligarNRs();
   }
   rota();
 })();

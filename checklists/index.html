@@ -281,6 +281,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <div id="modal"></div>
 <div id="toast" class="toast hidden" role="status"></div>
 <input type="file" id="arqFoto" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="arqGaleria" accept="image/*" multiple class="hidden">
 <input type="file" id="arqImport" accept=".xlsx,.xls" multiple class="hidden">
 
 <script>
@@ -556,7 +557,7 @@ function vAvaliar(){
       <div class="resp" role="group" aria-label="Resposta">${[['S','Sim'],['N','Não'],['NA','Não se aplica'],['NV','Não verificado']].map(([k,t])=>`<button data-acao="resp" data-id="${it.id}" data-r="${k}" aria-pressed="${r.r===k}">${t}</button>`).join('')}</div>
       ${precisaDet?`<div class="det">
         <div><label class="f" for="com-${it.id}">${r.r==='NV'?'Justificativa (obrigatória)':'Comentário'+(r.r==='N'?' (obrigatório)':'')}</label><textarea id="com-${it.id}" data-com="${it.id}" placeholder="${r.r==='NV'?'Por que não foi possível verificar':'O que foi encontrado'}">${esc(r.com||'')}</textarea></div>
-        ${r.r!=='NV'?`<div class="fotos">${(r.fotos||[]).map(f=>`<div class="foto"><img src="/_blob/${esc(f)}" alt="Foto do item" loading="lazy"><button aria-label="Remover foto" data-acao="rmfoto" data-id="${it.id}" data-f="${esc(f)}">×</button></div>`).join('')}${S.assets?`<div class="addfoto" role="button" tabindex="0" data-acao="foto" data-id="${it.id}"><span style="font-size:22px">+</span>Foto</div>`:''}</div>`:''}
+        ${r.r!=='NV'?`<div class="fotos">${(r.fotos||[]).map(f=>`<div class="foto"><img src="/_blob/${esc(f)}" alt="Foto do item" loading="lazy"><button aria-label="Remover foto" data-acao="rmfoto" data-id="${it.id}" data-f="${esc(f)}">×</button></div>`).join('')}${S.assets?`<div class="addfoto" role="button" tabindex="0" data-acao="foto" data-id="${it.id}" aria-label="Tirar foto com a câmera"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Câmera</div><div class="addfoto" role="button" tabindex="0" data-acao="galeria" data-id="${it.id}" aria-label="Escolher fotos da galeria"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Galeria</div>`:''}</div>`:''}
       </div>`:''}</div>`;};
   for(const area of av.modelo.areas){
     const its=area.itens.filter(i=>i.ativo!==false).slice().sort((a,b)=>ordem[cls[a.id].grupo]-ordem[cls[b.id].grupo]);
@@ -658,6 +659,12 @@ let fotoAlvo=null;
 $('#arqFoto').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||!fotoAlvo||!S.assets)return;const alvo=fotoAlvo;toast('Enviando foto…');
   try{const blob=await comprimir(f);const up=await S.assets.upload(blob,{type:'image/jpeg'});mutar(c=>{const r=c.respostas[alvo]=c.respostas[alvo]||{};r.fotos=(r.fotos||[]).concat(up.id);});toast('Foto anexada');}
   catch(err){toast(err.code==='quota_or_state'?'Espaço de fotos esgotado. Fale com o responsável.':err.code==='too_large'?'Foto muito grande.':'Não foi possível enviar a foto.');}});
+/* galeria do celular: escolhe uma ou várias fotos já tiradas (sem abrir a câmera) */
+$('#arqGaleria').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';if(!fs.length||!fotoAlvo||!S.assets)return;const alvo=fotoAlvo;let ok=0;
+  for(const [i,f] of fs.entries()){toast(fs.length>1?`Enviando foto ${i+1} de ${fs.length}…`:'Enviando foto…');
+    try{const blob=await comprimir(f);const up=await S.assets.upload(blob,{type:'image/jpeg'});mutar(c=>{const r=c.respostas[alvo]=c.respostas[alvo]||{};r.fotos=(r.fotos||[]).concat(up.id);});ok++;}
+    catch(err){toast(err.code==='quota_or_state'?'Espaço de fotos esgotado. Fale com o responsável.':err.code==='too_large'?'Foto muito grande.':'Não foi possível enviar uma das fotos.');if(err.code==='quota_or_state')break;}}
+  if(ok)toast(ok===1?'Foto anexada':ok+' fotos anexadas');});
 async function salvarAss(){const c=$('#assCanvas');if(!c||c._vazio){toast('Assine na área indicada.');return;}
   try{const blob=await new Promise(r=>c.toBlob(r,'image/png'));const up=await S.assets.upload(blob,{type:'image/png'});if(S._ass)S._ass.tracos=[];mutar(a=>{a.assinatura=a.assinatura||{};a.assinatura.img=up.id;a.assinatura.em=new Date().toISOString();});toast('Assinatura salva');}catch(e){toast('Não foi possível salvar a assinatura.');}}
 async function concluir(){
@@ -796,6 +803,7 @@ document.addEventListener('click',async e=>{
   else if(a==='continuar'){editando=b.dataset.id;ir('avaliar');}
   else if(a==='resp'){const id=b.dataset.id,r=b.dataset.r;mutar(c=>{const o=c.respostas[id]=c.respostas[id]||{};delete o.lote;o.r=o.r===r?undefined:r;if(!o.r)delete o.r;});if(r==='N'||r==='NV')setTimeout(()=>{const t=document.getElementById('com-'+id);t&&t.focus();},60);}
   else if(a==='foto'){fotoAlvo=b.dataset.id;$('#arqFoto').click();}
+  else if(a==='galeria'){fotoAlvo=b.dataset.id;$('#arqGaleria').click();}
   else if(a==='rmfoto'){const id=b.dataset.id,f=b.dataset.f;mutar(c=>{const o=c.respostas[id];o.fotos=(o.fotos||[]).filter(x=>x!==f);});S.assets&&S.assets.delete(f).catch(()=>{});}
   else if(a==='limpar-ass'){const c=$('#assCanvas');if(S._ass)S._ass.tracos=[];if(c){c.getContext('2d').clearRect(0,0,c.width,c.height);c._vazio=true;}}
   else if(a==='salvar-ass'){salvarAss();}
