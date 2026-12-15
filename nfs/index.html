@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - NFs Pendentes</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -200,6 +199,59 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
 @media (max-width:700px){.flds{grid-template-columns:1fr;}}
 </style>
 <style>.impact.c5{grid-template-columns:repeat(5,1fr);} @media (max-width:1200px){.impact.c5{grid-template-columns:repeat(3,1fr);}} @media (max-width:700px){.impact.c5{grid-template-columns:1fr 1fr;}} table.heat td:last-child{border-left:2px solid var(--line);}</style>
+<meta name="claude:search" content="Módulo NFs Pendentes do sistema S.E.N.N.A. de prevenção de perdas: acompanhamento de notas fiscais em atraso entre CD e lojas, com metas, gráficos e filtro de status Em atraso ou Entrada OK. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -211,7 +263,7 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
     </div>
   </div>
   <div class="hd-status">
-    <a href="../central/" data-nav onclick="event.preventDefault();try{window.top.location.href=this.href;}catch(e){window.location.href=this.href;}" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
+    <a href="../central/" target="_top" data-nav onclick="event.preventDefault();try{window.top.location.href=this.href;}catch(e){window.location.href=this.href;}" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
     <div>Entradas até <b id="hdUltima">—</b></div>
     <span class="pill" id="hdDb"><span class="dot"></span><span id="hdDbTxt">Carregando base…</span></span>
   </div>
@@ -226,6 +278,8 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></svg></button>
   <button data-page="nfs" data-tip="NFs" aria-label="NFs">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg></button>
+  <button data-page="pend" data-tip="Itens sem entrada" aria-label="Itens sem entrada">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/><circle cx="17.5" cy="16.5" r="3.5" fill="var(--surface,#fff)"/><path d="M17.5 15v1.7l1.1.8"/></svg></button>
   <button data-page="dados" data-tip="Atualizar dados" aria-label="Atualizar dados">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></button>
 </nav>
@@ -239,7 +293,7 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
     <label>Distrito<select id="fDist"><option value="">Todos</option></select></label>
     <label>Filial<select id="fFil"><option value="">Todas</option></select></label>
     <label>Tipo de operação<select id="fTop"><option value="">Todos</option></select></label>
-    <label>Situação NR<select id="fSit"><option value="">Todas</option></select></label>
+    <label>Status<select id="fSit"><option value="">Todos</option><option value="atr">Em atraso</option><option value="ok">Entrada OK</option></select></label>
     <button class="btn ghost small" id="fLimpar">Limpar filtros</button>
   </div>
 
@@ -290,11 +344,21 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
 
   <section id="page-nfs" hidden>
     <div class="section-title">NFs no período <span class="grow"></span>
-      <select id="nfSo"><option value="">Todas as NFs</option><option value="atr">Só em atraso</option><option value="emi">Só calculadas pela emissão</option></select>
+      <select id="nfSo"><option value="">Todas as NFs</option><option value="atr">Só em atraso</option><option value="sem">Sem ETR (fora do cálculo)</option></select>
       <input type="text" id="nfBusca" placeholder="NF, Id NR, filial ou usuário" style="width:240px;">
       <button class="btn small" id="expNF">Exportar Excel</button></div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbNF"></table></div><div class="pager" id="nfPager"></div>
-      <div class="note" style="margin-top:6px;">Base do cálculo: ETR quando a ETR é anterior à entrada; nos outros casos, a emissão da nota. Dias arredondados; resultado negativo conta como 0.</div></div>
+      <div class="note" style="margin-top:6px;">Atraso só para NF com ETR emitida: dias = entrada (NR) − ETR, arredondados; ETR no mesmo dia ou depois da entrada conta 0. NF sem ETR fica fora do cálculo (opção Sem ETR).</div></div>
+  </section>
+
+  <section id="page-pend" hidden>
+    <div class="section-title">Itens em NF sem entrada <span class="grow"></span>
+      <select id="pdFil"><option value="">Todas as filiais</option></select>
+      <input type="text" id="pdBusca" placeholder="BSeller, NF ou filial" style="width:240px;">
+      <button class="btn small" id="expPend">Exportar Excel</button></div>
+    <div class="impact c4" id="pdK"></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="tbPend"></table></div><div class="pager" id="pdPager"></div>
+      <div class="note" id="pdNota" style="margin-top:6px;"></div></div>
   </section>
 
   <section id="page-dados" hidden>
@@ -304,7 +368,7 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
         <span style="font-size:22px;" aria-hidden="true">📤</span>
         <div style="flex:1;min-width:260px;">
           <div class="t">Envie a exportação de NFs do jeito que sai do sistema</div>
-          <div class="note">Aceita .xlsx e .csv com as colunas <code>Id NR</code>, <code>Filial Origem</code>, <code>Filial Destino</code>, <code>Data Emissão Nota</code> e <code>Data Emissão NR</code> (as demais, como <code>Data ETR</code>, entram quando existirem). O rodapé de filtros aplicados é ignorado. Pode enviar vários arquivos de uma vez.</div>
+          <div class="note">Aceita .xlsx e .csv com as colunas <code>Id NR</code>, <code>Id Item</code> (para a consulta de itens sem entrada), <code>Filial Origem</code>, <code>Filial Destino</code>, <code>Data Emissão Nota</code> e <code>Data Emissão NR</code> (as demais, como <code>Data ETR</code>, entram quando existirem). O rodapé de filtros aplicados é ignorado. Pode enviar vários arquivos de uma vez.</div>
         </div>
         <button class="btn" id="btnUp">Selecionar arquivos</button>
         <input type="file" id="fileUp" accept=".xlsx,.xls,.xlsm,.csv" multiple>
@@ -497,7 +561,7 @@ const fkDist=k=>k[0]==='F'?filialDist(+k.slice(1)):'Outras unidades';
 const METAS_PADRAO={lim:3,igual:'etr',mOk:0.5,mMax:0.5,minNF:1,car:15};
 let METAS={...METAS_PADRAO};
 let BASE_ATIVA='embutida';
-let BASE=null,CARGAS=[],ALL=[],CORTE=0,CAR_LIM=Infinity;
+let BASE=null,CARGAS=[],ALL=[],SEM=[],CORTE=0,CAR_LIM=Infinity;
 const UNOME=new Map();
 const F={mes:'',ini:null,fim:null,visao:'d',dist:'',fil:'',top:'',sit:''};
 let R=null;
@@ -507,7 +571,7 @@ const TEM_META=()=>METAS.mOk!=null&&METAS.mMax!=null;
 
 /* ---------------- leitura da exportação ---------------- */
 const COLMAP={idnr:'id',nfserie:'nf',filialorigem:'o',filialdestino:'d',tipooperacao:'top',naturezaoperacao:'nat',logicaestoque:'lg',cfop:'cfop',
-  dataemissaonota:'em',dataemissaonr:'nr',dataetr:'etr',situacaonr:'sit',qtpecas:'q',valortotalitem:'v',usuarioemissaonota:'u',origemnotaseriedestino:'ch'};
+  dataemissaonota:'em',dataemissaonr:'nr',dataetr:'etr',situacaonr:'sit',qtpecas:'q',valortotalitem:'v',usuarioemissaonota:'u',origemnotaseriedestino:'ch',iditem:'it'};
 const OBRIG=['id','o','d','em','nr'];
 function xlDate(v){
   if(v==null||v==='')return null;
@@ -525,18 +589,23 @@ function aoaToRecs(aoa){
   for(let i=0;i<Math.min(8,aoa.length);i++){
     const h=(aoa[i]||[]).map(x=>COLMAP[norm(x)]||null);
     if(OBRIG.every(k=>h.includes(k))){
-      const out=[];let ign=0;
+      const out=[],pend=[];let ign=0;const temItem=h.includes('it');
       for(const r of aoa.slice(i+1)){
         const o={};h.forEach((k,j)=>{if(k){const v=r[j];o[k]=v==null?null:(typeof v==='string'?v.trim():v);}});
         o.id=parseInt(String(o.id??'').replace(/\D/g,''),10);
         o.em=xlDate(o.em);o.nr=xlDate(o.nr);o.etr=xlDate(o.etr);
+        /* item de NF ainda sem entrada (Situação NR "Sem NR"): vai para a consulta de itens sem entrada */
+        if(temItem&&o.nr==null&&o.em!=null&&o.o&&o.d&&norm(o.sit)!=='cancelada'){const it=parseInt(String(o.it??'').replace(/\D/g,''),10);
+          if(isFinite(it))pend.push({it,nf:o.nf==null?'':String(o.nf),o:String(o.o),d:String(o.d),em:o.em,etr:o.etr==null?null:dkey(o.etr)*DAY,q:num(o.q),v:num(o.v),ch:o.ch==null?'':String(o.ch),sit:o.sit==null?'':String(o.sit)});}
         if(!isFinite(o.id)||o.em==null||o.nr==null||!o.o||!o.d){ign++;continue;}
         o.nr=dkey(o.nr)*DAY;if(o.etr!=null)o.etr=dkey(o.etr)*DAY;
         o.q=num(o.q);o.v=num(o.v);o.cfop=o.cfop==null?null:String(o.cfop).replace(/\.0+$/,'');
         ['nf','o','d','top','nat','lg','sit','u','ch'].forEach(k=>{if(o[k]!=null)o[k]=String(o[k]);});
         out.push(o);
       }
-      out.ignoradas=ign;return out;
+      /* exportação por item (uma linha por Id Item): junta os itens de cada NF, somando peças e valor */
+      const ag=new Map();for(const o of out){const a=ag.get(o.id);if(!a)ag.set(o.id,{...o});else{a.q=(a.q||0)+(o.q||0);a.v=Math.round(((a.v||0)+(o.v||0))*100)/100;}}
+      const res=[...ag.values()];res.ignoradas=ign;res.itens=out.length;res.pend=temItem?pend:null;return res;
     }
   }
   return null;
@@ -556,18 +625,14 @@ function baseEmbutida(p){
 }
 
 /* ---------------- regra do cálculo ---------------- */
-/* Dias até a entrada = Data Emissão NR − (Data ETR, se existir e for anterior à NR; senão Data Emissão Nota).
-   Arredondado para inteiro; negativo vira 0 (NF emitida com horário e NR no mesmo dia). */
+/* Atraso só para NF com ETR emitida: dias até a entrada = Data Emissão NR − Data ETR, arredondado; negativo vira 0
+   (ETR no mesmo dia ou depois da entrada conta como 0). NF sem ETR fica fora do cálculo de atraso. */
 function derive(r){
   const o={...r};
   const nrD=dkey(r.nr),etD=r.etr!=null?dkey(r.etr):null;
   o.dia=nrD;
-  const usaEtr=etD!=null&&(etD<nrD||(etD===nrD&&METAS.igual==='etr'));
-  if(usaEtr){o.base='ETR';o.bruto=nrD-etD;}
-  else{o.base=etD==null?'Emissão (sem ETR)':(etD>nrD?'Emissão (ETR após a NR)':'Emissão (ETR = NR)');o.bruto=(r.nr-r.em)/DAY;}
-  o.neg=o.bruto<0;
-  o.dias=Math.max(0,Math.round(o.bruto));
-  o.atr=o.dias>METAS.lim;
+  if(etD==null){o.semEtr=true;o.base='Sem ETR · fora do cálculo';o.bruto=null;o.neg=false;o.dias=null;o.atr=false;}
+  else{o.base='ETR';o.bruto=nrD-etD;o.neg=o.bruto<0;o.dias=Math.max(0,Math.round(o.bruto));o.atr=o.dias>METAS.lim;}
   o.ko=fkey(r.o);o.kd=fkey(r.d);
   if(!UNOME.has(o.ko))UNOME.set(o.ko,r.o);if(!UNOME.has(o.kd))UNOME.set(o.kd,r.d);
   return o;
@@ -589,8 +654,9 @@ function rebuild(){
   $('#hdDbTxt').textContent=sub?('Base substituída em '+fD(dkey(CARGAS[iS].quando))+' · '+n+(n>1?' cargas':' carga')):n?('Base embutida + '+n+(n>1?' cargas':' carga')+(SDB?' compartilhada'+(n>1?'s':''):' neste navegador')):'Base embutida de 10/11/2026';
 }
 function derivar(){
-  ALL=RAW.filter(r=>norm(r.sit)!=='cancelada').map(derive).sort((a,b)=>a.nr-b.nr);
-  CORTE=0;ALL.forEach(r=>{if(r.nr>CORTE)CORTE=r.nr;});
+  const vivos=RAW.filter(r=>norm(r.sit)!=='cancelada').map(derive).sort((a,b)=>a.nr-b.nr);
+  ALL=vivos.filter(r=>!r.semEtr);SEM=vivos.filter(r=>r.semEtr);   /* só NF com ETR entra no cálculo de atraso */
+  CORTE=0;vivos.forEach(r=>{if(r.nr>CORTE)CORTE=r.nr;});
   CAR_LIM=CORTE&&METAS.car>0?dkey(CORTE)-METAS.car:Infinity;   /* último dia de entrada que entra no cálculo */
   $('#hdUltima').textContent=CORTE?fD(dkey(CORTE))+(METAS.car>0?' · cálculo até '+fD(CAR_LIM)+' (últimos '+METAS.car+' dias fora)':''):'—';
 }
@@ -604,7 +670,8 @@ function passF(r){
   if(F.dist&&fkDist(k)!==F.dist)return false;
   if(F.fil&&k!==F.fil)return false;
   if(F.top&&r.top!==F.top)return false;
-  if(F.sit&&r.sit!==F.sit)return false;
+  if(F.sit==='atr'&&!r.atr)return false;   /* status para a operação: Em atraso ou Entrada OK */
+  if(F.sit==='ok'&&r.atr)return false;
   return true;
 }
 function agg(rows){
@@ -647,7 +714,7 @@ function setupFilters(){
   $('#fDist').innerHTML='<option value="">Todos</option>'+dists.map(d=>`<option>${esc(d)}</option>`).join('');$('#fDist').value=F.dist;
   fillFiliais(ks);
   const tops=topBy(ALL,r=>r.top,20);$('#fTop').innerHTML='<option value="">Todos</option>'+tops.map(([t])=>`<option>${esc(t)}</option>`).join('');if(F.top&&!tops.some(([t])=>t===F.top))F.top='';$('#fTop').value=F.top;
-  const sits=topBy(ALL,r=>r.sit,10);$('#fSit').innerHTML='<option value="">Todas</option>'+sits.map(([t,n])=>`<option value="${esc(t)}">${esc(t)} (${fN(n)})</option>`).join('');if(F.sit&&!sits.some(([t])=>t===F.sit))F.sit='';$('#fSit').value=F.sit;
+  if(F.sit!=='atr'&&F.sit!=='ok')F.sit='';$('#fSit').value=F.sit;
   $('#fVisao').value=F.visao;
   applyMes();$('#fMes').value=F.mes;
 }
@@ -694,7 +761,7 @@ const COLS_NF=[
   {k:'nr',t:'Entrada (NR)',f:r=>fD(r.dia),x:r=>fD(r.dia),sv:r=>r.dia},
   {k:'base',t:'Base do cálculo',f:r=>r.base==='ETR'?'ETR':'<span class="tag warn">'+esc(r.base)+'</span>',x:r=>r.base},
   {k:'dias',t:'Dias',n:1,tip:'Dias até a entrada, arredondados; negativo vira 0',f:r=>`<b class="${r.atr?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
-  {k:'sit',t:'Situação NR'},
+  {k:'st',t:'Status',f:r=>r.atr?'<span class="tag err">Em atraso</span>':r.semEtr?'<span class="tag warn">Sem ETR</span>':'<span class="tag ok">Entrada OK</span>',x:r=>r.atr?'Em atraso':r.semEtr?'Sem ETR':'Entrada OK',sv:r=>r.atr?2:r.semEtr?1:0},
   {k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},
   {k:'v',t:'Valor (R$)',n:1,f:r=>r.v==null?'—':nf2.format(r.v),x:r=>r.v},
   {k:'top',t:'Tipo de operação'},
@@ -783,9 +850,8 @@ function renderInsights(){
   if(ms.length>=3){const ult=ms[ms.length-1],ant=ms.slice(0,-1);const pU=agg(rows.filter(r=>mkOf(r.dia)===ult)).pct;const pA=agg(rows.filter(r=>mkOf(r.dia)!==ult)).pct;
     const parcial=dkey(CORTE)<Date.UTC(Math.floor(ult/12),ult%12+1,0)/DAY;
     out.push([pU>pA?'red':'green',`${mkLabel(ult)}${parcial?' (mês em andamento)':''}`,`${fP(pU)} das NFs em atraso, contra ${fP(pA)} nos ${ant.length} meses anteriores do filtro.${parcial?' Parte das NFs emitidas no fim do mês ainda não deu entrada, então o número pode mudar.':''}`]);}
-  const emi=rows.filter(r=>r.base!=='ETR');
-  if(emi.length){const sem=emi.filter(r=>r.base==='Emissão (sem ETR)').length,depois=emi.filter(r=>r.base==='Emissão (ETR após a NR)').length,ig=emi.filter(r=>r.base==='Emissão (ETR = NR)').length;
-    out.push(['','Base do cálculo',`<b>${fN(a.n-emi.length)}</b> NFs foram medidas pela data ETR e <b>${fN(emi.length)}</b> pela emissão da nota: ${fN(sem)} sem ETR, ${fN(depois)} com ETR depois da entrada${ig?', '+fN(ig)+' com ETR no mesmo dia da entrada':''}. Destas, <b>${fN(emi.filter(r=>r.atr).length)}</b> estão em atraso.`]);}
+  const semP=SEM.filter(passF);
+  if(semP.length)out.push(['','NFs sem ETR fora do cálculo',`<b>${fN(semP.length)}</b> NFs com entrada no período não têm data ETR e não entram no atraso (só conta NF com ETR emitida). Veja na aba NFs, opção Sem ETR.`]);
   if(a.neg)out.push(['','Valores negativos zerados',`<b>${fN(a.neg)}</b> NFs deram entrada no mesmo dia da emissão e o cálculo ficou negativo, porque a emissão tem horário e a NR não. Elas contam como 0 dia.`]);
   if(!TEM_META())out.push(['','Meta a definir','A regra de atraso já está valendo, mas falta a meta de % de NFs em atraso por filial para classificar em Gabarito!, Boa e Crítica. Defina em Atualizar dados.']);
   else{const cri=L.filter(l=>l.score===0);if(cri.length)out.push(['red','Filiais na UTI',cri.map(l=>`<b>${esc(l.nome)}</b> (${fP(l.pct,0)})`).join(', ')+` passaram do máximo de ${nf1.format(M.mMax)}% de NFs em atraso.`]);}
@@ -868,7 +934,8 @@ function renderRotas(){
 let nfPag=0;
 function nfFiltradas(){
   const q=norm($('#nfBusca').value),so=$('#nfSo').value;
-  return R.rows.filter(r=>(so!=='atr'||r.atr)&&(so!=='emi'||r.base!=='ETR')&&(!q||norm(r.nf).includes(q)||String(r.id).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q)||norm(r.u).includes(q)||norm(r.ch).includes(q)));
+  const base=so==='sem'?SEM.filter(passF):R.rows;
+  return base.filter(r=>(so!=='atr'||r.atr)&&(!q||norm(r.nf).includes(q)||String(r.id).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q)||norm(r.u).includes(q)||norm(r.ch).includes(q)));
 }
 function renderNFs(){
   const rows=nfFiltradas();const per=50,pages=Math.max(1,Math.ceil(rows.length/per));nfPag=Math.min(nfPag,pages-1);
@@ -878,27 +945,56 @@ function renderNFs(){
   $('#expNF').onclick=()=>exportXlsx('NFs_lista',COLS_NF,sortedRows('#tbNF',COLS_NF,rows,{k:'dias',d:-1}));
 }
 
+/* ---------------- ITENS SEM ENTRADA ----------------
+   Vale a exportação por item mais recente (com a coluna Id Item): itens de NF com Situação NR "Sem NR".
+   Dias sem entrada = hoje − emissão da NF. Não entra no cálculo de atraso, que só usa NF com entrada e ETR. */
+let pdPag=0;
+function pendAtual(){return CARGAS.filter(c=>Array.isArray(c.pend)).sort((a,b)=>(a.quando||0)-(b.quando||0)).pop()||null;}
+function renderPend(){
+  const c=pendAtual();
+  if(!c){$('#pdK').innerHTML='';$('#tbPend').innerHTML='';$('#pdPager').innerHTML='';$('#pdNota').innerHTML='Nenhuma exportação por item carregada ainda. Em Atualizar dados, envie a exportação com a coluna <code>Id Item</code>: os itens de NF com Situação NR "Sem NR" aparecem aqui.';return;}
+  const hoje=dkey(agora());
+  const all=c.pend.map(p=>{const ko=fkey(p.o),kd=fkey(p.d);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);return {...p,ko,kd,dSem:Math.max(0,hoje-dkey(p.em))};});
+  const ks=[...new Set(all.flatMap(r=>[r.ko,r.kd]))].map(k=>[k,nomeK(k)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  const sel=$('#pdFil'),atual=sel.value;sel.innerHTML='<option value="">Todas as filiais</option>'+ks.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');if(ks.some(x=>x[0]===atual))sel.value=atual;
+  const q=norm($('#pdBusca').value),fil=sel.value;
+  const rows=all.filter(r=>(!fil||r.kd===fil||r.ko===fil)&&(!q||String(r.it).includes(q)||norm(r.nf).includes(q)||norm(r.ch).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q)));
+  const nfs=new Set(rows.map(r=>r.ch||r.nf)).size,cods=new Set(rows.map(r=>r.it)).size,val=rows.reduce((t,r)=>t+(r.v||0),0),velhos=rows.filter(r=>r.dSem>METAS.lim).length;
+  $('#pdK').innerHTML=[['Itens sem entrada',fN(rows.length)],['NFs',fN(nfs)],['Códigos BSeller',fN(cods)],['Valor',fR(val)]].map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const cols=[{k:'it',t:'BSeller',n:1},{k:'nf',t:'NF/Série'},{k:'o',t:'Origem',f:r=>esc(nomeK(r.ko)),x:r=>nomeK(r.ko)},{k:'d',t:'Destino',f:r=>esc(nomeK(r.kd)),x:r=>nomeK(r.kd)},
+    {k:'em',t:'Emissão da NF',f:r=>fDHm(r.em),x:r=>fDHm(r.em)},{k:'dSem',t:'Dias sem entrada',n:1,tip:'Hoje − emissão da NF',f:r=>`<b class="${r.dSem>METAS.lim?'res-err':''}">${fN(r.dSem)}</b>`,x:r=>r.dSem},
+    {k:'etr',t:'ETR',f:r=>r.etr==null?'<span class="tag warn">sem ETR</span>':fD(dkey(r.etr)),x:r=>r.etr==null?'':fD(dkey(r.etr))},
+    {k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},{k:'v',t:'Valor (R$)',n:1,f:r=>r.v==null?'—':nf2.format(r.v),x:r=>r.v},{k:'sit',t:'Status',f:()=>'<span class="tag warn">Sem entrada</span>',x:()=>'Sem entrada'}];
+  const per=100,pages=Math.max(1,Math.ceil(rows.length/per));pdPag=Math.min(pdPag,pages-1);
+  table('#tbPend',cols,rows,{sort:{k:'dSem',d:-1},offset:pdPag*per,limit:per,onSort:()=>{pdPag=0;},vazio:'Nenhum item com esses filtros.'});
+  $('#pdPager').innerHTML=`<button class="btn ghost small" id="pdPrev" ${pdPag?'':'disabled'}>Anterior</button><span>Página ${pdPag+1} de ${pages} · ${fN(rows.length)} itens</span><button class="btn ghost small" id="pdNext" ${pdPag<pages-1?'':'disabled'}>Próxima</button>`;
+  $('#pdPrev').onclick=()=>{pdPag--;renderPend();};$('#pdNext').onclick=()=>{pdPag++;renderPend();};
+  $('#pdNota').innerHTML=`Exportação ${esc(c.nome)}, carregada em ${fDH(c.quando)}. Vale sempre a exportação por item mais recente: a NF sai daqui quando a exportação seguinte já trouxer a entrada (NR). Em vermelho, itens com mais de ${METAS.lim} dias sem entrada (${fN(velhos)} no filtro). Estes itens não entram no cálculo de atraso, que usa só NF com entrada e ETR.`;
+  $('#expPend').onclick=()=>exportXlsx('NFs_itens_sem_entrada',cols,sortedRows('#tbPend',cols,rows,{k:'dSem',d:-1}));
+}
+$('#pdBusca').addEventListener('input',()=>{pdPag=0;renderPend();});
+$('#pdFil').addEventListener('change',()=>{pdPag=0;renderPend();});
+
 /* ---------------- DADOS ---------------- */
 function renderDados(){
   const A=ALL;const rng=arr=>{const v=arr.filter(x=>x!=null);if(!v.length)return '—';let mi=Infinity,ma=-Infinity;v.forEach(x=>{if(x<mi)mi=x;if(x>ma)ma=x;});return fD(mi)+' a '+fD(ma);};
-  const semEtr=A.filter(r=>r.etr==null),etrDep=A.filter(r=>r.base==='Emissão (ETR após a NR)'),etrIg=A.filter(r=>r.etr!=null&&dkey(r.etr)===r.dia),neg=A.filter(r=>r.neg);
+  const semEtr=SEM,etrDep=A.filter(r=>r.etr!=null&&dkey(r.etr)>r.dia),etrIg=A.filter(r=>r.etr!=null&&dkey(r.etr)===r.dia),neg=A.filter(r=>r.neg);
   const unid=new Map();A.forEach(r=>{[r.ko,r.kd].forEach(k=>{if(k[0]==='U')unid.set(k,(unid.get(k)||0)+1);});});
   const apel=new Map();A.forEach(r=>{[[r.o,r.ko],[r.d,r.kd]].forEach(([raw,k])=>{if(k[0]==='F'&&norm(raw)!==norm(nomeK(k)))apel.set(raw+' → '+nomeK(k),1);});});
   const sit=topBy(A,r=>r.sit,10);const canc=RAW.filter(r=>norm(r.sit)==='cancelada').length;
   const Q=[
-    ['NFs na base',fN(A.length),rng(A.map(r=>r.dia)),'Base: '+(BASE_ATIVA==='embutida'?'embutida (exportação de 10/11/2026)':'substituída por '+BASE_ATIVA)+'. Cada linha é uma NR (Id NR); o período é pela data de entrada (Data Emissão NR).'],
-    ['Sem Data ETR',fN(semEtr.length),rng(semEtr.map(r=>r.dia)),'Calculadas pela Data Emissão Nota'],
-    ['Data ETR depois da entrada',fN(etrDep.length),rng(etrDep.map(r=>r.dia)),'Calculadas pela Data Emissão Nota, como pede a regra'],
-    ['Data ETR igual à entrada',fN(etrIg.length),rng(etrIg.map(r=>r.dia)),METAS.igual==='etr'?'Contam pela ETR (0 dia), como definido pela Prevenção de Perdas':'Configurado para contar pela Data Emissão Nota'],
+    ['NFs na base',fN(A.length+SEM.length)+' ('+fN(A.length)+' com ETR)',rng(A.map(r=>r.dia)),'Base: '+(BASE_ATIVA==='embutida'?'embutida (exportação de 10/11/2026)':'substituída por '+BASE_ATIVA)+'. Cada linha é uma NR (Id NR); o período é pela data de entrada (Data Emissão NR).'],
+    ['Sem Data ETR',fN(semEtr.length),rng(semEtr.map(r=>r.dia)),'Fora do cálculo de atraso: só conta NF com ETR emitida. Veja na aba NFs, opção Sem ETR'],
+    ['Data ETR depois da entrada',fN(etrDep.length),rng(etrDep.map(r=>r.dia)),'Contam 0 dia (entrada antes da ETR)'],
+    ['Data ETR igual à entrada',fN(etrIg.length),rng(etrIg.map(r=>r.dia)),'Contam 0 dia'],
     ['Cálculo negativo zerado',fN(neg.length),rng(neg.map(r=>r.dia)),'Emissão com horário e NR no mesmo dia: contam como 0 dia'],
-    ['Situação da NR',sit.map(([s,n])=>esc(s)+': '+fN(n)).join(' · '),'—','Aberta e Lógica entram no cálculo. Use o filtro de situação para olhar só uma delas'],
+    ['Situação da NR',sit.map(([s,n])=>esc(s)+': '+fN(n)).join(' · '),'—','Aberta e Lógica entram no cálculo. Para a operação, o filtro Status mostra só Em atraso ou Entrada OK'],
     ['NR cancelada (fora do cálculo)',fN(canc),'—','NFs com Situação NR Cancelada não entram em nenhum número do módulo'],
     ['Unidades fora do cadastro de lojas',fN(unid.size),'—',unid.size?[...unid.entries()].map(([k,n])=>esc(UNOME.get(k))+' ('+fN(n)+')').join(', ')+'. Aparecem com o próprio nome e em “Outras unidades”':'—'],
     ['Nomes ajustados para o cadastro',fN(apel.size),'—',apel.size?[...apel.keys()].map(esc).join(', '):'—']];
   table('#tbQual',[{k:0,t:'Verificação'},{k:1,t:'Quantidade',n:1},{k:2,t:'Período'},{k:3,t:'Observação',cl:()=>'wrap'}],Q);
   const inp=(k,t,u,step,min,max)=>`<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:bold;color:var(--title);">${t}<span style="display:flex;align-items:center;gap:6px;"><input type="number" step="${step}" min="${min}" max="${max}" data-m="${k}" value="${METAS[k]??''}" placeholder="a definir" style="width:100px;"> ${u}</span></label>`;
-  $('#metasForm').innerHTML=inp('lim','Atraso a partir de (mais de)','dias',1,0,60)+inp('mOk','% de NFs em atraso · meta (até)','%',0.1,0,100)+inp('mMax','% de NFs em atraso · máximo','%',0.1,0,100)+inp('minNF','Mínimo de NFs para classificar','NFs',1,1,10000)+inp('car','Desconsiderar os últimos','dias',1,0,90)+
-    `<label style="display:flex;flex-direction:column;gap:4px;font-size:11px;font-weight:bold;color:var(--title);">Quando a ETR é no mesmo dia da NR<select data-m="igual" style="width:230px;"><option value="etr" ${METAS.igual==='etr'?'selected':''}>Contar pela ETR (0 dia)</option><option value="em" ${METAS.igual==='em'?'selected':''}>Contar pela emissão da nota</option></select></label>`;
+  $('#metasForm').innerHTML=inp('lim','Atraso a partir de (mais de)','dias',1,0,60)+inp('mOk','% de NFs em atraso · meta (até)','%',0.1,0,100)+inp('mMax','% de NFs em atraso · máximo','%',0.1,0,100)+inp('minNF','Mínimo de NFs para classificar','NFs',1,1,10000)+inp('car','Desconsiderar os últimos','dias',1,0,90);
   table('#tbCargas',[{k:'quando',t:'Quando',f:c=>fDH(c.quando)},{k:'por',t:'Por',f:c=>esc(NOMES_U.get(c.por)||(c.por?'—':'este navegador'))},{k:'modo',t:'Tipo de carga',f:c=>c.modo==='substituir'?'<span class="tag warn">Substituiu a base</span>':'<span class="tag ok">Adicionou</span>'},{k:'nome',t:'Arquivo',cl:()=>'wrap'},{k:'nl',t:'NFs',n:1,f:c=>fN((c.rows||[]).length)},{k:'x',t:'',f:c=>`<button class="btn ghost small" data-del="${c.key}">Excluir</button>`}],CARGAS,{vazio:'Nenhuma carga enviada. Valendo a base embutida.'});
   $('#tbCargas').querySelectorAll('[data-del]').forEach(b=>b.onclick=async e=>{e.stopPropagation();const k=SDB?b.dataset.del:+b.dataset.del;if(SDB&&!await pergunta('Excluir esta carga para todos que usam o módulo?'))return;await idbDel(k);CARGAS=CARGAS.filter(c=>c.key!==k);afterData('Carga excluída.');});
 }
@@ -916,7 +1012,7 @@ function bindDados(){
     if(!novo.minNF||novo.minNF<1)novo.minNF=1;
     if(!novo.car||novo.car<0)novo.car=0;
     METAS=novo;salvarMetas();derivar();refresh();pitstopAgendar();toast(SDB?'Metas e regras salvas para todos. O cálculo foi refeito.':'Metas e regras salvas. O cálculo foi refeito.');};
-  $('#metaPadrao').onclick=()=>{METAS={...METAS_PADRAO};salvarMetas();derivar();refresh();pitstopAgendar();toast('Voltou ao padrão: atraso acima de 3 dias, ETR no mesmo dia conta como 0, meta de 0,5% de NFs em atraso e últimos 15 dias fora do cálculo.');};
+  $('#metaPadrao').onclick=()=>{METAS={...METAS_PADRAO};salvarMetas();derivar();refresh();pitstopAgendar();toast('Voltou ao padrão: atraso acima de 3 dias contados da ETR, meta de 0,5% de NFs em atraso e últimos 15 dias fora do cálculo.');};
   $('#btnReset').onclick=async()=>{if(!CARGAS.length){toast('Não há cargas para remover.');return;}if(SDB&&!await pergunta('Remover todas as cargas para todos que usam o módulo?'))return;await idbClear();CARGAS=[];afterData('Cargas removidas. Valendo só a base embutida.');$('#resUp').innerHTML='';$('#resBase').innerHTML='';};
 }
 const SEM_COLUNAS='não encontrei as colunas da exportação de NFs (Id NR, Filial Origem, Filial Destino, Data Emissão Nota e Data Emissão NR). Confira se é a exportação certa.';
@@ -930,10 +1026,10 @@ async function handleFiles(files){
       const ids=new Map(RAW.map(r=>[r.id,r]));const nov=rows.filter(r=>!ids.has(r.id)).length;
       const mud=rows.filter(r=>{const o=ids.get(r.id);return o&&(o.nr!==r.nr||o.etr!==r.etr||o.sit!==r.sit);}).length;
       const novN=new Set();rows.forEach(r=>[r.o,r.d].forEach(n=>{if(filialNum(n)==null)novN.add(n);}));
-      const c={nome:f.name,quando:agora(),modo:'adicionar',rows:[...rows]};
+      const c={nome:f.name,quando:agora(),modo:'adicionar',rows:[...rows],pend:rows.pend};
       try{c.key=await idbAdd(c);}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: lido, mas não gravado na base compartilhada.</p>`);continue;}
       if(!CARGAS.some(x=>x.key===c.key))CARGAS.push(c);
-      msgs.push(`<p class="res-ok">${esc(f.name)}: ${fN(rows.length)} NFs lidas, ${fN(nov)} novas e ${fN(mud)} com entrada, ETR ou situação atualizada.${rows.ignoradas?' '+fN(rows.ignoradas)+' linha(s) sem Id NR ou sem datas foram ignoradas (ex.: rodapé de filtros).':''}</p>`+
+      msgs.push(`<p class="res-ok">${esc(f.name)}: ${fN(rows.length)} NFs lidas, ${fN(nov)} novas e ${fN(mud)} com entrada, ETR ou situação atualizada.${rows.pend?' '+fN(rows.pend.length)+' itens em NF sem entrada foram para a consulta Itens sem entrada.':''}${rows.itens>rows.length?' '+fN(rows.itens)+' linhas de item somadas por NF.':''}${rows.ignoradas?' '+fN(rows.ignoradas)+' linha(s) sem Id NR ou sem datas foram ignoradas (ex.: NFs ainda sem entrada e rodapé de filtros).':''}</p>`+
         (novN.size?`<p class="res-warn">Unidades fora do cadastro de lojas: ${[...novN].map(esc).join(', ')}. Elas entram com o próprio nome; confira no de-para de filiais.</p>`:''));
     }catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}
   }
@@ -942,11 +1038,11 @@ async function handleFiles(files){
 async function handleBase(files){
   if(!files.length)return;
   const res=$('#resBase');res.innerHTML='<p class="note">Lendo '+files.length+' arquivo(s)…</p>';
-  const m=new Map();const msgs=[];
-  for(const f of files){try{const rows=await lerArquivo(f);if(!rows||!rows.length){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}rows.forEach(r=>m.set(r.id,r));}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}}
+  const m=new Map();const msgs=[];let pendB=null;
+  for(const f of files){try{const rows=await lerArquivo(f);if(!rows||!rows.length){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}rows.forEach(r=>m.set(r.id,r));if(rows.pend)pendB=(pendB||[]).concat(rows.pend);}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}}
   if(!m.size){res.innerHTML=msgs.join('')||'<p class="res-err">Nenhuma NF reconhecida. A base atual foi mantida.</p>';return;}
   if(!await pergunta('Substituir a base por '+fN(m.size)+' NFs (hoje: '+fN(RAW.length)+')?\n\nO que existe hoje deixa de valer. Dá para desfazer excluindo a carga no histórico.')){res.innerHTML='<p class="res-warn">Substituição cancelada. A base atual foi mantida.</p>';return;}
-  const c={nome:files.map(f=>f.name).join(' + '),quando:agora(),modo:'substituir',rows:[...m.values()]};
+  const c={nome:files.map(f=>f.name).join(' + '),quando:agora(),modo:'substituir',rows:[...m.values()],pend:pendB};
   try{c.key=await idbAdd(c);}catch(e){res.innerHTML='<p class="res-err">Arquivos lidos, mas a substituição não foi gravada na base compartilhada. A base atual foi mantida.</p>';return;}
   if(!CARGAS.some(x=>x.key===c.key))CARGAS.push(c);
   msgs.push(`<p class="res-ok">Base substituída: ${fN(m.size)} NFs.</p>`);res.innerHTML=msgs.join('');afterData('Base substituída.');
@@ -1012,10 +1108,10 @@ async function idbAll(){if(!SDB)return locAll();return await primeiro;}
 async function idbAdd(c){
   if(!SDB)return locAdd(c);
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const body={rows:c.rows};const z=await gzipB64(body);const TAM=200000;const partes=Math.ceil(z.length/TAM);
+  const body={rows:c.rows,pend:Array.isArray(c.pend)?c.pend:null};const z=await gzipB64(body);const TAM=200000;const partes=Math.ceil(z.length/TAM);
   try{for(let p=0;p<partes;p++)await SDB.doc(`cargas/${id}/partes/p${p}`).set({z:z.slice(p*TAM,(p+1)*TAM)});
     SCACHE.set(id,body);c.por=ME;
-    await SDB.doc('cargas/'+id).set({nome:c.nome,quando:c.quando,modo:c.modo||'adicionar',nRows:c.rows.length,partes,por:ME||null,criadoEm:new Date().toISOString()});
+    await SDB.doc('cargas/'+id).set({nome:c.nome,quando:c.quando,modo:c.modo||'adicionar',nRows:c.rows.length,nPend:Array.isArray(c.pend)?c.pend.length:null,partes,por:ME||null,criadoEm:new Date().toISOString()});
   }catch(e){toast(e&&e.code==='quota_exceeded'?'O espaço da base compartilhada acabou. Exclua cargas antigas.':'Não foi possível gravar na base compartilhada ('+(e&&e.code||'erro')+'). Confira se você tem permissão de edição.');throw e;}
   return id;}
 async function idbDel(k){if(!SDB)return locDel(k);const m=CARGAS.find(c=>c.key===k);try{await SDB.doc('cargas/'+k).delete();for(let p=0;p<((m&&m.partes)||0);p++)await SDB.doc(`cargas/${k}/partes/p${p}`).delete();}catch(e){toast('Não foi possível excluir ('+(e&&e.code||'erro')+').');}}
@@ -1024,13 +1120,13 @@ async function idbClear(){if(!SDB)return locClear();for(const c of [...CARGAS])a
 function salvarMetas(){lsSet('ldm_nfs_metas',METAS);if(SDB)SDB.doc('config/metas').set({...METAS}).catch(()=>toast('Metas aplicadas só nesta tela: sem permissão para gravar.'));}
 
 /* ---------------- navegação ---------------- */
-const PAGES=['painel','mensal','rotas','nfs','dados'];
-const RENDER={painel:renderPainel,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,dados:renderDados};
+const PAGES=['painel','mensal','rotas','nfs','pend','dados'];
+const RENDER={painel:renderPainel,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
 function irPara(p){
   if(!PAGES.includes(p))p='painel';pagina=p;
   PAGES.forEach(x=>{const s=$('#page-'+x);if(s)s.hidden=x!==p;});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
-  $('#filtros').style.display=p==='dados'?'none':'';
+  $('#filtros').style.display=p==='dados'||p==='pend'?'none':'';
   if(R)RENDER[p]();
   window.scrollTo(0,0);
 }
@@ -1059,17 +1155,6 @@ async function init(){
 init();
 
 </script>
-<script>
-const NOMES_ABA={painel:'Painel NFs',mensal:'Filial x mês',rotas:'Rotas',nfs:'NFs',dados:'Atualizar dados'};
-window.chatContexto=()=>{try{return `Aba aberta: ${NOMES_ABA[pagina]||pagina}. Período da entrada: ${fD(F.ini)} a ${fD(F.fim)}. Visão: ${visTxt()}. Distrito: ${F.dist||'todos'}. Filial: ${F.fil?nomeK(F.fil):'todas'}. Tipo de operação: ${F.top||'todos'}. Situação NR: ${F.sit||'todas'}. Regras: atraso acima de ${METAS.lim} dias; ETR no mesmo dia da NR conta ${METAS.igual==='etr'?'pela ETR (0 dia)':'pela emissão'}; meta de % em atraso ${TEM_META()?'até '+METAS.mOk+'% e máximo '+METAS.mMax+'%':'ainda não definida'}; ${METAS.car>0?'últimos '+METAS.car+' dias de entrada fora do cálculo':'sem carência'}. Entradas até ${$('#hdUltima').textContent}. Cargas: ${CARGAS.length}.`;}catch(e){return '';}};
-window.CHAT_TOOLS=[{name:'ler_aba',description:'Lê os números e textos que o módulo mostra numa aba, já com os filtros atuais. Abas: painel, mensal, rotas, nfs, dados.',
-  inputSchema:{type:'object',properties:{aba:{type:'string',enum:['painel','mensal','rotas','nfs','dados']}},required:['aba']},
-  execute:({aba})=>{const el=document.getElementById('page-'+aba);if(!el)throw new Error('Aba inexistente');try{if(aba!==pagina&&RENDER[aba])RENDER[aba]();}catch(e){}
-    const txt=new DOMParser().parseFromString('<body>'+el.innerHTML.replace(/<(script|style|canvas)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ')+'</body>','text/html').body.textContent;return txt.replace(/\s+/g,' ').trim().slice(0,7000);}}];
-</script>
-
-
-
 
 </body>
 </html>

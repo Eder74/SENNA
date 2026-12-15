@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - Inventário Oficial</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -208,6 +207,59 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
 @media (max-width:1200px){.kpis.k6{grid-template-columns:repeat(3,1fr);} .slots{grid-template-columns:1fr 1fr;}}
 @media (max-width:760px){.slots{grid-template-columns:1fr;}}
 </style>
+<meta name="claude:search" content="Módulo Inventário Oficial do sistema S.E.N.N.A. de prevenção de perdas: acuracidade do inventário por filial, ganhos e perdas e contagem crítica. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -219,7 +271,7 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
     </div>
   </div>
   <div class="hd-status">
-    <a href="../central/" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
+    <a href="../central/" target="_blank" rel="noopener" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
     <div>Inventários na base: <b id="hdN">—</b></div>
     <span class="pill" id="hdDb"><span class="dot"></span><span id="hdDbTxt">Conectando…</span></span>
   </div>
@@ -244,17 +296,20 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
     <label>Distrito<select id="rDist"><option value="">Todos</option></select></label>
     <label>Status<select id="rSt"><option value="">Todos</option><option value="oficial">Oficial (410)</option><option value="previa">Prévia</option></select></label>
   </div>
-  <div class="kpis" id="rKpis"></div>
+  <div class="row" id="rSelo" style="margin-top:12px"></div>
+  <div class="kpis k6" id="rKpis"></div>
   <div class="section-title">O que os números estão dizendo</div>
   <div class="insights" id="rIns"></div>
   <div class="section-title">Ranking das lojas <span class="grow"></span><button class="btn small" id="rExp">Exportar Excel</button></div>
   <div class="panel"><div class="scroll"><table class="tb" id="rTab"></table></div>
-    <div class="note" style="margin-top:8px">Clique numa loja para abrir o inventário. NET e perda usam o 410 quando o inventário está oficial; em prévia, usam o custo da base e, quando nenhuma fonte traz custo, o custo do cadastro de produtos S.E.N.N.A. (Código BSeller). Acuracidade = 1 − Σ|diferença| ÷ Σ saldo do sistema, em quantidade. A referência 2025 foi informada pela Prevenção e o método de cálculo ainda precisa ser confirmado para a comparação valer.</div></div>
+    <div class="note" style="margin-top:8px">Clique numa loja para abrir o inventário. NET e perda usam o 410 quando o inventário está oficial; em prévia, usam o custo da base e, quando nenhuma fonte traz custo, o custo do cadastro de produtos S.E.N.N.A. (Código BSeller). Acuracidade = 1 − Σ|diferença| ÷ Σ saldo do sistema, em quantidade. A referência 2025 foi informada pela Prevenção e o método de cálculo ainda precisa ser confirmado para a comparação valer. Acuracidade da empresa de inventário = 1 − contagens alteradas na crítica ÷ contagens criticadas.</div></div>
   <div class="grid2">
     <div><div class="section-title">Acuracidade por loja</div><div class="panel"><div class="chart"><canvas id="rCh"></canvas></div></div></div>
-    <div><div class="section-title">Itens com perda em mais de uma loja</div><div class="panel"><div class="scroll v" style="max-height:330px"><table class="tb" id="rRec"></table></div>
-      <div class="note" style="margin-top:6px">Candidatos à lista de P.A.R.: o mesmo SKU faltando em lojas diferentes indica produto visado, não erro pontual.</div></div></div>
+    <div><div class="section-title">Mesmo produto com diferença em várias lojas <span class="grow"></span><div class="chips" id="rRecTabs"></div></div><div class="panel"><div class="scroll v" style="max-height:330px"><table class="tb" id="rRec"></table></div>
+      <div class="note" style="margin-top:6px" id="rRecNote"></div></div></div>
   </div>
+  <div class="section-title">Falta e sobra mês a mês</div>
+  <div class="panel"><div class="chart sm"><canvas id="rMes"></canvas></div><div class="note" style="margin-top:6px">Todos os inventários do ano escolhido (não só o último de cada loja), pelo valor do 410 quando o inventário está oficial. A quantidade de inventários muda de um mês para outro: compare os meses olhando também quantos inventários e lojas compõem cada barra.</div></div>
 </section>
 
 <!-- ================= ACURACIDADES ================= -->
@@ -285,6 +340,8 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
   <div class="kpis k6" id="lKpis"></div>
   <div class="section-title">Pontos de atenção</div>
   <div class="insights" id="lIns"></div>
+  <div class="section-title">Empresa de inventário</div>
+  <div class="grid2"><div class="panel" id="lEmp"></div><div class="panel" id="lForn"></div></div>
   <div class="grid-1-2">
     <div><div class="section-title">Onde estavam os itens com divergência</div><div class="panel"><div class="scroll"><table class="tb" id="lAmb"></table></div>
       <div class="note" style="margin-top:6px">Local onde a empresa contou cada item (auditoria). "Sem local" = item com falta que não foi achado em nenhum ponto da loja.</div></div></div>
@@ -300,8 +357,16 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
   <div class="section-title">1. Arquivos do inventário</div>
   <div class="panel">
     <div class="row">
+      <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Tipo de inventário<select id="mModelo"><option value="A">A · Noite (loja fechada)</option><option value="B">B · Dia (loja aberta)</option></select></label>
       <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Loja<select id="mLoja"></select></label>
       <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Data do inventário<input type="date" id="mData" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)"></label>
+    </div>
+    <div class="row" id="mHoras" style="margin-top:10px" hidden>
+      <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">150 inicial tirado às<input type="time" id="mH150" value="08:00" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)"></label>
+      <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Início da contagem<input type="time" id="mHi" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)"></label>
+      <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Término da contagem<input type="time" id="mHf" style="height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)"></label>
+      <label class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)">Tolerância (min)<input type="number" id="mTol" value="5" min="0" step="1" style="height:32px;width:90px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)"></label>
+      <span class="mini" style="max-width:420px">Modelo B: movimento antes da contagem do item volta para a contagem; depois, não mexe. Movimento dentro da tolerância vai para a sua decisão.</span>
     </div>
     <div class="drop" id="mDrop" style="margin-top:12px" tabindex="0" role="button">Arraste aqui os arquivos de uma vez (ou clique para escolher). O módulo reconhece cada um pelo nome.<input type="file" id="mFiles" multiple hidden accept=".csv,.xlsx,.xls,.txt"></div>
     <div class="slots" id="mSlots"></div>
@@ -310,6 +375,10 @@ tr.mudou td.n.crc{color:var(--ldm-orange);font-weight:bold;}
   <div id="mTrab" hidden>
     <div class="section-title">2. Conferências automáticas</div>
     <div class="trv" id="mTrv"></div>
+    <div id="mMovBox" hidden>
+    <div class="section-title">Movimentações durante o inventário (modelo B) <span class="grow"></span><label style="display:flex;align-items:center;gap:6px;font-size:11px">Mostrar<select id="mMovF"><option value="pend">A decidir</option><option value="dif">Diferente da empresa</option><option value="aj">Ajustam a contagem</option><option value="todos">Todas</option></select></label><button class="btn small ghost" id="mMovXls">Baixar (Excel)</button></div>
+    <div class="panel"><div class="impact" id="mMovK" style="margin-top:0"></div><div class="scroll v" style="max-height:420px"><table class="tb" id="mMov"></table></div>
+      <div class="note" style="margin-top:6px">Referência = estoque inicial (150). Saída antes da contagem do item volta para a contagem (+); entrada antes da contagem sai (−); movimento depois da contagem não mexe. Item que saiu durante a contagem e não aparece contado também volta, porque a peça existia. Com o arquivo de horas da coleta (só itens divergentes), item que não está nele teve diferença zero para a empresa: o S.E.N.N.A. acha quais saídas explicam a contagem, pela ordem do horário, e marca como inferido. "WN": confirme se o horário é o da saída física da peça. Recontagem crítica feita depois do inventário precisa somar as vendas entre a contagem e a recontagem (sinal "Venda após contagem").</div></div></div>
     <div class="section-title">3. Fila de crítica <span class="grow"></span><button class="btn small ghost" id="mFilaXls">Baixar fila (Excel de contingência)</button></div>
     <div class="volta" id="mVolta"></div>
     <div class="filters" style="position:static;border:none">
@@ -416,8 +485,37 @@ function grupoAmb(a){
 /* ---------- leitores dos arquivos da empresa de inventário ---------- */
 function linhas(text){return String(text).replace(/^\uFEFF/,'').split(/\r?\n/);}
 /* Divergência (…_Diver.csv): aspas e "=" removidos antes de separar, porque a empresa às vezes deixa aspa aberta */
+/* Divergência_Todos (empresa): só itens com diferença, uma linha por setor; as linhas seguintes do mesmo item vêm sem quantidade */
+function lerDivergenciaTodos(L,hi){
+  const H=L[hi].split(';').map(norm);const ix=re=>H.findIndex(h=>re.test(h));
+  const iC=ix(/^cod\.? ?interno$/),iD=ix(/^descricao$/),iP=ix(/^preco unitario$/),iS=ix(/^qtd cliente$/),iK=ix(/^qtd inventario$/),iG=ix(/^departamento$/);
+  if([iC,iS,iK].some(i=>i<0))throw new Error('Divergência: colunas Cód Interno / Qtd Cliente / Qtd Inventário não encontradas.');
+  const itens=new Map();let linhasLidas=0;
+  for(let i=hi+1;i<L.length;i++){const raw=L[i];if(!raw||!raw.replace(/;/g,'').trim())continue;
+    const f=raw.split(';').map(x=>x.replace(/"/g,'').replace(/^=/,'').trim());const c=intCod(f[iC]);if(c==null)continue;
+    const s=numBR(f[iS]),k=numBR(f[iK]);if(s==null&&k==null)continue;
+    linhasLidas++;const it=itens.get(c)||{c,d:f[iD]||'',pe:numBR(f[iP])||0,s:0,k:0,g:iG>=0?f[iG]:''};it.s+=s||0;it.k+=k||0;itens.set(c,it);}
+  return {itens,rod:null,linhasLidas,quebradas:0,fmt:'todos'};}
+/* Com a Divergência_Todos, a base de trabalho vem do estoque inicial (150) + contagem (padrão de saída);
+   a lista da empresa fica guardada só para conferência */
+function baseDeEstoque(divEmp,est,aud){
+  if(!est||!aud)throw new Error('Com o arquivo Divergência_Todos, o estoque inicial (150) e a contagem (padrão de saída) são obrigatórios.');
+  const itens=new Map();const cods=new Set([...est.keys(),...aud.por.keys()]);
+  for(const c of cods){const e=est.get(c),a=aud.por.get(c),de=divEmp.itens.get(c);
+    itens.set(c,{c,d:(e&&e.d)||(a&&a.d)||(de&&de.d)||'',pe:(e&&e.u)||(de&&de.pe)||0,s:e?e.q:0,k:a?a.q:0});}
+  return {itens,rod:null,linhasLidas:divEmp.linhasLidas,quebradas:0,fmt:'todos',emp:divEmp.itens};}
+/* Conferência da lista da empresa contra o cálculo do S.E.N.N.A. (antes da crítica) */
+function validarEmp(base){if(!base.emp)return null;const E=base.emp;const its=new Map(base.itens.map(i=>[i.c,i]));const r=x=>Math.round(x*1000);
+  const fora=[],fecha=[],difQ=[],invAud=[],cliEst=[];
+  for(const i of base.itens){const e=E[i.c];const de=i.k-i.s;
+    if(!e){if(de!==0)fora.push(i);continue;}
+    const kr=i.kr??i.k;if(r(e.k-kr))invAud.push({c:i.c,emp:e.k,aud:kr});
+    const eDe=e.k-e.s;if(r(eDe-de))(de===0?fecha:difQ).push({c:i.c,emp:eDe,senna:de});
+    if(r(e.s-i.s))cliEst.push({c:i.c,cli:e.s,est:i.s,dif:i.s-e.s,aj:i.aj||0});}
+  for(const c of Object.keys(E))if(!its.has(Number(c)))invAud.push({c:Number(c),emp:E[c].k,aud:0});
+  return {fora,fecha,difQ,invAud,cliEst};}
 function lerDivergencia(text){
-  const L=linhas(text);let hi=L.findIndex(l=>/qtd\.?\s*cliente/i.test(l));
+  const L=linhas(text);{const hT=L.findIndex(l=>/cod\.? ?interno/.test(norm(l))&&/qtd cliente/.test(norm(l)));if(hT>=0)return lerDivergenciaTodos(L,hT);}let hi=L.findIndex(l=>/qtd\.?\s*cliente/i.test(l));
   if(hi<0)throw new Error('Não achei o cabeçalho "Qtd.Cliente" no arquivo de divergência.');
   const H=L[hi].split(';').map(h=>norm(h));
   const ix=k=>H.findIndex(h=>h===k);
@@ -491,6 +589,108 @@ function ler410(rows){
   return {itens:it,n,filiais:[...filiais].filter(x=>isFinite(x)),datas:[...datas]};
 }
 
+/* ---------- modelo B: inventário de dia, com a loja aberta ----------
+   Referência = estoque inicial (150). Movimento antes da contagem do item volta para a conta:
+   saída antes → +q no contado · entrada antes → −q · depois da contagem → não mexe. */
+function parseDH(v){if(v==null||v==='')return null;
+  if(typeof v==='number')return isFinite(v)?Math.round((v-25569)*86400000):null;
+  if(v instanceof Date)return Date.UTC(v.getFullYear(),v.getMonth(),v.getDate(),v.getHours(),v.getMinutes(),v.getSeconds());
+  const s=String(v).trim();let m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);
+  if(m)return Date.UTC(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(m)return Date.UTC(+m[1],+m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  return null;}
+function horaEm(dataISO,h){if(!dataISO||!h)return null;const [a,b]=String(h).split(':').map(Number);const [y,mo,d]=dataISO.split('-').map(Number);if(!isFinite(a)||!isFinite(b))return null;return Date.UTC(y,mo-1,d,a,b);}
+const mvEf=m=>m.dc==='pend'?null:(m.dc??m.pd);
+const fH=t=>t==null?'—':new Date(t).toISOString().slice(11,19);
+/* Movimentações da LDM (SIGEQ410 com a coluna Data/Hora) */
+function lerMovimentos(rows){
+  const h=acharCab(rows,[['c',/^item$/,1],['lg',/^logica$/,1],['q',/^quantidade$/,1],['sen',/^sentido$/,1],['dh',/^data\/hora$/,1],['id',/^movimento erp$/,0],['doc',/^num doc$/,0],['dp',/^nome deposito$/,0]]);
+  if(!h)throw new Error('Movimentações: não achei as colunas Item, Logica, Quantidade, Sentido e Data/Hora.');
+  const H=(rows[h.r]||[]).map(norm);const ns=H.map((x,i)=>/^nome2?$/.test(x)?i:-1).filter(i=>i>=0);const iN=H.indexOf('nome2')>=0?H.indexOf('nome2'):(ns.length>1?ns[ns.length-1]:-1);
+  const L=[];
+  for(let r=h.r+1;r<rows.length;r++){const R=rows[r]||[];const c=intCod(R[h.pos.c]);if(c==null)continue;
+    const q=Math.abs(numBR(R[h.pos.q])||0);if(!q)continue;const sen=norm(R[h.pos.sen]);
+    const id=h.pos.id>=0&&R[h.pos.id]!=null&&R[h.pos.id]!==''?String(R[h.pos.id]):`${c}-${r}`;
+    L.push({id,c,lg:Number(numBR(R[h.pos.lg])),nm:iN>=0?String(R[iN]||''):'',q,sg:sen.startsWith('entr')?1:-1,t:parseDH(R[h.pos.dh]),
+      doc:h.pos.doc>=0?String(R[h.pos.doc]??''):'',dp:h.pos.dp>=0?String(R[h.pos.dp]??''):''});}
+  return L;}
+/* De-para de vendas da empresa de inventário: horário em que o item foi contado */
+function lerDePara(rows){
+  const h=acharCab(rows,[['id',/^movimento erp$/,1],['c',/^item$/,1],['hc',/^horario da contagem$/,1],['st',/^setor/,0],['lc',/^local da contagem$/,0],['qc',/^qtd contada/,0],['vc',/^venda.*contagem$/,0],['la',/^lancar/,0]]);
+  if(!h)throw new Error('De-para: não achei as colunas Movimento ERP, Item e Horário da contagem.');
+  const H=(rows[h.r]||[]).map(norm);const iO=H.lastIndexOf('observacao');
+  const m=new Map();
+  for(let r=h.r+1;r<rows.length;r++){const R=rows[r]||[];const id=R[h.pos.id];if(id==null||id==='')continue;const c=intCod(R[h.pos.c]);
+    const la=h.pos.la>=0?norm(R[h.pos.la]):'',vc=h.pos.vc>=0?norm(R[h.pos.vc]):'';
+    const emp=/^sim/.test(la)?'antes':(/^na?o/.test(la)?'depois':(/conferir/.test(la)?'conf':(/antes/.test(vc)?'antes':(/depois|apos/.test(vc)?'depois':(/conferir/.test(vc)?'conf':null)))));
+    m.set(String(id),{c,hc:parseDH(R[h.pos.hc]),st:h.pos.st>=0?String(R[h.pos.st]??''):'',lc:h.pos.lc>=0?String(R[h.pos.lc]??''):'',qc:h.pos.qc>=0?numBR(R[h.pos.qc]):null,emp,ob:iO>=0?String(R[iO]??''):''});}
+  return m;}
+/* Formato "Divergências com hora da coleta" (empresa): só itens com divergência, hora da coleta por linha/setor */
+function lerHorasColeta(rows){
+  const h=acharCab(rows,[['c',/^cod interno$/,1],['hc',/^hora da coleta/,1],['dc',/^data da coleta$/,0],['qc',/^qtd contada na linha$/,0],['st',/^setor$/,0],['am',/^ambiente$/,0],['si',/^saldo do inicio/,0],['cl',/^qtd cliente$/,0],['qi',/^qtd inventario$/,0],['ac',/^acerto/,0],['ha',/^hora do acerto$/,0]]);
+  if(!h)return null;
+  const dia=v=>v==null||v===''?null:(typeof v==='number'?Math.round((Math.floor(v)-25569)*86400000):parseDH(String(v).trim().slice(0,10)+' 00:00:00'));
+  const hora=v=>{if(v==null||v==='')return null;if(typeof v==='number')return v<1?Math.round(v*86400000):null;const m=String(v).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);return m?((+m[1])*3600+(+m[2])*60+(+(m[3]||0)))*1000:null;};
+  const por=new Map();const n=v=>numBR(v);
+  for(let r=h.r+1;r<rows.length;r++){const R=rows[r]||[];const c=intCod(R[h.pos.c]);if(c==null)continue;
+    const hv=R[h.pos.hc];let t=null;
+    if(typeof hv==='number'&&hv>=1)t=parseDH(hv);else{const tod=hora(hv);const d0=h.pos.dc>=0?dia(R[h.pos.dc]):null;if(tod!=null)t=d0!=null?d0+tod:-tod-1;}
+    const o=por.get(c)||{c,T:null,L:[],si:null,cl:null,qi:null,ac:[]};
+    o.L.push({st:h.pos.st>=0?String(R[h.pos.st]??''):'',am:h.pos.am>=0?String(R[h.pos.am]??''):'',q:h.pos.qc>=0?n(R[h.pos.qc]):null,t});
+    if(t!=null&&(o.T==null||t<o.T))o.T=t;
+    if(o.si==null&&h.pos.si>=0)o.si=n(R[h.pos.si]);if(o.cl==null&&h.pos.cl>=0)o.cl=n(R[h.pos.cl]);if(o.qi==null&&h.pos.qi>=0)o.qi=n(R[h.pos.qi]);
+    if(h.pos.ac>=0&&R[h.pos.ac])o.ac.push(String(R[h.pos.ac]));
+    por.set(c,o);}
+  return {tipo:'horas',porMov:new Map(),porItem:por};}
+function lerDeParaQualquer(rows){const h=lerHorasColeta(rows);if(h)return h;return {tipo:'mov',porMov:lerDePara(rows),porItem:null};}
+function classMov(m,T,d,H){
+  if(m.t==null)return {k:'conf',x:'Movimento sem horário'};
+  if(H.h150!=null&&m.t<=H.h150)return {k:'base',x:'Antes do estoque inicial (150): já está no saldo de referência'};
+  if(T!=null){if(m.t<T-H.tol)return {k:'antes',x:'Antes da contagem do item'};if(m.t>T+H.tol)return {k:'depois',x:'Depois da contagem do item'};
+    return {k:'conf',x:`A ${Math.round(Math.abs(m.t-T)/60000)} min da contagem do item (tolerância ${Math.round(H.tol/60000)} min)`};}
+  if(H.ini!=null&&m.t<H.ini)return {k:'antes',x:'Antes do início da contagem'};
+  if(H.fim!=null&&m.t>H.fim)return {k:'depois',x:'Depois do término da contagem'};
+  if(d&&d.emp!=='conf'&&m.sg<0)return {k:'antes',x:'Saiu durante a contagem e o item não aparece contado: a peça existia e saiu antes de ser contada'};
+  return {k:'conf',x:!d?'Durante a contagem e fora do de-para da empresa':(d.emp==='conf'?'A empresa pediu conferência (contagem ainda incompleta)':'Entrada durante a contagem, item sem horário de contagem')};}
+function aplicarMov(base){if(!base.mv)return base;const A=new Map(),P=new Map(),D=new Map();
+  for(const m of base.mv){const dc=mvEf(m);if(dc==='aj')A.set(m.c,(A.get(m.c)||0)-m.sg*m.q);if(dc==null)P.set(m.c,(P.get(m.c)||0)+m.q);if(m.k==='depois'&&m.sg<0)D.set(m.c,(D.get(m.c)||0)+m.q);}
+  for(const i of base.itens){if(i.kr==null)i.kr=i.k;i.aj=A.get(i.c)||0;i.k=i.kr+i.aj;i.mp=P.get(i.c)||0;i.vd=D.get(i.c)||0;}
+  return base;}
+function prepararB(base,movs,dp,est,estf,H){
+  const dep=dp.porMov||new Map(),PI=dp.porItem;const dia0=H.ini!=null?H.ini-(H.ini%86400000):0;
+  if(PI)for(const o of PI.values()){if(o.T!=null&&o.T<0)o.T=dia0+(-o.T-1);for(const l of o.L)if(l.t!=null&&l.t<0)l.t=dia0+(-l.t-1);}
+  const Tc=new Map();for(const d of dep.values())if(d.c!=null&&d.hc!=null&&(!Tc.has(d.c)||d.hc<Tc.get(d.c)))Tc.set(d.c,d.hc);
+  if(PI)for(const o of PI.values())if(o.T!=null&&(!Tc.has(o.c)||o.T<Tc.get(o.c)))Tc.set(o.c,o.T);
+  const its=new Map(base.itens.map(i=>[i.c,i]));const fora=new Set();
+  base.mv=movs.map(m=>{const d=dep.get(m.id)||null;const T=d&&d.hc!=null?d.hc:(Tc.has(m.c)?Tc.get(m.c):null);const cl=classMov(m,T,d,H);
+    if(!its.has(m.c))fora.add(m.c);const pi=PI?PI.get(m.c):null;
+    return {id:m.id,c:m.c,lg:m.lg,nm:m.nm,q:m.q,sg:m.sg,t:m.t,doc:m.doc,T,lc:d?d.lc||d.st:(pi?pi.L.map(l=>l.am).filter(Boolean).slice(0,2).join(' · '):''),emp:d?d.emp:null,empOb:d?d.ob:'',noDep:!d&&!pi,k:cl.k,x:cl.x,pd:cl.k==='antes'?'aj':(cl.k==='conf'?null:'na')};});
+  base.empChk=[];
+  if(PI){
+    /* item fora do arquivo de horas = a empresa não achou diferença depois de descontar as vendas.
+       A contagem dele bate com as vendas que aconteceram antes da coleta: acha o corte na ordem do horário. */
+    const G=new Map();for(const m of base.mv){if(m.k==='base'||PI.has(m.c))continue;(G.get(m.c)||G.set(m.c,[]).get(m.c)).push(m);}
+    for(const [c,L] of G){const it=its.get(c);if(!it)continue;const alvo=it.s-it.k;const ord=L.filter(m=>m.t!=null).sort((a,b)=>a.t-b.t);
+      let acc=0,cut=alvo===0?0:-1;for(let n=0;n<ord.length&&cut<0;n++){acc+=-ord[n].sg*ord[n].q;if(Math.round(acc*1000)===Math.round(alvo*1000))cut=n+1;}
+      if(cut>=0&&ord.length===L.length)ord.forEach((m,n)=>{m.k=n<cut?'antes':'depois';m.pd=m.k==='antes'?'aj':'na';m.emp=m.k;m.inf=true;
+        m.x=n<cut?'Inferido: item sem divergência para a empresa; esta saída explica a diferença entre contado e estoque inicial':'Inferido: item sem divergência para a empresa; saída depois da contagem';});
+      else L.forEach(m=>{m.k='conf';m.pd=null;m.x='Item fora do arquivo de horas, mas os movimentos não explicam a diferença entre contado e estoque inicial: confira';});}
+    /* itens do arquivo: o desconto que a empresa fez (saldo do início − Qtd cliente) tem de bater com as saídas antes da coleta */
+    for(const o of PI.values()){const A=base.mv.filter(m=>m.c===o.c&&m.k==='antes').reduce((t,m)=>t-m.sg*m.q,0);
+      if(o.si!=null&&o.cl!=null){const D=o.si-o.cl;const ok=Math.round(A*1000)===Math.round(D*1000);for(const m of base.mv)if(m.c===o.c&&m.k!=='base')m.emp=ok?m.k:null;
+        if(!ok)base.empChk.push({c:o.c,tipo:'desconto',si:o.si,cl:o.cl,D,A});}
+      const e=est&&est.get(o.c);if(o.si!=null&&e&&Math.round(e.q*1000)!==Math.round(o.si*1000))base.empChk.push({c:o.c,tipo:'saldo',si:o.si,est:e.q});}
+  }
+  base.modelo='B';base.H=H;base.mvFora=[...fora];base.depN=PI?PI.size:dep.size;base.depTipo=dp.tipo;
+  base.mvFim=movs.reduce((t,m)=>m.t!=null&&m.t>t?m.t:t,0)||null;
+  base.estfChk=null;
+  if(estf){const net=new Map();for(const m of movs){if(H.h150!=null&&m.t!=null&&m.t<=H.h150)continue;net.set(m.c,(net.get(m.c)||0)+m.sg*m.q);}
+    const cods=new Set([...(est?est.keys():[]),...estf.keys(),...net.keys()]);const ex=[];
+    for(const c of cods){const ini=est&&est.has(c)?est.get(c).q:0,fim=estf.has(c)?estf.get(c).q:0,esp=ini+(net.get(c)||0);if(Math.round(esp*1000)!==Math.round(fim*1000))ex.push({c,ini,mov:net.get(c)||0,esp,fim});}
+    base.estfChk={n:ex.length,tot:cods.size,ex:ex.slice(0,300)};}
+  for(const i of base.itens)i.kr=i.k;
+  return aplicarMov(base);}
+
 /* ---------- montagem da base de trabalho ---------- */
 function montarBase({div,aud,est,sig}){
   const itens=[];const vistos=new Set();
@@ -532,7 +732,8 @@ function calcular(base){
     const F=[];
     if(i.ep||base.temEst){ if((i.es||0)!==i.s)F.push('bd'); }
     if(i.s===0&&i.q>0)F.push('s0');
-    if(Math.round(i.a*1000)!==Math.round(i.k*1000))F.push('au');
+    if(Math.round(i.a*1000)!==Math.round((i.kr??i.k)*1000))F.push('au');
+    if(base.emp&&i.de!==0&&!base.emp[i.c])F.push('fl');
     if(i.L.some(([a])=>norm(a).includes('nao contad')))F.push('nc');
     if(i.df>0&&!i.pm)F.push('sc');
     i.F=F;i.tv=null;i.rk=null;
@@ -574,6 +775,27 @@ function travas(base){
   T.push({k:'int',bloqueia:fr.length>0,ok:fr.length===0,titulo:'Contagens críticas válidas',txt:fr.length?`${fr.length} contagem(ns) com número não inteiro ou negativo.`:'Todas as contagens são inteiras e positivas.'});
   if(base.foraEmpresa&&base.foraEmpresa.length)T.push({k:'fe',bloqueia:false,ok:false,titulo:'Itens do estoque inicial fora do retorno da empresa',
     txt:`${base.foraEmpresa.length} item(ns) com saldo na loja que não voltaram no arquivo da empresa. Confira se foram enviados na base.`});
+  const VE=validarEmp(base);if(VE){const n=VE.fora.length+VE.difQ.length+VE.fecha.length+VE.invAud.length;
+    T.push({k:'emp',bloqueia:false,ok:n===0,titulo:'Lista de divergências da empresa × S.E.N.N.A.',txt:n?[VE.fora.length?`${VE.fora.length} item(ns) com diferença que a empresa não listou (${VE.fora.reduce((t,i)=>t+Math.abs(i.de),0)} un.): ${VE.fora.slice(0,5).map(i=>i.c).join(', ')}${VE.fora.length>5?'…':''}. Filtre por "Fora da lista".`:'',
+      VE.difQ.length?`${VE.difQ.length} item(ns) com diferença de quantidade diferente da empresa: ${VE.difQ.slice(0,4).map(x=>`${x.c} (empresa ${x.emp}, S.E.N.N.A. ${x.senna})`).join(', ')}.`:'',
+      VE.fecha.length?`${VE.fecha.length} item(ns) listados pela empresa que fecham para o S.E.N.N.A.: ${VE.fecha.slice(0,4).map(x=>x.c).join(', ')}.`:'',
+      VE.invAud.length?`${VE.invAud.length} item(ns) com Qtd Inventário da empresa diferente da contagem (padrão de saída).`:''].filter(Boolean).join(' ')
+      :`Os ${Object.keys(base.emp).length} itens da lista da empresa batem com o cálculo do S.E.N.N.A., e não há diferença fora da lista.${VE.cliEst.length?` Em ${VE.cliEst.length} item(ns) a empresa já descontou vendas da Qtd Cliente, e o desconto bate com as movimentações.`:''}`});}
+  if(base.modelo==='B'){const M=base.mv||[];const pend=M.filter(m=>mvEf(m)==null);
+    T.push({k:'mvc',bloqueia:pend.length>0,ok:!pend.length,titulo:'Movimentações durante o inventário (modelo B)',
+      txt:pend.length?`${pend.length} movimento(s) sem decisão: perto do horário da contagem, fora do de-para ou marcados para conferir pela empresa. Decida na lista de movimentações.`:`${M.length} movimento(s) classificados; ${M.filter(m=>mvEf(m)==='aj').length} ajustam a contagem.`});
+    const dif=M.filter(m=>m.emp&&m.emp!==m.k&&m.k!=='base');
+    T.push({k:'mvd',bloqueia:false,ok:!dif.length,titulo:'De-para da empresa × S.E.N.N.A.',
+      txt:dif.length?`${dif.length} movimento(s) com classificação diferente da empresa. Confira antes de decidir.`:`Classificação igual à da empresa nos ${M.filter(m=>m.emp).length} movimento(s) do de-para.`});
+    const H=base.H||{};const fimOk=!base.mvFim||H.fim==null||base.mvFim>=H.fim;
+    T.push({k:'mvt',bloqueia:false,ok:fimOk,titulo:'Cobertura do arquivo de movimentações',
+      txt:fimOk?`Movimentos até ${fH(base.mvFim)}; contagem de ${fH(H.ini)} a ${fH(H.fim)}.`:`O arquivo termina às ${fH(base.mvFim)}, antes do fim da contagem (${fH(H.fim)}). Vendas depois disso não entraram: peça o arquivo completo.`});
+    if(base.mvFora&&base.mvFora.length)T.push({k:'mvf',bloqueia:false,ok:false,titulo:'Movimentos de itens fora da base da empresa',
+      txt:`${base.mvFora.length} item(ns) com movimento no dia não estão no arquivo de divergência: ${base.mvFora.slice(0,5).join(', ')}${base.mvFora.length>5?'…':''}.`});
+    if(base.empChk&&base.empChk.length){const dd=base.empChk.filter(x=>x.tipo==='desconto'),ss=base.empChk.filter(x=>x.tipo==='saldo');
+      T.push({k:'mvx',bloqueia:false,ok:false,titulo:'Conta da empresa × S.E.N.N.A.',txt:`${dd.length?`${dd.length} item(ns) em que o desconto de vendas da empresa (saldo do início − Qtd cliente) não bate com as saídas antes da coleta: ${dd.slice(0,4).map(x=>`${x.c} (empresa ${x.D}, S.E.N.N.A. ${x.A})`).join(', ')}. `:''}${ss.length?`${ss.length} item(ns) com saldo do início da empresa diferente do 150 inicial: ${ss.slice(0,4).map(x=>`${x.c} (${x.si} × ${x.est})`).join(', ')}.`:''}`});}
+    const ef=base.estfChk;T.push({k:'mve',bloqueia:false,ok:!!ef&&ef.n===0,titulo:'Estoque inicial + movimentos = estoque final',
+      txt:!ef?'Sem 150 final: conferência não aplicada.':(ef.n?`${ef.n} de ${ef.tot} item(ns) não fecham. Falta movimento no arquivo (transferência, recebimento, ajuste) ou o 150 final saiu em outro horário.`:'Todos os itens fecham: o arquivo de movimentações está completo.')});}
   return T;
 }
 function lancaveis(base){
@@ -607,14 +829,23 @@ function resumir(base,meta,l410){
   tot.scN=lc.semCusto.length;tot.scV=S(lc.semCusto.map(i=>i.vf));tot.retN=lc.retidos.length;tot.retV=S(lc.retidos.map(i=>i.vf));
   tot.tvN=base.pares.length;tot.tvV=S(base.pares.map(([g,p])=>{const a=its.find(i=>i.c===g),b=its.find(i=>i.c===p);return Math.min(Math.abs(a.vf),Math.abs(b.vf));}));
   tot.netPrev=tot.perdaPrev+tot.ganhoPrev;
+  /* itens só na retaguarda: unidades contadas no estoque e nenhuma na área de venda */
+  const VENDA=new Set(['Gôndolas','Ruas da loja','Paredões','Checkout']);const RETG=[];
+  for(const i of its){let qe=0,qv=0;for(const [a,q] of (i.L||[])){const g=grupoAmb(a);if(g==='Estoque (ruas)')qe+=q;else if(VENDA.has(g))qv+=q;}
+    if(qe>0&&qv===0)RETG.push({c:i.c,d:i.d,g:i.g,qe,v:+(qe*(i.cu||0)).toFixed(2)});}
+  RETG.sort((a,b)=>b.v-a.v||b.qe-a.qe);tot.retgN=RETG.length;tot.retgV=S(RETG.map(x=>x.v));
+  if(base.modelo==='B'){const A=its.filter(i=>i.aj);const M=base.mv||[];tot.mvN=A.length;tot.mvQ=S(A.map(i=>i.aj));tot.mvV=S(A.map(i=>i.aj*i.cu));
+    tot.mvMov=M.length;tot.mvAj=M.filter(m=>mvEf(m)==='aj').length;tot.mvDiv=M.filter(m=>m.emp&&m.emp!==m.k&&m.k!=='base').length;tot.mvMan=M.filter(m=>m.dc).length;}
+  if(base.emp){const V=validarEmp(base);tot.empFora=V.fora.length;tot.empForaQ=S(V.fora.map(i=>i.de));tot.empForaV=S(V.fora.map(i=>i.ve));tot.empDif=V.difQ.length+V.fecha.length;}
   /* departamentos */
   const D={};for(const i of its){const g=i.g||'Sem departamento';const o=D[g]||(D[g]={g,sis:0,abs:0,perda:0,ganho:0,sku:0,skuDiv:0});
     o.sis+=i.s;o.abs+=Math.abs(i.df);o.sku++;if(i.df!==0)o.skuDiv++;if(i.vf<0)o.perda+=i.vf;else o.ganho+=i.vf;}
   /* onde estavam os itens com divergência */
   const A={};for(const i of its){if(i.df===0)continue;const gs=new Set(i.L.map(([a])=>grupoAmb(a)));if(!gs.size)gs.add('Sem local (não encontrado)');for(const g of gs){const o=A[g]||(A[g]={a:g,sku:0,v:0});o.sku++;o.v+=i.vf;}}
-  const itens=its.filter(i=>i.df!==0||i.de!==0||(i.cr!=null&&i.cr!=='')||i.F.length).map(i=>({c:i.c,d:i.d,g:i.g,cu:+i.cu.toFixed(5),cf:i.cf,s:i.s,k:i.k,es:i.es,cr:i.cr==null||i.cr===''?null:Number(i.cr),
+  const itens=its.filter(i=>i.df!==0||i.de!==0||(i.cr!=null&&i.cr!=='')||i.F.length||i.aj||i.vd).map(i=>({c:i.c,aj:i.aj||0,kr:i.kr??null,vd:i.vd||0,d:i.d,g:i.g,cu:+i.cu.toFixed(5),cf:i.cf,s:i.s,k:i.k,es:i.es,cr:i.cr==null||i.cr===''?null:Number(i.cr),
     df:i.df,de:i.de,vf:+i.vf.toFixed(2),rk:i.rk,F:i.F,tv:i.tv,dc:i.dc,ju:i.ju||'',ob:i.ob||'',L:i.L.slice(0,6)}));
-  const rec={...meta,tot,deptos:Object.values(D),amb:Object.values(A).sort((a,b)=>b.sku-a.sku),itens,pares:base.pares,foraEmpresa:(base.foraEmpresa||[]).slice(0,300),status:'previa'};
+  const rec={...meta,tot,deptos:Object.values(D),amb:Object.values(A).sort((a,b)=>b.sku-a.sku),itens,pares:base.pares,foraEmpresa:(base.foraEmpresa||[]).slice(0,300),retg:RETG.slice(0,300),modelo:base.modelo||'A',horas:base.H||null,
+    mv:base.modelo==='B'?(base.mv||[]).map(m=>({id:m.id,c:m.c,nm:m.nm,q:m.q,sg:m.sg,t:m.t,T:m.T,lc:m.lc,k:m.k,x:m.x,emp:m.emp,dc:mvEf(m)})):null,status:'previa'};
   if(l410)aplicar410(rec,l410);
   return rec;
 }
@@ -683,8 +914,11 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const cls=v=>v<0?'neg':(v>0?'pos':'');
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('vis');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('vis'),5200);}
 const lojaInfo=n=>LOJAS.find(l=>l.num===n)||{num:n,nome:'Filial '+n,distrito:'—'};
-const FLAG={bd:['bd','Base ≠ estoque'],s0:['s0','Sem saldo'],nc:['nc','Não contados'],sc:['sc','Sem custo'],au:['au','Auditoria ≠']};
-const tags=i=>(i.rk&&i.rk<=100?`<span class="tagf top">TOP ${i.rk}</span>`:'')+(i.F||[]).map(f=>FLAG[f]?`<span class="tagf ${FLAG[f][0]}">${FLAG[f][1]}</span>`:'').join('')+(i.tv?`<span class="tagf tv" title="Variação vizinha: ${i.tv}">Troca? ${i.tv}</span>`:'');
+const FLAG={bd:['bd','Base ≠ estoque'],s0:['s0','Sem saldo'],nc:['nc','Não contados'],sc:['sc','Sem custo'],au:['au','Auditoria ≠'],fl:['bd','Fora da lista da empresa']};
+const tags=i=>(i.rk&&i.rk<=100?`<span class="tagf top">TOP ${i.rk}</span>`:'')+(i.F||[]).map(f=>FLAG[f]?`<span class="tagf ${FLAG[f][0]}">${FLAG[f][1]}</span>`:'').join('')+(i.tv?`<span class="tagf tv" title="Variação vizinha: ${i.tv}">Troca? ${i.tv}</span>`:'')
+  +(i.aj?`<span class="tagf s0" title="Contagem da empresa ${i.kr??''} ajustada pelas movimentações do dia">Ajuste mov. ${i.aj>0?'+':''}${i.aj}</span>`:'')
+  +(i.mp?`<span class="tagf nc" title="Movimento sem decisão">Mov. a decidir ${i.mp}</span>`:'')
+  +(i.vd?`<span class="tagf au" title="Vendas depois da contagem do item: se a recontagem for feita depois, some essas peças">Venda após contagem ${i.vd}</span>`:'');
 /* Inventários oficiais que devem mostrar NET, perda e ganho pela prévia, e não pelo 410.
    Campinas 15/09/2026: o relatório 410 não foi gerado e o lançamento acabou feito duas vezes (decisão do Éder em 12/11/2026). */
 const USA_PREVIA=new Set(['io-17-20260915']);
@@ -718,7 +952,7 @@ function erroGrava(e){toast(e&&e.code==='quota_exceeded'?'O espaço da base acab
 let INV=[];        /* inventários gravados (meta + payload) */
 let ATUAL=null;    /* id do inventário aberto na página da loja */
 let RASC=null;     /* {id, meta, base} da madrugada */
-let ARQ={div:null,aud:null,est:null,sig:null};
+let ARQ={div:null,aud:null,est:null,sig:null,mov:null,dep:null,estf:null};
 
 async function carregarInventarios(){
   const metas=await ST.list('inventarios');const out=[];
@@ -728,9 +962,9 @@ async function carregarInventarios(){
 }
 async function gravarInventario(rec){
   const id=rec.id;const ant=INV.find(r=>r.id===id);
-  const payload={deptos:rec.deptos,amb:rec.amb,itens:rec.itens,pares:rec.pares,foraEmpresa:rec.foraEmpresa,l410:rec.l410||null,conf:rec.conf||null};
+  const payload={deptos:rec.deptos,amb:rec.amb,itens:rec.itens,pares:rec.pares,foraEmpresa:rec.foraEmpresa,l410:rec.l410||null,conf:rec.conf||null,retg:rec.retg||null,mv:rec.mv||null};
   const n=await ST.putPayload('inventarios/'+id,payload);
-  const meta={id,loja:rec.loja,num:rec.num,dist:rec.dist,data:rec.data,ano:rec.ano,status:rec.status,origem:rec.origem,arquivos:rec.arquivos||{},tot:rec.tot,partes:n,por:ME||null,atualizadoEm:new Date().toISOString(),criadoEm:(ant&&ant.criadoEm)||new Date().toISOString()};
+  const meta={id,loja:rec.loja,num:rec.num,dist:rec.dist,data:rec.data,ano:rec.ano,status:rec.status,origem:rec.origem,arquivos:rec.arquivos||{},tot:rec.tot,modelo:rec.modelo||'A',horas:rec.horas||null,forn:rec.forn!==undefined?rec.forn:((ant&&ant.forn)||null),partes:n,por:ME||null,atualizadoEm:new Date().toISOString(),criadoEm:(ant&&ant.criadoEm)||new Date().toISOString()};
   await ST.set('inventarios/'+id,meta);
   if(ant&&(ant.partes||1)>n)await ST.delPayload('inventarios/'+id,n,ant.partes);
   const full={...meta,...payload};INV=INV.filter(r=>r.id!==id).concat(full).sort((a,b)=>(b.data||'').localeCompare(a.data||''));$('#hdN').textContent=INV.length;
@@ -749,6 +983,17 @@ window.addEventListener('hashchange',()=>ir(location.hash.slice(1)));
 function setHdrH(){document.documentElement.style.setProperty('--header-h',$('#hdr').offsetHeight+'px');}
 window.addEventListener('resize',setHdrH);
 
+/* ================= empresa de inventário, reincidência ================= */
+/* Acuracidade da empresa de inventário: quanto da contagem da empresa a crítica precisou alterar.
+   SKU = 1 − contagens alteradas ÷ contagens criticadas. Peças = Σ menor ÷ Σ maior entre empresa e crítica. */
+function acEmpresa(r){const C=(r.itens||[]).filter(i=>i.cr!=null&&i.cr!=='');const M=C.filter(i=>Number(i.cr)!==i.k);
+  const mx=C.reduce((t,i)=>t+Math.max(Math.abs(i.k),Math.abs(Number(i.cr))),0),qm=M.reduce((t,i)=>t+Math.abs(Number(i.cr)-i.k),0);
+  return {n:C.length,mud:M.length,sku:C.length?1-M.length/C.length:null,qm,qtd:mx?1-qm/mx:null,
+    porMil:r.tot&&r.tot.sku?M.length/r.tot.sku*1000:null,v:M.reduce((t,i)=>t+Math.abs((Number(i.cr)-i.k)*(i.cu||0)),0)};}
+function anterior(r){return INV.filter(x=>x.num===r.num&&x.id!==r.id&&(x.data||'')<(r.data||'')).sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0]||null;}
+function reincidentes(r){const a=anterior(r);if(!a)return {a:null,L:[]};const m=new Map((a.itens||[]).filter(i=>i.df!==0).map(i=>[i.c,i]));
+  return {a,L:(r.itens||[]).filter(i=>i.df!==0&&m.has(i.c)).map(i=>({...i,pdf:m.get(i.c).df})).sort((x,y)=>Math.abs(y.vf)-Math.abs(x.vf))};}
+
 /* ================= pontos de atenção de um inventário ================= */
 function pontos(r){
   const T=r.tot,P=[];const its=r.itens||[];
@@ -760,8 +1005,11 @@ function pontos(r){
   if(g.length&&gt>0&&g[0].vf/gt>=.3)P.push({n:'amber',t:'Resultado apoiado em um item',x:`<b>${esc(g[0].d.slice(0,55))}</b> responde por ${fP(g[0].vf/gt,0)} das sobras (${fR(g[0].vf)}). Sem ele, o NET seria ${fR(valorNet(r)-g[0].vf)}.`});
   const p=its.filter(i=>i.df<0).sort((a,b)=>a.vf-b.vf);const pt=p.reduce((t,i)=>t+i.vf,0);
   if(p.length>=10&&pt<0){const t10=p.slice(0,10).reduce((t,i)=>t+i.vf,0);P.push({n:t10/pt>.5?'amber':'blue',t:'Concentração das faltas',x:`Os 10 itens de maior falta somam ${fR(t10)}, ${fP(t10/pt,0)} da perda de ${p.length} SKUs. ${t10/pt>.5?'Plano de ação item a item resolve a maior parte.':'Perda pulverizada: o problema tende a ser de processo, não de item.'}`});}
+  if(p.length>=10&&pt<0){let acc=0,n80=0;for(const i of p){acc+=i.vf;n80++;if(acc/pt>=.8)break;}P.push({n:'blue',t:'Onde está 80% da falta',x:`${n80} SKUs (${fP(n80/p.length,0)} dos itens com falta) somam 80% do valor da falta. É por eles que a investigação começa.`});}
+  if(T.empFora)P.push({n:'red',t:'Divergências fora da lista da empresa',x:`${fN(T.empFora)} item(ns) com diferença entre a contagem e o estoque inicial que a empresa de inventário não listou (${fN(T.empForaQ)} un., ${fR(T.empForaV)}). Veja o sinal "Fora da lista da empresa" nos itens.`});
+  if(r.modelo==='B')P.push({n:'blue',t:'Inventário de dia (modelo B)',x:`${fN(T.mvN||0)} item(ns) com a contagem ajustada pelas movimentações durante o inventário (${(T.mvQ||0)>0?'+':''}${fN(T.mvQ||0)} un., ${fR(T.mvV||0)}). ${T.mvMan?`${T.mvMan} decisão(ões) manuais. `:''}${T.mvDiv?`<b>${T.mvDiv}</b> movimento(s) classificados diferente do de-para da empresa.`:'Classificação igual à do de-para da empresa.'} Veja a aba Movimentações (dia).`});
   if(T.top){const pc=T.topCrit/T.top;P.push({n:pc>=1?'green':(pc>=.8?'amber':'red'),t:'TOP100 absoluto',x:`${T.topCrit} de ${T.top} itens do TOP100 tiveram contagem crítica${pc>=1?': diretriz da Cia cumprida.':'. A diretriz da Cia é criticar o TOP100 inteiro.'}`});}
-  if(T.nCrit)P.push({n:'blue',t:'Efeito da crítica',x:`${T.nCrit} contagens críticas: ${T.critMud} mudaram a contagem da empresa e ${T.critZerou} zeraram a divergência. Impacto no resultado: ${fR(T.impCrit)}. Acuracidade de ${fP(T.acQPre)} (empresa) para ${fP(T.acQPos)} (após crítica).`});
+  if(T.nCrit)P.push({n:'blue',t:'Efeito da crítica',x:`${T.nCrit} contagens críticas: ${T.critMud} mudaram a contagem da empresa e ${T.critZerou} zeraram a divergência. Impacto no resultado: ${fR(T.impCrit)}. Acuracidade do estoque de ${fP(T.acQPre)} (antes da crítica) para ${fP(T.acQPos)} (após crítica).`});
   const sl=(r.amb||[]).find(a=>a.a.startsWith('Sem local'));
   if(sl&&sl.sku)P.push({n:'amber',t:'Faltas sem nenhum ponto de contagem',x:`${sl.sku} SKUs com falta não foram achados em nenhum local da loja (${fR(sl.v)}). É o grupo com mais cara de saída sem registro: priorize na investigação.`});
   if(T.ncN)P.push({n:'red',t:'Quantidade em "Não contados"',x:`${T.ncN} item(ns), ${fN(T.ncQ)} un., aparecem na auditoria no ambiente "Não contados", mas com quantidade. Confirme com a empresa de inventário o que entra nesse ambiente antes de aceitar como contado.`});
@@ -771,6 +1019,9 @@ function pontos(r){
   const ck=(r.amb||[]).find(a=>a.a==='Checkout');if(ck&&ck.sku)P.push({n:'amber',t:'Divergências no checkout',x:`${ck.sku} SKUs com divergência estavam no checkout (${fR(ck.v)}). Área de impulso e de maior risco: vale reforçar a conferência na frente de caixa.`});
   if(T.scN||T.retN)P.push({n:'amber',t:'Ajustes fora do lançamento',x:`${T.scN?`${T.scN} sobra(s) sem preço médio na filial (${fR(T.scV)}) aguardando custo. `:''}${T.retN?`${T.retN} item(ns) retido(s) por base divergente (${fR(T.retV)}).`:''} Controle até a regularização.`});
   if(r.foraEmpresa&&r.foraEmpresa.length)P.push({n:'amber',t:'Estoque inicial fora do retorno da empresa',x:`${r.foraEmpresa.length} item(ns) com saldo na loja não voltaram no arquivo da empresa. Confira se a base enviada estava completa.`});
+  {const E=acEmpresa(r);if(E.n)P.push({n:'blue',t:'Acuracidade da empresa de inventário',x:`A crítica alterou <b>${fN(E.mud)}</b> de ${fN(E.n)} contagens da empresa: <b>${fP(E.sku)}</b> por SKU e ${fP(E.qtd)} em peças.${E.mud?` As alterações mexeram em ${fN(E.qm)} un. e ${fR(E.v)} a custo.`:''}`});}
+  {const RI=reincidentes(r);if(RI.a&&RI.L.length)P.push({n:'red',t:'Divergência que se repete',x:`${RI.L.length} SKU(s) divergiram também no I.O. de ${fD(RI.a.data)} (${fR(RI.L.reduce((t,i)=>t+i.vf,0))} agora). Item que diverge em inventários seguidos aponta processo, não acaso: veja a aba Reincidentes.`});}
+  if(T.retgN)P.push({n:'amber',t:'Itens só na retaguarda',x:`${fN(T.retgN)} SKU(s) contados só no estoque, sem nenhuma unidade na área de venda (${fR(T.retgV)} a custo). Pode ser ruptura de exposição: vale levar para o checklist da loja.`});
   const ref=ACUR2025[r.num];if(ref!=null&&T.acQPos!=null)P.push({n:T.acQPos>=ref?'green':'red',t:'Acuracidade × 2025',x:`${fP(T.acQPos)} após crítica contra ${fP(ref)} em 2025 (${T.acQPos>=ref?'+':'−'}${Math.abs((T.acQPos-ref)*100).toFixed(2).replace('.',',')} p.p.). A comparação só vale se o método de 2025 for o mesmo.`});
   const dp=(r.deptos||[]).filter(d=>d.sis>=50).map(d=>({...d,ac:1-d.abs/d.sis})).sort((a,b)=>a.ac-b.ac)[0];
   if(dp)P.push({n:'blue',t:'Departamento mais frágil',x:`<b>${esc(dp.g)}</b>: acuracidade de ${fP(dp.ac)}, com ${dp.skuDiv} SKUs divergentes e ${fR(dp.perda)} em faltas.`});
@@ -792,60 +1043,90 @@ function invRede(){const ano=$('#rAno').value,dist=$('#rDist').value,st=$('#rSt'
   return [...m.values()];}
 function renderRede(){
   filtrosRede();const L=invRede();
-  if(!INV.length){$('#rKpis').innerHTML='';$('#rIns').innerHTML='<div class="insight blue"><h5>Base vazia</h5>Nenhum inventário gravado ainda. Processe um inventário na Madrugada ou importe uma planilha manual em Base e importação.</div>';$('#rTab').innerHTML='';$('#rRec').innerHTML='';if(chRede){chRede.destroy();chRede=null;}return;}
-  const net=L.reduce((t,r)=>t+valorNet(r),0),per=L.reduce((t,r)=>t+valorPerda(r),0),est=L.reduce((t,r)=>t+r.tot.vEst,0);
+  if(!INV.length){$('#rKpis').innerHTML='';$('#rIns').innerHTML='<div class="insight blue"><h5>Base vazia</h5>Nenhum inventário gravado ainda. Processe um inventário na Madrugada ou importe uma planilha manual em Base e importação.</div>';$('#rTab').innerHTML='';$('#rRec').innerHTML='';$('#rSelo').innerHTML='';$('#rRecTabs').innerHTML='';$('#rRecNote').textContent='';if(chMes){chMes.destroy();chMes=null;}if(chRede){chRede.destroy();chRede=null;}return;}
+  const net=L.reduce((t,r)=>t+valorNet(r),0),per=L.reduce((t,r)=>t+valorPerda(r),0),est=L.reduce((t,r)=>t+r.tot.vEst,0),gan=L.reduce((t,r)=>t+valorGanho(r),0);
   const ac=L.length?L.reduce((t,r)=>t+r.tot.acQPos,0)/L.length:null;const top=L.reduce((t,r)=>t+r.tot.topCrit,0),topN=L.reduce((t,r)=>t+r.tot.top,0);
   const of=L.filter(r=>r.status==='oficial').length;
+  const EM=L.reduce((o,r)=>{const x=acEmpresa(r);o.n+=x.n;o.m+=x.mud;return o;},{n:0,m:0});const abs=Math.abs(per)+Math.abs(gan);
+  /* selo de qualidade da base: avisa quando o número está incompleto */
+  const sel=[];if(L.length<LOJAS.length)sel.push(`<span class="stamp pr" title="Lojas sem I.O. no filtro escolhido">! parcial · ${L.length} de ${LOJAS.length} lojas inventariadas</span>`);
+  const npv=L.filter(r=>r.status!=='oficial').length;if(npv)sel.push(`<span class="stamp pr" title="Valores pelo custo da base, não pelo 410">${npv} em prévia (custo da base, não 410)</span>`);
+  const nsc=L.reduce((t,r)=>t+(r.tot.scN||0),0);if(nsc)sel.push(`<span class="stamp pr" title="Sobras sem preço médio na filial (SIGEQ242) ficam fora do CSV de ganhos">${fN(nsc)} sobra(s) sem custo na filial · ${fR0(L.reduce((t,r)=>t+(r.tot.scV||0),0))}</span>`);
+  const dup=L.filter(r=>USA_PREVIA.has(r.id));if(dup.length)sel.push(`<span class="stamp pr" title="410 lançado em duplicidade">${dup.map(r=>esc(r.loja)).join(', ')}: valores da prévia (410 em duplicidade)</span>`);
+  $('#rSelo').innerHTML=sel.length?'<span class="mini" style="font-weight:bold;color:var(--title)">Qualidade da base:</span>'+sel.join(''):'<span class="stamp of">Base completa: todas as lojas com I.O. oficial</span>';
   $('#rKpis').innerHTML=[
-    ['Lojas inventariadas',`${L.length}<span style="font-size:15px;color:#C9D2F0"> / ${LOJAS.length}</span>`,`<b>${of}</b> oficiais (410) · <b>${L.length-of}</b> em prévia`],
-    ['NET dos inventários',fR0(net),`sobre <b>${fR0(est)}</b> de estoque`,cls(net)],
-    ['Perda',fR0(per),`<b>${fP(est?per/est:null)}</b> do estoque inventariado`,'neg'],
-    ['Acuracidade média',fP(ac),'quantidade, após crítica'],
-    ['TOP100 criticado',fP(topN?top/topN:null,0),`<b>${fN(top)}</b> de ${fN(topN)} itens`]
-  ].map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v ${c||''}">${v}</div><div class="s">${s}</div></div>`).join('');
+    ['Lojas inventariadas',`${L.length}<span style="font-size:15px;color:#C9D2F0"> / ${LOJAS.length}</span>`,`<b>${of}</b> oficiais (410) · <b>${L.length-of}</b> em prévia · TOP100 <b>${fP(topN?top/topN:null,0)}</b>`],
+    ['Falta',fR0(per),`<b>${fP(est?per/est:null)}</b> do estoque inventariado`,'neg'],
+    ['Sobra',fR0(gan),`<b>${fP(est?gan/est:null)}</b> do estoque inventariado`,'pos'],
+    ['Divergência absoluta',fR0(abs),`falta + sobra, sem compensar · NET <b>${fR0(net)}</b>`],
+    ['Acuracidade S.E.N.N.A.',fP(ac),'média das lojas, quantidade, após crítica'],
+    ['Acur. empresa de inventário',fP(EM.n?1-EM.m/EM.n:null),`<b>${fN(EM.m)}</b> contagens alteradas em ${fN(EM.n)} criticadas`]
+  ].map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v small ${c||''}">${v}</div><div class="s">${s}</div></div>`).join('');
   /* recorrência */
-  const R=new Map();for(const r of L)for(const i of r.itens||[]){if(i.df>=0)continue;const o=R.get(i.c)||{c:i.c,d:i.d,lojas:new Set(),q:0,v:0};o.lojas.add(r.loja);o.q+=i.df;o.v+=i.vf;R.set(i.c,o);}
-  const rec=[...R.values()].filter(o=>o.lojas.size>1).sort((a,b)=>b.lojas.size-a.lojas.size||a.v-b.v);
+  const R=new Map();for(const r of L)for(const i of r.itens||[]){if(!i.df)continue;const o=R.get(i.c)||{c:i.c,d:i.d,lf:new Set(),ls:new Set(),vf:0,vs:0};if(i.df<0){o.lf.add(r.loja);o.vf+=i.vf;}else{o.ls.add(r.loja);o.vs+=i.vf;}R.set(i.c,o);}
+  RECR=[...R.values()].map(o=>({...o,n:new Set([...o.lf,...o.ls]).size,abs:Math.abs(o.vf)+Math.abs(o.vs),tipo:o.lf.size&&o.ls.size?'dois':(o.lf.size?'falta':'sobra')})).filter(o=>o.n>1).sort((a,b)=>b.n-a.n||b.abs-a.abs);
+  const rec=RECR.filter(o=>o.tipo==='falta');
   const I=[];
   if(L.length){const pior=[...L].sort((a,b)=>a.tot.acQPos-b.tot.acQPos)[0],melhor=[...L].sort((a,b)=>b.tot.acQPos-a.tot.acQPos)[0];
     I.push({n:'blue',t:'Acuracidade',x:L.length>1?`Melhor: <b>${melhor.loja}</b> com ${fP(melhor.tot.acQPos)}. Pior: <b>${pior.loja}</b> com ${fP(pior.tot.acQPos)}.`:`<b>${melhor.loja}</b>: ${fP(melhor.tot.acQPos)} após crítica.`});}
   const bd=L.filter(r=>r.tot.bdN);if(bd.length)I.push({n:'red',t:'Base divergente com ajuste',x:`${bd.map(r=>`<b>${r.loja}</b> (${r.tot.bdN})`).join(', ')}: itens ajustados com saldo da empresa diferente do estoque inicial. Conferir saldo atual.`});
   const tp=L.filter(r=>r.tot.top&&r.tot.topCrit<r.tot.top);if(tp.length)I.push({n:'amber',t:'TOP100 incompleto',x:`${tp.map(r=>`<b>${r.loja}</b> ${r.tot.topCrit}/${r.tot.top}`).join(', ')}. Diretriz da Cia: criticar o TOP100 absoluto inteiro.`});
   const nc=L.filter(r=>r.tot.ncN);if(nc.length)I.push({n:'red',t:'"Não contados" com quantidade',x:`${nc.map(r=>`<b>${r.loja}</b> (${r.tot.ncN} itens)`).join(', ')}. Alinhar com a empresa de inventário.`});
-  if(rec.length)I.push({n:'amber',t:'Faltas repetidas na rede',x:`${rec.length} SKU(s) com falta em mais de uma loja. Mais repetido: <b>${esc(rec[0].d.slice(0,50))}</b> em ${rec[0].lojas.size} lojas.`});
+  if(RECR.length){const nS=RECR.filter(o=>o.tipo==='sobra').length,nD=RECR.filter(o=>o.tipo==='dois').length;I.push({n:'amber',t:'Mesmo produto com diferença em várias lojas',x:`${fN(RECR.length)} SKU(s): falta em várias lojas <b>${fN(rec.length)}</b> · sobra em várias <b>${fN(nS)}</b> · nos dois sentidos <b>${fN(nD)}</b>. Falta repetida sugere produto visado (candidato a P.A.R.). Sobra repetida ou diferença nos dois sentidos costuma ser cadastro, transferência ou recebimento: cruze com o NAL e as NFs Pendentes.`});}
+  {const pf=L.filter(r=>valorPerda(r)<0).sort((a,b)=>valorPerda(a)-valorPerda(b));const tf=pf.reduce((t,r)=>t+valorPerda(r),0);
+    if(pf.length>=3&&tf<0){let a2=0,k=0;for(const r of pf){a2+=valorPerda(r);k++;if(a2/tf>=.75)break;}I.push({n:'blue',t:'Onde está o maior impacto',x:`${k} de ${pf.length} lojas concentram ${fP(a2/tf,0)} da falta da rede: ${pf.slice(0,k).map(r=>`<b>${esc(r.loja)}</b> (${fP(valorPerda(r)/tf,0)})`).join(', ')}.`});}}
+  const rg=L.filter(r=>r.tot.retgN);if(rg.length)I.push({n:'amber',t:'Itens só na retaguarda',x:`${rg.map(r=>`<b>${esc(r.loja)}</b> (${fN(r.tot.retgN)} SKUs · ${fR0(r.tot.retgV)})`).join(', ')}: unidades contadas só no estoque, nenhuma na área de venda.`});
+  const spv=L.filter(r=>r.forn&&r.forn.pv==='nao');if(spv.length)I.push({n:'amber',t:'Inventário sem pré-visita',x:`${spv.map(r=>`<b>${esc(r.loja)}</b>`).join(', ')}: a empresa de inventário não fez a visita prévia.`});
   const prev=L.filter(r=>r.status!=='oficial');if(prev.length)I.push({n:'blue',t:'Aguardando 410',x:`${prev.map(r=>r.loja).join(', ')} ainda em prévia.`});
   $('#rIns').innerHTML=cardsIns(I);
   const rows=[...L].sort((a,b)=>a.tot.acQPos-b.tot.acQPos);
-  $('#rTab').innerHTML=`<thead><tr><th>Loja</th><th>Distrito</th><th>Data</th><th>Status</th><th class="n">Acur. após crítica</th><th class="n">Ref. 2025</th><th class="n">Acur. empresa</th><th class="n">NET</th><th class="n">Perda</th><th class="n">Perda % estoque</th><th class="n">TOP100 criticado</th><th class="n">Alertas</th></tr></thead><tbody>${rows.map(r=>{const ref=ACUR2025[r.num];const al=pontos(r).filter(p=>p.n==='red').length;
+  $('#rTab').innerHTML=`<thead><tr><th>Loja</th><th>Distrito</th><th>Data</th><th>Status</th><th class="n">Acur. após crítica</th><th class="n">Ref. 2025</th><th class="n">Acur. antes da crítica</th><th class="n">Acur. empresa inv.</th><th class="n">NET</th><th class="n">Perda</th><th class="n">Perda % estoque</th><th class="n">TOP100 criticado</th><th class="n">Alertas</th></tr></thead><tbody>${rows.map(r=>{const ref=ACUR2025[r.num];const al=pontos(r).filter(p=>p.n==='red').length;
     return `<tr class="click" data-id="${r.id}"><td><b>${esc(r.loja)}</b></td><td>${esc(r.dist||'')}</td><td>${fD(r.data)}</td><td>${r.status==='oficial'?seloOf(r):'<span class="stamp pr">Prévia</span>'}</td>
-    <td class="n ${ref!=null?(r.tot.acQPos>=ref?'ok':'bad'):''}">${fP(r.tot.acQPos)}</td><td class="n">${ref!=null?fP(ref):'—'}</td><td class="n">${fP(r.tot.acQPre)}</td><td class="n ${cls(valorNet(r))}">${fR(valorNet(r))}</td><td class="n neg">${fR(valorPerda(r))}</td><td class="n">${fP(r.tot.vEst?valorPerda(r)/r.tot.vEst:null)}</td><td class="n">${r.tot.topCrit}/${r.tot.top}</td><td class="n ${al?'bad':''}">${al}</td></tr>`;}).join('')}</tbody>`;
-  $('#rRec').innerHTML=rec.length?`<thead><tr><th>Código</th><th>Descrição</th><th class="n">Lojas</th><th class="n">Qtd</th><th class="n">R$</th></tr></thead><tbody>${rec.slice(0,80).map(o=>`<tr><td>${o.c}</td><td class="wrap">${esc(o.d)}<div class="mini">${[...o.lojas].join(', ')}</div></td><td class="n">${o.lojas.size}</td><td class="n neg">${fN(o.q)}</td><td class="n neg">${fR(o.v)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="note">Aparece quando houver inventários de duas ou mais lojas.</td></tr></tbody>';
+    <td class="n ${ref!=null?(r.tot.acQPos>=ref?'ok':'bad'):''}">${fP(r.tot.acQPos)}</td><td class="n">${ref!=null?fP(ref):'—'}</td><td class="n">${fP(r.tot.acQPre)}</td><td class="n">${fP(acEmpresa(r).sku)}</td><td class="n ${cls(valorNet(r))}">${fR(valorNet(r))}</td><td class="n neg">${fR(valorPerda(r))}</td><td class="n">${fP(r.tot.vEst?valorPerda(r)/r.tot.vEst:null)}</td><td class="n">${r.tot.topCrit}/${r.tot.top}</td><td class="n ${al?'bad':''}">${al}</td></tr>`;}).join('')}</tbody>`;
+  renderRec();renderMes();
   if(window.Chart){const cs=getComputedStyle(document.documentElement);const lab=rows.map(r=>r.loja);
     if(chRede)chRede.destroy();chRede=new Chart($('#rCh'),{type:'bar',data:{labels:lab,datasets:[{label:'Após crítica',data:rows.map(r=>+(r.tot.acQPos*100).toFixed(2)),backgroundColor:'#FE5000'},{label:'Ref. 2025',data:rows.map(r=>ACUR2025[r.num]!=null?+(ACUR2025[r.num]*100).toFixed(2):null),backgroundColor:'#001A72'}]},
       options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:cs.getPropertyValue('--text')}}},scales:{y:{min:60,max:100,ticks:{color:cs.getPropertyValue('--muted'),callback:v=>v+'%'},grid:{color:cs.getPropertyValue('--line')}},x:{ticks:{color:cs.getPropertyValue('--muted')},grid:{display:false}}}}});}
 }
+let RECR=[],RECT='falta',chMes=null;
+function renderRec(){const T=[['falta','Falta em várias'],['sobra','Sobra em várias'],['dois','Nos dois sentidos']];
+  $('#rRecTabs').innerHTML=T.map(([k,t])=>`<span class="chip" role="button" tabindex="0" data-k="${k}" aria-pressed="${k===RECT}">${t} (${RECR.filter(o=>o.tipo===k).length})</span>`).join('');
+  const L=RECR.filter(o=>o.tipo===RECT);
+  $('#rRecNote').textContent=({falta:'Candidatos à lista de P.A.R.: o mesmo SKU faltando em lojas diferentes indica produto visado, não erro pontual.',sobra:'Sobra no mesmo SKU em várias lojas costuma vir de cadastro, transferência ou recebimento: cruze com o NAL e as NFs Pendentes antes de aceitar o ganho.',dois:'Falta numa loja e sobra em outra: sinal de transferência ou recebimento lançado na filial errada. Confira o NAL.'})[RECT];
+  $('#rRec').innerHTML=L.length?`<thead><tr><th>Código</th><th>Descrição</th><th class="n">Lojas</th><th class="n">Falta R$</th><th class="n">Sobra R$</th></tr></thead><tbody>${L.slice(0,80).map(o=>`<tr><td>${o.c}</td><td class="wrap">${esc(o.d)}<div class="mini">${o.lf.size?'Falta: '+[...o.lf].map(esc).join(', '):''}${o.lf.size&&o.ls.size?' · ':''}${o.ls.size?'Sobra: '+[...o.ls].map(esc).join(', '):''}</div></td><td class="n">${o.n}</td><td class="n neg">${o.vf?fR(o.vf):''}</td><td class="n pos">${o.vs?fR(o.vs):''}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="note">Nenhum produto neste grupo. Aparece quando duas ou mais lojas têm diferença no mesmo produto.</td></tr></tbody>';}
+$('#rRecTabs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;RECT=c.dataset.k;renderRec();});
+function renderMes(){if(!window.Chart)return;const ano=$('#rAno').value,dist=$('#rDist').value,st=$('#rSt').value;
+  const M=new Map();for(const r of INV){if(ano&&String(r.ano)!==String(ano))continue;if(dist&&r.dist!==dist)continue;if(st&&r.status!==st)continue;
+    const k=(r.data||'').slice(0,7);if(!k)continue;const o=M.get(k)||{f:0,s:0,n:0,l:new Set()};o.f+=valorPerda(r);o.s+=valorGanho(r);o.n++;o.l.add(r.num);M.set(k,o);}
+  const ks=[...M.keys()].sort();const cs=getComputedStyle(document.documentElement);
+  const lab=ks.map(k=>{const o=M.get(k);return [MESES_AC[Number(k.slice(5,7))-1]+'/'+k.slice(2,4),`${o.n} inv. · ${o.l.size} loja${o.l.size>1?'s':''}`];});
+  if(chMes)chMes.destroy();
+  chMes=new Chart($('#rMes'),{type:'bar',data:{labels:lab,datasets:[{label:'Falta',data:ks.map(k=>Math.round(M.get(k).f)),backgroundColor:'#FE5000'},{label:'Sobra',data:ks.map(k=>Math.round(M.get(k).s)),backgroundColor:'#001A72'}]},
+    options:{maintainAspectRatio:false,plugins:{legend:{labels:{color:cs.getPropertyValue('--text')}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+fR0(c.raw)}}},
+      scales:{y:{ticks:{color:cs.getPropertyValue('--muted'),callback:v=>fR0(v)},grid:{color:cs.getPropertyValue('--line')}},x:{ticks:{color:cs.getPropertyValue('--muted')},grid:{display:false}}}}});}
 ['#rAno','#rDist','#rSt'].forEach(s=>$(s).addEventListener('change',renderRede));
 $('#rTab').addEventListener('click',e=>{const tr=e.target.closest('tr[data-id]');if(tr){ATUAL=tr.dataset.id;ir('loja');}});
-$('#rExp').onclick=()=>{const L=invRede();xlsDown(`IO_Rede_${new Date().toISOString().slice(0,10)}.xlsx`,{Ranking:L.map(r=>({Loja:r.loja,Distrito:r.dist,Data:fD(r.data),Status:r.status,'Acur. após crítica':r.tot.acQPos,'Ref. 2025':ACUR2025[r.num]??null,'Acur. empresa':r.tot.acQPre,'Acur. SKU':r.tot.acSkuPos,NET:valorNet(r),Perda:valorPerda(r),Ganho:valorGanho(r),'Estoque R$':r.tot.vEst,'TOP100 criticado':r.tot.topCrit,'SKUs divergentes':r.tot.divFin}))});};
+$('#rExp').onclick=()=>{const L=invRede();xlsDown(`IO_Rede_${new Date().toISOString().slice(0,10)}.xlsx`,{Ranking:L.map(r=>({Loja:r.loja,Distrito:r.dist,Data:fD(r.data),Status:r.status,'Acur. após crítica':r.tot.acQPos,'Ref. 2025':ACUR2025[r.num]??null,'Acur. antes da crítica':r.tot.acQPre,'Acur. empresa de inventário':acEmpresa(r).sku,'Falta':valorPerda(r),'Sobra':valorGanho(r),'Divergência absoluta':Math.abs(valorPerda(r))+Math.abs(valorGanho(r)),'Só na retaguarda R$':r.tot.retgV??null,'Acur. SKU':r.tot.acSkuPos,NET:valorNet(r),Perda:valorPerda(r),Ganho:valorGanho(r),'Estoque R$':r.tot.vEst,'TOP100 criticado':r.tot.topCrit,'SKUs divergentes':r.tot.divFin}))});};
 
 /* ================= LOJA ================= */
 let ABA='perdas';
-const ABAS=[['perdas','Maiores faltas'],['ganhos','Maiores sobras'],['top','TOP100'],['bd','Base ≠ estoque'],['s0','Sem saldo'],['nc','Não contados'],['tv','Trocas'],['fora','Fora do lançamento'],['conf','Conferência 410']];
+const ABAS=[['perdas','Maiores faltas'],['ganhos','Maiores sobras'],['top','TOP100'],['bd','Base ≠ estoque'],['s0','Sem saldo'],['nc','Não contados'],['tv','Trocas'],['reinc','Reincidentes'],['retg','Só na retaguarda'],['mov','Movimentações (dia)'],['fora','Fora do lançamento'],['conf','Conferência 410']];
 function renderLoja(){
   const s=$('#lSel');s.innerHTML=INV.map(r=>`<option value="${r.id}">${esc(r.loja)} · ${fD(r.data)} · ${r.status==='oficial'?'oficial':'prévia'}</option>`).join('');
   if(!INV.length){$('#lHd').innerHTML='<div class="note">Nenhum inventário gravado.</div>';$('#lKpis').innerHTML='';$('#lIns').innerHTML='';$('#lAmb').innerHTML='';$('#lDep').innerHTML='';$('#lItens').innerHTML='';return;}
   if(!ATUAL||!INV.find(r=>r.id===ATUAL))ATUAL=INV[0].id;s.value=ATUAL;
-  const r=INV.find(x=>x.id===ATUAL);const T=r.tot;
-  $('#lHd').innerHTML=`<h2>${esc(r.loja)}</h2><span class="mini">Filial ${r.num} · ${esc(r.dist||'')} · inventário de ${fD(r.data)}</span>${r.status==='oficial'?(USA_PREVIA.has(r.id)?'<span class="stamp of">Oficial · valores da prévia (410 lançado em duplicidade)</span>':'<span class="stamp of">Oficial · valores do 410</span>'):'<span class="stamp pr">Prévia · custo da base</span>'}<span class="mini">${r.origem==='planilha'?'Importado da planilha manual':'Processado no módulo'}</span>`;
+  const r=INV.find(x=>x.id===ATUAL);const T=r.tot;const EMP=acEmpresa(r);
+  $('#lHd').innerHTML=`<h2>${esc(r.loja)}</h2>${r.modelo==='B'?'<span class="stamp pr" title="Inventário de dia, com a loja aberta: contagem ajustada pelas movimentações">Modelo B · loja aberta</span>':''}<span class="mini">Filial ${r.num} · ${esc(r.dist||'')} · inventário de ${fD(r.data)}</span>${r.status==='oficial'?(USA_PREVIA.has(r.id)?'<span class="stamp of">Oficial · valores da prévia (410 lançado em duplicidade)</span>':'<span class="stamp of">Oficial · valores do 410</span>'):'<span class="stamp pr">Prévia · custo da base</span>'}<span class="mini">${r.origem==='planilha'?'Importado da planilha manual':'Processado no módulo'}</span>`;
   $('#lKpis').innerHTML=[
     ['NET',fR(valorNet(r)),r.status==='oficial'?`prévia era ${fR(T.netPrev)}`:'aguardando 410',cls(valorNet(r))],
     ['Perda',fR(valorPerda(r)),`<b>${fP(T.vEst?valorPerda(r)/T.vEst:null)}</b> de ${fR0(T.vEst)} em estoque`,'neg'],
     ['Ganho',fR(valorGanho(r)),`${fN(r.itens.filter(i=>i.df>0).length)} SKUs com sobra`,'pos'],
-    ['Acuracidade',fP(T.acQPos),`empresa <b>${fP(T.acQPre)}</b> · SKU <b>${fP(T.acSkuPos)}</b>`],
+    ['Acuracidade S.E.N.N.A.',fP(T.acQPos),`antes da crítica <b>${fP(T.acQPre)}</b> · SKU <b>${fP(T.acSkuPos)}</b>`],
     ['SKUs divergentes',`${fN(T.divEmp)} → ${fN(T.divFin)}`,`de ${fN(T.sku)} SKUs · empresa → após crítica`],
-    ['Crítica',fN(T.nCrit),`TOP100 <b>${T.topCrit}/${T.top}</b> · impacto ${fR(T.impCrit)}`]
+    ['Acur. empresa de inventário',fP(EMP.sku),`<b>${fN(EMP.mud)}</b> alteradas em ${fN(EMP.n)} críticas · TOP100 <b>${T.topCrit}/${T.top}</b>`]
   ].map(([k,v,s,c])=>`<div class="kpi"><div class="k">${k}</div><div class="v small ${c||''}">${v}</div><div class="s">${s}</div></div>`).join('');
   $('#lIns').innerHTML=cardsIns(pontos(r));
+  renderEmp(r,EMP);
   $('#lAmb').innerHTML=`<thead><tr><th>Local</th><th class="n">SKUs</th><th class="n">R$</th></tr></thead><tbody>${(r.amb||[]).map(a=>`<tr><td>${esc(a.a)}</td><td class="n">${a.sku}</td><td class="n ${cls(a.v)}">${fR(a.v)}</td></tr>`).join('')}</tbody>`;
   const D=(r.deptos||[]).filter(d=>d.sku).map(d=>({...d,ac:d.sis?1-d.abs/d.sis:null})).sort((a,b)=>(a.perda+a.ganho)-(b.perda+b.ganho));
   $('#lDep').innerHTML=`<thead><tr><th>Departamento</th><th class="n">SKUs</th><th class="n">Divergentes</th><th class="n">Acuracidade</th><th class="n">Faltas</th><th class="n">Sobras</th><th class="n">NET (prévia)</th></tr></thead><tbody>${D.map(d=>`<tr><td>${esc(d.g)}</td><td class="n">${fN(d.sku)}</td><td class="n">${fN(d.skuDiv)}</td><td class="n">${fP(d.ac)}</td><td class="n neg">${fR(d.perda)}</td><td class="n pos">${fR(d.ganho)}</td><td class="n ${cls(d.perda+d.ganho)}">${fR(d.perda+d.ganho)}</td></tr>`).join('')}</tbody>`;
@@ -856,20 +1137,54 @@ function linhasAba(r,k){const its=r.itens||[];
   switch(k){case 'perdas':return its.filter(i=>i.df<0).sort((a,b)=>a.vf-b.vf);case 'ganhos':return its.filter(i=>i.df>0).sort((a,b)=>b.vf-a.vf);
     case 'top':return its.filter(i=>i.rk&&i.rk<=100).sort((a,b)=>a.rk-b.rk);case 'bd':return its.filter(i=>i.F.includes('bd'));case 's0':return its.filter(i=>i.F.includes('s0'));
     case 'nc':return its.filter(i=>i.F.includes('nc'));case 'tv':return its.filter(i=>i.tv&&i.df!==0).sort((a,b)=>Math.min(a.c,a.tv)-Math.min(b.c,b.tv)||a.c-b.c);
+    case 'reinc':return reincidentes(r).L;
     case 'fora':return its.filter(i=>i.df!==0&&((i.F.includes('bd')&&i.dc!=='lib')||(i.df>0&&i.F.includes('sc'))));default:return [];}}
 function renderItensLoja(r){
+  if(ABA==='mov'){const M=r.mv;$('#lItNote').textContent=M?`${M.length} movimento(s) durante o inventário de dia. "Decisão" é o que entrou no cálculo.`:'';
+    $('#lItens').innerHTML=M&&M.length?`<thead><tr><th>Hora</th><th>Código</th><th>Movimento</th><th class="n">Qtd</th><th>Contagem do item</th><th>Empresa</th><th>S.E.N.N.A.</th><th>Decisão</th></tr></thead><tbody>${M.slice().sort((a,b)=>(a.t||0)-(b.t||0)).map(m=>`<tr><td>${fH(m.t)}</td><td>${m.c}</td><td>${esc(m.nm)}</td><td class="n">${m.sg<0?'−':'+'}${fN(m.q)}</td><td>${m.T!=null?fH(m.T):'não contado'}<div class="mini">${esc(m.lc||'')}</div></td><td>${m.emp?KMV[m.emp]:'—'}</td><td>${KMV[m.k]||''}<div class="mini">${esc(m.x||'')}</div></td><td>${m.dc==='aj'?'Ajustado':m.dc==='na'?'Não ajustado':'—'}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="note">Inventário no modelo A (noite, loja fechada): sem movimentações.</td></tr></tbody>';return;}
+  if(ABA==='retg'){const RG=r.retg;
+    $('#lItNote').textContent=RG?`${RG.length<(r.tot.retgN||0)?`Mostrando ${RG.length} de ${fN(r.tot.retgN)}. `:''}Itens contados só no estoque, sem nenhuma unidade na área de venda (gôndolas, ruas da loja, paredões e checkout). Vale para itens com ou sem divergência.`:'';
+    $('#lItens').innerHTML=RG?(RG.length?`<thead><tr><th>Código</th><th>Descrição</th><th>Depto</th><th class="n">Un. no estoque</th><th class="n">R$ a custo</th></tr></thead><tbody>${RG.map(x=>`<tr><td>${x.c}</td><td class="wrap">${esc(x.d)}</td><td>${esc(x.g||'')}</td><td class="n">${fN(x.qe)}</td><td class="n">${fR(x.v)}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="note">Nenhum item só na retaguarda.</td></tr></tbody>'):'<tbody><tr><td class="note">Disponível para inventários processados na Madrugada ou importados a partir desta versão. Reimporte a planilha deste inventário para calcular.</td></tr></tbody>';return;}
   if(ABA==='conf'){const c=r.conf;$('#lItNote').textContent='';
     if(!c){$('#lItens').innerHTML='<tbody><tr><td class="note">Sem 410 conferido. Use a página Conferir 410.</td></tr></tbody>';return;}
     $('#lItens').innerHTML=c.dif.length?`<thead><tr><th>Código</th><th>Descrição</th><th>Situação</th><th class="n">Apurado</th><th class="n">Lançado</th></tr></thead><tbody>${c.dif.map(d=>`<tr><td>${d.c}</td><td class="wrap">${esc(d.d)}</td><td>${d.tipo}</td><td class="n">${d.ap}</td><td class="n">${d.lanc}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="note">O 410 bate item a item com a apuração.</td></tr></tbody>';return;}
   const L=linhasAba(r,ABA);
-  $('#lItens').innerHTML=`<thead><tr><th class="n">Rank</th><th>Código</th><th>Descrição</th><th>Depto</th><th class="n">Estoque inicial</th><th class="n">Sistema</th><th class="n">Empresa</th><th class="n">Crítica</th><th class="n">Diferença</th><th class="n">R$ (prévia)</th><th>Sinais</th><th>Locais</th><th>Obs.</th></tr></thead><tbody>${L.slice(0,500).map(i=>`<tr><td class="n">${i.rk||''}</td><td>${i.c}</td><td class="wrap">${esc(i.d)}</td><td>${esc(i.g||'')}</td><td class="n">${fN(i.es)}</td><td class="n">${fN(i.s)}</td><td class="n">${fN(i.k)}</td><td class="n">${i.cr==null?'':fN(i.cr)}</td><td class="n ${cls(i.df)}">${i.df>0?'+':''}${fN(i.df)}</td><td class="n ${cls(i.vf)}">${fR(i.vf)}</td><td>${tags(i)}</td><td class="mini">${(i.L||[]).map(([a,q])=>esc(a)+' ('+q+')').join(', ')}</td><td class="mini">${esc([i.ju,i.ob].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody>`;
+  $('#lItens').innerHTML=`<thead><tr><th class="n">Rank</th><th>Código</th><th>Descrição</th><th>Depto</th><th class="n">Estoque inicial</th><th class="n">Sistema</th><th class="n">Empresa</th><th class="n">Crítica</th><th class="n">Diferença</th><th class="n">R$ (prévia)</th><th>Sinais</th><th>Locais</th><th>Obs.</th></tr></thead><tbody>${L.slice(0,500).map(i=>`<tr><td class="n">${i.rk||''}</td><td>${i.c}</td><td class="wrap">${esc(i.d)}</td><td>${esc(i.g||'')}</td><td class="n">${fN(i.es)}</td><td class="n">${fN(i.s)}</td><td class="n">${fN(i.k)}</td><td class="n">${i.cr==null?'':fN(i.cr)}</td><td class="n ${cls(i.df)}">${i.df>0?'+':''}${fN(i.df)}</td><td class="n ${cls(i.vf)}">${fR(i.vf)}</td><td>${tags(i)}${i.pdf!=null?`<span class="tagf bd" title="Diferença no I.O. anterior">Antes ${i.pdf>0?'+':''}${fN(i.pdf)}</span>`:''}</td><td class="mini">${(i.L||[]).map(([a,q])=>esc(a)+' ('+q+')').join(', ')}</td><td class="mini">${esc([i.ju,i.ob].filter(Boolean).join(' · '))}</td></tr>`).join('')}</tbody>`;
+  if(ABA==='reinc'){const a=anterior(r);$('#lItNote').textContent=a?`${L.length} item(ns) que também divergiram no I.O. de ${fD(a.data)}. "Antes" mostra a diferença daquele inventário. O cruzamento item a item com o Rotativo depende de a base de itens do Rotativo chegar a este módulo (hoje chega só o resumo mensal).`:'Não há I.O. anterior desta loja na base para comparar.';return;}
   $('#lItNote').textContent=L.length>500?`Mostrando 500 de ${L.length}. Exporte para ver todos.`:`${L.length} item(ns).`;
 }
 $('#lSel').onchange=e=>{ATUAL=e.target.value;renderLoja();};
+function renderEmp(r,E){const T=r.tot;const au=(r.itens||[]).filter(i=>(i.F||[]).includes('au')).length;
+  $('#lEmp').innerHTML=`<h4>Desempenho medido pela crítica</h4><div class="impact" style="grid-template-columns:repeat(2,1fr);margin-top:0">
+    <div><div class="k">Acuracidade da empresa (SKU)</div><div class="v">${fP(E.sku)}</div><div class="mini">${fN(E.n-E.mud)} de ${fN(E.n)} contagens mantidas</div></div>
+    <div><div class="k">Acuracidade da empresa (peças)</div><div class="v">${fP(E.qtd)}</div><div class="mini">${fN(E.qm)} un. alteradas</div></div>
+    <div><div class="k">Alterações por mil SKUs</div><div class="v">${E.porMil==null?'—':E.porMil.toFixed(1).replace('.',',')}</div><div class="mini">${fN(E.mud)} alterações em ${fN(T.sku)} SKUs</div></div>
+    <div><div class="k">Valor mexido pela crítica</div><div class="v">${fR0(E.v)}</div><div class="mini">soma absoluta, a custo da prévia</div></div></div>
+    <div class="note">Acuracidade da empresa = 1 − contagens alteradas na crítica ÷ contagens criticadas (o ✓ conta como contagem mantida). Em peças: soma do menor ÷ soma do maior entre a contagem da empresa e a crítica. Só entra o que a Prevenção conferiu, e a crítica mira os itens de maior divergência (TOP100): o número tende a ser mais duro que o de uma amostra aleatória. Meta ainda não definida.</div>
+    <div class="note" style="margin-top:6px">Outros sinais do serviço: auditoria diferente da quantidade em <b>${fN(au)}</b> item(ns) · "Não contados" com quantidade em <b>${fN(T.ncN||0)}</b> · estoque inicial fora do retorno: <b>${fN((r.foraEmpresa||[]).length)}</b>.</div>`;
+  const f=r.forn||{};const dis=EDITOR?'':'disabled';const lb='class="mini" style="display:flex;flex-direction:column;gap:4px;font-weight:bold;color:var(--title)"';
+  const inp=(id,v,t,w)=>`<input type="${t}" id="${id}" value="${esc(v??'')}" ${dis} style="width:${w}px;height:32px;border:1px solid var(--line);border-radius:6px;padding:0 8px;background:var(--input);color:var(--text)">`;
+  $('#lForn').innerHTML=`<h4>Avaliação da Prevenção sobre a empresa</h4><div class="row" style="align-items:flex-end">
+    <label ${lb}>Pré-visita feita<select id="fPv" ${dis}><option value="">—</option><option value="sim" ${f.pv==='sim'?'selected':''}>Sim</option><option value="nao" ${f.pv==='nao'?'selected':''}>Não</option></select></label>
+    <label ${lb}>Equipe prevista${inp('fEqP',f.eqp,'number',84)}</label><label ${lb}>Equipe presente${inp('fEqR',f.eqr,'number',84)}</label>
+    <label ${lb}>Início combinado${inp('fHc',f.hc,'time',110)}</label><label ${lb}>Início da contagem${inp('fHi',f.hi,'time',110)}</label><label ${lb}>Término${inp('fHt',f.ht,'time',110)}</label></div>
+    <label ${lb} style="margin-top:10px">Observações${inp('fOb',f.ob,'text',420)}</label>
+    <div class="note" style="margin-top:8px">${resumoForn(f)}</div>
+    ${EDITOR?'<div class="row" style="margin-top:10px"><button class="btn small" id="fSalvar">Salvar avaliação</button></div>':'<div class="note" style="margin-top:6px">Só o editor registra a avaliação.</div>'}`;
+  if(EDITOR)$('#fSalvar').onclick=async()=>{const b=$('#fSalvar');b.disabled=true;const v=id=>$('#'+id).value;const nz=x=>x===''?null:Number(x);
+    const nf={pv:v('fPv')||null,eqp:nz(v('fEqP')),eqr:nz(v('fEqR')),hc:v('fHc')||null,hi:v('fHi')||null,ht:v('fHt')||null,ob:v('fOb').trim(),em:new Date().toISOString(),por:ME||null};
+    try{const full=await gravarInventario({...r,forn:nf});ATUAL=full.id;toast('Avaliação da empresa gravada.');renderLoja();}catch(e){erroGrava(e);b.disabled=false;}};}
+function resumoForn(f){const P=[];if(f.pv==='nao')P.push('<b>Sem pré-visita</b>');else if(f.pv==='sim')P.push('Pré-visita feita');
+  if(f.eqp&&f.eqr!=null)P.push(`Equipe ${f.eqr} de ${f.eqp} (${fP(f.eqr/f.eqp,0)})`);
+  const mn=h=>{if(!h)return null;const [a,b]=h.split(':').map(Number);return a*60+b;};
+  if(f.hc&&f.hi){let d=mn(f.hi)-mn(f.hc);if(d<-720)d+=1440;if(d>720)d-=1440;P.push(d>0?`Início <b>${d} min</b> depois do combinado`:'Início no horário');}
+  if(f.hi&&f.ht){let d=mn(f.ht)-mn(f.hi);if(d<0)d+=1440;P.push(`Contagem de ${Math.floor(d/60)} h ${String(d%60).padStart(2,'0')}`);}
+  if(f.ob)P.push(esc(f.ob));
+  return P.length?P.join(' · '):'Sem avaliação registrada.';}
 $('#lTabs').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;ABA=c.dataset.k;$$('#lTabs .chip').forEach(x=>x.setAttribute('aria-pressed',x===c));renderItensLoja(INV.find(r=>r.id===ATUAL));});
-const linhaXls=i=>({Rank:i.rk||null,'Código':i.c,'Descrição':i.d,Depto:i.g,'Estoque inicial':i.es,Sistema:i.s,Empresa:i.k,'Crítica':i.cr,'Diferença':i.df,'Custo':i.cu,'Origem do custo':({base:'Base da empresa de inventário',sigeq:'Preço médio da filial (SIGEQ242)',empresa:'Arquivo da empresa',cadastro:'Cadastro S.E.N.N.A. (BSeller)'})[i.cf]||'','R$ prévia':i.vf,Sinais:(i.F||[]).map(f=>FLAG[f]?FLAG[f][1]:f).join(', ')+(i.tv?` Troca? ${i.tv}`:''),Locais:(i.L||[]).map(([a,q])=>a+' ('+q+')').join(', '),'Decisão':i.dc||'',Justificativa:i.ju||'',Obs:i.ob||''});
+const linhaXls=i=>({Rank:i.rk||null,'Código':i.c,'Descrição':i.d,Depto:i.g,'Estoque inicial':i.es,Sistema:i.s,Empresa:i.k,'Empresa (bruta, antes das movimentações)':i.kr??i.k,'Ajuste por movimentação':i.aj||0,'Crítica':i.cr,'Diferença':i.df,'Custo':i.cu,'Origem do custo':({base:'Base da empresa de inventário',sigeq:'Preço médio da filial (SIGEQ242)',empresa:'Arquivo da empresa',cadastro:'Cadastro S.E.N.N.A. (BSeller)'})[i.cf]||'','R$ prévia':i.vf,Sinais:(i.F||[]).map(f=>FLAG[f]?FLAG[f][1]:f).join(', ')+(i.tv?` Troca? ${i.tv}`:''),Locais:(i.L||[]).map(([a,q])=>a+' ('+q+')').join(', '),'Decisão':i.dc||'',Justificativa:i.ju||'',Obs:i.ob||''});
 $('#lExp').onclick=()=>{const r=INV.find(x=>x.id===ATUAL);if(!r)return;const L=ABA==='conf'?(r.conf?r.conf.dif:[]):linhasAba(r,ABA).map(linhaXls);xlsDown(`IO_${r.loja}_${r.data}_${ABA}.xlsx`,{[ABA]:L});};
-$('#lExpAll').onclick=()=>{const r=INV.find(x=>x.id===ATUAL);if(!r)return;xlsDown(`IO_${r.loja}_${r.data}.xlsx`,{Resumo:[{Loja:r.loja,Data:fD(r.data),Status:r.status,NET:valorNet(r),Perda:valorPerda(r),Ganho:valorGanho(r),'NET prévia':r.tot.netPrev,'Acur. após crítica':r.tot.acQPos,'Acur. empresa':r.tot.acQPre,'Acur. SKU':r.tot.acSkuPos,'Críticas':r.tot.nCrit,'TOP100 criticado':r.tot.topCrit}],'Pontos de atenção':pontos(r).map(p=>({Ponto:p.t,Detalhe:p.x.replace(/<[^>]+>/g,'')})),Itens:(r.itens||[]).map(linhaXls),Departamentos:r.deptos,Locais:r.amb,'Conferência 410':r.conf?r.conf.dif:[]});};
+$('#lExpAll').onclick=()=>{const r=INV.find(x=>x.id===ATUAL);if(!r)return;xlsDown(`IO_${r.loja}_${r.data}.xlsx`,{Resumo:[{Loja:r.loja,Data:fD(r.data),Status:r.status,NET:valorNet(r),Perda:valorPerda(r),Ganho:valorGanho(r),'NET prévia':r.tot.netPrev,'Acur. após crítica':r.tot.acQPos,'Acur. antes da crítica':r.tot.acQPre,'Acur. SKU':r.tot.acSkuPos,'Acur. empresa de inventário':acEmpresa(r).sku,'Contagens alteradas na crítica':acEmpresa(r).mud,'Críticas':r.tot.nCrit,'TOP100 criticado':r.tot.topCrit}],'Pontos de atenção':pontos(r).map(p=>({Ponto:p.t,Detalhe:p.x.replace(/<[^>]+>/g,'')})),Itens:(r.itens||[]).map(linhaXls),Departamentos:r.deptos,Locais:r.amb,'Conferência 410':r.conf?r.conf.dif:[]});};
 
 /* ================= arquivos ================= */
 async function lerArquivo(f){const buf=await f.arrayBuffer();const ext=f.name.split('.').pop().toLowerCase();
@@ -878,15 +1193,19 @@ async function lerArquivo(f){const buf=await f.arrayBuffer();const ext=f.name.sp
   const wb=XLSX.read(buf,{type:'array'});const sheets={};for(const n of wb.SheetNames)sheets[n]=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null});
   return {tipo:'planilha',sheets,primeira:sheets[wb.SheetNames[0]]};}
 function rowsDe(o){if(o.tipo==='planilha')return o.primeira;return o.texto.replace(/^\uFEFF/,'').split(/\r?\n/).map(l=>l.split(';'));}
-function classificar(n){const s=norm(n);if(s.includes('sigeq'))return 'sig';if(s.includes('diver'))return 'div';if(/_map\b|_map\.|map\.csv/.test(s))return 'map';if(s.includes('padrao_saida')||s.includes('auditoria'))return 'aud';if(/\.(xlsx|xls|csv)$/.test(s))return 'est';return null;}
+function classificar(n){const s=norm(n);if(s.includes('coleta'))return 'dep';if(s.includes('de-para')||s.includes('de para')||s.includes('depara'))return 'dep';if(s.includes('moviment'))return 'mov';if((s.includes('final')||/(^|[^0-9])\d{1,2} ?(h|hs|hrs|horas)([^a-z0-9]|$)/.test(s))&&/\.(xlsx|xls|csv)$/.test(s)&&!s.includes('diver')&&!s.includes('sigeq'))return 'estf';if(s.includes('sigeq'))return 'sig';if(s.includes('diver'))return 'div';if(/_map\b|_map\.|map\.csv/.test(s))return 'map';if(s.includes('padrao_saida')||s.includes('auditoria'))return 'aud';if(/\.(xlsx|xls|csv)$/.test(s))return 'est';return null;}
 async function receberArquivos(files){
-  for(const f of files){const k=classificar(f.name);if(k==='map'){toast('O arquivo _Map não é necessário: a auditoria (…padrao_saida.csv) já traz local e código.');continue;}if(!k)continue;ARQ[k]=f;
+  for(const f of files){const k=classificar(f.name);if(k==='map'){toast('O arquivo _Map não é necessário: a auditoria (…padrao_saida.csv) já traz local e código.');continue;}if(!k)continue;ARQ[k]=f;if(k==='mov'||k==='dep')$('#mModelo').value='B';
     if(k==='div'){const l=lojaPorTexto(f.name);if(l)$('#mLoja').value=l.num;const d=dataPorTexto(f.name);if(d)$('#mData').value=d;}}
   slots();}
-function slots(){const S=[['div','Divergência','…_Diver.csv da empresa'],['aud','Auditoria','…_padrao_saida.csv da empresa'],['est','Estoque inicial','relatório 150 tirado no envio da base'],['sig','SIGEQ242','preço médio por item da filial']];
+function slots(){const MB=$('#mModelo').value==='B';$('#mHoras').hidden=!MB;
+  const S=[['div','Divergência','…_Diver.csv da empresa'],['aud','Auditoria','…_padrao_saida.csv da empresa'],['est','Estoque inicial','relatório 150 tirado no envio da base'],['sig','SIGEQ242','preço médio por item da filial']]
+    .concat(MB?[['mov','Movimentações (LDM)','SIGEQ410 com Data/Hora'],['dep','Horas da coleta ou de-para (empresa)','hora em que cada item foi contado'],['estf','Estoque final (opcional)','relatório 150 tirado no fim']]:[]);
   $('#mSlots').innerHTML=S.map(([k,t,d])=>`<div class="slot ${ARQ[k]?'ok':'falta'}"><b>${t}</b><div class="f" title="${esc(ARQ[k]?ARQ[k].name:d)}">${esc(ARQ[k]?ARQ[k].name:d)}</div><label>${ARQ[k]?'Trocar':'Escolher'}<input type="file" data-k="${k}" accept=".csv,.xlsx,.xls,.txt"></label></div>`).join('');
-  $('#mProc').disabled=!(ARQ.div&&ARQ.aud&&ARQ.est&&ARQ.sig);
-  $('#mProcMsg').textContent=$('#mProc').disabled?'Os quatro arquivos são obrigatórios: sem eles as travas não funcionam.':'';}
+  const okB=!MB||(ARQ.mov&&ARQ.dep);
+  $('#mProc').disabled=!(ARQ.div&&ARQ.aud&&ARQ.est&&ARQ.sig&&okB);
+  $('#mProcMsg').textContent=$('#mProc').disabled?(MB?'Modelo B: além dos quatro arquivos, envie as movimentações e o arquivo de horas da coleta (ou de-para).':'Os quatro arquivos são obrigatórios: sem eles as travas não funcionam.'):'';}
+['#mModelo','#mHi','#mHf'].forEach(s=>$(s).addEventListener('change',slots));
 $('#mSlots').addEventListener('change',e=>{const i=e.target.closest('input[type=file]');if(i&&i.files[0]){ARQ[i.dataset.k]=i.files[0];slots();}});
 const drop=$('#mDrop');drop.onclick=()=>$('#mFiles').click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#mFiles').click();}};
 $('#mFiles').onchange=e=>receberArquivos([...e.target.files]);
@@ -910,18 +1229,31 @@ async function abrirRascunho(id){const m=await ST.get('rascunhos/'+id);if(!m)thr
   const base={...p.base};let c=await ST.get('rascunhos/'+id+'/estado/criticas');
   try{const loc=JSON.parse(localStorage.getItem('io_rasc_'+id)||'null');if(loc&&(!c||(loc.em||'')>(c.em||'')))c=loc;}catch(e){}
   const mapa=(c&&c.m)||{};for(const i of base.itens){const o=mapa[i.c];if(o){i.cr=o.cr??null;i.ob=o.ob||'';i.dc=o.dc||null;i.ju=o.ju||'';}}
-  calcular(base);RASC={id,meta:m,base};$('#mLoja').value=m.num;$('#mData').value=m.data;}
+  if(base.mv){const mm=(c&&c.mv)||{};for(const x of base.mv)x.dc=mm[x.id]||undefined;aplicarMov(base);}
+  calcular(base);RASC={id,meta:m,base};$('#mLoja').value=m.num;$('#mData').value=m.data;$('#mModelo').value=m.modelo||'A';}
 $('#mProc').onclick=async()=>{
   const b=$('#mProc');b.disabled=true;$('#mProcMsg').textContent='Lendo arquivos…';
   try{
     const [fd,fa,fe,fs]=await Promise.all([lerArquivo(ARQ.div),lerArquivo(ARQ.aud),lerArquivo(ARQ.est),lerArquivo(ARQ.sig)]);
     if(fd.tipo!=='texto'||fa.tipo!=='texto')throw new Error('Divergência e auditoria precisam ser os CSVs da empresa.');
-    const div=lerDivergencia(fd.texto),aud=lerAuditoria(fa.texto),est=lerEstoqueInicial(rowsDe(fe)),sig=lerSigeq(rowsDe(fs));
-    const base=montarBase({div,aud,est,sig});calcular(base);
+    const div0=lerDivergencia(fd.texto),aud=lerAuditoria(fa.texto),est=lerEstoqueInicial(rowsDe(fe)),sig=lerSigeq(rowsDe(fs));
+    const div=div0.fmt==='todos'?baseDeEstoque(div0,est,aud):div0;
+    const base=montarBase({div,aud,est,sig});if(div.emp)base.emp=Object.fromEntries([...div.emp].map(([c,o])=>[c,{s:o.s,k:o.k}]));
     const l=lojaInfo(Number($('#mLoja').value));const data=$('#mData').value||new Date().toISOString().slice(0,10);
+    const modelo=$('#mModelo').value;let H=null;
+    if(modelo==='B'){H={h150:horaEm(data,$('#mH150').value),ini:horaEm(data,$('#mHi').value),fim:horaEm(data,$('#mHf').value),tol:Math.max(0,Number($('#mTol').value)||0)*60000};
+      $('#mProcMsg').textContent='Lendo movimentações…';
+      const [fm,fp,ff]=await Promise.all([lerArquivo(ARQ.mov),lerArquivo(ARQ.dep),ARQ.estf?lerArquivo(ARQ.estf):Promise.resolve(null)]);
+      const dp=lerDeParaQualquer(rowsDe(fp));
+      if((H.ini==null||H.fim==null)&&dp.porItem){const d0=horaEm(data,'00:00');const ts=[];for(const o of dp.porItem.values())for(const x of o.L)if(x.t!=null)ts.push(x.t<0?d0+(-x.t-1):x.t);
+        if(ts.length){if(H.ini==null)H.ini=Math.min(...ts);if(H.fim==null)H.fim=Math.max(...ts);$('#mHi').value=fH(H.ini).slice(0,5);$('#mHf').value=fH(H.fim).slice(0,5);
+          toast(`Início e término da contagem tirados do arquivo de horas: ${fH(H.ini).slice(0,5)} a ${fH(H.fim).slice(0,5)}.`);}}
+      if(H.ini==null||H.fim==null)throw new Error('Modelo B: informe o início e o término da contagem.');if(H.fim<H.ini)H.fim+=86400000;
+      prepararB(base,lerMovimentos(rowsDe(fm)),dp,est,ff?lerEstoqueInicial(rowsDe(ff)):null,H);}
+    calcular(base);
     const id=`io-${l.num}-${data.replace(/-/g,'')}`;
     if(INV.find(r=>r.id===id)&&!await pergunta(`Já existe inventário gravado de ${l.nome} em ${fD(data)}. Processar de novo cria um rascunho que, ao salvar, substitui o gravado. Continuar?`)){b.disabled=false;$('#mProcMsg').textContent='';return;}
-    const meta={id,loja:l.nome,num:l.num,dist:l.distrito,data,arquivos:{div:ARQ.div.name,aud:ARQ.aud.name,est:ARQ.est.name,sig:ARQ.sig.name},quebradas:div.quebradas};
+    const meta={id,loja:l.nome,num:l.num,dist:l.distrito,data,arquivos:{div:ARQ.div.name,aud:ARQ.aud.name,est:ARQ.est.name,sig:ARQ.sig.name,...(modelo==='B'?{mov:ARQ.mov.name,dep:ARQ.dep.name,estf:ARQ.estf?ARQ.estf.name:null}:{})},quebradas:div.quebradas,modelo,horas:H};
     RASC={id,meta,base};
     $('#mProcMsg').textContent='Guardando rascunho…';
     await salvarRascunhoBase();
@@ -931,13 +1263,14 @@ $('#mProc').onclick=async()=>{
   finally{b.disabled=false;$('#mProcMsg').textContent='';}
 };
 async function salvarRascunhoBase(){
-  const B=RASC.base;const leve={temEst:B.temEst,chk:B.chk,foraEmpresa:B.foraEmpresa,itens:B.itens.map(i=>({c:i.c,d:i.d,g:i.g,pe:i.pe,pm:i.pm,s:i.s,k:i.k,es:i.es,ep:i.ep,a:i.a,L:i.L,cr:null,ob:'',dc:null,ju:''}))};
+  const B=RASC.base;const leve={temEst:B.temEst,chk:B.chk,foraEmpresa:B.foraEmpresa,modelo:B.modelo||'A',H:B.H||null,mv:B.mv?B.mv.map(m=>({...m,dc:undefined})):null,mvFora:B.mvFora||null,mvFim:B.mvFim||null,depN:B.depN||0,estfChk:B.estfChk||null,empChk:B.empChk||null,emp:B.emp||null,depTipo:B.depTipo||null,
+    itens:B.itens.map(i=>({c:i.c,d:i.d,g:i.g,pe:i.pe,pm:i.pm,s:i.s,k:i.kr??i.k,kr:i.kr??null,es:i.es,ep:i.ep,a:i.a,L:i.L,cr:null,ob:'',dc:null,ju:''}))};
   try{const n=await ST.putPayload('rascunhos/'+RASC.id,{base:leve});await ST.set('rascunhos/'+RASC.id,{...RASC.meta,partes:n,por:ME||null,criadoEm:new Date().toISOString(),atualizadoEm:new Date().toISOString()});RASC.meta.partes=n;await salvarCriticasAgora();}
   catch(e){erroGrava(e);}
 }
 let tCrit=null;
 function salvarCriticas(){clearTimeout(tCrit);const m=mapaCriticas();try{localStorage.setItem('io_rasc_'+RASC.id,JSON.stringify(m));}catch(e){}tCrit=setTimeout(salvarCriticasAgora,1500);}
-function mapaCriticas(){const m={};for(const i of RASC.base.itens)if((i.cr!=null&&i.cr!=='')||i.ob||i.dc||i.ju)m[i.c]={cr:i.cr==null||i.cr===''?null:Number(i.cr),ob:i.ob||'',dc:i.dc||null,ju:i.ju||''};return {m,em:new Date().toISOString()};}
+function mapaCriticas(){const m={};for(const i of RASC.base.itens)if((i.cr!=null&&i.cr!=='')||i.ob||i.dc||i.ju)m[i.c]={cr:i.cr==null||i.cr===''?null:Number(i.cr),ob:i.ob||'',dc:i.dc||null,ju:i.ju||''};const mv={};for(const x of (RASC.base.mv||[]))if(x.dc)mv[x.id]=x.dc;return {m,mv,em:new Date().toISOString()};}
 async function salvarCriticasAgora(){if(!RASC)return;try{await ST.set('rascunhos/'+RASC.id+'/estado/criticas',mapaCriticas());await ST.set('rascunhos/'+RASC.id,{...RASC.meta,por:RASC.meta.por||ME||null,atualizadoEm:new Date().toISOString()});}catch(e){toast('Crítica guardada só neste navegador: a base compartilhada não aceitou a gravação.');}}
 
 function renderTrabalho(){
@@ -946,12 +1279,30 @@ function renderTrabalho(){
   $('#mTrv').innerHTML=T.map(t=>`<div class="${t.ok?'':(t.bloqueia?'bloq':'warn')}"><b>${t.ok?'✔':(t.bloqueia?'⛔':'⚠')} ${t.titulo}</b>${t.txt}</div>`).join('');
   const top=B.itens.filter(i=>i.rk&&i.rk<=100);const feitos=top.filter(i=>i.cr!=null&&i.cr!=='').length;
   $('#mVolta').innerHTML=`<div><div class="n">${feitos}/${top.length}</div><div class="s">TOP100 absoluto criticado</div></div><div class="pista ${feitos===top.length&&top.length?'fim':''}"><i style="width:${top.length?feitos/top.length*100:0}%"></i></div><div class="s" style="max-width:260px">${esc(RASC.meta.loja)} · ${fD(RASC.meta.data)}<br>Ordem: maior valor absoluto da divergência da empresa (diretriz da Cia).</div>`;
-  const C=[['top','TOP100'],['div','Todos divergentes'],['sin','Com sinal'],['crit','Criticados'],['todos','Todos os itens']];
+  const C=[['top','TOP100'],['div','Todos divergentes'],['sin','Com sinal'],['crit','Criticados'],...(B.modelo==='B'?[['mov','Movimentados']]:[]),...(B.emp?[['fl','Fora da lista da empresa']]:[]),['todos','Todos os itens']];
   $('#mChips').innerHTML=C.map(([k,t])=>`<span class="chip" role="button" tabindex="0" data-f="${k}" aria-pressed="${k===FILTRO}">${t}</span>`).join('');
-  renderFila();renderDecisoes();renderExport();
+  renderFila();renderDecisoes();renderExport();renderMov();
 }
+const KMV={antes:'Antes da contagem',depois:'Depois da contagem',conf:'Conferir',base:'Antes do 150'};
+function renderMov(){const B=RASC.base;const box=$('#mMovBox');box.hidden=B.modelo!=='B';if(B.modelo!=='B')return;
+  const M=B.mv||[];const f=$('#mMovF').value;const its=new Map(B.itens.map(i=>[i.c,i]));
+  const pend=M.filter(m=>mvEf(m)==null),dif=M.filter(m=>m.emp&&m.emp!==m.k&&m.k!=='base'),aj=M.filter(m=>mvEf(m)==='aj');
+  const qa=aj.reduce((t,m)=>t-m.sg*m.q,0),va=aj.reduce((t,m)=>{const i=its.get(m.c);return t-m.sg*m.q*(i?i.cu||0:0);},0);
+  $('#mMovK').innerHTML=[['Movimentos no arquivo',fN(M.length),`até ${fH(B.mvFim)}`],['Ajustam a contagem',fN(aj.length),`${qa>0?'+':''}${fN(qa)} un. · ${fR(va)}`],['A decidir',fN(pend.length),'travam a exportação'],['Diferente da empresa',fN(dif.length),(B.depTipo==='horas'?`arquivo de horas com ${fN(B.depN||0)} item(ns)`:`de-para com ${fN(B.depN||0)} linha(s)`)]]
+    .map(([k,v,s])=>`<div><div class="k">${k}</div><div class="v">${v}</div><div class="mini">${s}</div></div>`).join('');
+  const L=(f==='pend'?pend:f==='dif'?dif:f==='aj'?aj:M).slice().sort((a,b)=>(a.t||0)-(b.t||0));
+  $('#mMov').innerHTML=L.length?`<thead><tr><th>Hora</th><th>Código</th><th>Descrição</th><th>Movimento</th><th class="n">Qtd</th><th>Contagem do item</th><th>Empresa</th><th>S.E.N.N.A.</th><th>Decisão</th></tr></thead><tbody>${L.map(m=>{const i=its.get(m.c);const e=mvEf(m);const df=m.emp&&m.emp!==m.k&&m.k!=='base';
+    return `<tr data-mv="${esc(m.id)}"><td>${fH(m.t)}</td><td>${m.c}</td><td class="wrap">${esc(i?i.d:'(fora da base da empresa)')}</td><td>${esc(m.nm)}${/\bwn\b/i.test(m.nm)?' <span class="tagf nc" title="Confirme se o horário é o da saída física da peça">WN</span>':''}<div class="mini">${m.sg<0?'Saída':'Entrada'}${m.doc?' · doc '+esc(m.doc):''}</div></td><td class="n">${m.sg<0?'−':'+'}${fN(m.q)}</td>
+    <td>${m.T!=null?fH(m.T):'não contado'}<div class="mini">${esc(m.lc||'')}</div></td><td>${m.emp?KMV[m.emp]:(m.noDep?'fora do de-para':'—')}</td><td class="${df?'bad':''}">${KMV[m.k]}<div class="mini">${esc(m.x)}</div></td>
+    <td><select class="mvd"><option value="" ${e==null?'selected':''}>Decidir…</option><option value="aj" ${e==='aj'?'selected':''}>Ajustar (${m.sg<0?'+':'−'}${fN(m.q)})</option><option value="na" ${e==='na'?'selected':''}>Não ajustar</option></select>${m.dc?'<div class="mini">decisão manual</div>':''}</td></tr>`;}).join('')}</tbody>`:'<tbody><tr><td class="note">Nada neste filtro.</td></tr></tbody>';}
+$('#mMovF').addEventListener('change',()=>{if(RASC)renderMov();});
+$('#mMov').addEventListener('change',e=>{if(!e.target.classList.contains('mvd'))return;const tr=e.target.closest('tr[data-mv]');const m=(RASC.base.mv||[]).find(x=>String(x.id)===tr.dataset.mv);if(!m)return;
+  const nv=e.target.value===''?null:e.target.value;m.dc=(nv===m.pd)?undefined:(nv==null?'pend':nv);aplicarMov(RASC.base);atualizarLinha();});
+$('#mMovXls').onclick=()=>{if(!RASC||!RASC.base.mv)return;const its=new Map(RASC.base.itens.map(i=>[i.c,i]));
+  xlsDown(`IO_Movimentacoes_${RASC.meta.loja}_${RASC.meta.data}.xlsx`,{Movimentos:RASC.base.mv.map(m=>({Hora:fH(m.t),'Código':m.c,'Descrição':(its.get(m.c)||{}).d||'',Movimento:m.nm,Sentido:m.sg<0?'Saída':'Entrada',Qtd:m.q,'Contagem do item':m.T!=null?fH(m.T):'não contado',Local:m.lc||'','Empresa':m.emp?KMV[m.emp]:'','S.E.N.N.A.':KMV[m.k],Motivo:m.x,'Decisão':mvEf(m)==='aj'?'Ajustar':mvEf(m)==='na'?'Não ajustar':'A decidir','Decisão manual':m.dc?'sim':'',Documento:m.doc,'Movimento ERP':m.id})),
+    'Estoque final':(RASC.base.estfChk&&RASC.base.estfChk.ex||[]).map(x=>({'Código':x.c,'Estoque inicial':x.ini,'Movimentos':x.mov,'Esperado':x.esp,'Estoque final':x.fim}))});};
 function filaItens(){const B=RASC.base;const q=norm($('#mBusca').value);let L;
-  switch(FILTRO){case 'top':L=B.itens.filter(i=>i.rk&&i.rk<=100);break;case 'div':L=B.itens.filter(i=>i.de!==0||i.df!==0);break;case 'sin':L=B.itens.filter(i=>i.F.length||i.tv);break;case 'crit':L=B.itens.filter(i=>i.cr!=null&&i.cr!=='');break;default:L=B.itens;}
+  switch(FILTRO){case 'top':L=B.itens.filter(i=>i.rk&&i.rk<=100);break;case 'div':L=B.itens.filter(i=>i.de!==0||i.df!==0);break;case 'sin':L=B.itens.filter(i=>i.F.length||i.tv);break;case 'crit':L=B.itens.filter(i=>i.cr!=null&&i.cr!=='');break;case 'mov':L=B.itens.filter(i=>i.aj||i.mp||i.vd);break;case 'fl':L=B.itens.filter(i=>i.F.includes('fl'));break;default:L=B.itens;}
   if(q)L=(FILTRO==='todos'?B.itens:L).filter(i=>String(i.c).includes(q)||norm(i.d).includes(q));
   return L.sort((a,b)=>(a.rk||1e9)-(b.rk||1e9)||Math.abs(b.ve)-Math.abs(a.ve)||a.c-b.c);}
 function renderFila(){
@@ -997,7 +1348,13 @@ function renderExport(){
   const a=$('#apos');if(a)a.onchange=()=>{APOS=a.checked;renderExport();};
   const f=$('#dlFora');if(f)f.onclick=()=>xlsDown(`IO${ano}_Fora_do_lancamento_${loja}.xlsx`,{'Sem custo SIGEQ242':lc.semCusto.map(linhaXls),'Retidos':lc.retidos.map(linhaXls)});
 }
-$('#mFilaXls').onclick=()=>{if(!RASC)return;const B=RASC.base;xlsDown(`IO_Fila_critica_${RASC.meta.loja}_${RASC.meta.data}.xlsx`,{'TOP100':B.itens.filter(i=>i.rk&&i.rk<=100).sort((a,b)=>a.rk-b.rk).map(linhaXls),'Divergentes':B.itens.filter(i=>i.de!==0).sort((a,b)=>a.rk-b.rk).map(linhaXls),'Com sinal':B.itens.filter(i=>i.F.length||i.tv).map(linhaXls)});};
+$('#mFilaXls').onclick=()=>{if(!RASC)return;const B=RASC.base;xlsDown(`IO_Fila_critica_${RASC.meta.loja}_${RASC.meta.data}.xlsx`,{'TOP100':B.itens.filter(i=>i.rk&&i.rk<=100).sort((a,b)=>a.rk-b.rk).map(linhaXls),'Divergentes':B.itens.filter(i=>i.de!==0).sort((a,b)=>a.rk-b.rk).map(linhaXls),'Com sinal':B.itens.filter(i=>i.F.length||i.tv).map(linhaXls),...valXls(B)});};
+function valXls(B){const V=validarEmp(B);if(!V)return {};const its=new Map(B.itens.map(i=>[i.c,i]));const d=c=>(its.get(c)||{}).d||'';
+  return {'Fora da lista da empresa':V.fora.map(linhaXls),
+    'Validação da empresa':[...V.difQ.map(x=>({Tipo:'Diferença de quantidade diferente','Código':x.c,'Descrição':d(x.c),Empresa:x.emp,'S.E.N.N.A.':x.senna})),
+      ...V.fecha.map(x=>({Tipo:'Listado pela empresa, fecha para o S.E.N.N.A.','Código':x.c,'Descrição':d(x.c),Empresa:x.emp,'S.E.N.N.A.':x.senna})),
+      ...V.invAud.map(x=>({Tipo:'Qtd Inventário ≠ contagem (padrão de saída)','Código':x.c,'Descrição':d(x.c),Empresa:x.emp,'S.E.N.N.A.':x.aud})),
+      ...V.cliEst.map(x=>({Tipo:'Qtd Cliente ≠ estoque inicial (vendas descontadas pela empresa)','Código':x.c,'Descrição':d(x.c),Empresa:x.cli,'S.E.N.N.A.':x.est,Obs:x.dif===x.aj?'Desconto bate com as movimentações':'Desconto NÃO bate com as movimentações'}))]};}
 $('#mSalvar').onclick=async()=>{
   if(!RASC)return;const b=$('#mSalvar');b.disabled=true;
   try{calcular(RASC.base);const m=RASC.meta;const rec=resumir(RASC.base,{id:m.id,loja:m.loja,num:m.num,dist:m.dist,data:m.data,ano:Number(m.data.slice(0,4)),origem:'modulo',arquivos:m.arquivos});

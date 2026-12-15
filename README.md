@@ -1,4 +1,4 @@
-# S.E.N.N.A. · versão GitHub (Central + Ajustes)
+# S.E.N.N.A. · versão GitHub
 
 Login com e-mail e senha, liberação pelo moderador e os dados protegidos no Firebase.
 O site (HTML) fica no GitHub Pages; **os dados nunca ficam no GitHub**.
@@ -56,7 +56,7 @@ git push
 2. No Firebase: **Firestore › usuarios ›** o documento com o seu e-mail › mude `status` para `aprovado` e `papel` para `moderador`.
 3. Recarregue o site. Daqui para frente, os acessos são liberados na página **Usuários** (link no canto inferior direito).
 
-Papéis: **leitor** (só vê), **piloto** (sobe cargas e edita metas), **moderador** (tudo + libera acessos).
+Papéis: **Operações Loja** (só abre a Solicitação de Ajustes e envia os próprios pedidos), **leitor** (só vê), **auditor** (faz checklists), **piloto** (sobe cargas e edita metas), **moderador** (tudo + libera acessos).
 
 ## 4. Importar os dados atuais
 
@@ -76,7 +76,9 @@ as cargas, a meta, o resumo do Pit Stop e o status da Central.
 | `nfs/` | NFs Pendentes |
 | `checklists/` | Checklists (quem preenche checklist precisa do papel **Auditor** ou **Piloto**) |
 | `pitstop/` | Pit Stop (lê ao vivo o resumo que cada módulo grava) |
-| `cadastro/` | Cadastro de Itens (ao gravar uma versão, NAL, Rotativo, Ajustes e I.O. passam a usá-la) |
+| `cadastro/` | Cadastro de Itens (ao gravar uma versão, NAL, Rotativo, Ajustes, I.O. e Solicitação passam a usá-la) |
+| `solicitacao/` | Solicitação de Ajustes (lojas enviam; a Prevenção analisa com aviso de NF pendente e de estoque em restrição) |
+| `estoque/` | Estoque (posição diária SIGEQ150 por tipo de depósito, alertas e de-para das últimas 30 posições) |
 
 ## App no celular e no tablet
 
@@ -92,3 +94,18 @@ O app guarda só as páginas, nunca os dados: sem internet ele abre, mas os núm
 - **Beto e Bety foram retirados.**
 - **Fotos e assinaturas do Checklists** ficam no próprio Firestore, reduzidas para caber (até ~650 KB cada).
 - **Importar dados substitui o módulo inteiro.** Se o módulo já recebeu cargas direto no site, não importe o arquivo dele de novo.
+
+## Atualização de 15/12/2026
+
+O que mudou: todos os módulos na versão atual do claude.ai, dois módulos novos (Solicitação de Ajustes e Estoque),
+o papel **Operações Loja**, o botão animado de voltar à Central e o filtro Status (Em atraso / Entrada OK) nas NFs.
+
+1. Substitua os arquivos desta pasta no repositório e publique (`git add .`, `git commit`, `git push`).
+2. **Firebase › Firestore › Regras**: cole o `firestore.rules` novo e clique em Publicar. Sem isso, a Solicitação de Ajustes não grava os pedidos das lojas.
+3. Como moderador, abra **Importar dados** e importe, nesta ordem, os arquivos entregues pelo Senna fora do repositório:
+   - `bases-embutidas.senna.json` — só as bases (não apaga dados de nenhum módulo);
+   - `estoque.senna.json` e `solicitacao.senna.json` — módulos novos, ainda sem dados no site;
+   - `cadastro-produtos-v2.senna.json` — **só se** o Cadastro de Itens do site ainda não tiver versão própria; se já tiver, não importe (ele substituiria pela v2).
+4. Para quem só faz solicitações, aprove o acesso com o papel **Operações Loja**.
+
+Os arquivos `*.senna.json` têm dados da LDM: nunca suba no GitHub (estão no `.gitignore`).

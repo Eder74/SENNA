@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - Cadastro de Itens</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -168,6 +167,59 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:18px;border-t
 
 .kpi .s{min-height:30px}
 </style>
+<meta name="claude:search" content="Módulo do sistema S.E.N.N.A. de prevenção de perdas com a base de cadastro de itens, custos e categorias usada pelos demais módulos. Visual corporativo laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -179,7 +231,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:18px;border-t
     </div>
   </div>
   <div class="hd-status">
-    <a href="../central/" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
+    <a href="../central/" target="_blank" rel="noopener" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
     <div>Versão em uso: <b id="hdV">—</b> · Códigos: <b id="hdN">—</b></div>
     <span class="pill" id="hdDb"><span class="dot"></span><span id="hdDbTxt">Conectando…</span></span>
   </div>
@@ -322,7 +374,7 @@ function renderGeral(){const B=$('#geralBox');B.className='';
   <div class="section-title">Como os módulos usam este cadastro</div>
   <div class="insights">
     <div class="insight"><h5>Chave única: Código BSeller</h5>NAL, Inventários Rotativos, Ajustes e Inventário Oficial cruzam descrição, categoria, status e custo sempre pelo Código BSeller. O EAN é só referência.</div>
-    <div class="insight blue"><h5>Uma base para todos</h5>Ao gravar uma versão nova aqui, NAL, Rotativo, Ajustes e I.O. passam a usá-la na próxima vez que forem abertos.</div>
+    <div class="insight blue"><h5>Cópia nos módulos</h5>Cada módulo carrega uma cópia do cadastro. Depois de gravar uma versão nova aqui, peça ao Senna para levar a versão aos módulos. Até lá, eles seguem com a versão anterior.</div>
     <div class="insight red"><h5>Custo zero fica zero</h5>Não há estimativa de custo. Item com custo zero aparece como valor parcial nos módulos.</div>
   </div>`;
   $$('#geralBox tr[data-cat]').forEach(t=>t.onclick=()=>{$('#qCat').value=t.dataset.cat;ir('consulta');});
@@ -460,7 +512,7 @@ async function processar(f){
 function renderAtualizar(){const B=$('#impBox');if(!IMP){B.innerHTML='';return;}
   if(IMP.lendo){B.innerHTML='<div class="loading">Lendo '+esc(IMP.arquivo)+'… arquivos grandes levam alguns segundos.</div>';return;}
   if(IMP.erro){B.innerHTML=`<div class="panel" style="margin-top:14px"><span class="res-err">Não deu para importar.</span> ${esc(IMP.erro)}</div>`;return;}
-  if(IMP.feito){B.innerHTML=`<div class="panel" style="margin-top:14px"><span class="res-ok">Versão v${IMP.feito} gravada.</span> <span class="note">NAL, Rotativo, Ajustes e I.O. já usam a versão nova a partir da próxima abertura.</span></div>`;return;}
+  if(IMP.feito){B.innerHTML=`<div class="panel" style="margin-top:14px"><span class="res-ok">Versão v${IMP.feito} gravada.</span> <span class="note">Peça ao Senna para levar a nova versão aos módulos (NAL, Rotativo, Ajustes e I.O.).</span></div>`;return;}
   const D=IMP.dif,I=IMP;const col=k=>I.cols[k]>=0?esc(I.cab[I.cols[k]]):'<span class="res-warn">não encontrada</span>';
   B.innerHTML=`<div class="section-title">Prévia · ${esc(I.arquivo)} <span class="tag ${I.modo==='substituir'?'warn':'ok'}">${I.modo==='substituir'?'Substituir':'Adicionar/atualizar'}</span></div>
   <div class="panel">
@@ -493,7 +545,7 @@ async function gravar(){const I=IMP;const nv=(ATUAL?ATUAL.versao:0)+1;
     const arr=[...lista.values()].sort((a,b)=>a.cod-b.cod);
     const cats=[...new Set(arr.map(o=>o.cat))];const ci=new Map(cats.map((c,i)=>[c,i]));
     const N={versao:'v'+nv,arquivo:I.arquivo,geradoEm:new Date().toISOString().slice(0,10),cats,conf:CONF,
-      cod:arr.map(o=>o.cod),cat:arr.map(o=>ci.get(o.cat)),custo:arr.map(o=>o.custo),desc:arr.map(o=>o.desc),st:arr.map(o=>o.at?1:0),cf:arr.map(o=>Math.max(0,CONF.indexOf(o.cf))),ean:arr.map(o=>o.ean),abc:null};
+      cod:arr.map(o=>o.cod),cat:arr.map(o=>ci.get(o.cat)),custo:arr.map(o=>o.custo),desc:arr.map(o=>o.desc),st:arr.map(o=>o.at?1:0),cf:arr.map(o=>Math.max(0,CONF.indexOf(o.cf))),ean:arr.map(o=>o.ean)};
     const z=await gz(N);const n=Math.ceil(z.length/T)||1;const id='v'+nv+'-'+Date.now().toString(36);
     for(let i=0;i<n;i++){$('#btGrava').textContent=`Gravando ${i+1}/${n}…`;await ST.set(`cadastro/${id}/partes/p${i}`,{z:z.slice(i*T,(i+1)*T)});}
     const em=new Date().toISOString();

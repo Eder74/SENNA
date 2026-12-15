@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - NAL</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
@@ -199,6 +198,59 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
 .kpis .kpi .badge{max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 @media (max-width:700px){.flds{grid-template-columns:1fr;}}
 </style>
+<meta name="claude:search" content="Módulo NAL do sistema S.E.N.N.A. de prevenção de perdas: litígios logísticos entre lojas e CD por tipo (falta, avaria, sobra) e assertividade. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </head>
 <body>
 <header id="hdr">
@@ -210,7 +262,7 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
     </div>
   </div>
   <div class="hd-status">
-    <a href="../central/" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
+    <a href="../central/" target="_blank" rel="noopener" style="color:#FFD9C2;font-weight:bold;text-decoration:none;font-size:12px;">← S.E.N.N.A. - Central</a>
     <div>Chamados até <b id="hdUltima">—</b></div>
     <span class="pill" id="hdDb"><span class="dot"></span><span id="hdDbTxt">Carregando base…</span></span>
   </div>
@@ -1190,7 +1242,55 @@ window.CHAT_TOOLS=[{name:'ler_aba',description:'Lê os números e textos que o m
   execute:({aba})=>{const el=document.getElementById('page-'+aba);if(!el)throw new Error('Aba inexistente');try{if(aba!==pagina&&RENDER[aba])RENDER[aba]();}catch(e){}
     const txt=new DOMParser().parseFromString('<body>'+el.innerHTML.replace(/<(script|style|canvas)[\s\S]*?<\/\1>/gi,' ').replace(/<[^>]+>/g,' ')+'</body>','text/html').body.textContent;return txt.replace(/\s+/g,' ').trim().slice(0,7000);}}];
 </script>
-
+<!-- ============ Beto & Bety · Tira Dúvidas ============ -->
+<style>
+.bb-launch,.bb-panel{--bb-surface:var(--surface,#fff);--bb-surface2:var(--surface-2,#F8FAFC);--bb-line:var(--line,#E2E8F0);--bb-text:var(--text,#1E293B);--bb-muted:var(--muted,#64748B);--bb-title:var(--title,#001A72);--bb-bg:var(--bg,#F4F6FB);}
+.bb-launch{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:300;display:flex;align-items:center;gap:10px;background:var(--bb-surface,#fff);
+  border:1px solid var(--bb-line,#E2E8F0);border-radius:40px;padding:6px 16px 6px 6px;box-shadow:0 10px 28px rgba(0,26,114,.22);cursor:pointer;font:bold 12.5px Arial,sans-serif;color:var(--bb-title,#001A72);}
+.bb-launch:hover{transform:translateY(-1px);} .bb-launch .bb-heads{display:flex;} .bb-launch .bb-heads span{width:42px;height:42px;border-radius:50%;background:#EEF2FF;border:2px solid #fff;overflow:hidden;display:block;}
+.bb-launch .bb-heads span+span{margin-left:-12px;background:#FFF1E8;}
+.bb-launch small{display:block;font-weight:normal;color:var(--bb-muted,#64748B);font-size:11px;}
+.bb-panel{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:310;width:390px;max-width:calc(100vw - 24px);height:600px;max-height:calc(100vh - 40px);
+  background:var(--bb-surface,#fff);border-radius:16px;box-shadow:0 22px 60px rgba(0,26,114,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,sans-serif;color:var(--bb-text,#1E293B);border:1px solid var(--bb-line,#E2E8F0);}
+.bb-panel[hidden],.bb-launch[hidden]{display:none;}
+.bb-head{background:#001A72;color:#fff;padding:12px 14px;border-bottom:4px solid #FE5000;display:flex;gap:10px;align-items:center;}
+.bb-head .bb-who{flex:1;min-width:0;} .bb-head b{font-size:14px;} .bb-head .bb-sub{font-size:11px;color:#C9D2F0;}
+.bb-head .bb-ava{width:46px;height:46px;border-radius:50%;background:#fff;overflow:hidden;flex:0 0 auto;}
+.bb-x{background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;}
+.bb-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface2,#F8FAFC);}
+.bb-tabs button{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface,#fff);color:var(--bb-text,#1E293B);border-radius:20px;padding:4px 8px 4px 4px;cursor:pointer;font:12px Arial;}
+.bb-tabs button span.h{width:26px;height:26px;border-radius:50%;overflow:hidden;display:block;background:#EEF2FF;}
+.bb-tabs button[aria-pressed="true"]{border-color:#FE5000;background:#FFF1E8;color:#001A72;font-weight:bold;}
+.bb-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bb-bg,#F4F6FB);}
+.bb-m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:normal;word-wrap:break-word;}
+.bb-m.u{align-self:flex-end;background:#001A72;color:#fff;border-bottom-right-radius:4px;}
+.bb-m.a{align-self:flex-start;background:var(--bb-surface,#fff);border:1px solid var(--bb-line,#E2E8F0);border-bottom-left-radius:4px;}
+.bb-m.a .nm{font-size:10.5px;font-weight:bold;color:#FE5000;margin-bottom:3px;}
+.bb-m.a ul{margin:4px 0;padding-left:18px;} .bb-m.a p{margin:0 0 6px;} .bb-m.a p:last-child{margin:0;}
+.bb-fb{display:flex;gap:6px;margin-top:6px;align-items:center;font-size:11px;color:var(--bb-muted,#64748B);}
+.bb-fb button{border:1px solid var(--bb-line,#E2E8F0);background:transparent;border-radius:12px;padding:2px 8px;cursor:pointer;font-size:12px;color:inherit;}
+.bb-fb button.on{background:#FFF1E8;border-color:#FE5000;}
+.bb-fix{display:flex;gap:6px;margin-top:6px;} .bb-fix input{flex:1;height:30px;border:1px solid var(--bb-line,#E2E8F0);border-radius:8px;padding:0 8px;font-size:12px;background:var(--bb-surface,#fff);color:var(--bb-text,#1E293B);}
+.bb-sug{display:flex;gap:6px;flex-wrap:wrap;padding:8px 12px 0;}
+.bb-sug button{border:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface,#fff);border-radius:14px;padding:4px 10px;font-size:11.5px;cursor:pointer;color:var(--bb-title,#001A72);}
+.bb-in{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface,#fff);}
+.bb-in textarea{flex:1;resize:none;height:42px;border:1px solid var(--bb-line,#E2E8F0);border-radius:10px;padding:10px;font:13px Arial;background:var(--bb-surface,#fff);color:var(--bb-text,#1E293B);}
+.bb-in button{background:#FE5000;color:#fff;border:none;border-radius:10px;padding:0 14px;font-weight:bold;cursor:pointer;}
+.bb-in button:disabled{opacity:.45;cursor:default;}
+.bb-note{font-size:10.5px;color:var(--bb-muted,#64748B);padding:0 12px 8px;background:var(--bb-surface,#fff);}
+@media (max-width:520px){.bb-panel{right:6px;left:6px;width:auto;height:calc(100vh - 30px);} .bb-launch small{display:none;}}
+@media print{.bb-launch,.bb-panel{display:none !important;}}
+</style>
+<style>.bb-launch,.bb-panel{display:none!important}</style><button class="bb-launch" id="bbLaunch" hidden aria-label="Abrir o tira-dúvidas com Beto e Bety"><span class="bb-heads"><span id="bbH1"></span><span id="bbH2"></span></span><span>Dúvidas?<small>Fale com o Beto e a Bety</small></span></button>
+<section class="bb-panel" id="bbPanel" hidden aria-label="Tira-dúvidas">
+  <div class="bb-head"><div class="bb-ava" id="bbAva"></div><div class="bb-who"><b id="bbNome">Beto</b><div class="bb-sub" id="bbSub"></div></div><button class="bb-x" id="bbClose" aria-label="Fechar">✕</button></div>
+  <div class="bb-tabs"><button data-p="beto" aria-pressed="true"><span class="h" id="bbT1"></span>Beto · como fazer</button><button data-p="bety" aria-pressed="false"><span class="h" id="bbT2"></span>Bety · números</button></div>
+  <div class="bb-msgs" id="bbMsgs" aria-live="polite"></div>
+  <div class="bb-sug" id="bbSug"></div>
+  <div class="bb-in"><textarea id="bbTxt" placeholder="Escreva sua dúvida…" aria-label="Sua dúvida"></textarea><button id="bbSend">Enviar</button></div>
+  <div class="bb-note" id="bbNote">As respostas usam o conteúdo desta página. Avalie com 👍 ou 👎 para eles aprenderem.</div>
+</section>
+<!-- tira-dúvidas Beto e Bety: só no claude.ai -->
 
 
 <script>

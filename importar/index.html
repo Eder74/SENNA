@@ -20,10 +20,10 @@
 <script>
 const $=s=>document.querySelector(s);const log=t=>{$('#log').textContent+=t+'\n';};
 /* coleções que os módulos usam hoje; as do arquivo entram junto */
-const COLS_CONHECIDAS=['cargas','cargasNota','config','pitstop','aprendizado','status','logica','inventarios','rascunhos','acuracidades','avaliacoes','briefings','modelos','pendencias','resumo','cadastro','hist'];
+const COLS_CONHECIDAS=['cargas','cargasNota','config','pitstop','aprendizado','status','logica','inventarios','rascunhos','acuracidades','avaliacoes','briefings','modelos','pendencias','resumo','cadastro','hist','posicoes','atual','sol','ana'];
 /* fotos e assinaturas feitas no site nunca são apagadas pela importação */
 const PRESERVAR=p=>p.startsWith('_blobs/');
-const SUBS_CONHECIDAS=['partes'];
+const SUBS_CONHECIDAS=['partes','i'];
 (async()=>{await SENNA.pronto;
   if(SENNA.perfil().papel!=='moderador'){document.querySelector('main').innerHTML='<div class="panel">Esta página é só do moderador.</div>';return;}
   const fs=SENNA.fs(),DB=SENNA.base();const T=700000;
@@ -41,7 +41,16 @@ const SUBS_CONHECIDAS=['partes'];
     if(!confirm('Os dados dos módulos destes arquivos serão substituídos pelo conteúdo deles. Continuar?'))return;
     $('#go').disabled=true;$('#log').textContent='';
     for(const file of arqs){let M;try{M=JSON.parse(await file.text());}catch(e){log('✗ '+file.name+': não é um arquivo válido.');continue;}
-      if(!M.modulo||!Array.isArray(M.docs)){log('✗ '+file.name+': formato desconhecido.');continue;}
+      if(!M.modulo||(!Array.isArray(M.docs)&&!M.apenasEmbutidos)){log('✗ '+file.name+': formato desconhecido.');continue;}
+      /* arquivo só de bases (embutidos): grava as bases e não mexe nos dados de nenhum módulo */
+      if(M.apenasEmbutidos){log('▸ '+file.name+' (só bases, gerado em '+(M.geradoEm||'—')+')');
+        try{for(const e of M.embutidos||[]){const n=Math.ceil(e.z.length/T)||1;
+          let nAnt=0;try{const m=await fs.getDoc(fs.doc(DB,'embutidos/'+e.nome));if(m.exists())nAnt=m.data().partes||0;}catch(x){}
+          for(let i=0;i<n;i++)await fs.setDoc(fs.doc(DB,`embutidos/${e.nome}/partes/p${i}`),{z:e.z.slice(i*T,(i+1)*T)});
+          await fs.setDoc(fs.doc(DB,'embutidos/'+e.nome),{partes:n,modulo:e.modulo||null,importadoEm:new Date().toISOString()});
+          for(let i=n;i<nAnt;i++){try{await fs.deleteDoc(fs.doc(DB,`embutidos/${e.nome}/partes/p${i}`));}catch(x){}}
+          log('  ✓ base '+e.nome+' ('+n+' partes)');}}catch(e){log('  ✗ parou com erro: '+(e.code||e.message||e)+'. Rode de novo.');}
+        continue;}
       const mod=M.modulo;log('▸ '+file.name+' (módulo '+mod+', gerado em '+(M.geradoEm||'—')+')');
       try{
         /* 1. o que existe hoje */

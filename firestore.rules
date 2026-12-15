@@ -9,6 +9,8 @@ service cloud.firestore {
       return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) && eu().status == 'aprovado';
     }
     function papel(lista) { return aprovado() && eu().papel in lista; }
+    // Operações Loja: só envia e acompanha os próprios pedidos na Solicitação de Ajustes.
+    function naoLoja() { return aprovado() && eu().papel != 'loja'; }
 
     // Cadastro de usuários: cada pessoa só cria o próprio pedido, sempre como pendente/leitura.
     match /usuarios/{uid} {
@@ -18,16 +20,30 @@ service cloud.firestore {
         && request.resource.data.status == 'pendente' && request.resource.data.papel == 'leitor';
       allow update, delete: if papel(['moderador']);
     }
+    // Cada pessoa aprovada lê o próprio cadastro; a lista de usuários (nomes nos pedidos) é só de quem não é Operações Loja.
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
     match /modulos/{modulo}/{resto=**} {
-      allow read: if aprovado();
+      allow read: if naoLoja();
       allow write: if papel(['piloto', 'moderador']);
     }
     // Auditor: realiza checklists (avaliações, pendências, briefings, fotos e assinaturas).
     // Não altera o modelo do checklist nem o cadastro de lojas (config e modelos ficam com piloto e moderador).
     match /modulos/checklists/{colecao}/{resto=**} {
       allow write: if papel(['auditor']) && colecao in ['avaliacoes', 'pendencias', 'briefings', '_blobs'];
+    }
+
+    // Solicitação de Ajustes: qualquer acesso aprovado (inclusive Operações Loja) lê a configuração
+    // e grava só os próprios pedidos em sol/<seu id>. A análise (ana), as cargas e a configuração ficam com piloto e moderador.
+    match /modulos/solicitacao/config/{resto=**} {
+      allow read: if aprovado();
+    }
+    match /modulos/solicitacao/sol/{uid} {
+      allow read, write: if aprovado() && request.auth.uid == uid;
+    }
+    match /modulos/solicitacao/sol/{uid}/i/{item} {
+      allow read: if aprovado() && request.auth.uid == uid;
+      allow create, update: if aprovado() && request.auth.uid == uid;
     }
 
     // Bases grandes que antes vinham embutidas no HTML (cadastro de produtos e bases iniciais).

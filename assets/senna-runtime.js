@@ -22,7 +22,9 @@
     ['nfs','NFs Pendentes','M6 3h9l4 4v14H6zM9 12h7M9 16h7'],
     ['checklists','Checklists','M9 11l3 3 8-8M20 12v7H4V5h11'],
     ['pitstop','Pit Stop','M4 20V5h10l-2 4h8v11'],
-    ['cadastro','Cadastro de Itens','M4 6h16M4 12h16M4 18h10']];
+    ['cadastro','Cadastro de Itens','M4 6h16M4 12h16M4 18h10'],
+    ['solicitacao','Solicitação de Ajustes','M6 3h12v18H6zM9 8h6M9 12h6M12 15v4M10 17h4'],
+    ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4']];
 
   /* ---------- tela de acesso ---------- */
   const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#001A72;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
@@ -70,9 +72,11 @@
     bd().innerHTML=st==='bloqueado'?`<b>Acesso bloqueado</b><p>O moderador bloqueou este acesso. Fale com a Prevenção de Perdas.</p><a id="sx-out">Sair</a>`
       :`<b>Aguardando liberação</b><p>Seu pedido foi registrado. Assim que o moderador aprovar, esta página abre sozinha.</p><a id="sx-out">Sair</a>`;
     document.getElementById('sx-out').onclick=()=>authMod.signOut(auth);}
-  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura'}[p]||p);
-  /* Auditor: faz checklists e só lê os demais módulos */
-  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&MOD==='checklists');
+  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Operações Loja'}[p]||p);
+  /* Auditor: faz checklists e só lê os demais módulos.
+     Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Operações Loja só tem esse módulo. */
+  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&MOD==='checklists')||MOD==='solicitacao';
+  const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
   function sair(){authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
     b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
@@ -91,7 +95,7 @@
     const sh=document.createElement('div');sh.id='sx-sheet';sh.hidden=true;
     document.body.append(d,sh);
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
-      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
+      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>!soLoja()||m[0]==='solicitacao').map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
           <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
@@ -127,16 +131,17 @@
     return Object.assign(Q(ref),{doc:id=>D(id?fs.doc(ref,id):fs.doc(ref)),add:async d=>{const r=await fs.addDoc(ref,d);return {id:r.id};}});}
   /* Pit Stop: a coleção "resumo" junta, ao vivo, o resumo que cada módulo grava em pitstop/resumo.
      Módulos que não geram resumo próprio (I.O. e Checklists) usam a cópia guardada em modulos/pitstop/resumo. */
-  const RESUMO_VIVO=['ajustes','rotativo','nal','nfs'];
+  /* [id do resumo no Pit Stop, pasta do módulo que o grava] */
+  const RESUMO_VIVO=[['ajustes','ajustes'],['rotativo','rotativo'],['nal','nal'],['nfs','nfs'],['solicitacoes','solicitacao']];
   function resumoPitStop(){const base={},vivo={};
     const docs=()=>{const ids=new Set([...Object.keys(base),...Object.keys(vivo)]);
       return {docs:[...ids].sort().map(id=>{const d=vivo[id]||base[id];return {id,exists:true,data:()=>d,metadata:{fromCache:false}};}),empty:!ids.size,size:ids.size,metadata:{fromCache:false}};};
     return {
       get:async()=>{const q=await fs.getDocs(fs.collection(DBF,'modulos/pitstop/resumo'));q.docs.forEach(d=>base[d.id]=d.data());
-        for(const m of RESUMO_VIVO){try{const s=await fs.getDoc(fs.doc(DBF,`modulos/${m}/pitstop/resumo`));if(s.exists())vivo[m]=s.data();}catch(e){}}return docs();},
+        for(const [m,p] of RESUMO_VIVO){try{const s=await fs.getDoc(fs.doc(DBF,`modulos/${p}/pitstop/resumo`));if(s.exists())vivo[m]=s.data();}catch(e){}}return docs();},
       onSnapshot:(ok,er)=>{const subs=[];
         subs.push(fs.onSnapshot(fs.collection(DBF,'modulos/pitstop/resumo'),q=>{Object.keys(base).forEach(k=>delete base[k]);q.docs.forEach(d=>base[d.id]=d.data());ok(docs());},er||(()=>{})));
-        for(const m of RESUMO_VIVO)subs.push(fs.onSnapshot(fs.doc(DBF,`modulos/${m}/pitstop/resumo`),s=>{if(s.exists())vivo[m]=s.data();else delete vivo[m];ok(docs());},()=>{}));
+        for(const [m,p] of RESUMO_VIVO)subs.push(fs.onSnapshot(fs.doc(DBF,`modulos/${p}/pitstop/resumo`),s=>{if(s.exists())vivo[m]=s.data();else delete vivo[m];ok(docs());},()=>{}));
         return ()=>subs.forEach(u=>u());}};}
   const DB={doc:p=>D(fs.doc(DBF,caminho(p))),collection:p=>(MOD==='pitstop'&&p==='resumo')?resumoPitStop():COL(p)};
   const USER={
@@ -202,6 +207,7 @@
         if(d.status!=='aprovado'){if(antes==='aprovado'){location.reload();return;}telaAguardando(d.status);return;}
         if(antes&&antes!=='aprovado'){location.reload();return;}
         if(antes==='aprovado')return;
+        if(d.papel==='loja'&&MOD!=='solicitacao'){location.replace(RAIZ+'solicitacao/');return;}
         document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};

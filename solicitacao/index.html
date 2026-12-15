@@ -1,0 +1,748 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/senna-runtime.js" data-modulo="solicitacao"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#001A72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.E.N.N.A. - Solicitação de Ajustes</title>
+<meta name="claude:search" content="Módulo Solicitação de Ajustes do sistema S.E.N.N.A. de prevenção de perdas: as lojas enviam pedidos de ajuste de estoque (ganho ou perda) por item e a Prevenção analisa, aprova e acompanha por loja e motivo. Substitui o formulário do Forms, com visual laranja e azul de Fórmula 1. Na análise, avisa quando o item tem NF pendente ou está em outro depósito de estoque.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--laranja:#FE5000;--azul:#001A72;--bg:#ECEDEF;--surface:#fff;--surface-2:#F5F6F8;--line:#DADDE3;--text:#14161B;--muted:#5C6270;--soft:#8C929E;
+--ok:#13804A;--ok-bg:#E5F4EC;--warn:#A35A00;--warn-bg:#FFF1DA;--bad:#C42B1C;--bad-bg:#FCE9E7;--chip:#EDEFF3;--garagem:#0E1014;--on-g:#F2F3F5;--on-g-muted:#A9AFBB;
+--sans:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--slab:"Roboto Slab",Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0A0B0E;--surface:#14171C;--surface-2:#1B1F26;--line:#272C35;--text:#ECEEF2;--muted:#A3A9B5;--soft:#79808D;--ok:#4CC38A;--ok-bg:#11291C;--warn:#F0B35A;--warn-bg:#33240D;--bad:#FF7A6B;--bad-bg:#361411;--chip:#1E232B;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0A0B0E;--surface:#14171C;--surface-2:#1B1F26;--line:#272C35;--text:#ECEEF2;--muted:#A3A9B5;--soft:#79808D;--ok:#4CC38A;--ok-bg:#11291C;--warn:#F0B35A;--warn-bg:#33240D;--bad:#FF7A6B;--bad-bg:#361411;--chip:#1E232B;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);overflow-x:clip}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:var(--garagem);color:var(--on-g);box-shadow:0 1px 0 rgba(254,80,0,.6)}
+.top-in{max-width:1220px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.wm{font-family:var(--slab);font-weight:800;letter-spacing:.14em;font-size:20px}.wm i{color:var(--laranja);font-style:normal}
+.top .sep{width:1px;height:22px;background:#2E333C}.top .mod{font-weight:700;letter-spacing:.04em}
+.top a.volta{margin-left:auto;color:var(--on-g-muted);text-decoration:none;font-weight:600;font-size:13.5px}
+.hazard{height:8px;background:repeating-linear-gradient(-45deg,var(--laranja) 0 12px,#0E1014 12px 24px)}
+.hero{background:var(--garagem);color:var(--on-g);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;left:-10%;right:-10%;bottom:22px;height:3px;background:var(--laranja);transform:rotate(-2deg);opacity:.85}
+.hero-in{max-width:1220px;margin:0 auto;padding:22px 18px 40px;position:relative;z-index:1;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.hero p{margin:0;color:var(--on-g-muted);max-width:62ch}
+.tabs{margin-left:auto;display:flex;gap:6px;background:#1B1F26;border:1px solid #333944;border-radius:12px;padding:4px}
+.tabs a{color:var(--on-g-muted);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;border-radius:9px;min-height:44px;display:inline-flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--laranja);color:#fff}
+main{max-width:1220px;margin:0 auto;padding:22px 18px 80px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;position:relative;overflow:hidden;margin-bottom:16px}
+.box::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--laranja)}
+.box h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box .n{font-family:var(--slab);font-weight:800;font-size:13px;color:var(--laranja);letter-spacing:.08em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13.5px;margin-bottom:14px}
+label.f small{font-weight:500;color:var(--muted);font-size:12.5px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--laranja);outline:none;box-shadow:0 0 0 3px rgba(254,80,0,.2)}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.seg button{min-height:56px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.seg button[aria-pressed=true][data-t=G]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.seg button[aria-pressed=true][data-t=P]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.legend{font-weight:700;font-size:13.5px;margin:0 0 6px}
+.item{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.6fr) minmax(0,2fr) 44px;gap:8px;align-items:start;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--surface)}
+.item .desc{font-size:13px;line-height:1.35;padding-top:4px}
+.item .desc b{display:block;font-size:13.5px}
+.item .desc .val{color:var(--muted)}
+.item .desc .lim{color:var(--warn);font-weight:700}
+.item .desc .nf{color:var(--bad);font-weight:700}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);font-size:20px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:10px 16px;min-height:44px;font:inherit;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--surface);cursor:pointer}
+.btn.pri{background:var(--laranja);border-color:var(--laranja);color:#fff}
+.btn.big{font-size:16px;padding:14px 22px;width:100%;font-weight:800}
+.btn.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}.btn.no{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin:-8px 0 12px}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;background:var(--warn-bg);color:var(--warn);margin:0 0 14px}
+.okmsg{border-radius:12px;padding:14px 16px;background:var(--ok-bg);color:var(--ok);margin:0 0 14px}
+.okmsg b{font-family:var(--slab);font-size:20px}
+.passos{margin:0;padding-left:20px;font-size:14px}.passos li{margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--muted);white-space:nowrap}
+.chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.minhas{list-style:none;margin:0;padding:0;font-size:13.5px}.minhas li{padding:8px 0;border-bottom:1px solid var(--line)}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:160px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--garagem);color:var(--on-g);border-radius:14px;padding:14px 16px;box-shadow:inset 0 -3px 0 var(--laranja)}
+.kpi .l{font-size:12px;color:var(--on-g-muted);font-weight:700}
+.kpi .v{font-family:var(--slab);font-weight:800;font-size:28px;line-height:1.15}
+.kpi .d{font-size:12px;color:var(--on-g-muted)}
+.kpi.hot .v{color:var(--laranja)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--muted);white-space:nowrap}
+td.num,th.num{text-align:right;white-space:nowrap}
+.fila td{min-width:90px}
+.fila .just{max-width:280px;white-space:normal;font-size:13px;color:var(--muted)}
+.fila .acts{display:flex;gap:6px;flex-wrap:wrap;min-width:190px}
+.fila input[type=text]{min-height:36px;font-size:14px;padding:6px 8px}
+.faixas{display:flex;height:12px;border-radius:99px;overflow:hidden;background:var(--line);min-width:120px}
+.faixas i{display:block;height:100%}
+.bars .b{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,3fr) 60px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.bars .t{height:14px;border-radius:99px;background:var(--surface-2);overflow:hidden}.bars .t i{display:block;height:100%;background:var(--laranja)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:6px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+details.cal summary{cursor:pointer;font-weight:700}
+.carga{font-size:13px;color:var(--muted)}
+.vazio{margin:0;color:var(--muted);font-size:14px;background:var(--surface-2);border-radius:10px;padding:14px}
+.toast{position:sticky;bottom:16px;margin:0 auto;max-width:520px;background:var(--garagem);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;box-shadow:0 0 0 2px var(--laranja);display:none;z-index:50}
+footer{text-align:center;font-size:12px;color:var(--muted);padding:16px}
+[hidden]{display:none!important}
+.up{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:2px dashed var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.up.sub{border-color:var(--azul)}
+.up .t{font-weight:800}.up .nt{font-size:13px;color:var(--muted)}
+.up input[type=file]{display:none}
+.res{font-size:13.5px;margin:6px 0 12px}.res.ok{color:var(--ok)}.res.bad{color:var(--bad)}
+.hfil{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.hfil label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:150px}
+.acs{display:flex;gap:6px;flex-wrap:wrap}
+.log{font-size:12px;color:var(--muted);margin-top:4px}
+tr.exc td{opacity:.6}tr.exc td:last-child{opacity:1}
+.mdl{position:fixed;inset:0;z-index:80;background:rgba(5,6,10,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.mdl-b{background:var(--surface);color:var(--text);border-radius:16px;max-width:620px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border-top:5px solid var(--laranja);padding:20px}
+.mdl-b h3{margin:0 0 4px;font-size:19px;display:flex;gap:10px;align-items:center}
+.mdl-b .ac{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.nfp{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+.nfp b{font-family:var(--slab)}
+.chip.nf{background:#FFE5D6;color:#B23A00}
+.chip.est{background:#E3E9FF;color:#001A72}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0;width:100%}.tabs a{flex:1;justify-content:center}.hero h1{font-size:25px}}
+@media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 44px}.item .desc{grid-column:1/-1;order:4}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script>/* S.E.N.N.A. no site: data/cadastro.b64.txt e data/hist.json vêm da base protegida (embutidos) */
+(()=>{const orig=window.fetch.bind(window);const MAPA={"data/cadastro.b64.txt":"cadastro-produtos","data/hist.json":"solicitacao-hist"};
+window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";if(MAPA[k]){const t=await SENNA.embutido(MAPA[k]);return new Response(t,{status:200,headers:{"Content-Type":"text/plain"}});}return orig(u,o);};})();</script>
+</head>
+<body>
+<header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Solicitação de Ajustes</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
+<section class="hero"><div class="hero-in">
+ <div><h1>Solicitação de ajuste de estoque</h1><p>A loja informa o que precisa ajustar, item por item. A Prevenção analisa, aprova e lança no BSeller. Cada pedido fica registrado e conta no Pit Stop da loja.</p></div>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova solicitação</a><a href="#painel" id="tabPainel" hidden>Painel da Prevenção</a><a href="#dados" id="tabDados" hidden>Dados</a></nav>
+</div></section>
+
+<main>
+<div id="vNova">
+ <div class="grid2">
+  <form class="box" id="form" novalidate>
+   <h2><span class="n">01</span>Dados da solicitação</h2>
+   <p class="sub" id="quem">Identificando quem está enviando…</p>
+   <div id="acessoAviso" class="aviso" hidden></div>
+   <label class="f">Loja<select id="fLoja" required><option value="">Escolha a loja</option></select></label>
+   <p class="err" id="eLoja" hidden></p>
+   <p class="legend">Tipo de ajuste</p>
+   <div class="seg" role="group" aria-label="Tipo de ajuste"><button type="button" data-t="G" aria-pressed="false">Ganho<br><small style="font-weight:600">sobrou no físico</small></button><button type="button" data-t="P" aria-pressed="false">Perda<br><small style="font-weight:600">faltou no físico</small></button></div>
+   <p class="err" id="eTipo" hidden></p>
+   <label class="f">Motivo<select id="fMot" disabled><option value="">Escolha primeiro o tipo</option></select></label>
+   <p class="err" id="eMot" hidden></p>
+   <div class="row2" id="gTroca" hidden><label class="f">Nº da NF de venda<input id="fNfV" inputmode="numeric" autocomplete="off" placeholder="123456"></label><label class="f">Nº da NF de devolução<input id="fNfD" inputmode="numeric" autocomplete="off" placeholder="123789"></label></div>
+   <p class="err" id="eTroca" hidden></p>
+   <label class="f" id="gLit" hidden>Nº do checklist do litígio<input id="fLit" autocomplete="off" placeholder="45871"></label>
+   <p class="err" id="eLit" hidden></p>
+
+   <h2 style="margin-top:8px"><span class="n">02</span>Itens</h2>
+   <p class="sub">Um item por linha. O código BSeller puxa a descrição e o custo do Cadastro de Itens do S.E.N.N.A., para você conferir antes de enviar.</p>
+   <div id="itens"></div>
+   <p class="err" id="eItens" hidden></p>
+   <button type="button" class="btn" id="addItem">+ Adicionar outro item</button>
+   <p class="carga" id="cargaCustos" style="margin:8px 0 0">Carregando o Cadastro de Itens…</p>
+
+   <h2 style="margin-top:22px"><span class="n">03</span>Justificativa</h2>
+   <div id="avLim" class="aviso" hidden></div>
+   <label class="f">O que aconteceu?<small>Explique como a diferença apareceu (ex.: produto achado no depósito sem saldo, peça faltando na caixa, erro de contagem no inventário).</small><textarea id="fJust" maxlength="600"></textarea></label>
+   <p class="err" id="eJust" hidden></p>
+   <button type="submit" class="btn pri big" id="btnEnviar">Enviar solicitação</button>
+   <p class="err" id="eEnvio" hidden style="margin-top:10px"></p>
+  </form>
+
+  <aside>
+   <div id="confirm" class="okmsg" hidden></div>
+   <div class="box"><h2>Como funciona</h2>
+    <ol class="passos"><li>Escolha a loja, o tipo e o motivo.</li><li>Informe o código BSeller e a quantidade de cada item. Confira a descrição que aparece.</li><li>Explique o que aconteceu e envie.</li><li>A Prevenção analisa. Pedidos acima de R$ 200,00 de ganho ou R$ 50,00 de perda por item passam por análise detalhada.</li></ol></div>
+   <div class="box"><h2>Enviadas deste aparelho</h2><p class="sub">Só neste navegador. A Prevenção vê todas.</p><ul class="minhas" id="minhas"></ul></div>
+  </aside>
+ </div>
+</div>
+
+<div id="vPainel" hidden>
+ <div class="ctrl">
+  <label>Período<select id="pPer"></select></label>
+  <label>Loja<select id="pLoja"><option value="">Todas as lojas</option></select></label>
+  <label>Origem<select id="pOri"><option value="">Forms e S.E.N.N.A.</option><option value="S">Só S.E.N.N.A.</option><option value="F">Só Forms (histórico)</option></select></label>
+ </div>
+ <p class="carga" id="cargaHist">Carregando o histórico do Forms…</p>
+ <div class="kpis" id="kpis"></div>
+ <section class="box"><h2><span class="n">FILA</span>Aguardando análise <span class="chip warn" id="nFila">0</span></h2><p class="sub">Pedidos enviados pelo S.E.N.N.A. que ainda não têm status. Os mais antigos primeiro. A observação BSeller sai do motivo, ou GCTO quando marcado sem custo.</p><div id="nfAviso"></div><div id="estAviso"></div><div id="fila"></div></section>
+ <section class="box"><h2><span class="n">BSELLER</span>Aprovados para lançar <span class="chip ok" id="nLanc">0</span></h2><p class="sub">Copie as linhas, cole na planilha de lançamento e marque como lançados.</p><div id="lanc"></div></section>
+ <section class="box"><h2><span class="n">HISTÓRICO</span>Consultar, corrigir e excluir</h2><p class="sub">Todos os pedidos do período e da loja escolhidos acima. Volte um pedido para análise, desmarque o lançamento ou exclua testes. A exclusão tira o pedido de todas as contas e pode ser desfeita em Restaurar; cada mudança fica registrada com quem fez e quando.</p>
+  <div class="hfil"><label>Buscar<input id="hBusca" placeholder="Protocolo, BSeller ou Id do Forms" autocomplete="off"></label><label>Situação<select id="hSit"><option value="">Todas, menos excluídas</option><option value="pend">Aguardando análise</option><option value="apr">Aprovado, não lançado</option><option value="lan">Lançado</option><option value="nok">Não OK</option><option value="exc">Excluídas</option></select></label></div>
+  <div id="hist"></div></section>
+ <section class="box"><h2><span class="n">LOJAS</span>Solicitações por loja</h2><p class="sub" id="subLojas"></p><div class="scroll" id="tLojas"></div>
+  <div class="leg"><span style="--c:#13804A">OK · até 15 dias</span><span style="--c:#E9A200">Atenção · 16 a 30</span><span style="--c:#E0661B">Crítico · 31 a 60</span><span style="--c:#C42B1C">UTI · mais de 60</span></div></section>
+ <section class="box"><h2><span class="n">MOTIVOS</span>Por que as lojas pedem ajuste</h2><p class="sub">Quantidade de itens no período. Correção de saldo = localizada sem saldo, não localizada e erros do I.O.</p><div class="bars" id="motivos"></div></section>
+ <section class="box"><details class="cal"><summary>Calendário do Inventário Oficial</summary><p class="sub" style="margin-top:8px">A data do I.O. separa os ajustes de antes e de depois do inventário. Só quem edita o módulo pode mudar as datas.</p><div class="scroll" id="tCal"></div><p style="margin:10px 0 0"><button type="button" class="btn" id="salvarCal">Salvar datas</button></p></details></section>
+</div>
+<div id="vDados" hidden>
+ <section class="box"><h2><span class="n">FORMS</span>Respostas do Forms</h2><p class="sub">Exportação do Excel do Forms (aba Forms ou a primeira aba). Colunas usadas: Id, Hora de início, Loja, Tipo de Ajuste, Qual tipo de Ganho, Qual tipo de Perda, BSeller do item, Quantidade a ser ajustada e, se houver, Status e Sem Custo?.</p>
+  <div class="up"><div style="flex:1;min-width:240px"><div class="t">Adicionar ou atualizar linhas</div><div class="nt">Cada resposta é identificada pelo Id: se já existe, a linha nova substitui a antiga; se não existe, entra.</div></div><button type="button" class="btn pri" data-up="upF">Selecionar arquivo</button><input type="file" id="upF" accept=".xlsx,.xlsm,.xls,.csv"></div>
+  <div class="up sub"><div style="flex:1;min-width:240px"><div class="t">Substituir a base inteira</div><div class="nt">Use quando a exportação vier completa e só ela deve valer. Para desfazer, exclua a carga no histórico abaixo.</div></div><button type="button" class="btn" data-up="upFS">Selecionar base</button><input type="file" id="upFS" accept=".xlsx,.xlsm,.xls,.csv"></div>
+  <div class="res" id="resF" aria-live="polite"></div></section>
+ <section class="box"><h2><span class="n">NFs</span>NFs pendentes de entrada</h2><p class="sub">Exportação de NFs de transferência por item, a mesma do módulo NFs Pendentes (aba Export). Contam como pendentes os itens de NF com Situação NR "Sem NR": a nota foi emitida e a filial ainda não deu entrada. Cada pedido de ajuste é cruzado pelo código BSeller e pela loja; a carga mais recente vale.</p>
+  <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar exportação de NFs</div><div class="nt">Dica: filtre a exportação só por Situação NR "Sem NR". O arquivo fica pequeno e não estoura o limite de 150 mil linhas do sistema.</div></div><button type="button" class="btn pri" data-up="upN">Selecionar arquivo</button><input type="file" id="upN" accept=".xlsx,.xlsm,.xls,.csv"></div>
+  <div class="res" id="resN" aria-live="polite"></div><div id="nfInfo"></div></section>
+ <section class="box"><h2><span class="n">ESTOQUE</span>Estoque com restrição</h2><p class="sub">Exportação SIGEQ150 · Estoque Geral, a mesma do módulo Estoque. Ficam só os itens fora do vendável: EX, WA, MC, LT e WT. Pedido de ganho: aviso quando o item tem saldo em outro depósito da loja. Pedido de perda: aviso quando o item está em WT.</p>
+  <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar posição de estoque</div><div class="nt">Pode ser o arquivo da rede ou de algumas lojas: a loja que não vier no arquivo mantém a posição da carga anterior.</div></div><button type="button" class="btn pri" data-up="upE">Selecionar arquivo</button><input type="file" id="upE" accept=".xlsx,.xlsm,.xls,.csv"></div>
+  <div class="res" id="resE" aria-live="polite"></div><div id="estInfo"></div></section>
+ <section class="box"><h2><span class="n">CADASTRO</span>Custos e descrições</h2><p class="sub">Vêm do S.E.N.N.A. - Cadastro de Itens, a mesma base dos outros módulos, pelo código BSeller. Para atualizar, grave a versão nova no Cadastro de Itens e peça ao Senna para levar aos módulos.</p>
+  <div class="kpis" id="cadInfo" style="margin-bottom:0"></div><p style="margin:12px 0 0"><a class="btn" href="../cadastro/" target="_top" onclick="event.preventDefault();try{window.top.location.href=this.href;}catch(e){window.location.href=this.href;}">Abrir o Cadastro de Itens →</a></p></section>
+ <section class="box"><h2><span class="n">CARGAS</span>Histórico de cargas</h2><p class="sub">Excluir uma carga volta os dados para como estavam sem ela. A base embutida do Forms (até 14/12/2026) é sempre o ponto de partida. Para as NFs, vale a carga mais recente.</p><div class="scroll" id="tCargas"></div></section>
+</div>
+<div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlT"><div class="mdl-b"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+</main>
+<footer>Loja do Mecânico · Prevenção de Perdas · Uso interno · Confidencial</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const brl=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:2});
+const brl0=v=>v==null?'—':v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const fN=v=>v==null?'—':Math.round(v).toLocaleString('pt-BR');
+const pc=(v,d=1)=>v==null||!isFinite(v)?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d})+'%';
+const fD=s=>s?String(s).slice(0,10).split('-').reverse().join('/'):'—';
+const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const perNome=pk=>pk.length===4?`Ano ${pk} · acumulado`:`${MESN[+pk.slice(5)-1]} de ${pk.slice(0,4)}`;
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const agoraLocal=()=>{const d=new Date();return hojeISO()+'T'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',4200);};
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+
+/* mesmas filiais do Forms */
+const LOJAS=[[1,'Franca'],[8,'Jundiaí'],[9,'Belo Horizonte'],[11,'Limeira'],[12,'Ribeirão Preto'],[15,'Praia Grande'],[16,'Sorocaba'],[17,'Campinas'],[19,'Araraquara'],[21,'Jacareí'],[22,'Presidente Prudente'],[23,'Mogi das Cruzes'],[24,'Guarulhos'],[25,'Marília'],[26,'Barueri'],[27,'Embu das Artes'],[28,'Osasco'],[29,'Piracicaba'],[31,'Interlagos'],[32,'Outlet']].map(([n,nome])=>({n,nome,rot:String(n).padStart(2,'0')+' - '+nome}));
+const lojaNome=n=>(LOJAS.find(l=>l.n===n)||{}).nome||('Filial '+n);
+
+/* motivos do Forms atual (depois da virada de 10/09) com a observação e a ação do BSeller da aba Referencia */
+const MOTIVOS={
+ G:[['Ganho - Mercadoria localizada sem saldo','GAML Ganho - Mercadoria localizada na loja'],['Erro no inventário Oficial - perda indevida','GAML Ganho - Mercadoria localizada na loja'],['SAC - Cliente atendido pelo SAC e devolveu item na Loja','GSAC Ganho - Mercadoria tratada pelo SAC'],['Litígio - Não avaliado pelo NAL (ganho)','GAT Ganho de Litígio Transporte'],['Troca - Desistência','DEVC Ganho bom - Desistência do cliente (Troca de Caixa)'],['Troca - Avaria','DEVC Ganho - Avaria (Troca de Caixa)']],
+ P:[['Perda - Mercadoria não localizada','PENL Perda - Item não localizado em loja'],['Erro no Inventário Oficial - ganho indevido','PENL Perda - Item não localizado em loja'],['Mercadoria danificada em loja','QBMA Quebra por manuseio em loja'],['Perda - Faltando peças, componentes...','QBMA Quebra por manuseio em loja'],['Litígio - Não avaliado pelo NAL','PET Perda de Litígio Transporte']]};
+const OBS_EXTRA={'Perda - Itens furtados com B.o.':'PESI Perda de Sinistro com B.O.','Mercadoria vencida':'QBMA Quebra por manuseio em loja','Quebra - Mercadoria danificada':'QBMA Quebra por manuseio em loja','Validade - Mercadoria vencida':'PPV Perda por vencimento'};
+const obsBseller=(mot,semCusto)=>semCusto?'GCTO Ganho - Mercadoria sem custo':(([...MOTIVOS.G,...MOTIVOS.P].find(m=>m[0]===mot)||[])[1]||OBS_EXTRA[mot]||'');
+const SALDO=new Set(['Ganho - Mercadoria localizada sem saldo','Perda - Mercadoria não localizada','Erro no inventário Oficial - perda indevida','Erro no Inventário Oficial - ganho indevido']);
+const LIM={G:200,P:50};
+const ehTroca=m=>/^Troca/.test(m||''),ehLit=m=>/^Litígio/.test(m||'');
+
+/* calendário do I.O. 2026 (aba Calendário I.O.); quem edita pode trocar as datas, que ficam em config/calendario */
+const CAL_PADRAO={27:'2026-03-10',26:'2026-03-11',9:'2026-03-24',32:'2026-04-14',22:'2026-05-05',1:'2026-05-12',12:'2026-05-13',16:'2026-05-19',29:'2026-06-02',11:'2026-06-03',8:'2026-06-09',23:'2026-07-28',28:'2026-08-04',24:'2026-08-05',19:'2026-08-18',17:'2026-09-15',21:'2026-09-22',25:'2026-09-23',31:'2026-10-06',15:'2026-10-07'};
+let IO_INFO={}; /* vem da base protegida: embutidos/solicitacao-ioinfo */
+SENNA.pronto.then(()=>SENNA.embutido('solicitacao-ioinfo')).then(t=>{IO_INFO=JSON.parse(t);try{painel();}catch(e){}}).catch(()=>{});
+let CAL={...CAL_PADRAO};
+
+/* ===== estado ===== */
+let DB=null,U=null,ME=null,EDIT=false,PODE_ENVIAR=null;
+let CUSTO=null,CADV=null;        /* Map bseller -> [desc, custo, status, categoria]: cópia do S.E.N.N.A. - Cadastro de Itens */
+let HBASE=null,HB_CARREGANDO=false; /* linhas do Forms embutidas */
+let CARGAS=[];const CC=new Map(); /* cargas da base compartilhada e o conteúdo já lido */
+let NFP=null,NFP_INFO=null,CARGAS_LIDAS=false;     /* itens de NF sem entrada: Map bseller -> [{nf,o,d,em,q,v,ch}] da carga de NFs mais recente */
+const NFP_VISTOS=new Set();
+let EST=null,EST_INFO=null;     /* itens fora do vendável: Map bseller -> [{loja,dep,q,v}], a posição mais recente de cada loja */
+let HIST=null;                  /* linhas do Forms */
+let SOL=[];                     /* pedidos do S.E.N.N.A. com a análise junto */
+const ITENS=new Map(),ANA=new Map(),SUBS=new Set();   /* itens por usuário (sol/<uid>/i) e análise da Prevenção (ana/<id>) */
+function juntaSol(){SOL=[...ITENS.values()].map(x=>{const a=ANA.get(x._id)||{};return {...x,status:a.status==null?null:a.status,semCusto:!!a.semCusto,obs:a.obs||'',lancado:!!a.lancado,excluido:!!a.excluido};});painel();pitstopAgendar();}
+const F={tipo:null,itens:[]};
+let seqItem=0;
+
+/* ===== formulário ===== */
+$('#fLoja').innerHTML+=LOJAS.map(l=>`<option value="${l.n}">${esc(l.rot)}</option>`).join('');
+const ultLoja=lsGet('sol.loja','');if(ultLoja)$('#fLoja').value=ultLoja;
+function setTipo(t){F.tipo=t;document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===t)));
+  const s=$('#fMot');s.disabled=false;s.innerHTML='<option value="">Escolha o motivo</option>'+MOTIVOS[t].map(m=>`<option>${esc(m[0])}</option>`).join('');
+  hideErr('eTipo');condicionais();itensRender();}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>setTipo(b.dataset.t)));
+function condicionais(){const m=$('#fMot').value;$('#gTroca').hidden=!ehTroca(m);$('#gLit').hidden=!ehLit(m);if(!ehTroca(m))hideErr('eTroca');if(!ehLit(m))hideErr('eLit');}
+$('#fMot').addEventListener('change',()=>{hideErr('eMot');condicionais();});
+function showErr(id,t){const e=$('#'+id);e.textContent=t;e.hidden=false;}
+function hideErr(id){$('#'+id).hidden=true;}
+['fLoja','fJust','fNfV','fNfD','fLit'].forEach(id=>$('#'+id).addEventListener('input',()=>{hideErr({fLoja:'eLoja',fJust:'eJust',fNfV:'eTroca',fNfD:'eTroca',fLit:'eLit'}[id]);}));
+
+function novoItem(){F.itens.push({k:++seqItem,b:'',q:''});itensRender();const el=document.querySelector(`[data-k="${seqItem}"] input`);if(el&&F.itens.length>1)el.focus();}
+function infoItem(it){const b=parseInt(it.b,10),q=parseFloat(String(it.q).replace(',','.'));
+  if(!b)return {txt:'<span class="val">Digite o código BSeller.</span>'};
+  if(!CUSTO)return {b,q,txt:'<span class="val">Base de custos carregando…</span>'};
+  const c=CUSTO.get(b);if(!c)return {b,q,nao:true,txt:'<span class="nf">Código não encontrado no Cadastro de Itens. Confira o número.</span>'};
+  const tot=q>0?q*c[1]:null;const acima=F.tipo&&tot!=null&&tot>LIM[F.tipo];const zero=!(c[1]>0);
+  return {b,q,desc:c[0],custo:c[1],tot,acima,zero,txt:`<b>${esc(c[0])}</b><span class="val">${zero?'<span class="lim">Sem custo no cadastro: a Prevenção confere o valor.</span>':`Custo ${brl(c[1])}${tot!=null?' · total '+brl(tot):''}`}${c[2]===0?' · <span class="lim">fora de linha</span>':''}</span>${acima?` <span class="lim">· acima de ${brl0(LIM[F.tipo])}</span>`:''}`};}
+function itensRender(){
+  const box=$('#itens');
+  box.innerHTML=F.itens.map((it,i)=>`<div class="item" data-k="${it.k}"><label class="f" style="margin:0">BSeller<input inputmode="numeric" data-f="b" value="${esc(it.b)}" placeholder="230271" autocomplete="off" aria-label="Código BSeller do item ${i+1}"></label><label class="f" style="margin:0">Qtd.<input inputmode="decimal" data-f="q" value="${esc(it.q)}" placeholder="1" autocomplete="off" aria-label="Quantidade do item ${i+1}"></label><div class="desc" aria-live="polite">${infoItem(it).txt}</div><button type="button" class="x" data-rm="${it.k}" aria-label="Remover item ${i+1}" ${F.itens.length===1?'hidden':''}>×</button></div>`).join('');
+  limites();}
+function itemAtualiza(k){const it=F.itens.find(x=>x.k===k);const row=document.querySelector(`[data-k="${k}"] .desc`);if(it&&row)row.innerHTML=infoItem(it).txt;limites();}
+function limites(){const ac=F.itens.map(infoItem).filter(x=>x.acima);const el=$('#avLim');
+  if(ac.length){el.hidden=false;el.textContent=`${ac.length===1?'1 item passa':ac.length+' itens passam'} do limite de ${brl0(LIM[F.tipo])} de ${F.tipo==='G'?'ganho':'perda'}. A Prevenção vai analisar com mais cuidado: descreva bem o que aconteceu.`;}else el.hidden=true;}
+$('#itens').addEventListener('input',e=>{const inp=e.target.closest('input[data-f]');if(!inp)return;const k=+inp.closest('.item').dataset.k;const it=F.itens.find(x=>x.k===k);it[inp.dataset.f]=inp.value.trim();hideErr('eItens');itemAtualiza(k);});
+$('#itens').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;F.itens=F.itens.filter(x=>x.k!==+b.dataset.rm);itensRender();});
+$('#addItem').addEventListener('click',()=>{if(F.itens.length>=20){showErr('eItens','No máximo 20 itens por envio. Envie o restante em outra solicitação.');return;}novoItem();});
+novoItem();
+
+function minhasRender(){const l=lsGet('sol.minhas',[]);$('#minhas').innerHTML=l.length?l.slice(0,12).map(x=>`<li><b>${esc(x.p)}</b> · ${esc(fD(x.d))} · ${esc(lojaNome(x.l))}<br><span style="color:var(--muted)">${esc(x.t==='G'?'Ganho':'Perda')} · ${x.n} ${x.n===1?'item':'itens'} · ${esc(x.m)}</span></li>`).join(''):'<li style="color:var(--muted)">Nenhuma ainda.</li>';}
+minhasRender();
+
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+  let ok=true;const loja=+$('#fLoja').value,mot=$('#fMot').value,just=$('#fJust').value.trim();
+  if(!loja){showErr('eLoja','Escolha a loja.');ok=false;}
+  if(!F.tipo){showErr('eTipo','Escolha se é ganho ou perda.');ok=false;}
+  else if(!mot){showErr('eMot','Escolha o motivo.');ok=false;}
+  if(ehTroca(mot)&&(!$('#fNfV').value.trim()||!$('#fNfD').value.trim())){showErr('eTroca','Informe a NF de venda e a NF de devolução.');ok=false;}
+  if(ehLit(mot)&&!$('#fLit').value.trim()){showErr('eLit','Informe o número do checklist do litígio.');ok=false;}
+  const infos=F.itens.map(infoItem);
+  if(infos.some(x=>!x.b||!(x.q>0))){showErr('eItens','Cada item precisa de código BSeller e quantidade maior que zero.');ok=false;}
+  else if(infos.some(x=>x.q>999||x.q===x.b)){showErr('eItens','Uma quantidade parece ser o código do item (acima de 999 ou igual ao BSeller). Confira a coluna Qtd.');ok=false;}
+  else if(infos.some(x=>x.nao)){showErr('eItens','Há código que não está no Cadastro de Itens. Confira o número antes de enviar.');ok=false;}
+  else if(new Set(infos.map(x=>x.b)).size<infos.length){showErr('eItens','O mesmo código aparece duas vezes. Some as quantidades numa linha só.');ok=false;}
+  if(just.length<8){showErr('eJust','Explique o que aconteceu (pelo menos algumas palavras).');ok=false;}
+  if(!ok){const first=document.querySelector('.err:not([hidden])');if(first)first.scrollIntoView({block:'center',behavior:'smooth'});return;}
+  if(!CUSTO){showErr('eEnvio','O Cadastro de Itens ainda está carregando. Espere um instante e envie de novo.');return;}
+  if(!DB){showErr('eEnvio','Não foi possível conectar à base do S.E.N.N.A. nesta tela. Tente de novo em instantes.');return;}
+  if(!ME){showErr('eEnvio','Não foi possível identificar seu usuário nesta tela. Recarregue a página e tente de novo.');return;}
+  const btn=$('#btnEnviar');btn.disabled=true;btn.textContent='Enviando…';hideErr('eEnvio');
+  const d=new Date(),prot='AJ-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const base={v:1,prot,criadoEm:new Date().toISOString(),dataLocal:agoraLocal(),uid:ME||null,loja,tipo:F.tipo,motivo:mot,nfVenda:ehTroca(mot)?$('#fNfV').value.trim():'',nfDev:ehTroca(mot)?$('#fNfD').value.trim():'',checklist:ehLit(mot)?$('#fLit').value.trim():'',just,status:null,semCusto:false,obs:'',lancado:false};
+  let gravados=0;
+  try{await DB.doc('sol/'+ME).set({ult:new Date().toISOString(),loja});
+    for(let i=0;i<infos.length;i++){const x=infos[i];
+      await DB.doc('sol/'+ME+'/i/'+prot+'-'+(i+1)).set({...base,item:i+1,bseller:x.b,qtd:x.q,desc:x.desc,custo:x.custo,valor:Math.round(x.tot*100)/100,acima:!!x.acima});gravados++;}
+  }catch(err){btn.disabled=false;btn.textContent='Enviar solicitação';
+    const cod=(err&&err.code)||'';showErr('eEnvio',(gravados?`${gravados} de ${infos.length} itens foram enviados (protocolo ${prot}). `:'')+(cod==='permission-denied'?'Seu acesso a este módulo é só de leitura. Peça à Prevenção para liberar o envio.':'Não foi possível enviar agora. Tente de novo.'));return;}
+  btn.disabled=false;btn.textContent='Enviar solicitação';
+  lsSet('sol.loja',String(loja));const l=lsGet('sol.minhas',[]);l.unshift({p:prot,d:hojeISO(),l:loja,t:F.tipo,n:infos.length,m:mot});lsSet('sol.minhas',l.slice(0,50));minhasRender();
+  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}. Anote o protocolo se precisar falar com a Prevenção.`;
+  F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';
+  c.scrollIntoView({block:'start',behavior:'smooth'});toast('Solicitação enviada: '+prot);
+});
+
+/* ===== dados ===== */
+async function pegaJSON(url,el,rot){
+  const r=await fetch(url);if(!r.ok)throw new Error(r.status);
+  const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();
+  const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;if(el)el.textContent=`${rot}… ${(n/1048576).toFixed(1).replace('.',',')} MB recebidos`;}
+  const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}
+  return JSON.parse(new TextDecoder().decode(all));}
+(async()=>{const el=$('#cargaCustos');
+  const r=await fetch('data/cadastro.b64.txt');if(!r.ok)throw new Error(r.status);
+  const rd=r.body.getReader();const parts=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;el.textContent=`Carregando o Cadastro de Itens… ${(n/1048576).toFixed(1).replace('.',',')} MB recebidos`;}
+  const all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length;}
+  let txt=new TextDecoder().decode(all).trim();
+  if(txt[0]!=='{'){const bin=atob(txt);const u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);txt=await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}
+  const C=JSON.parse(txt);const M=new Map();for(let k=0;k<C.cod.length;k++)M.set(C.cod[k],[C.desc[k],C.custo[k],C.st[k],C.cats[C.cat[k]]]);
+  CADV={versao:String(C.versao).replace(/^v/i,''),geradoEm:C.geradoEm,arquivo:C.arquivo,n:C.cod.length};CUSTO=M;montaCusto();})()
+ .catch(()=>{$('#cargaCustos').textContent='Não foi possível carregar o Cadastro de Itens. O envio fica bloqueado até ele carregar: recarregue a página.';});
+
+const linhaF=(r,mot)=>({id:'F'+r[0],data:r[1],loja:r[2],tipo:r[3],motivo:mot||'(motivo não informado)',bseller:r[5],qtd:r[6],qInv:!!(r[6]&&(r[6]>999||r[6]===r[5])),status:r[7],semCusto:!!r[8],ori:'F'});
+function carregaHist(){if(HBASE||HB_CARREGANDO)return;HB_CARREGANDO=true;
+  pegaJSON('data/hist.json',$('#cargaHist'),'Carregando o histórico do Forms').then(h=>{HBASE=h.rows.map(r=>linhaF(r,h.motivos[r[4]]));montaHist();})
+   .catch(()=>{HB_CARREGANDO=false;$('#cargaHist').textContent='Não foi possível carregar o histórico do Forms.';});}
+/* base do Forms = embutida + cargas na ordem em que foram feitas (substituir zera o que veio antes; adicionar troca pelo Id) */
+function montaHist(){if(!HBASE)return;const M=new Map(HBASE.map(r=>[r.id,r]));let nc=0;
+  for(const c of CARGAS.filter(c=>c.tipo==='forms'&&CC.has(c.key)).sort((a,b)=>a.quando-b.quando)){if(c.modo==='substituir')M.clear();for(const r of CC.get(c.key).rows)M.set('F'+r[0],linhaF(r,r[4]));nc++;}
+  HIST=[...M.values()];HIST.ok=true;
+  const ult=HIST.reduce((m,x)=>x.data>m?x.data:m,'');const inv=HIST.filter(x=>x.qInv).length;
+  $('#cargaHist').textContent=`Histórico do Forms: ${fN(HIST.length)} itens, até ${fD(ult)}${nc?` (base embutida + ${nc} carga${nc>1?'s':''})`:''}. Pedidos novos chegam pelo S.E.N.N.A.${inv?` ${inv} pedidos com o código digitado no lugar da quantidade ficam fora do valor.`:''}`;
+  painel();dadosRender();pitstopAgendar();}
+function montaCusto(){if(!CUSTO)return;
+  $('#cargaCustos').textContent=`Cadastro de Itens v${CADV.versao} (${fD(CADV.geradoEm)}): ${fN(CADV.n)} códigos.`;
+  F.itens.forEach(it=>itemAtualiza(it.k));painel();dadosRender();pitstopAgendar();}
+
+/* ===== cargas na base compartilhada (mesmo padrão dos outros módulos: comprimidas e em partes) ===== */
+async function gz(o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'));const b=new Uint8Array(await new Response(st).arrayBuffer());let bin='';for(let i=0;i<b.length;i+=0x8000)bin+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(bin);}
+async function ungz(z){const bin=atob(z);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);const st=new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'));return JSON.parse(await new Response(st).text());}
+const TAM=200000;
+async function lerCarga(m){let z='';for(let i=0;i<(m.partes||0);i++){const d=await DB.doc(`cargas/${m.key}/partes/p${i}`).get();z+=d.exists?d.data().z:'';}return ungz(z);}
+async function gravarCarga(meta,rows){const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const z=await gz({rows});const partes=Math.ceil(z.length/TAM);
+  for(let i=0;i<partes;i++)await DB.doc(`cargas/${id}/partes/p${i}`).set({z:z.slice(i*TAM,(i+1)*TAM)});
+  CC.set(id,{rows});await DB.doc('cargas/'+id).set({...meta,nRows:rows.length,partes,quando:Date.now(),por:ME||null,criadoEm:new Date().toISOString()});return id;}
+async function excluirCarga(k){const m=CARGAS.find(c=>c.key===k);try{for(let i=0;i<((m&&m.partes)||0);i++)await DB.doc(`cargas/${k}/partes/p${i}`).delete();await DB.doc('cargas/'+k).delete();toast('Carga excluída.');}catch(e){toast('Não foi possível excluir ('+((e&&e.code)||'erro')+').');}}
+function ouvirCargas(){DB.collection('cargas').onSnapshot(async snap=>{
+  const metas=snap.docs.filter(d=>d.exists).map(d=>({key:d.id,...d.data()})).filter(m=>m.tipo==='forms'||m.tipo==='nfs'||m.tipo==='est');
+  for(const m of metas){if(CC.has(m.key))continue;try{CC.set(m.key,await lerCarga(m));}catch(e){console.warn('carga ilegível',m.key);}}
+  for(const k of [...CC.keys()])if(!metas.some(m=>m.key===k))CC.delete(k);
+  CARGAS=metas;CARGAS_LIDAS=true;const ids=[...new Set(metas.map(c=>c.por).filter(id=>id&&!(id in NOMES)))];if(ids.length)await nomes(ids);
+  montaCusto();montaNfp();montaEst();montaHist();dadosRender();},()=>{});}
+
+/* ===== NFs pendentes de entrada ===== */
+const ALIAS_F={ribeiraoii:12,ribeirao2:12,ribeiraopreto:12,ribeiraopretoii:12,jacarei:21,marilia:25,cajamar:2,cdcajamar:2,cd:2};
+function filialNum(nome){const k=norm(String(nome||'').replace(/^\s*(loja|filial)\s+/i,'')).replace(/[^a-z0-9]/g,'');const l=LOJAS.find(x=>norm(x.nome).replace(/[^a-z0-9]/g,'')===k);if(l)return l.n;return ALIAS_F[k]!=null?ALIAS_F[k]:null;}
+const filialTxt=v=>typeof v==='number'?(v===2?'CD Cajamar':lojaNome(v)):String(v||'—');
+function montaNfp(){const c=CARGAS.filter(c=>c.tipo==='nfs'&&CC.has(c.key)).sort((a,b)=>a.quando-b.quando).pop();
+  if(!c){NFP=null;NFP_INFO=null;}else{const M=new Map();for(const r of CC.get(c.key).rows){const e={it:r[0],nf:r[1],o:r[2],d:r[3],em:r[4],q:r[5],v:r[6],ch:r[7]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);}
+    NFP=M;NFP_INFO={quando:c.quando,nome:c.nome,itens:CC.get(c.key).rows.length,nfs:new Set(CC.get(c.key).rows.map(r=>r[7]||r[1])).size,ate:c.ate||null};}
+  painel();dadosRender();}
+/* um pedido tem NF pendente quando o mesmo código BSeller está numa NF sem entrada que sai da loja ou vai para ela */
+function nfPend(loja,bseller){if(!NFP||!bseller)return [];return (NFP.get(+bseller)||[]).filter(e=>e.o===loja||e.d===loja);}
+const diasDe=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5)):null;
+function nfTxt(e,loja){return `<div class="nfp"><b>NF ${esc(e.nf)}</b> · ${esc(filialTxt(e.o))} → ${esc(filialTxt(e.d))}${e.d===loja?' <span class="chip nf">chegando na loja</span>':' <span class="chip nf">saindo da loja</span>'}<br>Emitida em ${esc(fD(e.em))}${e.em?` · há ${diasDe(e.em)} dia${diasDe(e.em)===1?'':'s'} sem entrada`:''} · ${esc(e.q??'—')} peça${e.q===1?'':'s'}${e.v!=null?' · '+brl(e.v):''}</div>`;}
+function abrirModal(t,html,acoes){$('#mdlT').innerHTML=t;$('#mdlC').innerHTML=html;const A=$('#mdlA');A.innerHTML='';
+  acoes.forEach(([txt,cls,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'');b.textContent=txt;b.onclick=()=>{fecharModal();if(fn)fn();};A.appendChild(b);});
+  $('#mdl').hidden=false;const f=A.querySelector('button:last-child');if(f)f.focus();}
+function fecharModal(){$('#mdl').hidden=true;}
+$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')fecharModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)fecharModal();});
+/* ===== estoque com restrição (SIGEQ150) =====
+   Ganho: o item já tem saldo em outro depósito da loja (EX, WA, MC, LT ou WT): a "sobra" pode ser só transferência entre depósitos.
+   Perda: o item tem saldo em WT: a falta pode ser o mesmo saldo travado em WT, que precisa de ajuste lá. */
+const EST_DEP={EX:'Exposição',WA:'Avaria',MC:'Devolução boa',LT:'Litígio',WT:'Sem estoque'};
+const EST_GANHO=['WT','WA','MC','LT','EX'];
+function montaEst(){const cs=CARGAS.filter(c=>c.tipo==='est'&&CC.has(c.key)).sort((a,b)=>a.quando-b.quando);
+  if(!cs.length){EST=null;EST_INFO=null;painel();dadosRender();return;}
+  const porF=new Map(),diaF=new Map();
+  for(const c of cs){const rows=CC.get(c.key).rows;const fs=c.filiais&&c.filiais.length?c.filiais:[...new Set(rows.map(r=>r[1]))];
+    fs.forEach(f=>{porF.set(f,rows.filter(r=>r[1]===f));diaF.set(f,c.dia||new Date(c.quando).toISOString().slice(0,10));});}
+  const M=new Map();porF.forEach(L=>L.forEach(r=>{const e={it:r[0],loja:r[1],dep:r[2],q:r[3],v:r[4]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);}));
+  const u=cs[cs.length-1];EST=M;EST_INFO={quando:u.quando,nome:u.nome,dia:u.dia||null,lojas:porF.size,itens:[...porF.values()].reduce((s,L)=>s+L.length,0),diaF,porF};
+  painel();dadosRender();}
+function estRestr(x){if(!EST||!x||!x.bseller)return [];const L=(EST.get(+x.bseller)||[]).filter(e=>e.loja===x.loja);return x.tipo==='G'?L.filter(e=>EST_GANHO.includes(e.dep)):L.filter(e=>e.dep==='WT');}
+const estMsg=x=>x.tipo==='G'?'O item já tem saldo em outro depósito da loja. A sobra pode ser só uma transferência entre depósitos, e não um ganho.':'O item tem saldo em WT (sem estoque) na loja. A falta pode ser o mesmo saldo travado em WT, que precisa ser ajustado lá.';
+function estTxt(e){return `<div class="nfp"><b>${esc(e.dep)} · ${esc(EST_DEP[e.dep]||e.dep)}</b> · ${esc(lojaNome(e.loja))}<br>${esc(e.q)} peça${e.q===1?'':'s'}${e.v?' · '+brl(e.v):''} nesse depósito · posição de ${esc(fD(EST_INFO&&EST_INFO.diaF.get(e.loja)))}</div>`;}
+const estChip=x=>x.tipo==='G'?'Em outro depósito':'Item em WT';
+/* aviso ao abrir a análise: pedidos na fila com item em NF sem entrada (cada pedido aparece uma vez por sessão) */
+function avisoNfp(){if(!EDIT||$('#vPainel').hidden||(!NFP&&!EST)||!$('#mdl').hidden)return;
+  const L=SOL.filter(x=>x.status==null&&!x.excluido&&!NFP_VISTOS.has(x._id)).map(x=>({x,m:nfPend(x.loja,x.bseller),e:estRestr(x)})).filter(o=>o.m.length||o.e.length);
+  if(!L.length)return;L.forEach(o=>NFP_VISTOS.add(o.x._id));
+  const nN=L.filter(o=>o.m.length).length,nE=L.filter(o=>o.e.length).length;
+  const confere=[nN?'se a diferença não é mercadoria de NF sem entrada':'',nE?'se o item não está em outro depósito da loja (ganho) ou em WT (perda)':''].filter(Boolean).join(' e ');
+  abrirModal(`${nN?'<span class="chip nf">NF pendente</span> ':''}${nE?'<span class="chip est">Estoque</span> ':''}${L.length} ${L.length===1?'pedido na fila precisa':'pedidos na fila precisam'} de conferência`,
+   `<p class="sub" style="margin:6px 0 0">Antes de aprovar, confira ${confere}.${nN&&NFP_INFO?` Base de NFs: ${esc(NFP_INFO.nome)}, carregada em ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}.`:''}${nE&&EST_INFO?` Estoque: ${esc(EST_INFO.nome)}.`:''}</p>`+
+   L.map(o=>`<div style="margin-top:12px"><b>${esc(o.x.prot)}</b> · ${esc(lojaNome(o.x.loja))} · BSeller ${esc(o.x.bseller)} · ${esc(o.x.tipo==='G'?'Ganho':'Perda')} de ${esc(o.x.qtd)}<div style="font-size:13px;color:var(--muted)">${esc(o.x.desc||'')}</div>${o.m.map(e=>nfTxt(e,o.x.loja)).join('')}${o.e.length?`<p class="sub" style="margin:8px 0 0"><span class="chip est">${esc(estChip(o.x))}</span> ${esc(estMsg(o.x))}</p>`+o.e.map(estTxt).join(''):''}</div>`).join(''),
+   [['Entendi','pri']]);}
+
+/* ===== leitura de planilhas ===== */
+function xlsxLib(){return window.XLSX?Promise.resolve(window.XLSX):new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=()=>res(window.XLSX);sc.onerror=()=>rej(new Error('lib'));document.head.appendChild(sc);});}
+const norm=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+async function lerPlanilha(file,abaPref){const X=await xlsxLib();const wb=X.read(await file.arrayBuffer(),{cellDates:true});
+  const nome=wb.SheetNames.find(n=>norm(n)===norm(abaPref))||wb.SheetNames[0];return X.utils.sheet_to_json(wb.Sheets[nome],{defval:null,raw:true});}
+function col(rows,...alvos){const ks=Object.keys(rows[0]||{});for(const a of alvos){const k=ks.find(k=>norm(k)===a)||ks.find(k=>norm(k).startsWith(a));if(k)return k;}return null;}
+const p2=n=>String(n).padStart(2,'0');
+function dataISO(v){if(v==null||v==='')return null;let d=null;
+  if(v instanceof Date)d=v;else if(typeof v==='number')d=new Date(Math.round((v-25569)*864e5)+new Date().getTimezoneOffset()*6e4);
+  else{const m=String(v).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})(?:[ T](\d{1,2}):(\d{2}))?/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${p2(m[2])}-${p2(m[1])}T${p2(m[4]||0)}:${m[5]||'00'}`;}const t=Date.parse(v);if(!isNaN(t))d=new Date(t);}
+  if(!d||isNaN(d))return null;return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;}
+const stTxt=v=>{if(v==null||v===''||v===0)return null;const t=norm(v);return t==='ok'?1:/n[aã]o/.test(t)||t.startsWith('nao')?0:null;};
+function formsDe(rows){const c={id:col(rows,'id'),d:col(rows,'hora de inicio'),l:col(rows,'loja2','loja'),t:col(rows,'tipo de ajuste'),g:col(rows,'qual tipo de ganho'),pp:col(rows,'qual tipo de perda'),b:col(rows,'bseller do item','bseller'),q:col(rows,'quantidade a ser ajustada','qtd'),s:col(rows,'status'),sc:col(rows,'sem custo')};
+  const falta=Object.entries({Id:c.id,'Hora de início':c.d,Loja:c.l,'Tipo de Ajuste':c.t,'BSeller do item':c.b,'Quantidade a ser ajustada':c.q}).filter(x=>!x[1]).map(x=>x[0]);
+  if(falta.length)return {erro:'Faltam colunas: '+falta.join(', ')+'.'};
+  const out=[];let ign=0;
+  for(const r of rows){const id=parseInt(r[c.id],10),data=dataISO(r[c.d]),loja=parseInt(String(r[c.l]??''),10),tp=norm(r[c.t]);
+    if(!id||!data||!loja||!(tp==='ganho'||tp==='perda')){ign++;continue;}
+    const tipo=tp==='ganho'?'G':'P',mot=String((tipo==='G'?r[c.g]:r[c.pp])??'').trim();
+    let q=parseFloat(String(r[c.q]??'').replace(',','.'));if(isNaN(q))q=null;const b=parseInt(r[c.b],10)||null;
+    out.push([id,data,loja,tipo,mot,b,q,c.s?stTxt(r[c.s]):null,c.sc&&norm(r[c.sc])==='sim'?1:0]);}
+  return {rows:out,ign};}
+function custosDe(rows){const c={i:col(rows,'item','codigo','bseller'),d:col(rows,'descricao'),v:col(rows,'custo')};
+  if(!c.i||!c.v)return {erro:'A planilha precisa das colunas Item e Custo.'};
+  const out=[];let ign=0;for(const r of rows){const i=parseInt(r[c.i],10),v=parseFloat(String(r[c.v]??'').replace(',','.'));if(!i||isNaN(v)){ign++;continue;}out.push([i,String((c.d&&r[c.d])??'').trim(),Math.round(v*100)/100]);}
+  return {rows:out,ign};}
+/* Qt. Peças às vezes vem formatada como data no Excel (1 vira 31/12/1899): volta para número */
+const qNum=v=>{if(v==null||v==='')return null;if(v instanceof Date)return Math.round((v.getTime()-Date.UTC(1899,11,30))/864e5)||null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;};
+function nfsDe(aoa){let hi=-1,H=null;for(let i=0;i<Math.min(8,aoa.length);i++){const h=(aoa[i]||[]).map(norm);if(h.includes('id item')&&h.some(x=>x.startsWith('situacao nr'))){hi=i;H=h;break;}}
+  if(hi<0)return {erro:'Não achei as colunas Id Item e Situação NR. Use a exportação de NFs por item.'};
+  const ix=n=>H.findIndex(x=>x===n),c={it:ix('id item'),nf:ix('nf/serie'),o:ix('filial origem'),d:ix('filial destino'),em:ix('data emissao nota'),sit:ix('situacao nr'),nr:ix('id nr'),q:ix('qt. pecas'),v:ix('valor total item'),ch:ix('origem-nota-serie-destino')};
+  if(c.o<0||c.d<0)return {erro:'Faltam as colunas Filial Origem e Filial Destino.'};
+  const out=[];let tot=0,ign=0,cort=false,ate='';
+  for(const r of aoa.slice(hi+1)){if(!r)continue;if(String(r[0]||'').startsWith('Exported data exceeded'))cort=true;
+    const it=parseInt(r[c.it],10);if(!it){ign++;continue;}tot++;
+    const em=c.em>=0?dataISO(r[c.em]):null;if(em&&em>ate)ate=em;
+    const sit=norm(r[c.sit]);const semNr=sit==='sem nr'||(c.nr>=0&&(r[c.nr]==null||r[c.nr]===''));if(!semNr||sit==='cancelada')continue;
+    const fo=filialNum(r[c.o]),fd=filialNum(r[c.d]);
+    out.push([it,String(r[c.nf]??''),fo!=null?fo:String(r[c.o]??''),fd!=null?fd:String(r[c.d]??''),em,c.q>=0?qNum(r[c.q]):null,c.v>=0?(Math.round((parseFloat(r[c.v])||0)*100)/100):null,c.ch>=0?String(r[c.ch]??''):'']);}
+  return {rows:out,ign,tot,cort,ate};}
+function estDe(X,wb){const ws=wb.Sheets[wb.SheetNames[0]];let r=-1,c=-1;
+  for(const k in ws){if(k[0]==='!')continue;const a=X.utils.decode_cell(k);if(a.r>r)r=a.r;if(a.c>c)c=a.c;}   /* a exportação vem com a dimensão da aba errada: recalcula pelo conteúdo */
+  if(r<0)return {erro:'Planilha vazia.'};ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r,c}});
+  const aoa=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
+  let hi=-1,H=null;for(let i=0;i<Math.min(10,aoa.length);i++){const h=(aoa[i]||[]).map(norm);if(h.includes('item')&&h.includes('tipo deposito')&&h.includes('filial')){hi=i;H=h;break;}}
+  if(hi<0)return {erro:'Não achei as colunas Item, Filial e Tipo Deposito. Use a exportação SIGEQ150 · Estoque Geral.'};
+  const ix=n=>H.indexOf(n),ci=ix('item'),cf=ix('filial'),cd=ix('tipo deposito'),cq=ix('qt. fisica'),cv=ix('valor geral'),cu=ix('vl unitario');
+  const out=[],fs=new Set();let tot=0;
+  for(const row of aoa.slice(hi+1)){if(!row)continue;const it=parseInt(row[ci],10),fl=parseInt(row[cf],10),dep=String(row[cd]??'').trim().toUpperCase();if(!it||!fl||!dep)continue;tot++;fs.add(fl);
+    if(!EST_DEP[dep])continue;const q=parseFloat(row[cq])||0;let v=cv>=0?parseFloat(row[cv])||0:0;if(!v&&cu>=0)v=q*(parseFloat(row[cu])||0);out.push([it,fl,dep,q,Math.round(v*100)/100]);}
+  return {rows:out,tot,filiais:[...fs].sort((a,b)=>a-b)};}
+const diaDoNome=n=>{const m=String(n).match(/(\d{4})-(\d{2})-(\d{2})T/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;};
+async function subir(input,tipo,modo,resId){const f=input.files[0];input.value='';if(!f)return;const res=$('#'+resId);res.className='res';res.textContent=`Lendo ${f.name}…`;
+  try{if(!DB)throw new Error('db');let r;
+    if(tipo==='est'){const X=await xlsxLib();r=estDe(X,X.read(await f.arrayBuffer(),{type:'array'}));if(r.erro){res.className='res bad';res.textContent=r.erro;return;}
+      const dia=diaDoNome(f.name);res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo:'substituir',nome:f.name,dia,filiais:r.filiais},r.rows);
+      res.className='res ok';res.textContent=`${f.name}: posição de ${fD(dia)} com ${fN(r.filiais.length)} loja(s) e ${fN(r.tot)} linhas; ${fN(r.rows.length)} itens fora do vendável passam a valer na verificação dos pedidos.`;return;}
+    if(tipo==='nfs'){const X=await xlsxLib();const wb=X.read(await f.arrayBuffer(),{cellDates:true,dense:true});const nome=wb.SheetNames.find(n=>norm(n)==='export')||wb.SheetNames[0];r=nfsDe(X.utils.sheet_to_json(wb.Sheets[nome],{header:1,raw:true,defval:null,blankrows:false}));
+      if(!r.erro&&!r.rows.length){res.className='res ok';res.textContent=`${f.name}: ${fN(r.tot)} itens lidos e nenhum com NF sem entrada. Gravando como base vazia de pendências…`;}}
+    else{const rows=await lerPlanilha(f,tipo==='forms'?'Forms':'Base de Custos');r=tipo==='forms'?formsDe(rows):custosDe(rows);}
+    if(r.erro){res.className='res bad';res.textContent=r.erro;return;}if(!r.rows.length&&tipo!=='nfs'){res.className='res bad';res.textContent='Nenhuma linha válida no arquivo.';return;}
+    let det='';if(tipo==='forms'){const ex=new Set((HIST||[]).map(x=>x.id));const nov=r.rows.filter(x=>!ex.has('F'+x[0])).length;det=modo==='substituir'?` A base do Forms passa a ser só este arquivo.`:` ${fN(nov)} novas e ${fN(r.rows.length-nov)} atualizadas.`;}
+    if(tipo==='nfs'){res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo:'substituir',nome:f.name,ate:r.ate||null},r.rows);
+      const nfs=new Set(r.rows.map(x=>x[7]||x[1])).size;res.className='res ok';res.textContent=`${f.name}: ${fN(r.tot)} itens lidos; ${fN(r.rows.length)} itens em ${fN(nfs)} NFs sem entrada passam a valer na verificação dos pedidos.${r.cort?' Atenção: o arquivo avisa que a exportação passou do limite e pode estar incompleta. Exporte filtrando só "Sem NR".':''}`;return;}
+    res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo,nome:f.name},r.rows);
+    res.className='res ok';res.textContent=`${f.name}: ${fN(r.rows.length)} linhas carregadas${r.ign?`, ${fN(r.ign)} ignoradas por falta de dados`:''}.${det}`;
+  }catch(e){res.className='res bad';res.textContent=e&&e.message==='lib'?'Não foi possível abrir o leitor de planilhas. Tente de novo.':e&&e.message==='db'?'Base compartilhada indisponível nesta tela.':'Não foi possível carregar: '+((e&&e.code)||(e&&e.message)||'erro')+'. Confira se você tem permissão de edição.';}}
+document.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.up).click()));
+$('#upF').addEventListener('change',e=>subir(e.target,'forms','adicionar','resF'));
+$('#upFS').addEventListener('change',e=>subir(e.target,'forms','substituir','resF'));
+$('#upN').addEventListener('change',e=>subir(e.target,'nfs','substituir','resN'));
+$('#upE').addEventListener('change',e=>subir(e.target,'est','substituir','resE'));
+function dadosRender(){if($('#vDados').hidden)return;
+  if(CADV){let z=0,fl=0;CUSTO.forEach(v=>{if(!(v[1]>0))z++;if(v[2]===0)fl++;});
+    $('#cadInfo').innerHTML=[['Versão em uso','v'+CADV.versao,`gerada em ${fD(CADV.geradoEm)}`],['Códigos BSeller',fN(CADV.n),`${fN(fl)} fora de linha`],['Custo zero',fN(z),'o pedido desses itens fica com valor parcial']].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${esc(k[2])}</div></div>`).join('');}
+  else $('#cadInfo').innerHTML='<p class="vazio">Carregando o Cadastro de Itens…</p>';
+  if(NFP_INFO){const por=new Map();NFP.forEach(es=>es.forEach(e=>{const k=typeof e.d==='number'?e.d:typeof e.o==='number'?e.o:null;if(k!=null&&k!==2)por.set(k,(por.get(k)||0)+1);}));
+    const top=[...por.entries()].sort((a,b)=>b[1]-a[1]);
+    $('#nfInfo').innerHTML=`<div class="kpis" style="margin:4px 0 8px">${[['NFs sem entrada',fN(NFP_INFO.nfs),'na carga mais recente'],['Itens pendentes',fN(NFP_INFO.itens),`${fN(NFP.size)} códigos BSeller`],['Carga',new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'),NFP_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>${top.length?`<div class="bars">${top.slice(0,8).map(([l,v])=>`<div class="b"><span>${esc(lojaNome(l))}</span><span class="t"><i style="width:${v/top[0][1]*100}%"></i></span><span style="text-align:right;font-weight:700">${fN(v)}</span></div>`).join('')}</div><p class="carga" style="margin:6px 0 0">Itens pendentes por loja.</p>`:''}`;}
+  else $('#nfInfo').innerHTML='<p class="vazio">Nenhuma exportação de NFs carregada. Sem ela, os pedidos não passam pela verificação de NF pendente.</p>';
+  if(EST_INFO){const por={};EST.forEach(es=>es.forEach(e=>{por[e.dep]=(por[e.dep]||0)+1;}));
+    $('#estInfo').innerHTML=`<div class="kpis" style="margin:4px 0 0">${[['Lojas com posição',fN(EST_INFO.lojas),'a mais recente de cada loja'],['Itens fora do vendável',fN(EST_INFO.itens),Object.keys(EST_DEP).filter(k=>por[k]).map(k=>k+' '+fN(por[k])).join(' · ')],['Última carga',fD(EST_INFO.dia),EST_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>`;}
+  else $('#estInfo').innerHTML='<p class="vazio">Nenhuma posição de estoque carregada. Sem ela, os pedidos não passam pela verificação de estoque.</p>';
+  const L=CARGAS.filter(c=>c.tipo==='forms'||c.tipo==='nfs'||c.tipo==='est').sort((a,b)=>b.quando-a.quando);
+  $('#tCargas').innerHTML=L.length?`<table><thead><tr><th>Quando</th><th>Arquivo</th><th>Tipo</th><th class="num">Linhas</th><th>Por</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(new Date(c.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(c.nome)}</td><td>${c.tipo==='est'?'Estoque com restrição · posição de '+esc(fD(c.dia)):c.tipo==='nfs'?'NFs pendentes de entrada':c.modo==='substituir'?'Forms · substituiu a base':'Forms · adicionou/atualizou'}</td><td class="num">${fN(c.nRows)}</td><td>${esc((c.por&&NOMES[c.por])||'—')}</td><td><button class="btn sm no" data-delc="${esc(c.key)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<p class="vazio">Nenhuma carga ainda. Vale a base embutida do Forms.</p>';}
+$('#tCargas').addEventListener('click',async e=>{const b=e.target.closest('[data-delc]');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar exclusão';return;}b.disabled=true;await excluirCarga(b.dataset.delc);});
+
+/* ===== painel ===== */
+const solLinha=x=>({id:x._id,data:x.dataLocal||String(x.criadoEm||'').slice(0,16),loja:x.loja,tipo:x.tipo,motivo:x.motivo,bseller:x.bseller,qtd:x.qtd,status:x.status==null?null:x.status,semCusto:!!x.semCusto,ori:'S',raw:x});
+function comAna(r){const a=ANA.get(r.id);if(!a)return r;return {...r,status:'status' in a?a.status:r.status,semCusto:'semCusto' in a?!!a.semCusto:r.semCusto,lancado:!!a.lancado,excluido:!!a.excluido,log:a.log};}
+function todasTudo(){return [...(HIST&&HIST.ok?HIST.map(comAna):[]),...SOL.map(x=>({...solLinha(x),lancado:!!x.lancado,excluido:!!x.excluido,log:(ANA.get(x._id)||{}).log}))];}
+function todas(){return todasTudo().filter(r=>!r.excluido);}
+/* grava a análise e guarda um registro de quem mudou o quê */
+async function anaSet(id,campos,acao){const a=ANA.get(id)||{};const log=[...(a.log||[]),{em:new Date().toISOString(),por:ME||null,acao}].slice(-20);
+  try{await DB.doc('ana/'+id).set({...a,...campos,log,analisadoEm:new Date().toISOString(),analisadoPor:ME||null});return true;}catch(e){toast('Não foi possível salvar: '+((e&&e.code)||'erro'));return false;}}
+const H={busca:'',sit:'',lim:100};
+$('#hBusca').addEventListener('input',e=>{H.busca=e.target.value.trim();H.lim=100;histRender();});
+$('#hSit').addEventListener('change',e=>{H.sit=e.target.value;H.lim=100;histRender();});
+const sitDe=r=>r.excluido?'exc':r.status==null?'pend':r.status===0?'nok':r.lancado?'lan':'apr';
+const SIT_TXT={pend:['Aguardando','warn'],apr:['Aprovado','ok'],lan:['Lançado','ok'],nok:['Não OK','bad'],exc:['Excluído','']};
+function histRender(){if(!EDIT||$('#vPainel').hidden)return;
+  const q=norm(H.busca);let L=todasTudo().filter(r=>r.data.startsWith(P.per)&&(!P.loja||r.loja===+P.loja)&&(!P.ori||r.ori===P.ori));
+  L=L.filter(r=>H.sit?sitDe(r)===H.sit:!r.excluido);
+  if(q)L=L.filter(r=>norm(r.id).includes(q)||norm(r.raw&&r.raw.prot).includes(q)||String(r.bseller||'').includes(q));
+  L.sort((a,b)=>b.data.localeCompare(a.data));
+  if(!L.length){$('#hist').innerHTML='<p class="vazio">Nada encontrado com esses filtros.</p>';return;}
+  const V=L.slice(0,H.lim);
+  $('#hist').innerHTML=`<div class="scroll"><table><thead><tr><th>Data</th><th>Pedido</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${V.map(r=>{const st=sitDe(r),u=r.log&&r.log[r.log.length-1];
+    return `<tr class="${r.excluido?'exc':''}" data-hid="${esc(r.id)}"><td>${esc(fD(r.data))}</td><td><b>${esc(r.ori==='S'?r.raw.prot+(r.raw.item>1?' · '+r.raw.item:''):r.id)}</b><div style="font-size:12px;color:var(--muted)">${r.ori==='S'?'S.E.N.N.A.':'Forms'}</div></td><td>${esc(lojaNome(r.loja))}</td><td>${esc(r.bseller??'—')}</td><td class="num">${esc(r.qtd??'—')}</td><td class="num">${brl(valor(r))}</td><td style="max-width:240px;white-space:normal"><span class="chip ${r.tipo==='G'?'ok':'bad'}">${r.tipo==='G'?'Ganho':'Perda'}</span> ${esc(r.motivo)}</td>
+     <td><span class="chip ${SIT_TXT[st][1]}">${SIT_TXT[st][0]}</span>${u?`<div class="log">${esc(u.acao)} · ${esc(new Date(u.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${u.por&&NOMES[u.por]?' · '+esc(NOMES[u.por]):''}</div>`:''}</td>
+     <td><div class="acs">${r.excluido?'<button class="btn sm" data-ha="rest">Restaurar</button>':`${r.status!=null?'<button class="btn sm" data-ha="volta">Voltar para análise</button>':''}${r.lancado?'<button class="btn sm" data-ha="deslan">Desmarcar lançado</button>':''}<button class="btn sm no" data-ha="exc">Excluir</button>`}</div></td></tr>`;}).join('')}</tbody></table></div>
+   <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0"><span class="carga">${fN(L.length)} pedidos${L.length>V.length?`, mostrando ${fN(V.length)}`:''}.</span>${L.length>V.length?'<button class="btn sm" id="hMais">Mostrar mais</button>':''}<button class="btn sm" id="hCopia">Copiar lista</button></p>`;
+  const ids=[...new Set(V.map(r=>r.log&&r.log.length?r.log[r.log.length-1].por:null).filter(id=>id&&!(id in NOMES)))];if(ids.length)nomes(ids).then(histRender);
+  if($('#hMais'))$('#hMais').onclick=()=>{H.lim+=200;histRender();};
+  $('#hCopia').onclick=async()=>{const t=['Data\tPedido\tOrigem\tFilial\tBSeller\tQtd\tTipo\tMotivo\tSituação',...L.map(r=>[r.data.replace('T',' '),r.ori==='S'?r.raw.prot:r.id,r.ori==='S'?'S.E.N.N.A.':'Forms',r.loja,r.bseller??'',String(r.qtd??'').replace('.',','),r.tipo==='G'?'Ganho':'Perda',r.motivo,SIT_TXT[sitDe(r)][0]].join('\t'))].join('\n');
+    try{await navigator.clipboard.writeText(t);toast('Lista copiada.');}catch(e){toast('O navegador não deixou copiar.');}};}
+$('#hist').addEventListener('click',async e=>{const b=e.target.closest('[data-ha]');if(!b)return;const id=b.closest('tr').dataset.hid,a=b.dataset.ha;
+  if(a==='exc'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar exclusão';return;}
+  b.disabled=true;const C={rest:[{excluido:false},'Restaurado'],volta:[{status:null,lancado:false},'Voltou para análise'],deslan:[{lancado:false},'Lançamento desmarcado'],exc:[{excluido:true},'Excluído']}[a];
+  if(await anaSet(id,C[0],C[1]))toast(C[1]+'.');else b.disabled=false;});
+function valor(r){if(r.qInv)return 0;if(r.raw&&r.raw.valor!=null)return r.raw.valor;const c=CUSTO&&r.bseller?CUSTO.get(r.bseller):null;return c&&r.qtd?c[1]*r.qtd:0;}
+function diasIO(r){const io=CAL[r.loja];if(!io||r.data.slice(0,4)!==io.slice(0,4))return null;const d=(Date.parse(r.data.slice(0,10))-Date.parse(io))/864e5;return d>0?d:null;}
+const faixaIO=d=>d==null?null:d<=15?0:d<=30?1:d<=60?2:3;
+function periodosDe(rows){const s=new Set();rows.forEach(r=>{s.add(r.data.slice(0,4));s.add(r.data.slice(0,7));});return [...s].sort((a,b)=>{const ya=a.slice(0,4),yb=b.slice(0,4);if(ya!==yb)return yb.localeCompare(ya);if(a.length!==b.length)return a.length-b.length;return b.localeCompare(a);});}
+const P={per:null,loja:'',ori:''};
+['pPer','pLoja','pOri'].forEach(id=>$('#'+id).addEventListener('change',e=>{P[{pPer:'per',pLoja:'loja',pOri:'ori'}[id]]=e.target.value;painel();}));
+$('#pLoja').innerHTML+=LOJAS.map(l=>`<option value="${l.n}">${esc(l.nome)}</option>`).join('');
+
+function painel(){
+  if(!EDIT||$('#vPainel').hidden)return;
+  const all=todas();const pers=periodosDe(all.length?all:[{data:hojeISO()}]);
+  if(!P.per||!pers.includes(P.per)){const a=String(new Date().getFullYear());P.per=pers.includes(a)?a:pers[0];}
+  $('#pPer').innerHTML=pers.map(p=>`<option value="${p}">${esc(perNome(p))}</option>`).join('');$('#pPer').value=P.per;
+  const rows=all.filter(r=>r.data.startsWith(P.per)&&(!P.loja||r.loja===+P.loja)&&(!P.ori||r.ori===P.ori));
+  const n=rows.length,g=rows.filter(r=>r.tipo==='G'),p=rows.filter(r=>r.tipo==='P'),sal=rows.filter(r=>SALDO.has(r.motivo));
+  const pos=rows.filter(r=>diasIO(r)!=null),pend=SOL.filter(x=>x.status==null&&!x.excluido);
+  const vG=g.reduce((s,r)=>s+valor(r),0),vP=p.reduce((s,r)=>s+valor(r),0);
+  $('#kpis').innerHTML=[
+   ['Itens solicitados',fN(n),`${pc(n?g.length/n*100:null)} ganho · ${pc(n?p.length/n*100:null)} perda`],
+   ['Valor estimado',brl0(vG-vP),`ganho ${brl0(vG)} · perda ${brl0(-vP)}`],
+   ['Correção de saldo',pc(n?sal.length/n*100:null),`${fN(sal.length)} itens: o sistema estava errado`],
+   ['Depois do I.O.',pc(n?pos.length/n*100:null),`${fN(pos.length)} itens após o inventário`],
+   ['Aguardando análise',fN(pend.length),'pedidos do S.E.N.N.A. sem status',pend.length?'hot':'']
+  ].map(k=>`<div class="kpi ${k[3]||''}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${k[2]}</div></div>`).join('');
+  filaRender();lancRender();histRender();lojasRender(rows);setTimeout(avisoNfp,0);motivosRender(rows);calRender();
+}
+let NOMES={};
+async function nomes(ids){if(!U||!ids.length)return;try{const ps=await U.profiles(ids);for(const id of ids)NOMES[id]=(ps&&ps[id]&&ps[id].name)||'';}catch(e){}}
+function nfAvisoRender(){const el=$('#nfAviso');if(!el)return;
+  if(!CARGAS_LIDAS){el.innerHTML='';return;}
+  if(!NFP_INFO){el.innerHTML='<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de NF pendente desligada.</b> Nenhuma exportação de NFs carregada: os pedidos não estão sendo cruzados com NFs sem entrada. Carregue em <a href="#dados">Dados › NFs pendentes de entrada</a>.</div>';return;}
+  const d=Math.floor((Date.now()-NFP_INFO.quando)/864e5);
+  el.innerHTML=d>=2?`<div class="aviso"><b>Base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))} (há ${d} dias).</b> A verificação de NF pendente usa essa foto. Atualize em <a href="#dados">Dados › NFs pendentes de entrada</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de NF pendente ativa · base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}, ${fN(NFP_INFO.nfs)} NFs sem entrada.</p>`;}
+function estAvisoRender(){const el=$('#estAviso');if(!el)return;if(!CARGAS_LIDAS){el.innerHTML='';return;}
+  if(!EST_INFO){el.innerHTML='<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de estoque desligada.</b> Nenhuma posição de estoque carregada. Carregue em <a href="#dados">Dados › Estoque com restrição</a>.</div>';return;}
+  const d=Math.floor((Date.now()-EST_INFO.quando)/864e5);
+  el.innerHTML=d>=2?`<div class="aviso"><b>Posição de estoque de ${esc(fD(EST_INFO.dia))} (carregada há ${d} dias).</b> A verificação de estoque usa essa foto. Atualize em <a href="#dados">Dados › Estoque com restrição</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de estoque ativa · posição de ${esc(fD(EST_INFO.dia))}, ${fN(EST_INFO.lojas)} loja(s).</p>`;}
+function filaRender(){nfAvisoRender();estAvisoRender();
+  const f=SOL.filter(x=>x.status==null&&!x.excluido).sort((a,b)=>String(a.criadoEm).localeCompare(String(b.criadoEm)));$('#nFila').textContent=f.length;
+  if(!f.length){$('#fila').innerHTML='<p class="vazio">Nenhum pedido aguardando. Quando uma loja enviar, ele aparece aqui na hora.</p>';return;}
+  const falta=[...new Set(f.map(x=>x.uid).filter(id=>id&&!(id in NOMES)))];if(falta.length)nomes(falta).then(filaRender);
+  $('#fila').innerHTML=`<div class="scroll"><table class="fila"><thead><tr><th>Protocolo</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo e justificativa</th><th>Análise</th></tr></thead><tbody>${f.map(x=>`<tr data-id="${esc(x._id)}">
+   <td><b>${esc(x.prot)}</b><div style="font-size:12px;color:var(--muted)">${esc(fD(x.dataLocal||x.criadoEm))} ${esc(String(x.dataLocal||'').slice(11,16))}${x.uid&&NOMES[x.uid]?'<br>'+esc(NOMES[x.uid]):''}</div></td>
+   <td>${esc(lojaNome(x.loja))}</td>
+   <td><b>${esc(x.bseller)}</b><div style="font-size:12px;color:var(--muted);max-width:220px;white-space:normal">${esc(x.desc||'')}</div>${nfPend(x.loja,x.bseller).length?`<button type="button" class="chip nf" data-nfv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">NF pendente · ver</button>`:''}${estRestr(x).length?` <button type="button" class="chip est" data-estv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">${esc(estChip(x))} · ver</button>`:''}</td>
+   <td class="num">${esc(x.qtd)}</td>
+   <td class="num">${brl(x.valor)}${x.acima?'<div><span class="chip warn">acima do limite</span></div>':''}</td>
+   <td class="just"><span class="chip ${x.tipo==='G'?'ok':'bad'}">${x.tipo==='G'?'Ganho':'Perda'}</span> ${esc(x.motivo)}${x.nfVenda?`<br>NF venda ${esc(x.nfVenda)} · NF dev. ${esc(x.nfDev)}`:''}${x.checklist?`<br>Checklist do litígio ${esc(x.checklist)}`:''}<br>“${esc(x.just)}”</td>
+   <td><div class="acts"><button class="btn ok sm" data-st="1">OK</button><button class="btn no sm" data-st="0">Não OK</button></div>
+    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" data-sc style="width:20px;min-height:20px" ${x.semCusto?'checked':''}> Sem custo (GCTO)</label>
+    <input type="text" data-obs placeholder="Observação da Prevenção" value="${esc(x.obs||'')}" aria-label="Observação da Prevenção"></td></tr>`).join('')}</tbody></table></div>`;}
+
+$('#fila').addEventListener('click',async e=>{
+  const v=e.target.closest('[data-nfv]');if(v){const x=SOL.find(s=>s._id===v.dataset.nfv);if(x)abrirModal(`<span class="chip nf">NF pendente</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}.</p>`+nfPend(x.loja,x.bseller).map(n=>nfTxt(n,x.loja)).join(''),[['Fechar','pri']]);return;}
+  const ev=e.target.closest('[data-estv]');if(ev){const x=SOL.find(s=>s._id===ev.dataset.estv);if(x)abrirModal(`<span class="chip est">${esc(estChip(x))}</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}. ${esc(estMsg(x))}</p>`+estRestr(x).map(estTxt).join(''),[['Fechar','pri']]);return;}
+  const b=e.target.closest('[data-st]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;
+  const sc=tr.querySelector('[data-sc]').checked,obs=tr.querySelector('[data-obs]').value.trim();
+  if(b.dataset.st==='0'&&!obs){toast('Escreva na observação por que não está OK.');tr.querySelector('[data-obs]').focus();return;}
+  const x=SOL.find(s=>s._id===id),m=x?nfPend(x.loja,x.bseller):[],es=x?estRestr(x):[];
+  const grava=async(extra,acao)=>{b.disabled=true;if(await anaSet(id,{status:+b.dataset.st,semCusto:sc,obs,...extra},acao))toast(b.dataset.st==='1'?'Aprovado.':'Marcado como Não OK.');else b.disabled=false;};
+  const nfReg={...(m.length?{nfPend:m.map(n=>n.nf).join(', ')}:{}),...(es.length?{estRestr:es.map(e=>e.dep+' '+e.q).join(', ')}:{})};
+  const motivo=[m.length?'NF pendente '+m.map(n=>n.nf).join(', '):'',es.length?(x.tipo==='G'?'item em ':'item em ')+es.map(e=>e.dep).join('/'):''].filter(Boolean).join(' e ');
+  if(b.dataset.st==='1'&&(m.length||es.length)){abrirModal(`${m.length?'<span class="chip nf">NF pendente</span> ':''}${es.length?`<span class="chip est">${esc(estChip(x))}</span> `:''}Aprovar mesmo assim?`,
+      (m.length?`<p class="sub" style="margin:6px 0 0">O BSeller ${esc(x.bseller)} está em NF sem entrada envolvendo ${esc(lojaNome(x.loja))}. A diferença pode ser a mercadoria que ainda não teve entrada.</p>`+m.map(n=>nfTxt(n,x.loja)).join(''):'')+
+      (es.length?`<p class="sub" style="margin:10px 0 0">${esc(estMsg(x))}</p>`+es.map(estTxt).join(''):''),
+      [['Voltar',''],['Aprovar mesmo assim','pri',()=>grava(nfReg,'Aprovado com '+motivo)]]);return;}
+  grava(nfReg,b.dataset.st==='1'?'Aprovado':'Não OK'+(motivo?' ('+motivo+')':''));});
+function lancRender(){
+  const l=SOL.filter(x=>x.status===1&&!x.lancado&&!x.excluido).sort((a,b)=>a.loja-b.loja||String(a.criadoEm).localeCompare(String(b.criadoEm)));$('#nLanc').textContent=l.length;
+  if(!l.length){$('#lanc').innerHTML='<p class="vazio">Nada pendente de lançamento.</p>';return;}
+  $('#lanc').innerHTML=`<div class="scroll"><table><thead><tr><th>Loja</th><th>BSeller</th><th class="num">Qtd.</th><th>Observação BSeller</th><th>Ação</th><th>Protocolo</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(lojaNome(x.loja))}</td><td>${esc(x.bseller)}</td><td class="num">${esc(x.qtd)}</td><td>${esc(obsBseller(x.motivo,x.semCusto))}</td><td>${x.tipo==='G'?'GANHO - 402':'PERDA - 401'}</td><td>${esc(x.prot)}</td></tr>`).join('')}</tbody></table></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button class="btn pri" id="copiar">Copiar linhas</button><button class="btn" id="marcar">Marcar ${l.length} como lançados</button></p>`;
+  $('#copiar').onclick=async()=>{const t=['Filial\tBSeller\tQtd\tObservação BSeller\tAção\tProtocolo',...l.map(x=>[x.loja,x.bseller,String(x.qtd).replace('.',','),obsBseller(x.motivo,x.semCusto),x.tipo==='G'?'GANHO - 402':'PERDA - 401',x.prot].join('\t'))].join('\n');
+    try{await navigator.clipboard.writeText(t);toast('Copiado. Cole na planilha de lançamento.');}catch(e){toast('O navegador não deixou copiar. Selecione a tabela e copie com Ctrl+C.');}};
+  $('#marcar').onclick=async()=>{for(const x of l){if(!(await anaSet(x._id,{lancado:true,lancadoEm:new Date().toISOString()},'Lançado no BSeller')))return;}toast('Marcados como lançados.');};}
+function lojasRender(rows){
+  const cor=['#13804A','#E9A200','#E0661B','#C42B1C'];
+  const by=new Map();rows.forEach(r=>{const o=by.get(r.loja)||{n:0,g:0,p:0,s:0,vg:0,vp:0,f:[0,0,0,0]};o.n++;if(r.tipo==='G'){o.g++;o.vg+=valor(r);}else{o.p++;o.vp+=valor(r);}if(SALDO.has(r.motivo))o.s++;const fx=faixaIO(diasIO(r));if(fx!=null)o.f[fx]++;by.set(r.loja,o);});
+  $('#subLojas').textContent=`${perNome(P.per)}. Correção de saldo e faixas depois do I.O. ajudam a ler a confiabilidade do estoque da loja: muito pedido de correção, ou pedido longe da data do inventário, indica saldo que não se sustenta.`;
+  const L=[...by.entries()].sort((a,b)=>b[1].n-a[1].n);
+  if(!L.length){$('#tLojas').innerHTML='<p class="vazio">Sem pedidos no período.</p>';return;}
+  $('#tLojas').innerHTML=`<table><thead><tr><th>Loja</th><th class="num">Itens</th><th class="num">Ganho</th><th class="num">Perda</th><th class="num">Correção de saldo</th><th class="num">Valor ganho</th><th class="num">Valor perda</th><th>Depois do I.O.</th><th>I.O.</th></tr></thead><tbody>${L.map(([l,o])=>{const tf=o.f.reduce((a,b)=>a+b,0);return `<tr><td><b>${esc(lojaNome(l))}</b></td><td class="num">${fN(o.n)}</td><td class="num">${fN(o.g)}</td><td class="num">${fN(o.p)}</td><td class="num">${pc(o.s/o.n*100)}</td><td class="num">${brl0(o.vg)}</td><td class="num">${brl0(-o.vp)}</td><td>${tf?`<div class="faixas" role="img" aria-label="${o.f.map((v,i)=>['OK','Atenção','Crítico','UTI'][i]+' '+v).join(', ')}">${o.f.map((v,i)=>v?`<i style="width:${v/tf*100}%;background:${cor[i]}"></i>`:'').join('')}</div><div style="font-size:12px;color:var(--muted)">${fN(tf)} itens · ${fN(o.f[2]+o.f[3])} com mais de 30 dias</div>`:'<span style="color:var(--muted)">—</span>'}</td><td>${esc(fD(CAL[l]))}</td></tr>`;}).join('')}</tbody></table>`;}
+function motivosRender(rows){const c=new Map();rows.forEach(r=>c.set(r.motivo,(c.get(r.motivo)||0)+1));const L=[...c.entries()].sort((a,b)=>b[1]-a[1]);const mx=L.length?L[0][1]:1;
+  $('#motivos').innerHTML=L.length?L.map(([m,v])=>`<div class="b"><span>${esc(m)}${SALDO.has(m)?' <span class="chip warn">saldo</span>':''}</span><span class="t"><i style="width:${v/mx*100}%"></i></span><span style="text-align:right;font-weight:700">${fN(v)}</span></div>`).join(''):'<p class="vazio">Sem pedidos no período.</p>';}
+function calRender(){$('#tCal').innerHTML=`<table><thead><tr><th>Loja</th><th>Data do I.O.</th><th class="num">NET do I.O.</th><th class="num">Acuracidade</th></tr></thead><tbody>${LOJAS.slice().sort((a,b)=>(CAL[a.n]||'').localeCompare(CAL[b.n]||'')).map(l=>`<tr><td>${esc(l.nome)}</td><td><input type="date" data-cal="${l.n}" value="${esc(CAL[l.n]||'')}" style="max-width:180px" aria-label="Data do I.O. de ${esc(l.nome)}"></td><td class="num">${IO_INFO[l.n]?brl0(IO_INFO[l.n].net):'—'}</td><td class="num">${IO_INFO[l.n]?pc(IO_INFO[l.n].ac*100,2):'—'}</td></tr>`).join('')}</tbody></table>`;}
+$('#salvarCal').addEventListener('click',async()=>{const novo={};document.querySelectorAll('[data-cal]').forEach(i=>{if(i.value)novo[i.dataset.cal]=i.value;});
+  if(!DB){toast('Base compartilhada indisponível.');return;}
+  try{await DB.doc('config/calendario').set({datas:novo,em:new Date().toISOString()});CAL=novo;painel();toast('Datas do I.O. salvas para todos.');}catch(e){toast('Não foi possível salvar: '+((e&&e.code)||'erro'));}});
+
+/* ===== resumo para o S.E.N.N.A. - Pit Stop (fica em pitstop/resumo; o Pit Stop mostra uma cópia e não refaz a conta) ===== */
+let PS_T=null,PS_ULT=null;
+function pitstopResumo(){
+  if(!HIST||!HIST.ok||!CUSTO)return null;
+  const L={},Pr=new Set();let ult='';
+  todas().forEach(r=>{if(!r.loja)return;if(r.data>ult)ult=r.data;const fx=faixaIO(diasIO(r));
+    for(const pk of [r.data.slice(0,4),r.data.slice(0,7)]){Pr.add(pk);const o=((L[r.loja]||(L[r.loja]={}))[pk])||(L[r.loja][pk]={n:0,g:0,p:0,sal:0,vG:0,vP:0,pos:0,f:[0,0,0,0],ok:0,nok:0,pend:0});
+      o.n++;const v=valor(r);if(r.tipo==='G'){o.g++;o.vG+=v;}else{o.p++;o.vP+=v;}if(SALDO.has(r.motivo))o.sal++;if(fx!=null){o.pos++;o.f[fx]++;}
+      if(r.status===1)o.ok++;else if(r.status===0)o.nok++;else o.pend++;}});
+  for(const l in L)for(const pk in L[l]){L[l][pk].vG=Math.round(L[l][pk].vG);L[l][pk].vP=Math.round(L[l][pk].vP);}
+  const cal={};for(const l in CAL)cal[l]={io:CAL[l],net:IO_INFO[l]?IO_INFO[l].net:null,ac:IO_INFO[l]?IO_INFO[l].ac:null};
+  return {dadosAte:ult.slice(0,10),cadastro:CADV?{versao:CADV.versao,geradoEm:CADV.geradoEm}:null,periodos:[...Pr].sort(),regras:{saldo:[...SALDO],limG:LIM.G,limP:LIM.P},cal,lojas:L};}
+function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
+async function pitstopGravar(){try{if(!DB||!EDIT)return;const r=pitstopResumo();if(!r)return;const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
+  const ref=DB.doc('pitstop/resumo');if(PS_ULT===null){const s=await ref.get();if(s.exists&&s.data().corpo===corpo){PS_ULT=corpo;return;}}
+  await ref.set({v:1,modulo:'solicitacoes',geradoEm:new Date().toISOString(),corpo});PS_ULT=corpo;}catch(e){console.warn('Resumo do Pit Stop não gravado:',(e&&e.code)||e);}}
+
+/* ===== telas ===== */
+function rota(){const h=location.hash.replace('#','');const v=EDIT&&(h==='painel'||h==='dados')?h:'nova';
+  $('#vNova').hidden=v!=='nova';$('#vPainel').hidden=v!=='painel';$('#vDados').hidden=v!=='dados';
+  $('#tabNova').setAttribute('aria-current',v==='nova'?'page':'false');$('#tabPainel').setAttribute('aria-current',v==='painel'?'page':'false');$('#tabDados').setAttribute('aria-current',v==='dados'?'page':'false');
+  if(v!=='nova')carregaHist();if(v==='painel')painel();if(v==='dados')dadosRender();}
+window.addEventListener('hashchange',rota);rota();
+
+/* ===== capacidades ===== */
+(async()=>{
+  try{U=window.claude?await window.claude.use('user'):null;}catch(e){U=null;}
+  try{DB=window.claude?await window.claude.use('db'):null;}catch(e){DB=null;}
+  if(U){try{const me=await U.me();ME=me&&me.id||null;$('#quem').textContent='Enviando como '+((me&&me.name)||'usuário identificado')+'. Seu nome fica registrado no pedido.';}catch(e){}
+    try{EDIT=!!(await U.canEdit());}catch(e){EDIT=false;}
+    try{PODE_ENVIAR=await U.can('data.write');}catch(e){PODE_ENVIAR=null;}
+    $('#quem').textContent+=EDIT?' Perfil: Prevenção (análise e dados).':' Perfil: Operações Loja (envio de solicitações).';}
+  else $('#quem').textContent='Não foi possível identificar o usuário nesta tela.';
+  if(PODE_ENVIAR===false){const a=$('#acessoAviso');a.hidden=false;a.textContent='Seu acesso a este módulo é só de leitura, então o envio não vai passar. Peça à Prevenção para liberar o envio para você.';}
+  if(!DB){showErr('eEnvio','A base do S.E.N.N.A. não respondeu nesta tela. O envio fica indisponível até ela conectar.');}
+  $('#tabPainel').hidden=!EDIT;$('#tabDados').hidden=!EDIT;
+  if(DB){
+    if(EDIT)ouvirCargas();
+    DB.doc('config/calendario').onSnapshot(s=>{if(s.exists&&s.data().datas){CAL={...CAL_PADRAO,...s.data().datas};painel();}},()=>{});
+    if(EDIT){
+      const erro=e=>toast('Não foi possível ler os pedidos: '+((e&&e.code)||'erro'));
+      DB.collection('ana').onSnapshot(snap=>{ANA.clear();snap.docs.forEach(d=>{if(d.exists)ANA.set(d.id,d.data());});juntaSol();},erro);
+      DB.collection('sol').onSnapshot(snap=>{snap.docs.forEach(d=>{const uid=d.id;if(SUBS.has(uid))return;SUBS.add(uid);
+        DB.collection('sol/'+uid+'/i').onSnapshot(s2=>{for(const k of [...ITENS.keys()])if(ITENS.get(k)._uid===uid)ITENS.delete(k);s2.docs.forEach(x=>{if(x.exists)ITENS.set(x.id,{...x.data(),_id:x.id,_uid:uid});});juntaSol();},erro);});},erro);
+      carregaHist();}
+  }
+  rota();
+})();
+}
+</script>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+scan();
+})();
+</script>
+</body>
+</html>

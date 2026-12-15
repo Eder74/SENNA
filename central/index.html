@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - Central</title>
 <style>
@@ -80,18 +79,14 @@ a.mod .ic{box-shadow:inset 0 0 0 1px rgba(254,80,0,.35),0 0 18px rgba(254,80,0,.
 .st.rasc{background:rgba(254,80,0,.12);color:var(--orange);}
 .go{font-size:13px;font-weight:800;color:var(--orange);}
 .mod.off{opacity:.8;} .mod.off .ic{color:var(--muted);}
-.duo{margin-top:34px;background:var(--garagem);color:var(--on-g);border:1px solid #23272F;border-radius:14px;padding:22px;display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;position:relative;overflow:hidden;}
-.duo::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:repeating-linear-gradient(-45deg,var(--orange) 0 10px,#0E1014 10px 20px);}
-.duo .avs{display:flex;gap:6px;} .duo .avs div{width:150px;height:200px;border-radius:12px;overflow:hidden;} .duo .avs img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block;}
-.duo h2{margin-bottom:6px;color:#fff;} .duo p{margin:0 0 6px;font-size:13.5px;color:var(--on-g-muted);line-height:1.55;max-width:70ch;} .duo p b{color:#fff;}
-.duo button{margin-top:8px;background:var(--orange);color:#fff;border:none;border-radius:10px;padding:11px 18px;font-weight:800;font-size:13.5px;cursor:pointer;font-family:var(--sans);box-shadow:0 0 18px rgba(254,80,0,.35);}
 footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border-top:1px solid var(--line);}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr);} .hero-in{grid-template-columns:1fr;} .vitrine .capacete{width:min(260px,70%);}}
-@media (max-width:620px){.grid{grid-template-columns:1fr;} .hero h1{font-size:38px;} .duo{grid-template-columns:1fr;} .bar,.hero-in,main{padding-left:16px;padding-right:16px;} .stats{grid-template-columns:repeat(3,1fr);} .brand small{display:none}}
+@media (max-width:620px){.grid{grid-template-columns:1fr;} .hero h1{font-size:38px;} .bar,.hero-in,main{padding-left:16px;padding-right:16px;} .stats{grid-template-columns:repeat(3,1fr);} .brand small{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Central do sistema S.E.N.N.A. de prevenção de perdas da Loja do Mecânico: porta de entrada com os módulos Ajustes, Solicitação de Ajustes, Inventários Rotativos, NAL, Checklists, Pit Stop, NFs Pendentes, Inventário Oficial e Estoque. Visual laranja e azul inspirado em Fórmula 1.">
 </head>
 <body>
 <div class="top">
@@ -170,12 +165,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
   <h2 style="color:#fff;margin:0 0 4px">Box do piloto</h2>
   <p style="margin:0 0 14px;font-size:13px;color:var(--on-g-muted)">Só você vê este painel. Quem acessa como visualizador vê apenas os dados atualizados, sem as áreas de carga e de metas.</p>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">
-    <a href="../ajustes/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Ajustes</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar lançamentos, vendas e base · meta de NET</span></a>
-    <a href="../rotativo/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Inventários Rotativos</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar contagens · metas do rotativo</span></a>
-    <a href="../nal/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>NAL</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar chamados · metas de atendimento</span></a>
-    <a href="../io/#madrugada" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Inventário Oficial</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Madrugada · conferir 410 · importar planilha</span></a>
-    <a href="../checklists/#configurar" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Checklists</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Modelo, pesos e lojas · importar histórico</span></a>
-    <a href="../nfs/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>NFs Pendentes</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar exportação de NFs · meta de % em atraso</span></a>
+    <a target="_blank" rel="noopener" href="../ajustes/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Ajustes</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar lançamentos, vendas e base · meta de NET</span></a>
+    <a target="_blank" rel="noopener" href="../rotativo/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Inventários Rotativos</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar contagens · metas do rotativo</span></a>
+    <a target="_blank" rel="noopener" href="../nal/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>NAL</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar chamados · metas de atendimento</span></a>
+    <a target="_blank" rel="noopener" href="../io/#madrugada" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Inventário Oficial</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Madrugada · conferir 410 · importar planilha</span></a>
+    <a target="_blank" rel="noopener" href="../checklists/#configurar" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Checklists</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Modelo, pesos e lojas · importar histórico</span></a>
+    <a target="_blank" rel="noopener" href="../nfs/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>NFs Pendentes</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Carregar exportação de NFs · meta de % em atraso</span></a>
+    <a target="_blank" rel="noopener" href="../estoque/#dados" style="text-decoration:none;color:#fff;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:12px 14px"><b>Estoque</b><br><span style="font-size:12.5px;color:var(--on-g-muted)">Subir a posição do dia (SIGEQ150) · regras dos alertas</span></a>
   </div>
   <button type="button" id="btnStatusMod" style="margin-top:14px;background:var(--orange);color:#fff;border:none;border-radius:8px;padding:9px 14px;font-weight:bold;font-size:13px;cursor:pointer">Status dos módulos</button>
 </section>
@@ -183,14 +179,13 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
   <p class="sub">Os módulos com a luz verde já abrem. Os em rascunho abrem para validação, e os demais ganham link quando ficarem prontos.</p>
   <div class="grid" id="grid"></div>
 
-  
 </main>
 <footer>Loja do Mecânico · Prevenção de Perdas · Uso interno · Confidencial</footer>
 
 
 <script>
 "use strict";
-const MODULOS=[{"nome": "Ajustes", "icone": "ajustes", "link": "../ajustes/", "desc": "Perdas, ganhos e resultado líquido dos ajustes de estoque das lojas e do CD, com metas, mapa de calor e cargas de dados."}, {"nome": "Inventários Rotativos", "icone": "rotativo", "link": "../rotativo/", "desc": "IR Diário: acompanhamento das contagens rotativas das lojas, avanço contra a meta e acuracidade."}, {"nome": "NAL", "icone": "nal", "link": "../nal/", "desc": "Núcleo de Atendimento Loja: chamados de litígio entre lojas e CD, procedência, prazo de tratamento e fila em aberto."}, {"nome": "Checklists", "icone": "checklist", "link": "../checklists/", "desc": "Checklist de Prevenção das visitas às lojas: nota com reincidência, selos A a E, evidências com foto e assinatura, pendências de 7 dias e histórico por loja."}, {"nome": "Pit Stop", "icone": "pitstop", "link": "../pitstop/", "status": "rasc", "desc": "A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com a fila do box das lojas que mais precisam de atenção."}, {"nome": "NFs Pendentes", "icone": "nfs", "link": "../nfs/", "desc": "Dias entre o envio e a entrada das NFs de transferência, com atraso acima de 3 dias por filial, por mês e por rota."}, {"nome": "Inventário Oficial", "icone": "oficial", "link": "../io/", "desc": "Madrugada do inventário: conferências automáticas, fila de crítica TOP100, arquivos de ajuste, conferência do 410 e histórico com pontos de atenção por loja."}, {"nome": "Cadastro de Itens", "icone": "cadastro", "link": "../cadastro/", "desc": "Base única de produtos, custos e categorias pelo Código BSeller, usada por NAL, Rotativo, Ajustes e Inventário Oficial."}];
+const MODULOS=[{"nome": "Ajustes", "icone": "ajustes", "link": "../ajustes/", "desc": "Perdas, ganhos e resultado líquido dos ajustes de estoque das lojas e do CD, com metas, mapa de calor e cargas de dados."}, {"nome": "Solicitação de Ajustes", "icone": "solicitacao", "link": "../solicitacao/", "desc": "As lojas pedem ajuste de estoque item a item, com custo conferido na hora; a Prevenção analisa, aprova e acompanha por loja, motivo e data do I.O."}, {"nome": "Inventários Rotativos", "icone": "rotativo", "link": "../rotativo/", "desc": "IR Diário: acompanhamento das contagens rotativas das lojas, avanço contra a meta e acuracidade."}, {"nome": "NAL", "icone": "nal", "link": "../nal/", "desc": "Núcleo de Atendimento Loja: chamados de litígio entre lojas e CD, procedência, prazo de tratamento e fila em aberto."}, {"nome": "Checklists", "icone": "checklist", "link": "../checklists/", "desc": "Checklist de Prevenção das visitas às lojas: nota com reincidência, selos A a E, evidências com foto e assinatura, pendências de 7 dias e histórico por loja."}, {"nome": "Pit Stop", "icone": "pitstop", "link": "../pitstop/", "status": "rasc", "desc": "A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com a fila do box das lojas que mais precisam de atenção."}, {"nome": "NFs Pendentes", "icone": "nfs", "link": "../nfs/", "desc": "Dias entre o envio e a entrada das NFs de transferência, com atraso acima de 3 dias por filial, por mês e por rota."}, {"nome": "Inventário Oficial", "icone": "oficial", "link": "../io/", "desc": "Madrugada do inventário: conferências automáticas, fila de crítica TOP100, arquivos de ajuste, conferência do 410 e histórico com pontos de atenção por loja."}, {"nome": "Estoque", "icone": "estoque", "link": "../estoque/", "desc": "Posição diária do estoque por tipo de depósito (WN, EX, WA, MC, LT, WT e WI), alertas por regra e de-para da saúde do estoque nas últimas 30 posições."}];
 const ICON={
  ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg>',
  rotativo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -198,19 +193,18 @@ const ICON={
  nfs:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/><circle cx="18" cy="18" r="0"/></svg>',
  pitstop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7"/><path d="M12 13l3.5-3.5"/><path d="M10 3h4"/><path d="M12 3v3"/></svg>',
  checklist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7"/><path d="M14 8h3"/><path d="M8 14l1.5 1.5L12 13"/><path d="M14 14h3"/></svg>',
- cadastro:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
+ solicitacao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6"/><path d="M12 15v4M10 17h4"/></svg>',
+ estoque:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>',
  oficial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 12l2 2 4-4"/></svg>'};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.getElementById('grid').innerHTML=MODULOS.map(m=>{
   const inner=`<div class="ic">${ICON[m.icone]}</div><h3>${esc(m.nome)}</h3><p>${esc(m.desc)}</p>
     <div class="foot"><span class="st ${m.status==='rasc'?'rasc':m.link?'on':'off'}">${m.status==='rasc'?'Rascunho':m.link?'Em produção':'Em breve'}</span>${m.link?'<span class="go">Abrir módulo →</span>':''}</div>`;
-  return m.link?`<a class="mod" href="${esc(m.link)}">${inner}</a>`:`<div class="mod off" aria-disabled="true">${inner}</div>`;}).join('');
+  return m.link?`<a class="mod" href="${esc(m.link)}" target="_top" onclick="event.preventDefault();try{window.top.location.href=this.href;}catch(e){window.location.href=this.href;}">${inner}</a>`:`<div class="mod off" aria-disabled="true">${inner}</div>`;}).join('');
 document.getElementById('sAtivos').textContent=MODULOS.filter(m=>m.link&&m.status!=='rasc').length;
 document.getElementById('sBreve').textContent=MODULOS.filter(m=>!m.link||m.status==='rasc').length;
 const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDateString('pt-BR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase())}</b>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}`;
 </script>
-
-
 
 <script>
 (async()=>{let ed=false;try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;ed=u?await u.canEdit():false;}catch(e){}
@@ -251,7 +245,8 @@ const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDat
     {k:'rotativos',nome:'Inventários Rotativos',url:'../rotativo/#dados',freq:'d'},
     {k:'nal',nome:'NAL',url:'../nal/#dados',freq:'d'},
     {k:'nfs',nome:'NFs Pendentes',url:'../nfs/#dados',freq:'d'},
-    {k:'io',nome:'Inventário Oficial',url:'../io/#madrugada',freq:'c'}];
+    {k:'io',nome:'Inventário Oficial',url:'../io/#madrugada',freq:'c'},
+    {k:'estoque',nome:'Estoque',url:'../estoque/#dados',freq:'d'}];
   let ed=false,db=null;
   try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;ed=u?await u.canEdit():false;}catch(e){}
   if(!ed)return;
@@ -282,7 +277,7 @@ const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDat
   function render(){
     const {rows,atras}=linhas();
     $('#spModTb').innerHTML=rows.map(r=>`<tr><td><b>${esc(r.m.nome)}</b>${r.det?`<div style="font-size:11.5px;color:var(--on-g-muted,#A9AFBB);margin-top:2px">${esc(r.det)}</div>`:''}</td><td>${fD(r.ref)}</td><td><span class="st ${r.cls}">${esc(r.txt)}</span></td>
-      <td><div class="acts"><a href="${r.m.url}">Atualizar</a>${r.m.freq==='d'?(r.hoje?`<button data-desfaz="${r.m.k}" title="Clique para desfazer a marcação de hoje" style="background:rgba(19,128,74,.3);border-color:#6EE7A8;color:#6EE7A8;">✓ Marcado hoje</button>`:`<button data-feito="${r.m.k}" title="Use depois de subir a carga do dia no módulo">Já atualizei</button>`):''}</div></td></tr>`).join('');
+      <td><div class="acts"><a href="${r.m.url}" target="_blank" rel="noopener">Atualizar</a>${r.m.freq==='d'?(r.hoje?`<button data-desfaz="${r.m.k}" title="Clique para desfazer a marcação de hoje" style="background:rgba(19,128,74,.3);border-color:#6EE7A8;color:#6EE7A8;">✓ Marcado hoje</button>`:`<button data-feito="${r.m.k}" title="Use depois de subir a carga do dia no módulo">Já atualizei</button>`):''}</div></td></tr>`).join('');
     $('#spModS').textContent=atras?`Só você vê este aviso. ${atras} ${atras>1?'módulos estão':'módulo está'} com dados de antes de ontem. Os módulos de carga diária deveriam ter dados até ontem.`:'Só você vê este aviso. Todos os módulos de carga diária estão em dia.';
     $('#spModF').textContent=ST.conferidoEm?'Datas conferidas pelo S.E.N.N.A. em '+new Date(ST.conferidoEm).toLocaleString('pt-BR')+'. Para conferir de novo, diga “Câmbio, na escuta?”.':'Datas ainda não conferidas. Diga “Câmbio, na escuta?” ao S.E.N.N.A.';
     return atras;

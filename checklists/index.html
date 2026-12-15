@@ -12,7 +12,6 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - Checklists</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -163,7 +162,8 @@ th{font-size:12.5px;color:var(--muted);font-weight:700}
 .barra-fim{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--surface);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px))}
 .barra-fim .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px}
 .barra-fim .np{font-family:var(--slab);font-weight:800;font-size:22px}
-canvas.ass{width:100%;height:170px;border:1.5px dashed var(--line-2);border-radius:12px;background:#fff;touch-action:none;display:block}
+canvas.ass{width:100%;height:170px;border:1.5px dashed var(--line-2);border-radius:12px;background:#fff;touch-action:none;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body.digitando .barra-fim{display:none}
 
 /* relatorio */
 .rel-head{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center}
@@ -206,13 +206,66 @@ canvas.ass{width:100%;height:170px;border:1.5px dashed var(--line-2);border-radi
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
+<meta name="claude:search" content="Módulo Checklists do sistema S.E.N.N.A. de prevenção de perdas: checklists de visita às lojas com notas por área e painel de indicadores. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block}
+.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
+.senna-volta.go .sv-hel{transform:translateY(0)}
+.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
+.senna-volta.go .sv-puff2{animation-delay:.55s}
+.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
+@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
+@keyframes svDrive{to{transform:translateX(-24px)}}
+@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
+@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
+</style>
+<script id="senna-volta-js">
+(function(){
+var ID='../central/';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
+'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
+'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
+function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+a.addEventListener('mouseenter',function(){play(a);});
+a.addEventListener('focus',function(){play(a);});
+a.addEventListener('mouseleave',function(){a.classList.remove('go');});
+a.addEventListener('blur',function(){a.classList.remove('go');});
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 </head>
 <body>
 <header class="top">
   <div class="top-in">
     <div class="marca"><b>S.E.N.N.A.</b><span>- Checklists</span></div>
     <nav class="tabs" aria-label="Seções">
-      <a href="../central/" style="border:1px solid rgba(255,255,255,.35)">← S.E.N.N.A. - Central</a>
+      <a href="../central/" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,.35)">← S.E.N.N.A. - Central</a>
       <a href="#painel" data-v="painel">Painel</a>
       <a href="#avaliar" data-v="avaliar">Nova visita</a>
       <a href="#pendencias" data-v="pendencias">Pendências</a>
@@ -343,17 +396,26 @@ async function init(){
   const timer=setTimeout(()=>{if(!Object.values(S.loaded).every(Boolean)){S.erroConexao='Ainda não foi possível carregar os dados. Verifique sua conexão; a página atualiza sozinha quando os dados chegarem.';render();}},10000);
   const pronto=k=>{S.loaded[k]=true;if(Object.values(S.loaded).every(Boolean)){clearTimeout(timer);if(S.erroConexao&&S.erroConexao.startsWith('Ainda'))S.erroConexao=false;}};
   const erro=e=>{if(e.code==='revoked')S.erroConexao='O acesso a esta página mudou.';else S.erroConexao='Não foi possível ler os dados ('+e.code+').';render();};
-  db.doc('config/modelo').onSnapshot(s=>{S.modelo=s.exists?s.data():null;pronto('modelo');render();},erro);
-  db.doc('config/lojas').onSnapshot(s=>{S.lojas=s.exists?(s.data().lojas||[]):[];pronto('lojas');render();},erro);
-  db.collection('avaliacoes').onSnapshot(s=>{const srv=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(editando&&(S._salvando||fila.ativo)){const loc=S.avals.find(a=>a.id===editando);if(loc){const i=srv.findIndex(a=>a.id===editando);if(i>=0)srv[i]=loc;else srv.push(loc);}}S.avals=srv;pronto('avals');resolverNomes(S.avals.map(a=>a.autor).concat(S.avals.flatMap(a=>(a.historico||[]).map(h=>h.por))));render();},erro);
-  db.collection('briefings').onSnapshot(s=>{S.briefings=s.docs.map(d=>({id:d.id,...d.data()}));pronto('brief');render();},()=>{pronto('brief');});
-  db.collection('pendencias').onSnapshot(s=>{S.pend=s.docs.map(d=>({id:d.id,...d.data()}));pronto('pend');resolverNomes(S.pend.map(p=>p.resolvidaPor));render();},erro);
+  db.doc('config/modelo').onSnapshot(s=>{S.modelo=s.exists?s.data():null;pronto('modelo');renderBase();},erro);
+  db.doc('config/lojas').onSnapshot(s=>{S.lojas=s.exists?(s.data().lojas||[]):[];pronto('lojas');renderBase();},erro);
+  db.collection('avaliacoes').onSnapshot(s=>{const srv=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(editando){const loc=S.avals.find(a=>a.id===editando&&a.status==='rascunho');const sv=srv.find(a=>a.id===editando);if(loc&&(S._salvando||fila.ativo||!sv||sv.status==='rascunho')){const i=srv.findIndex(a=>a.id===editando);if(i>=0)srv[i]=loc;else srv.push(loc);}}S.avals=srv;pronto('avals');resolverNomes(S.avals.map(a=>a.autor).concat(S.avals.flatMap(a=>(a.historico||[]).map(h=>h.por))));renderBase();},erro);
+  db.collection('briefings').onSnapshot(s=>{S.briefings=s.docs.map(d=>({id:d.id,...d.data()}));pronto('brief');renderBase();},()=>{pronto('brief');});
+  db.collection('pendencias').onSnapshot(s=>{S.pend=s.docs.map(d=>({id:d.id,...d.data()}));pronto('pend');resolverNomes(S.pend.map(p=>p.resolvidaPor));renderBase();},erro);
 }
 function lerHash(){const h=(location.hash||'').slice(1);const ok=['painel','avaliar','pendencias','relatorios','relatorio','loja','importar','configurar'];S.view=ok.includes(h)?h:'painel';if(S.view==='relatorio'&&!S.curId)S.view='relatorios';if(S.view==='loja'&&!S.curLoja)S.view='painel';}
 function ir(v){if(location.hash.slice(1)===v){S.view=v;render();}else location.hash=v;window.scrollTo(0,0);}
 
 /* ================= render ================= */
 let editando=null; // id da avaliação aberta no formulário
+/* No celular, trocar o campo em que a pessoa digita (ou o quadro em que assina) quebra o teclado e o traço.
+   As atualizações que chegam da base esperam: redesenha quando o campo perde o foco ou o traço termina. */
+function ocupado(){const a=document.activeElement;return !!(S._desenhando||(a&&a!==document.body&&a.closest&&a.closest('#app')&&a.matches('input,textarea,select')));}
+function renderBase(){if(ocupado()){S._renderPend=true;return;}S._renderPend=false;render();}
+function liberarRender(){clearTimeout(liberarRender.t);liberarRender.t=setTimeout(()=>{if(S._renderPend&&!ocupado()){S._renderPend=false;render();}},350);}
+document.addEventListener('focusout',liberarRender);
+/* teclado aberto: esconde a barra fixa de baixo (no Android ela sobe junto com o teclado e cobre o campo) e centraliza o campo */
+document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input:not([type=checkbox]):not([type=radio]),textarea')){document.body.classList.add('digitando');if(window.matchMedia('(pointer:coarse)').matches)setTimeout(()=>{try{e.target.scrollIntoView({block:'center',behavior:'smooth'});}catch(_){}},350);}});
+document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(!(a&&a.matches&&a.matches('input,textarea')))document.body.classList.remove('digitando');},150));
 function render(){
   document.querySelectorAll('nav.tabs a').forEach(a=>{const v=a.dataset.v;const at=S.view===v||(v==='relatorios'&&S.view==='relatorio')||(v==='painel'&&S.view==='loja');a.toggleAttribute('aria-current',false);if(at)a.setAttribute('aria-current','page');});
   if(S.view!=='avaliar')$('#barra').innerHTML='';
@@ -542,15 +604,33 @@ function aplicarTriagem(){const t=S._triagem;const ids=[...document.querySelecto
   mutar(c=>{for(const id of ids){c.respostas[id]={r:'NV',com:just,ocorrencia:t.oc.id};}});toast(ids.length+' item(ns) marcados como não verificado');}
 function pos_avaliar(){
   document.querySelectorAll('details.area').forEach(d=>d.addEventListener('toggle',()=>{d.open?S._abertas.add(d.dataset.area):S._abertas.delete(d.dataset.area);}));
-  const c=$('#assCanvas'); if(c&&!c._ok){c._ok=true;const r=c.getBoundingClientRect();const dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0B1440';
+  iniciarAss();
+}
+function iniciarAss(){
+  const c=$('#assCanvas'); if(!c)return;const r=c.getBoundingClientRect();if(r.width<10)return;   /* ainda sem tamanho: tenta no próximo desenho da tela */
+  if(c._ok&&Math.abs((c._w||0)-r.width)<2)return;const reinicio=c._ok;c._ok=true;c._w=r.width;
+  {const dpr=window.devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.lineWidth=2.4;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#0B1440';
+    if(reinicio){S._ass=S._ass||{av:editando,tracos:[]};for(const t of S._ass.tracos){x.beginPath();t.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.stroke();}return;}
     S._ass=S._ass&&S._ass.av===editando?S._ass:{av:editando,tracos:[]};
     const desenhar=()=>{for(const t of S._ass.tracos){x.beginPath();t.forEach(([a,b],k)=>k?x.lineTo(a,b):x.moveTo(a,b));x.stroke();}};
     desenhar(); c._vazio=!S._ass.tracos.some(t=>t.length>1); let atual=null;
     const p=e=>{const b=c.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top];};
-    c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);atual=[p(e)];S._ass.tracos.push(atual);x.beginPath();x.moveTo(...atual[0]);});
-    c.addEventListener('pointermove',e=>{if(!atual)return;const q=p(e);atual.push(q);x.lineTo(...q);x.stroke();c._vazio=false;});
-    ['pointerup','pointercancel'].forEach(t=>c.addEventListener(t,()=>atual=null));}
+    const ctx=()=>c.getContext('2d');
+    const ini=e=>{e.preventDefault();S._desenhando=true;atual=[p(e)];S._ass.tracos.push(atual);const g=ctx();g.beginPath();g.moveTo(...atual[0]);};
+    const mov=e=>{if(!atual)return;e.preventDefault();const q=p(e);atual.push(q);const g=ctx();g.lineTo(...q);g.stroke();c._vazio=false;};
+    const fim=()=>{if(!atual)return;atual=null;S._desenhando=false;liberarRender();};
+    if(window.PointerEvent){
+      c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId);}catch(_){}ini(e);});
+      c.addEventListener('pointermove',mov);['pointerup','pointercancel','lostpointercapture'].forEach(t=>c.addEventListener(t,fim));
+    }else{   /* navegadores antigos sem eventos de ponteiro */
+      const t0=e=>e.touches&&e.touches[0]?e.touches[0]:e;
+      c.addEventListener('touchstart',e=>ini(Object.assign(t0(e),{preventDefault:()=>e.preventDefault()})),{passive:false});
+      c.addEventListener('touchmove',e=>mov(Object.assign(t0(e),{preventDefault:()=>e.preventDefault()})),{passive:false});
+      ['touchend','touchcancel'].forEach(t=>c.addEventListener(t,fim));
+      c.addEventListener('mousedown',ini);window.addEventListener('mousemove',mov);window.addEventListener('mouseup',fim);}
+  }
 }
+window.addEventListener('resize',()=>{if(S.view==='avaliar')iniciarAss();});
 /* salvar rascunho: uma escrita por vez */
 const fila={pend:null,ativo:false};
 function agendarSalvar(av){fila.pend=av;S._salvando=true;const el=$('#salvo');if(el)el.textContent='Salvando…';clearTimeout(fila.t);fila.t=setTimeout(descarregar,900);}
@@ -567,7 +647,7 @@ async function iniciar(loja){
   const av={id,loja,status:'rascunho',tipo:'completa',origem:'senna',checklist:S.modelo.nome||NOME_CHECKLIST,modeloVersao:S.modelo.versao,modelo:{areas:S.modelo.areas},autor:S.me?.id||null,inicio:agora,criadoEm:agora,respostas:{},assinatura:{nome:'',cargo:'Gerente'},coords:{inicio:null,fim:null},historico:[],ocorrencias:[]};
   {const b=briefingValido(loja);if(b){const {id:_b,...bb}=b;av.briefing=JSON.parse(JSON.stringify(bb));}}
   S.avals.push(av);editando=id;agendarSalvar(av);ir('avaliar');
-  geo().then(g=>{if(g)mutar(c=>{c.coords=c.coords||{};c.coords.inicio=g;});});
+  geo().then(g=>{if(!g)return;const a=S.avals.find(x=>x.id===id);if(!a)return;a.coords=a.coords||{};a.coords.inicio=g;agendarSalvar(a);});
 }
 async function comprimir(file){
   const bmp=await createImageBitmap(file); const m=1600; const k=Math.min(1,m/Math.max(bmp.width,bmp.height));
