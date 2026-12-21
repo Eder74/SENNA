@@ -1475,12 +1475,17 @@ function resumo(pq){
   if(pq.emPct)throw new Error('pct');
   const ano=String(pq.dataAtualizacao||'').slice(0,4)||String(new Date().getFullYear());
   const meses=(pq.mesesComDados||[]).map(m=>{const i=MESES.findIndex(x=>x.toLowerCase()===String(m.mes||'').toLowerCase().slice(0,3));
-    const perdaLiq=+m.perdaLiq||0,quebra=+m.quebraTot||((+m.quebraAvar||0)+(+m.quebraVenc||0));
+    /* o Perdas & Quebras do Controle de Estoque CD vem em R$ mil (399 = R$ 399.000): aqui vira R$ */
+    const X=v=>(+v||0)*1000;m={...m,perdaLiq:X(m.perdaLiq),quebraTot:m.quebraTot!=null?X(m.quebraTot):null,quebraAvar:X(m.quebraAvar),quebraVenc:X(m.quebraVenc),perdaBruta:X(m.perdaBruta),positivo:X(m.positivo),total:m.total!=null?X(m.total):null};
+    const perdaLiq=+m.perdaLiq||0,quebra=m.quebraTot!=null?+m.quebraTot:((+m.quebraAvar||0)+(+m.quebraVenc||0));
     return {mes:ano+'-'+String(i+1).padStart(2,'0'),rot:(i>=0?MESES[i].toLowerCase():String(m.mes))+'/'+ano.slice(2),
       perdas:-perdaLiq,quebras:-quebra,geral:-(perdaLiq+quebra),perdaBruta:-(+m.perdaBruta||0),ganho:+m.positivo||0,quebraAvar:-(+m.quebraAvar||0),quebraVenc:-(+m.quebraVenc||0),totalSite:m.total!=null?-(+m.total):null};})
     .filter(m=>/^\d{4}-\d{2}$/.test(m.mes)).sort((a,b)=>a.mes.localeCompare(b.mes));
   if(!meses.length)throw new Error('vazio');
-  const k=pq.kpis||{};return {ano,meses,teto:+k.teto>0?+k.teto:null,dataAtualizacao:pq.dataAtualizacao||null};}
+  const k=pq.kpis||{};return {ano,meses,teto:+k.teto>0?+k.teto*1000:null,dataAtualizacao:pq.dataAtualizacao||null,escala:'reais'};}
+/* documentos gravados antes desta correção (21/12/2026) ficaram em R$ mil: converte na leitura */
+function emReais(d){if(!d||d.escala==='reais')return d;const X=v=>v==null?v:(+v||0)*1000;
+  return {...d,escala:'reais',teto:d.teto?X(d.teto):d.teto,meses:(d.meses||[]).map(m=>({...m,perdas:X(m.perdas),quebras:X(m.quebras),geral:X(m.geral),perdaBruta:X(m.perdaBruta),ganho:X(m.ganho),quebraAvar:X(m.quebraAvar),quebraVenc:X(m.quebraVenc),totalSite:X(m.totalSite)}))};}
 
 /* ---- janela de atualização ---- */
 let PREV=null,GERADO=null;
@@ -1538,7 +1543,7 @@ async function iniciar(){monta();render();
   try{DB=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){DB=null;}
   try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;EDIT=u?!!(await u.canEdit()):false;}catch(e){EDIT=false;}
   const b=$('#cdbAtu');if(b)b.hidden=!EDIT;render();
-  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();aviso();if(window.SENNA_CD_PQ)window.SENNA_CD_PQ(DOC);},()=>{});
+  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?emReais(s.data()):null;render();aviso();if(window.SENNA_CD_PQ)window.SENNA_CD_PQ(DOC);},()=>{});
   /* atalho da Central (Box do piloto): ../ajustes/#cd-atualizar abre a aba Loja x CD já com a janela de login */
   if(EDIT&&location.hash==='#cd-atualizar'){location.hash='cd';setTimeout(abrir,400);}
   if(EDIT)verificaNovidade();
