@@ -8,6 +8,8 @@
 <meta name="theme-color" content="#0E1014">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="assets/oficina-64.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Oficina LDM">
 <link rel="preload" as="image" href="assets/oficina.webp" type="image/webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto+Slab:wght@800&family=Russo+One&display=swap" rel="stylesheet">
@@ -96,7 +98,7 @@ a{color:inherit}
 </style>
 <main class="palco">
  <header class="topo"><button type="button" class="abre" id="abre" aria-label="Abrir o menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <h1>Oficina <i>LDM</i></h1><p>Escolha onde trabalhar: o carro leva ao S.E.N.N.A., a tela ao VIGIA e a bancada ao Controle de Estoque do CD.</p></header>
+  <h1>Oficina <i>LDM</i></h1><button type="button" class="inst" id="inst" hidden><img src="assets/oficina-64.png" alt="" width="26" height="26">Instalar o app</button><p>Escolha onde trabalhar: o carro leva ao S.E.N.N.A., a tela ao VIGIA e a bancada ao Controle de Estoque do CD.</p></header>
  <section class="cena">
   <div class="quadro" id="quadro">
    <picture><source srcset="assets/oficina-sm.webp 836w, assets/oficina.webp 1672w" sizes="(max-width:900px) 100vw, 75vw" type="image/webp"><img src="assets/oficina.jpg" width="1672" height="941" alt="Garagem de corrida da Loja do Mecânico com um carro de Fórmula 1 laranja, uma tela de monitoramento do VIGIA na parede e uma bancada com prateleiras de ferramentas" id="foto"></picture>
@@ -113,6 +115,13 @@ a{color:inherit}
  <div class="cards" id="cards"></div>
 </main>
 </div>
+<style>
+.inst{display:inline-flex;align-items:center;gap:8px;margin-left:auto;min-height:44px;padding:6px 14px 6px 8px;border-radius:14px;border:2px solid #C83812;background:var(--or);color:#fff;font:800 14px Montserrat,Arial,sans-serif;box-shadow:0 3px 0 var(--or-lip);cursor:pointer}
+.inst[hidden]{display:none}.inst img{border-radius:50%}
+.topo .inst+p{margin-left:16px}
+.dica-ios{margin:12px 14px 0;padding:12px 14px;border-radius:14px;background:var(--surf);border:2px solid var(--bd);font-size:13.5px;color:var(--tx2)}
+.dica-ios b{color:#fff}
+</style>
 
 <style>
 /* ===== celular (largura pequena, ou toque em retrato mesmo com "Site para computador") ===== */
@@ -191,6 +200,16 @@ const side=$('#side'),veu=$('#veu'),bt=$('#abre');
 const menu=on=>{side.classList.toggle('aberto',on);veu.classList.toggle('on',on);bt.setAttribute('aria-expanded',String(on));if(on)side.querySelector('a').focus();};
 bt.onclick=()=>menu(!side.classList.contains('aberto'));veu.onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
+
+/* ===== app instalável (Android: o Chrome gera o APK do app; iPhone: Adicionar à Tela de Início) ===== */
+let instalar=null;const bi=$('#inst');
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instalar=e;bi.hidden=false;});
+bi.onclick=async()=>{if(!instalar)return;instalar.prompt();try{await instalar.userChoice;}catch(e){}instalar=null;bi.hidden=true;};
+window.addEventListener('appinstalled',()=>{bi.hidden=true;});
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const instalado=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+if(ios&&!instalado){const d=document.createElement('p');d.className='dica-ios';d.innerHTML='Para instalar no iPhone: toque em <b>Compartilhar</b> e depois em <b>Adicionar à Tela de Início</b>.';const c=$('#cards');c.parentNode.insertBefore(d,c);}
+if('serviceWorker' in navigator&&location.protocol==='https:')window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
 }
 </script>
 </body>
