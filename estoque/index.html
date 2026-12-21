@@ -161,9 +161,10 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 
 <main>
   <div class="filters" id="filtros">
+    <label>Visão<select id="fVis"><option value="lojas">Lojas</option><option value="cd">CD Cajamar · filial 2</option></select></label>
     <label>Posição do dia<select id="fDia"></select></label>
-    <label>Distrito<select id="fDist"><option value="">Todos</option></select></label>
-    <label>Filial<select id="fFil"><option value="">Todas</option></select></label>
+    <label id="lbDist">Distrito<select id="fDist"><option value="">Todos</option></select></label>
+    <label id="lbFil">Filial<select id="fFil"><option value="">Todas</option></select></label>
   </div>
   <div id="loading" class="loading">Carregando as posições de estoque…</div>
 
@@ -173,7 +174,7 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
     <div class="alertas" id="alCards"></div>
     <div class="section-title">Filiais por tipo de depósito <span class="grow"></span><span class="note">Valor a custo (R$) · comparação com a posição anterior</span></div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbFil"></table></div>
-      <p class="note" style="margin:10px 0 0">Estoque com restrição = WT + WA + MC + LT: produto que está na loja e não pode ser vendido como novo. Célula vermelha: regra de alerta acionada.</p></div>
+      <p class="note" style="margin:10px 0 0">Estoque com restrição = WT + WA + MC + LT + OU (outras restrições, qualquer depósito fora dos mapeados): produto que está na loja e não pode ser vendido como novo. Célula vermelha: regra de alerta acionada.</p></div>
   </section>
 
   <section id="page-alertas" hidden>
@@ -256,9 +257,16 @@ const DEPS=[
  {k:'MC',nome:'Devolução boa',c:'#D97706',ruim:true},
  {k:'LT',nome:'Litígio',c:'#7C3AED',ruim:true},
  {k:'WT',nome:'Sem estoque',c:'#FE5000',ruim:true},
- {k:'WI',nome:'Insumos',c:'#64748B',ruim:false}];
+ {k:'WI',nome:'Insumos',c:'#64748B',ruim:false},
+ {k:'OU',nome:'Outras restrições',c:'#0F766E',ruim:true}];
 const DEP=Object.fromEntries(DEPS.map(d=>[d.k,d]));
-const RESTR=['WT','WA','MC','LT'];
+const DEP_MAP=['WN','EX','WA','MC','LT','WT','WI'];
+/* qualquer tipo de depósito fora dos mapeados entra como OU (outras restrições); o código original fica no item */
+const depOf=k=>DEP_MAP.includes(k)?k:'OU';
+function depNorm(d){const o={};for(const k in (d||{})){const t=o[depOf(k)]||(o[depOf(k)]={l:0,q:0,v:0});t.l+=d[k].l||0;t.q+=d[k].q||0;t.v+=d[k].v||0;}return o;}
+const depCods=d=>Object.keys(d||{}).filter(k=>!DEP_MAP.includes(k));
+const RESTR=['WT','WA','MC','LT','OU'];
+const CD_FIL=2;
 const LIMITE_BANCO=30;
 const REGRAS_PADRAO={wiCod:'4468097',exMin:100,waV:5000,waQ:20,mcV:5000,mcQ:20};
 let REG={...REGRAS_PADRAO};
@@ -294,14 +302,15 @@ async function delPayload(p,from,to){for(let i=from;i<to;i++){try{await DB.doc(`
 let POS=[];                 /* metadados de cada posição (dia + filial) */
 const PAY=new Map();        /* id -> {itens,desc} das posições já lidas */
 const ATUAL=new Map();      /* filial -> {dia,itens,desc} do vendável mais recente */
-const F={dia:'',dist:'',fil:''};
+const F={vis:'lojas',dia:'',dist:'',fil:''};
 const S={de:'',para:'',dep:'WT',al:'',pag:'painel'};
 const dias=()=>[...new Set(POS.map(p=>p.dia))].sort();
 const posDo=(dia)=>POS.filter(p=>p.dia===dia);
-const lojaOk=n=>{const l=lojaDe(n);return (!F.dist||l.dist===F.dist)&&(!F.fil||String(n)===F.fil);};
+const lojaOk=n=>{if(F.vis==='cd')return +n===CD_FIL;if(+n===CD_FIL)return false;const l=lojaDe(n);return (!F.dist||l.dist===F.dist)&&(!F.fil||String(n)===F.fil);};
+const escopo=()=>F.vis==='cd'?'do CD':F.fil?'da filial':F.dist?'do distrito':'das lojas';
 async function payload(p){if(PAY.has(p.id))return PAY.get(p.id);const x=await getPayload('posicoes/'+p.id,p.partes||1);PAY.set(p.id,x);return x;}
 async function payloads(lista){return Promise.all(lista.map(p=>payload(p).catch(()=>({itens:[],desc:{}}))));}
-function somaDep(lista){const o={};DEPS.forEach(d=>o[d.k]={l:0,q:0,v:0});lista.forEach(p=>{for(const k in p.dep){const t=o[k]||(o[k]={l:0,q:0,v:0});t.l+=p.dep[k].l;t.q+=p.dep[k].q;t.v+=p.dep[k].v;}});return o;}
+function somaDep(lista){const o={};DEPS.forEach(d=>o[d.k]={l:0,q:0,v:0});lista.forEach(p=>{for(const k in depNorm(p.dep)){const x=depNorm(p.dep)[k],t=o[k]||(o[k]={l:0,q:0,v:0});t.l+=x.l;t.q+=x.q;t.v+=x.v;}});return o;}
 const total=o=>Object.values(o).reduce((s,x)=>s+x.v,0);
 const restr=o=>RESTR.reduce((s,k)=>s+(o[k]?o[k].v:0),0);
 
@@ -315,7 +324,7 @@ const wiCods=()=>new Set(String(REG.wiCod||'').split(/[^0-9]+/).filter(Boolean).
 function wiPermitido(cod,desc){if(wiCods().has(cod))return true;const t=normT(desc);return t.includes('PALLET')&&t.includes('MADEIRA');}
 function alertasDe(p,pl){
   const A=[],it=(pl.itens||[]).map(r=>({cod:r[0],dep:r[1],q:r[2],u:r[3],v:r[4],desc:(pl.desc[r[0]]||[])[0]||'',depto:(pl.desc[r[0]]||[])[1]||'',marca:(pl.desc[r[0]]||[])[2]||''}));
-  const de=k=>it.filter(x=>x.dep===k),soma=L=>({q:L.reduce((s,x)=>s+x.q,0),v:L.reduce((s,x)=>s+x.v,0)});
+  const de=k=>it.filter(x=>depOf(x.dep)===k),soma=L=>({q:L.reduce((s,x)=>s+x.q,0),v:L.reduce((s,x)=>s+x.v,0)});
   const add=(regra,nivel,titulo,msg,itens)=>{const t=soma(itens);A.push({filial:p.filial,dia:p.dia,regra,nivel,titulo,msg,itens,q:t.q,v:t.v});};
   const wi=de('WI').filter(x=>!wiPermitido(x.cod,x.desc));
   if(wi.length)add('WI','bad','WI com item que não é pallet',`${wi.length} item(ns) no depósito de insumos que não são pallet de madeira.`,wi);
@@ -325,9 +334,10 @@ function alertasDe(p,pl){
   for(const [k,V,Q,nome] of [['WA',REG.waV,REG.waQ,'avaria'],['MC',REG.mcV,REG.mcQ,'devolução boa']]){const L=de(k),t=soma(L);
     if(L.length&&(t.v>V||t.q>Q))add(k,'warn',`Volume alto em ${k} (${nome})`,`${fR(t.v)} em ${fN(t.q)} peças: acima do limite de ${fR(V)} ou ${fN(Q)} peças.`,L);}
   const lt=de('LT');if(lt.length)add('LT','warn','Saldo em LT (litígio)','Acompanhar a tratativa de cada item até a solução.',lt);
+  const ou=de('OU');if(ou.length)add('OU','warn','Saldo em outras restrições',`Depósito fora dos mapeados (${[...new Set(ou.map(x=>x.dep))].join(', ')}): entender o motivo e tratar.`,ou);
   return A;
 }
-const ORD_AL={WT:0,WI:1,LT:2,WA:3,MC:4,EX:5};
+const ORD_AL={WT:0,WI:1,LT:2,OU:3,WA:4,MC:5,EX:6};
 
 /* ================= leitura do arquivo ================= */
 const COLS={item:['item'],qf:['qtfisica'],qs:['qtsaldo'],vu:['vlunitario'],vg:['valorgeral'],fil:['filial'],dep:['tipodeposito'],depto:['departamento'],marca:['idmarca','marca']};
@@ -378,8 +388,11 @@ window.addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
 function setupFiltros(){
   const ds=dias().reverse();
   if(!ds.includes(F.dia))F.dia=ds[0]||'';
-  $('#fDia').innerHTML=ds.length?ds.map(d=>`<option value="${d}">${fD(d)} · ${posDo(d).length} filial(is)</option>`).join(''):'<option value="">Sem posições</option>';$('#fDia').value=F.dia;
-  const fs=[...new Set(POS.map(p=>p.filial))].map(lojaDe);
+  $('#fDia').innerHTML=ds.length?ds.map(d=>{const n=posDo(d).filter(p=>F.vis==='cd'?+p.filial===CD_FIL:+p.filial!==CD_FIL).length;return `<option value="${d}">${fD(d)} · ${F.vis==='cd'?(n?'CD':'sem CD'):n+' loja(s)'}</option>`;}).join(''):'<option value="">Sem posições</option>';$('#fDia').value=F.dia;
+  const temCD=POS.some(p=>+p.filial===CD_FIL),temLoja=POS.some(p=>+p.filial!==CD_FIL);
+  if(F.vis==='cd'&&!temCD&&temLoja)F.vis='lojas';if(F.vis==='lojas'&&!temLoja&&temCD)F.vis='cd';
+  $('#fVis').value=F.vis;$('#lbDist').hidden=$('#lbFil').hidden=F.vis==='cd';
+  const fs=[...new Set(POS.map(p=>p.filial))].filter(n=>+n!==CD_FIL).map(lojaDe);
   const dts=[...new Set(fs.map(l=>l.dist))].sort();
   $('#fDist').innerHTML='<option value="">Todos</option>'+dts.map(d=>`<option>${esc(d)}</option>`).join('');$('#fDist').value=F.dist;
   const ls=fs.filter(l=>!F.dist||l.dist===F.dist).sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -389,6 +402,7 @@ function setupFiltros(){
   const dd=dias();if(!dd.includes(S.para))S.para=F.dia;if(!dd.includes(S.de)||S.de>=S.para){const i=dd.indexOf(S.para);S.de=i>0?dd[i-1]:S.para;}
 }
 $('#fDia').onchange=e=>{F.dia=e.target.value;S.para=F.dia;S.de='';setupFiltros();render();};
+$('#fVis').onchange=e=>{F.vis=e.target.value==='cd'?'cd':'lojas';F.dist='';F.fil='';setupFiltros();render();};
 $('#fDist').onchange=e=>{F.dist=e.target.value;setupFiltros();render();};
 $('#fFil').onchange=e=>{F.fil=e.target.value;render();};
 
@@ -433,13 +447,13 @@ async function renderAlertas(id){
   const L=A.filter(a=>!S.al||a.regra===S.al).flatMap(a=>a.itens.map(x=>({...x,a})));
   window.__AL=L;
   $('#tbAl').innerHTML=L.length?`<thead><tr><th>Regra</th><th>Filial</th><th class="n">Item</th><th>Descrição</th><th>Departamento</th><th class="n">Peças</th><th class="n">Custo unit.</th><th class="n">Valor</th></tr></thead><tbody>`+
-    L.map(x=>`<tr><td><span class="flag ${x.a.nivel}">${x.a.regra}</span></td><td>${esc(lojaDe(x.a.filial).nome)}</td><td class="n">${x.cod}</td><td class="wrap">${esc(x.desc)}</td><td>${esc(x.depto)}</td><td class="n">${fN(x.q)}</td><td class="n">${fR2(x.u)}</td><td class="n">${fR2(x.v)}</td></tr>`).join('')+'</tbody>'
+    L.map(x=>`<tr><td><span class="flag ${x.a.nivel}">${x.a.regra}${x.a.regra==='OU'?' · '+esc(x.dep):''}</span></td><td>${esc(lojaDe(x.a.filial).nome)}</td><td class="n">${x.cod}</td><td class="wrap">${esc(x.desc)}</td><td>${esc(x.depto)}</td><td class="n">${fN(x.q)}</td><td class="n">${fR2(x.u)}</td><td class="n">${fR2(x.v)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="note">Nenhum alerta nesta posição.</td></tr></tbody>';
-  $('#alNota').textContent=`Posição de ${fD(F.dia)}. Regras: WT e LT sempre; WI fora de pallet de madeira; EX com custo unitário abaixo de ${fR(REG.exMin)}; WA acima de ${fR(REG.waV)} ou ${fN(REG.waQ)} peças; MC acima de ${fR(REG.mcV)} ou ${fN(REG.mcQ)} peças.`;
+  $('#alNota').textContent=`Posição de ${fD(F.dia)}. Regras: WT, LT e outras restrições (OU) sempre; WI fora de pallet de madeira; EX com custo unitário abaixo de ${fR(REG.exMin)}; WA acima de ${fR(REG.waV)} ou ${fN(REG.waQ)} peças; MC acima de ${fR(REG.mcV)} ou ${fN(REG.mcQ)} peças.`;
 }
 $('#alChips').addEventListener('click',e=>{const b=e.target.closest('[data-alf]');if(!b)return;S.al=b.dataset.alf;render();});
 $('#expAl').onclick=async()=>{const L=window.__AL||[];if(!L.length){toast('Não há alertas para exportar.');return;}
-  const rows=L.map(x=>({'Posição':fD(F.dia),'Regra':x.a.regra,'Alerta':x.a.titulo,'Filial':lojaDe(x.a.filial).nome,'Item':x.cod,'Descrição':x.desc,'Departamento':x.depto,'Marca':x.marca,'Peças':x.q,'Custo unitário':x.u,'Valor':x.v}));
+  const rows=L.map(x=>({'Posição':fD(F.dia),'Regra':x.a.regra,'Depósito':x.dep,'Alerta':x.a.titulo,'Filial':lojaDe(x.a.filial).nome,'Item':x.cod,'Descrição':x.desc,'Departamento':x.depto,'Marca':x.marca,'Peças':x.q,'Custo unitário':x.u,'Valor':x.v}));
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Alertas');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   if(!DL){toast('O download só funciona no módulo aberto pelo claude.ai.');return;}
   try{await DL.save({filename:'SENNA_Estoque_Alertas_'+F.dia+'.xlsx',data:new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});}catch(e){if(!e||e.code!=='declined')toast('Não foi possível exportar.');}};
@@ -467,7 +481,7 @@ async function renderSaude(id){
   const mx=Math.max(1,...serie.map(x=>x.v));
   $('#sBars').innerHTML=serie.map(x=>`<div class="b ${x.d===S.de||x.d===S.para?'sel':''}" style="--c:${dep.c};height:${Math.max(1,x.v/mx*100)}%" title="${fD(x.d)}: ${fR(x.v)} (${x.n} filial(is))"></div>`).join('');
   $('#sAxis').innerHTML=serie.map((x,i)=>`<span>${serie.length<=12||i%Math.ceil(serie.length/10)===0||i===serie.length-1?fDc(x.d):''}</span>`).join('');
-  $('#sBarsNota').textContent=`${dep.k} · ${dep.nome}: valor a custo em cada posição do banco${F.fil?' da filial':F.dist?' do distrito':' da rede'}. Maior valor: ${fR(Math.max(...serie.map(x=>x.v)))}. Barras com contorno: as duas posições comparadas. O número de filiais pode variar de um dia para o outro.`;
+  $('#sBarsNota').textContent=`${dep.k} · ${dep.nome}: valor a custo em cada posição do banco${' '+escopo()}. Maior valor: ${fR(Math.max(...serie.map(x=>x.v)))}. Barras com contorno: as duas posições comparadas. O número de filiais pode variar de um dia para o outro.`;
   /* filiais */
   const fr=comuns.map(f=>{const a=filA.find(p=>p.filial===f).dep[S.dep],b=filB.find(p=>p.filial===f).dep[S.dep];return {f,a:a?a.v:0,b:b?b.v:0};}).filter(x=>x.a||x.b).sort((x,y)=>(y.b-y.a)-(x.b-x.a));
   $('#tbSFil').innerHTML=fr.length?`<thead><tr><th>Filial</th><th class="n">${fDc(S.de)}</th><th class="n">${fDc(S.para)}</th><th class="n">Diferença</th></tr></thead><tbody>`+fr.map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td class="n">${fR(x.a)}</td><td class="n">${fR(x.b)}</td><td class="n">${fDelta(x.a,x.b,dep.ruim?true:null)}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">Nenhuma filial com saldo neste depósito nas duas posições.</td></tr></tbody>';
@@ -475,7 +489,7 @@ async function renderSaude(id){
   if(S.dep==='WN'){$('#tbSIt').innerHTML='';$('#sItNota').textContent='O vendável (WN) fica guardado só na posição mais recente de cada filial, para o banco não pesar; o de-para do WN é pelo valor total.';return;}
   $('#tbSIt').innerHTML='<tbody><tr><td class="note">Lendo os itens…</td></tr></tbody>';
   const pa=await payloads(filA.filter(p=>comuns.includes(p.filial))),pb=await payloads(filB.filter(p=>comuns.includes(p.filial)));if(id!==RID)return;
-  const mapa=(lista,pls)=>{const m=new Map();lista.forEach((p,i)=>(pls[i].itens||[]).forEach(r=>{if(r[1]!==S.dep)return;m.set(p.filial+'|'+r[0],{f:p.filial,cod:r[0],q:r[2],v:r[4],desc:(pls[i].desc[r[0]]||[])[0]||''});}));return m;};
+  const mapa=(lista,pls)=>{const m=new Map();lista.forEach((p,i)=>(pls[i].itens||[]).forEach(r=>{if(depOf(r[1])!==S.dep)return;m.set(p.filial+'|'+r[0],{f:p.filial,cod:r[0],q:r[2],v:r[4],desc:(pls[i].desc[r[0]]||[])[0]||''});}));return m;};
   const ma=mapa(filA.filter(p=>comuns.includes(p.filial)),pa),mb=mapa(filB.filter(p=>comuns.includes(p.filial)),pb);
   const ks=new Set([...ma.keys(),...mb.keys()]);
   const it=[...ks].map(k=>{const a=ma.get(k),b=mb.get(k),x=b||a;return {f:x.f,cod:x.cod,desc:x.desc,qa:a?a.q:0,qb:b?b.q:0,va:a?a.v:0,vb:b?b.v:0,st:!a?'Entrou':!b?'Saiu':a.q!==b.q?'Mudou':'Igual'};}).filter(x=>x.st!=='Igual').sort((x,y)=>Math.abs(y.vb-y.va)-Math.abs(x.vb-x.va));
@@ -500,13 +514,13 @@ async function renderItens(id){
   $('#tbIt').innerHTML='<tbody><tr><td class="note">Buscando…</td></tr></tbody>';
   const L=posDo(F.dia).filter(p=>lojaOk(p.filial)),pls=await payloads(L);
   const out=[];const ok=(cod,dsc)=>String(cod).includes(q)||dsc.some(t=>norm(t).includes(q));
-  L.forEach((p,i)=>{const pl=pls[i];(pl.itens||[]).forEach(r=>{if(dep&&r[1]!==dep)return;const d=pl.desc[r[0]]||[];if(ok(r[0],d))out.push({f:p.filial,dia:p.dia,cod:r[0],dep:r[1],q:r[2],u:r[3],v:r[4],d});});});
+  L.forEach((p,i)=>{const pl=pls[i];(pl.itens||[]).forEach(r=>{if(dep&&depOf(r[1])!==dep)return;const d=pl.desc[r[0]]||[];if(ok(r[0],d))out.push({f:p.filial,dia:p.dia,cod:r[0],dep:r[1],q:r[2],u:r[3],v:r[4],d});});});
   if(!dep||dep==='WN'){const fs=L.map(p=>p.filial);const at=await Promise.all(fs.map(carregarAtual));if(id!==RID)return;
     at.forEach((a,i)=>{if(!a)return;(a.itens||[]).forEach(r=>{const d=a.desc[r[0]]||[];if(ok(r[0],d))out.push({f:fs[i],dia:a.dia,cod:r[0],dep:'WN',q:r[1],u:r[2],v:r[1]*r[2],d});});});}
   if(id!==RID)return;
   out.sort((a,b)=>b.v-a.v);
   $('#tbIt').innerHTML=out.length?`<thead><tr><th>Filial</th><th>Depósito</th><th class="n">Item</th><th>Descrição</th><th>Departamento</th><th>Marca</th><th class="n">Peças</th><th class="n">Custo unit.</th><th class="n">Valor</th><th>Posição</th></tr></thead><tbody>`+
-    out.slice(0,400).map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td><span class="flag inf">${esc(x.dep)}</span></td><td class="n">${x.cod}</td><td class="wrap">${esc(x.d[0]||'')}</td><td>${esc(x.d[1]||'')}</td><td>${esc(x.d[2]||'')}</td><td class="n">${fN(x.q)}</td><td class="n">${fR2(x.u)}</td><td class="n">${fR2(x.v)}</td><td>${fD(x.dia)}</td></tr>`).join('')+'</tbody>'
+    out.slice(0,400).map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td><span class="flag inf">${depOf(x.dep)==='OU'?'OU · ':''}${esc(x.dep)}</span></td><td class="n">${x.cod}</td><td class="wrap">${esc(x.d[0]||'')}</td><td>${esc(x.d[1]||'')}</td><td>${esc(x.d[2]||'')}</td><td class="n">${fN(x.q)}</td><td class="n">${fR2(x.u)}</td><td class="n">${fR2(x.v)}</td><td>${fD(x.dia)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="note">Nenhum item encontrado.</td></tr></tbody>';
   $('#itNota').textContent=(out.length>400?`Mostrando 400 de ${fN(out.length)}. `:'')+'Fora do WN, a busca é na posição escolhida. No WN, é na posição mais recente de cada filial.';
 }
@@ -520,7 +534,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#md').hidden=true
 $('#deps').addEventListener('click',async e=>{const b=e.target.closest('[data-dep]');if(!b)return;const k=b.dataset.dep;
   if(k==='WN'){S.dep='WN';location.hash='saude';return;}
   const L=posDo(F.dia).filter(p=>lojaOk(p.filial)),pls=await payloads(L);
-  const it=L.flatMap((p,i)=>(pls[i].itens||[]).filter(r=>r[1]===k).map(r=>({f:p.filial,r,d:pls[i].desc[r[0]]||[]}))).sort((a,b)=>b.r[4]-a.r[4]);
+  const it=L.flatMap((p,i)=>(pls[i].itens||[]).filter(r=>depOf(r[1])===k).map(r=>({f:p.filial,r,d:pls[i].desc[r[0]]||[]}))).sort((a,b)=>b.r[4]-a.r[4]);
   abrirModal(`${k} · ${DEP[k].nome}`,`Posição de ${fD(F.dia)} · ${fN(it.length)} item(ns)`,it.length?`<thead><tr><th>Filial</th><th class="n">Item</th><th>Descrição</th><th>Departamento</th><th class="n">Peças</th><th class="n">Custo unit.</th><th class="n">Valor</th></tr></thead><tbody>`+it.slice(0,500).map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td class="n">${x.r[0]}</td><td class="wrap">${esc(x.d[0]||'')}</td><td>${esc(x.d[1]||'')}</td><td class="n">${fN(x.r[2])}</td><td class="n">${fR2(x.r[3])}</td><td class="n">${fR2(x.r[4])}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">Sem saldo neste depósito.</td></tr></tbody>');});
 $('#alCards').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;S.al=b.dataset.al;location.hash='alertas';});
 $('#tbFil').addEventListener('click',e=>{const t=e.target.closest('[data-fil]');if(!t)return;F.fil=t.dataset.fil;const l=lojaDe(+F.fil);if(F.dist&&l.dist!==F.dist)F.dist='';setupFiltros();render();window.scrollTo({top:0,behavior:'smooth'});});
@@ -542,11 +556,11 @@ function renderPrevia(msgs,ign,sd){
   const dia=$('#upDia').value;const fora=PEND.fil.filter(x=>!LOJAS.some(l=>l.num===x.meta.filial)).map(x=>x.meta.filial);
   const exist=dia?PEND.fil.filter(x=>POS.some(p=>p.dia===dia&&p.filial===x.meta.filial)).map(x=>lojaDe(x.meta.filial).nome):[];
   const novoDia=dia&&!dias().includes(dia),sai=novoDia&&dias().length>=LIMITE_BANCO?dias()[0]:null;
-  const prev=PEND.fil.map(x=>{const pseudo={filial:x.meta.filial,dia,dep:x.meta.dep};const A=alertasDe(pseudo,x.pl);return {x,A};});
+  const prev=PEND.fil.map(x=>{const pseudo={filial:x.meta.filial,dia,dep:depNorm(x.meta.dep)};const A=alertasDe(pseudo,x.pl);return {x,A};});
   $('#resUp').innerHTML=msgs.join('')+`<div class="scroll"><table class="tb"><thead><tr><th>Filial</th><th class="n">Linhas</th>${DEPS.map(d=>`<th class="n">${d.k}</th>`).join('')}<th class="n">Total</th><th>Alertas</th></tr></thead><tbody>`+
-    prev.map(({x,A})=>`<tr><td><b>${esc(lojaDe(x.meta.filial).nome)}</b> · ${x.meta.filial}</td><td class="n">${fN(x.meta.linhas)}</td>${DEPS.map(d=>`<td class="n">${x.meta.dep[d.k]?fR(x.meta.dep[d.k].v):'—'}</td>`).join('')}<td class="n"><b>${fR(total(x.meta.dep))}</b></td><td>${A.length?A.map(a=>`<span class="flag ${a.nivel}">${a.regra}</span>`).join(' '):'<span class="flag ok">nenhum</span>'}</td></tr>`).join('')+'</tbody></table></div>'+
+    prev.map(({x,A})=>`<tr><td><b>${esc(lojaDe(x.meta.filial).nome)}</b> · ${x.meta.filial}</td><td class="n">${fN(x.meta.linhas)}</td>${DEPS.map(d=>{const dn=depNorm(x.meta.dep);return `<td class="n">${dn[d.k]?fR(dn[d.k].v):'—'}</td>`;}).join('')}<td class="n"><b>${fR(total(x.meta.dep))}</b></td><td>${A.length?A.map(a=>`<span class="flag ${a.nivel}">${a.regra}</span>`).join(' '):'<span class="flag ok">nenhum</span>'}</td></tr>`).join('')+'</tbody></table></div>'+
     (ign?`<p class="note">${fN(ign)} linha(s) sem item, filial ou depósito foram ignoradas.</p>`:'')+
-    (sd.length?`<p class="res-warn">Tipo de depósito fora da lista (${esc(sd.join(', '))}): os valores entram no total, mas não têm regra.</p>`:'')+
+    (sd.length?`<p class="res-warn">Tipo de depósito fora da lista (${esc(sd.join(', '))}): entra como OU · Outras restrições, soma no estoque com restrição e gera alerta.</p>`:'')+
     (fora.length?`<p class="res-warn">Filial fora do de-para: ${esc(fora.join(', '))}. Entra como "Filial N"; confira no de-para de filiais.</p>`:'')+
     (!dia?'<p class="res-err">Escolha o dia da posição.</p>':'')+
     (exist.length?`<p class="res-warn">Já existe posição de ${fD(dia)} para ${esc(exist.join(', '))}: será substituída.</p>`:'')+
@@ -565,7 +579,7 @@ async function gravar(){
       /* vendável detalhado: só a posição mais recente de cada filial */
       const am=await DB.doc('atual/f'+f).get();const ad=am.exists?am.data():null;
       if(!ad||ad.dia<=dia){const na=await putPayload('atual/f'+f,x.wn);if(ad&&(ad.partes||1)>na)await delPayload('atual/f'+f,na,ad.partes);await DB.doc('atual/f'+f).set({dia,partes:na,filial:f});ATUAL.delete(f);}
-      const i=POS.findIndex(p=>p.id===id);if(i>=0)POS[i]=meta;else POS.push(meta);}
+      const mL={...meta,depOrig:meta.dep,dep:depNorm(meta.dep)};const i=POS.findIndex(p=>p.id===id);if(i>=0)POS[i]=mL;else POS.push(mL);}
     await limparBanco();
     F.dia=dia;S.para=dia;S.de='';
     $('#resUp').innerHTML=`<p class="res-ok">Posição de ${fD(dia)} gravada para ${PEND.fil.length} filial(is).</p>`;PEND=null;
@@ -623,7 +637,7 @@ async function iniciar(){
   const t=setTimeout(()=>statusDb('warn','Base sem resposta: os dados podem estar incompletos'),10000);
   try{
     const r=await DB.doc('config/regras').get();if(r.exists)REG={...REGRAS_PADRAO,...r.data()};
-    const s=await DB.collection('posicoes').get();POS=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).filter(p=>p.dia&&p.dep);
+    const s=await DB.collection('posicoes').get();POS=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).filter(p=>p.dia&&p.dep).map(p=>({...p,depOrig:p.dep,dep:depNorm(p.dep)}));
     clearTimeout(t);statusDb(POS.length?'ok':'warn',POS.length?`${dias().length} dia(s) · ${POS.length} posições`:'Banco vazio');
   }catch(e){clearTimeout(t);statusDb('off','Erro ao ler a base ('+(e&&e.code||'erro')+')');}
   setupFiltros();$('#loading').remove();irPara(location.hash.slice(1)||'painel');

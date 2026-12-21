@@ -531,6 +531,7 @@ const METAS_PADRAO={sla:10,pOk:75,pMin:60,aOk:85,aMin:75,minCh:3};
 let METAS={...METAS_PADRAO};
 let BASE_ATIVA='embutida';
 let BASE=null, CARGAS=[], ALL=[], CORTE=0, CUT=0;
+let FORM_ROWS=[],FORM_INFO=null,FORM_EMB=false;   /* chamados abertos no módulo Abertura de Litígio do S.E.N.N.A. */
 const F={mes:'u90',ini:null,fim:null,fl:'',dist:'',loja:'',mot:''};
 let R=null;
 const charts={};
@@ -621,13 +622,16 @@ function rebuild(){
   let iS=-1;CARGAS.forEach((c,i)=>{if(c.modo==='substituir'&&(c.rows||[]).length)iS=i;});
   const m=new Map();if(iS<0)BASE.forEach(r=>m.set(r.id,r));
   CARGAS.forEach((c,i)=>{if(i>=iS)(c.rows||[]).forEach(r=>m.set(r.id,r));});
+  FORM_ROWS.forEach(r=>{if(!m.has(r.id))m.set(r.id,r);});
   BASE_ATIVA=iS<0?'embutida':CARGAS[iS].nome;
   ALL=[...m.values()].map(derive).sort((a,b)=>a.t-b.t);
   CORTE=0;CUT=0;ALL.forEach(r=>{if(r.t>CORTE)CORTE=r.t;if(r.t>CUT)CUT=r.t;if(r.tm!=null&&r.tm>CUT)CUT=r.tm;});
   $('#hdUltima').textContent=CORTE?fDH(CORTE):'—';
   const n=CARGAS.length,sub=iS>=0;
   $('#hdDb').className='pill '+(n?'ok':'warn');
+  const fTxt=FORM_ROWS.length?` · ${FORM_ROWS.length} pelo S.E.N.N.A.${FORM_INFO&&FORM_INFO.origem==='cópia'?' (cópia de '+new Date(FORM_INFO.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})+')':''}`:'';
   $('#hdDbTxt').textContent=sub?('Base substituída em '+fD(dkey(CARGAS[iS].quando))+' · '+n+(n>1?' cargas':' carga')):n?('Base embutida + '+n+(n>1?' cargas':' carga')+(SDB?' compartilhada'+(n>1?'s':''):' neste navegador')):'Base embutida de 04/11/2026';
+  $('#hdDbTxt').textContent+=fTxt;
 }
 
 /* ---------------- cálculo ---------------- */
@@ -1148,6 +1152,20 @@ function pitstopResumo(){
     (L[l]||(L[l]={}))[pk]={n:a.n,cd:a.cd,lj:a.lj,pro:a.proCD,npr:a.nprCD,proLJ:a.proLJ,nprLJ:a.nprLJ,ean:a.EAN,n50:a.N50,ab:a.ab,fin:a.fin,ok:a.ok,vPro:r2(a.valPRO),vNpr:r2(a.valNPR)};});
   return {dadosAte:new Date(CORTE).toISOString().slice(0,10),metas:{aOk:METAS.aOk,aMin:METAS.aMin,minCh:METAS.minCh,sla:METAS.sla},periodos:[...P].sort(),lojas:L};
 }
+
+/* ---- S.E.N.N.A. - Reunião de Indicadores ----
+   Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
+   No site do GitHub, quem edita grava o mesmo resumo em reuniao/resumo para a Reunião ler. Só números agregados, sem senha nem dado pessoal. */
+(function(){const MODN='nal';
+  const gera=()=>{const r=pitstopResumo();if(!r)return null;r.metas.pOk=METAS.pOk;r.metas.pMin=METAS.pMin;return r;};
+  const pronto=async()=>{for(let k=0;k<160;k++){try{const r=gera();if(r)return r;}catch(e){}await new Promise(o=>setTimeout(o,500));}return null;};
+  (async()=>{let E=null;try{E=window.claude?await window.claude.use('embed'):null;}catch(e){}
+    if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
+      const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
+      try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+  })();})();
 let PS_T=null,PS_ULT=null;
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){
@@ -1168,6 +1186,7 @@ function statusDb(cls,txt){$('#hdDb').className='pill '+cls;$('#hdDbTxt').textCo
 async function conectarCompartilhada(){
   try{SDB=window.claude?await window.claude.use('db'):null;}catch(e){SDB=null;}
   try{UCAP=window.claude?await window.claude.use('user'):null;if(UCAP){const me=await UCAP.me();ME=me&&me.id||null;}}catch(e){UCAP=null;}
+  ligarForm();
   if(!SDB)return;
   SDB.doc('config/metas').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.sla==='number'){METAS={...METAS_PADRAO,...d};if(R){refresh();pitstopAgendar();}}},()=>{});
   primeiro=new Promise(res=>{let feito=false;const t=setTimeout(()=>{if(!feito){feito=true;res([]);statusDb('warn','Base compartilhada sem resposta');}},10000);
@@ -1181,6 +1200,50 @@ async function conectarCompartilhada(){
     },e=>{if(!feito){feito=true;clearTimeout(t);res([]);}statusDb('off','Erro ao ler a base compartilhada ('+e.code+')');});});
 }
 async function idbAll(){if(!SDB)return locAll();return await primeiro;}
+
+/* ---- Chamados abertos no módulo Abertura de Litígio (substitui a lista do SharePoint) ----
+   claude.ai: quem edita o NAL abre o módulo de litígio embutido e escondido; ele devolve os chamados já no formato da lista do SharePoint
+   e o NAL guarda uma cópia em form/litigios para todos verem. Site do GitHub: lê direto a base do módulo de litígio. */
+const LIT_SLUG='8bgD3wiCxABqTBfvWLGVLb';
+const CAMPOS_LIT=['orig','dest','chk','pl','mot','nf','serie','itx','por','st','obs','resp','com','cls','img','mlit','nft'];
+function limpaLit(r){if(!r||typeof r.id!=='number'||!isFinite(r.id)||typeof r.t!=='number')return null;const o={id:r.id,t:r.t,tm:typeof r.tm==='number'?r.tm:r.t,ori:'S'};
+  CAMPOS_LIT.forEach(k=>{o[k]=r[k]==null?'':String(r[k]).slice(0,4000);});return o;}
+function setForm(rows,info){const L=(rows||[]).map(limpaLit).filter(Boolean).slice(0,50000);const mudou=JSON.stringify(L)!==JSON.stringify(FORM_ROWS);
+  FORM_INFO=info;if(!mudou)return false;FORM_ROWS=L;if(R){rebuild();refresh();}return true;}
+function paraNAL(c,a,nome){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
+  const t=lu(c.criadoEm);a=a||{};
+  return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
+    itx:(c.itens||[]).map(x=>x.cod+' : '+x.q).join('\n'),por:nome||'',st:a.st||'Em análise',obs:a.obs||'',resp:a.resp||'',
+    com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};}
+async function ligarForm(){
+  if(window.SENNA&&typeof SENNA.fs==='function'){
+    try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),NM=new Map(),subs=new Set();
+      const upd=()=>setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'')),{quando:Date.now(),origem:'ao vivo'});
+      fs.onSnapshot(fs.collection(base,'modulos/litigio/ana'),q=>{AN.clear();q.docs.forEach(d=>AN.set(d.id,d.data()));upd();},()=>{});
+      fs.onSnapshot(fs.collection(base,'modulos/litigio/lit'),q=>{q.docs.forEach(d=>{const uid=d.id;if(subs.has(uid))return;subs.add(uid);
+        fs.getDoc(fs.doc(base,'usuarios/'+uid)).then(s=>{if(s.exists())NM.set(uid,s.data().nome||'');upd();}).catch(()=>{});
+        fs.onSnapshot(fs.collection(base,'modulos/litigio/lit/'+uid+'/c'),q2=>{for(const [k,c] of [...CH])if(c.uid===uid)CH.delete(k);q2.docs.forEach(x=>{const v=x.data();if(v&&v.id)CH.set(v.id,v);});upd();},()=>{});});},()=>{});
+    }catch(e){}
+    return;}
+  if(!SDB)return;
+  SDB.doc('form/litigios').onSnapshot(async s=>{if(!s.exists||FORM_EMB)return;const d=s.data();
+    try{let z='';for(let p=0;p<(d.partes||0);p++){const x=await SDB.doc('form/litigios/partes/p'+p).get();z+=x.exists?x.data().z:'';}
+      const o=JSON.parse(await gunzipB64(z));if(!FORM_EMB)setForm(o.rows,{quando:d.quando,origem:'cópia'});}catch(e){console.warn('cópia dos litígios ilegível',e);}},()=>{});
+  let ed=false;try{ed=UCAP?!!(await UCAP.canEdit()):false;}catch(e){}if(!ed)return;
+  let emb=null;try{emb=await window.claude.use('embed');}catch(e){emb=null;}if(!emb||typeof emb.render!=='function')return;
+  const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.title='Abertura de Litígio';
+  el.style.cssText='position:fixed;left:-10000px;top:0;width:900px;height:600px;overflow:hidden;pointer-events:none;';el.textContent='Abertura de Litígio';document.body.appendChild(el);
+  let h=null;const fim=setTimeout(()=>{try{h&&h.remove();}catch(e){}el.remove();},180000);
+  try{h=await emb.render(el,{server:'Artifacts',tool:'render_artifact',input:{slug:LIT_SLUG,input:{senna:'nal'}}});
+    h.onMessage(async m=>{if(!m||m.senna!=='litigios'||!Array.isArray(m.rows))return;
+      FORM_EMB=true;const L=m.rows.map(limpaLit).filter(Boolean);const mudou=setForm(L,{quando:Date.now(),origem:'ao vivo'});
+      try{const meta=await SDB.doc('form/litigios').get();if(mudou||!meta.exists||meta.data().n!==L.length){
+        const z=await gzipB64({rows:L});const TAM=200000,partes=Math.max(1,Math.ceil(z.length/TAM));const ant=meta.exists?(meta.data().partes||0):0;
+        for(let p=0;p<partes;p++)await SDB.doc('form/litigios/partes/p'+p).set({z:z.slice(p*TAM,(p+1)*TAM)});
+        await SDB.doc('form/litigios').set({quando:Date.now(),n:L.length,partes,por:ME||null});
+        for(let p=partes;p<ant;p++){try{await SDB.doc('form/litigios/partes/p'+p).delete();}catch(e){}}}}catch(e){console.warn('cópia dos litígios não gravada',e);}
+      clearTimeout(fim);setTimeout(()=>{try{h.remove();}catch(e){}el.remove();},500);});
+  }catch(e){clearTimeout(fim);el.remove();}}
 async function idbAdd(c){
   if(!SDB)return locAdd(c);
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);

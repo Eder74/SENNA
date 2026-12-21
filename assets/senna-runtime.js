@@ -11,6 +11,11 @@
   const RAIZ=(me&&me.dataset.raiz)||'../';
   const SEM_DADOS=me&&me.dataset.semDados==='1';
   let fs=null,auth=null,authMod=null,DBF=null,PERFIL=null,UID=null;
+  /* "Manter conectado por 30 dias": a escolha é feita logo depois de entrar. Sim = fica salvo neste aparelho até a data;
+     Não = o login vale só enquanto o navegador estiver aberto (sessão). Nada de senha é guardado: só a data-limite. */
+  const LEMBRAR_K='senna_lembrar_ate',SESS_K='senna_sessao',D30=30*864e5;let PERGUNTAR=false,EXPIROU=false;
+  const lg=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},ls=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v);}catch(e){}};
+  const sg=k=>{try{return sessionStorage.getItem(k);}catch(e){return null;}},ss=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v);}catch(e){}};
   let pronto;const READY=new Promise(r=>pronto=r);
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const MODULOS=[
@@ -24,7 +29,10 @@
     ['pitstop','Pit Stop','M4 20V5h10l-2 4h8v11'],
     ['cadastro','Cadastro de Itens','M4 6h16M4 12h16M4 18h10'],
     ['solicitacao','Solicitação de Ajustes','M6 3h12v18H6zM9 8h6M9 12h6M12 15v4M10 17h4'],
-    ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4']];
+    ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4'],
+    ['agenda','Agenda','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
+    ['litigio','Abertura de Litígio','M3 7h13v10H3zM16 10h3l2 3v4h-5M9 10v3'],
+    ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4']];
 
   /* ---------- tela de acesso ---------- */
   const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#001A72;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
@@ -53,8 +61,9 @@
   function telaEntrar(){ui();document.getElementById('sx-ov').hidden=false;
     bd().innerHTML=`<b>Entrar</b><label for="sx-e">E-mail</label><input id="sx-e" type="email" autocomplete="username" inputmode="email"><label for="sx-s">Senha</label><input id="sx-s" type="password" autocomplete="current-password">
     <button class="p" id="sx-go">Entrar</button><div id="sx-msg"></div><p style="margin:12px 0 0;font-size:13px">Primeiro acesso? <a id="sx-cad">Solicitar acesso</a> · <a id="sx-esq">Esqueci a senha</a></p>`;
-    const go=async()=>{const b=document.getElementById('sx-go');b.disabled=true;msg('');
-      try{await authMod.signInWithEmailAndPassword(auth,document.getElementById('sx-e').value.trim(),document.getElementById('sx-s').value);}catch(e){msg(erroTxt(e),'e');b.disabled=false;}};
+    if(EXPIROU){EXPIROU=false;setTimeout(()=>msg('Seus 30 dias de acesso neste aparelho terminaram. Entre de novo.','e'),0);}
+    const go=async()=>{const b=document.getElementById('sx-go');b.disabled=true;msg('');PERGUNTAR=true;try{await authMod.setPersistence(auth,authMod.browserLocalPersistence);}catch(e){}
+      try{await authMod.signInWithEmailAndPassword(auth,document.getElementById('sx-e').value.trim(),document.getElementById('sx-s').value);}catch(e){PERGUNTAR=false;msg(erroTxt(e),'e');b.disabled=false;}};
     document.getElementById('sx-go').onclick=go;document.getElementById('sx-s').onkeydown=e=>{if(e.key==='Enter')go();};
     document.getElementById('sx-cad').onclick=telaCadastro;
     document.getElementById('sx-esq').onclick=async()=>{const em=document.getElementById('sx-e').value.trim();if(!em){msg('Digite o e-mail acima e clique de novo.','e');return;}
@@ -71,13 +80,20 @@
   function telaAguardando(st){ui();document.getElementById('sx-ov').hidden=false;
     bd().innerHTML=st==='bloqueado'?`<b>Acesso bloqueado</b><p>O moderador bloqueou este acesso. Fale com a Prevenção de Perdas.</p><a id="sx-out">Sair</a>`
       :`<b>Aguardando liberação</b><p>Seu pedido foi registrado. Assim que o moderador aprovar, esta página abre sozinha.</p><a id="sx-out">Sair</a>`;
-    document.getElementById('sx-out').onclick=()=>authMod.signOut(auth);}
-  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Operações Loja'}[p]||p);
+    document.getElementById('sx-out').onclick=()=>{ls(LEMBRAR_K,null);authMod.signOut(auth);};}
+  function perguntarLembrar(){return new Promise(ok=>{ui();document.getElementById('sx-ov').hidden=false;
+    bd().innerHTML=`<b>Manter conectado?</b><p style="margin:6px 0 0">Quer continuar conectado neste aparelho pelos próximos 30 dias?</p>
+    <p style="margin:6px 0 0;font-size:12.5px;color:#64748B">Em computador compartilhado (balcão, loja, sala de reunião), escolha <b>Não</b>: o acesso termina quando o navegador fechar.</p>
+    <button class="p" id="sx-sim">Sim, manter por 30 dias</button><button class="p" id="sx-nao" style="background:#fff;color:#001A72;border:2px solid #001A72">Não, só nesta sessão</button><div id="sx-msg"></div>`;
+    document.getElementById('sx-sim').onclick=()=>{ls(LEMBRAR_K,String(Date.now()+D30));ss(SESS_K,null);ok();};
+    document.getElementById('sx-nao').onclick=async()=>{try{await authMod.setPersistence(auth,authMod.browserSessionPersistence);}catch(e){}ls(LEMBRAR_K,null);ss(SESS_K,'1');ok();};
+    document.getElementById('sx-sim').focus();});}
+  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas'}[p]||p);
   /* Auditor: faz checklists e só lê os demais módulos.
-     Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Operações Loja só tem esse módulo. */
-  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&MOD==='checklists')||MOD==='solicitacao';
+     Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
+  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio';
   const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
-  function sair(){authMod.signOut(auth).then(()=>location.reload());}
+  function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
     b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
     document.body.appendChild(b);document.getElementById('sx-sair').onclick=sair;dock();}
@@ -95,7 +111,7 @@
     const sh=document.createElement('div');sh.id='sx-sheet';sh.hidden=true;
     document.body.append(d,sh);
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
-      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>!soLoja()||m[0]==='solicitacao').map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
+      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!soLoja()||m[0]==='solicitacao'||m[0]==='litigio')&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
           <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
@@ -199,15 +215,19 @@
     let parar=null;
     authMod.onAuthStateChanged(auth,async u=>{if(parar){parar();parar=null;}
       if(!u){PERFIL=null;telaEntrar();return;}
+      if(PERGUNTAR){PERGUNTAR=false;await perguntarLembrar();}
+      else if(!sg(SESS_K)){const ate=+lg(LEMBRAR_K)||0;
+        if(!ate)ls(LEMBRAR_K,String(Date.now()+D30));          /* quem já estava conectado antes desta opção: conta 30 dias a partir de agora */
+        else if(Date.now()>ate){ls(LEMBRAR_K,null);EXPIROU=true;await authMod.signOut(auth);return;}}
       UID=u.uid;const ref=fs.doc(DBF,'usuarios/'+u.uid);
       try{const s=await fs.getDoc(ref);
-        if(!s.exists())await fs.setDoc(ref,{nome:NOME_NOVO||u.displayName||'',email:u.email,status:'pendente',papel:'leitor',criadoEm:new Date().toISOString()});
+        if(!s.exists())await fs.setDoc(ref,{nome:NOME_NOVO||u.displayName||'',email:u.email,status:'pendente',papel:'loja',criadoEm:new Date().toISOString()});
       }catch(e){bd().innerHTML='<b>Erro</b><p>'+esc(e.message||e)+'</p>';return;}
       parar=fs.onSnapshot(ref,s=>{const d=s.data();if(!d)return;const antes=PERFIL&&PERFIL.status;PERFIL=d;
         if(d.status!=='aprovado'){if(antes==='aprovado'){location.reload();return;}telaAguardando(d.status);return;}
         if(antes&&antes!=='aprovado'){location.reload();return;}
         if(antes==='aprovado')return;
-        if(d.papel==='loja'&&MOD!=='solicitacao'){location.replace(RAIZ+'solicitacao/');return;}
+        if(d.papel==='loja'&&MOD!=='solicitacao'&&MOD!=='litigio'){location.replace(RAIZ+'solicitacao/');return;}
         document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};

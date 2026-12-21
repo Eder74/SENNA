@@ -30,7 +30,7 @@ let L=[];
     $('#tb').innerHTML=v.length?v.map(u=>{const eu=u.id===meuId;const tg={aprovado:'ok',pendente:'warn',bloqueado:'err'}[u.status]||'warn';
       return `<tr data-id="${u.id}"><td>${esc(u.nome||'—')}${eu?' <span class="note">(você)</span>':''}</td><td>${esc(u.email)}</td><td>${u.criadoEm?new Date(u.criadoEm).toLocaleString('pt-BR'):'—'}</td>
       <td><span class="tag ${tg}">${esc(u.status)}</span></td>
-      <td><select data-papel ${eu?'disabled':''}>${['loja','leitor','auditor','piloto','moderador'].map(p=>`<option value="${p}" ${u.papel===p?'selected':''}>${{loja:'Operações Loja',leitor:'Leitura',auditor:'Auditor',piloto:'Piloto',moderador:'Moderador'}[p]}</option>`).join('')}</select></td>
+      <td><select data-papel ${eu?'disabled':''}>${['loja','leitor','auditor','piloto','moderador'].map(p=>`<option value="${p}" ${u.papel===p?'selected':''}>${{loja:'Lojas',leitor:'Leitura',auditor:'Auditor',piloto:'Piloto',moderador:'Moderador'}[p]}</option>`).join('')}</select></td>
       <td>${eu?'':(u.status!=='aprovado'?'<button class="btn" data-ac="aprovado">Aprovar</button> ':'')+(u.status!=='bloqueado'?'<button class="btn ghost" data-ac="bloqueado">Bloquear</button>':'')}</td></tr>`;}).join(''):'<tr><td colspan="6" class="note">Ninguém nesta situação.</td></tr>';}
   $('#tb').addEventListener('click',async e=>{const b=e.target.closest('button[data-ac]');if(!b)return;const id=b.closest('tr').dataset.id;b.disabled=true;
     try{await fs.updateDoc(fs.doc(DB,'usuarios/'+id),{status:b.dataset.ac,moderadoEm:new Date().toISOString(),moderadoPor:meuId});}catch(er){alert('Não foi possível alterar: '+(er.code||er));b.disabled=false;}});

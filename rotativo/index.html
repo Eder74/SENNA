@@ -1161,6 +1161,28 @@ function pitstopResumo(){
   }finally{F.ini=g.ini;F.fim=g.fim;F.dist=g.dist;F.loja=g.loja;}
   return {dadosAte:new Date(CORTE).toISOString().slice(0,10),metas:{qOk:METAS.qOk,qMin:METAS.qMin,rOk:METAS.rOk,rMin:METAS.rMin,sOk:METAS.sOk,sMin:METAS.sMin},periodos:P.sort(),lojas:L};
 }
+
+/* ---- S.E.N.N.A. - Reunião de Indicadores ----
+   Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
+   No site do GitHub, quem edita grava o mesmo resumo em reuniao/resumo para a Reunião ler. Só números agregados, sem senha nem dado pessoal. */
+(function(){const MODN='rotativo';
+  const gera=()=>{const r=pitstopResumo();if(!r)return null;
+    const g={ini:F.ini,fim:F.fim,dist:F.dist,loja:F.loja},S={},r6=x=>x==null?null:Math.round(x*1e6)/1e6;
+    const h=new Date(CORTE),seg=Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),h.getUTCDate()-((h.getUTCDay()+6)%7));   /* semanas de segunda a domingo, da semana do último dado para trás */
+    try{F.dist='';F.loja='';for(let w=0;w<=7;w++){const ini=seg-w*7*864e5,fim=ini+6*864e5,pk=new Date(ini).toISOString().slice(0,10);
+      F.ini=dkey(ini);F.fim=dkey(fim);const por=new Map();compute().rows.forEach(x=>{if(!por.has(x.loja))por.set(x.loja,[]);por.get(x.loja).push(x);});
+      if(!por.size)continue;S[pk]={ini:pk,fim:new Date(fim).toISOString().slice(0,10),lojas:{}};
+      por.forEach((rs,l)=>{const a=agg(rs);S[pk].lojas[l]={tot:a.tot,rea:a.RSD+a.RCD,nr:a.NRO+a.NRG,dv:a.dv,est:a.est,qtd:r6(a.qtd),sku:r6(a.sku),real:r6(a.real)};});}
+    }finally{F.ini=g.ini;F.fim=g.fim;F.dist=g.dist;F.loja=g.loja;}
+    r.semanas=S;return r;};
+  const pronto=async()=>{for(let k=0;k<160;k++){try{const r=gera();if(r)return r;}catch(e){}await new Promise(o=>setTimeout(o,500));}return null;};
+  (async()=>{let E=null;try{E=window.claude?await window.claude.use('embed'):null;}catch(e){}
+    if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
+      const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
+      try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+  })();})();
 let PS_T=null,PS_ULT=null;
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){

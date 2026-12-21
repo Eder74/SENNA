@@ -727,7 +727,7 @@ window.addEventListener('hashchange',rota);rota();
   if(U){try{const me=await U.me();ME=me&&me.id||null;$('#quem').textContent='Enviando como '+((me&&me.name)||'usuário identificado')+'. Seu nome fica registrado no pedido.';}catch(e){}
     try{EDIT=!!(await U.canEdit());}catch(e){EDIT=false;}
     try{PODE_ENVIAR=await U.can('data.write');}catch(e){PODE_ENVIAR=null;}
-    $('#quem').textContent+=EDIT?' Perfil: Prevenção (análise e dados).':' Perfil: Operações Loja (envio de solicitações).';}
+    $('#quem').textContent+=EDIT?' Perfil: Prevenção (análise e dados).':' Perfil: Lojas (envio de solicitações).';}
   else $('#quem').textContent='Não foi possível identificar o usuário nesta tela.';
   if(PODE_ENVIAR===false){const a=$('#acessoAviso');a.hidden=false;a.textContent='Seu acesso a este módulo é só de leitura, então o envio não vai passar. Peça à Prevenção para liberar o envio para você.';}
   if(!DB){showErr('eEnvio','A base do S.E.N.N.A. não respondeu nesta tela. O envio fica indisponível até ela conectar.');}

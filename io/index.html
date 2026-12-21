@@ -949,7 +949,7 @@ function statusDb(c,t){$('#hdDb').className='pill '+c;$('#hdDbTxt').textContent=
 function erroGrava(e){toast(e&&e.code==='quota_exceeded'?'O espaço da base acabou. Exclua inventários ou rascunhos antigos.':'Não foi possível gravar ('+(e&&e.code||'erro')+'). Confira se você tem permissão de edição.');}
 
 /* ================= estado ================= */
-let INV=[];        /* inventários gravados (meta + payload) */
+let INV=[];let INV_LIDO=false;        /* inventários gravados (meta + payload) */
 let ATUAL=null;    /* id do inventário aberto na página da loja */
 let RASC=null;     /* {id, meta, base} da madrugada */
 let ARQ={div:null,aud:null,est:null,sig:null,mov:null,dep:null,estf:null};
@@ -972,6 +972,28 @@ async function gravarInventario(rec){
 }
 async function excluirInventario(id){const r=INV.find(x=>x.id===id);if(!r)return;await ST.del('inventarios/'+id);await ST.delPayload('inventarios/'+id,0,r.partes||1);INV=INV.filter(x=>x.id!==id);$('#hdN').textContent=INV.length;}
 
+
+/* ---- S.E.N.N.A. - Reunião de Indicadores ----
+   Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
+   No site do GitHub, quem edita grava o mesmo resumo em reuniao/resumo para a Reunião ler. Só números agregados, sem senha nem dado pessoal. */
+(function(){const MODN='io';
+  const gera=()=>{if(!INV_LIDO)return null;const r2=x=>x==null||!isFinite(x)?null:Math.round(x*100)/100;
+    const tx=s=>String(s||'').replace(/<[^>]+>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&');
+    return {dadosAte:(INV[0]&&INV[0].data)||null,invs:INV.map(r=>{const T=r.tot||{},its=r.itens||[];let E={};try{E=acEmpresa(r);}catch(e){}
+      let P=[];try{P=pontos(r).slice(0,4).map(p=>({n:p.n,t:tx(p.t),x:tx(p.x).slice(0,420)}));}catch(e){}
+      const it=i=>({c:i.c,d:String(i.d||'').slice(0,60),df:i.df,vf:r2(i.vf)});
+      return {id:r.id,loja:r.loja,num:r.num,dist:r.dist,data:r.data,status:r.status,modelo:r.modelo||'A',net:r2(valorNet(r)),perda:r2(valorPerda(r)),ganho:r2(valorGanho(r)),vEst:r2(T.vEst),
+        acQ:T.acQPos??null,acQPre:T.acQPre??null,acSku:T.acSkuPos??null,sku:T.sku??null,divEmp:T.divEmp??null,divFin:T.divFin??null,empSku:E.sku??null,pontos:P,
+        faltas:its.filter(i=>i.df<0).sort((a,b)=>a.vf-b.vf).slice(0,6).map(it),sobras:its.filter(i=>i.df>0).sort((a,b)=>b.vf-a.vf).slice(0,4).map(it),
+        deptos:(r.deptos||[]).filter(d=>d.sku).map(d=>({g:d.g,sku:d.sku,div:d.skuDiv,ac:d.sis?Math.round((1-d.abs/d.sis)*1e4)/1e4:null,net:r2(d.perda+d.ganho)})).sort((a,b)=>a.net-b.net).slice(0,6)};})};};
+  const pronto=async()=>{for(let k=0;k<160;k++){try{const r=gera();if(r)return r;}catch(e){}await new Promise(o=>setTimeout(o,500));}return null;};
+  (async()=>{let E=null;try{E=window.claude?await window.claude.use('embed'):null;}catch(e){}
+    if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
+      const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
+      try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+  })();})();
 /* ================= navegação ================= */
 const PAGES=['rede','acur','loja','madrugada','conferir','base'];
 function ir(p){if(!PAGES.includes(p))p='rede';if(!EDITOR&&['madrugada','conferir','base'].includes(p))p='rede';
@@ -1524,6 +1546,7 @@ function xlsDown(nome,abas){if(!window.XLSX){toast('Leitor de Excel não carrego
   statusDb(SDB?'ok':'warn',SDB?'Base compartilhada':'Base local (só este navegador)');
   const t=setTimeout(()=>{statusDb('warn','Base sem resposta');},10000);
   try{await carregarInventarios();}catch(e){console.error(e);statusDb('off','Erro ao ler a base');}
+  INV_LIDO=true;
   await carregarResumoRot();
   clearTimeout(t);$('#loading').hidden=true;setHdrH();
   ir(location.hash.slice(1)||'rede');

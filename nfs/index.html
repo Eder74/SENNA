@@ -1169,6 +1169,20 @@ function pitstopResumo(){
   return {dadosAte:new Date(CORTE).toISOString().slice(0,10),calcAte:METAS.car>0?new Date(CAR_LIM*DAY).toISOString().slice(0,10):new Date(CORTE).toISOString().slice(0,10),
     metas:{lim:METAS.lim,mOk:METAS.mOk,mMax:METAS.mMax,minNF:METAS.minNF,car:METAS.car||0},periodos:[...P].sort(),lojas:L};
 }
+
+/* ---- S.E.N.N.A. - Reunião de Indicadores ----
+   Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
+   No site do GitHub, quem edita grava o mesmo resumo em reuniao/resumo para a Reunião ler. Só números agregados, sem senha nem dado pessoal. */
+(function(){const MODN='nfs';
+  const gera=()=>pitstopResumo();
+  const pronto=async()=>{for(let k=0;k<160;k++){try{const r=gera();if(r)return r;}catch(e){}await new Promise(o=>setTimeout(o,500));}return null;};
+  (async()=>{let E=null;try{E=window.claude?await window.claude.use('embed'):null;}catch(e){}
+    if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
+      const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
+      try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+  })();})();
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){
   try{

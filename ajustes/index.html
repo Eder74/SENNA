@@ -259,6 +259,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <label>Distrito<select id="fDist"><option value="">Todos</option></select></label>
     <label>Loja<select id="fLoja"><option value="">Todas</option></select></label>
     <label>Tipo de ajuste<div class="chips" id="fTipo"></div></label>
+    <label title="Ajustes de Prevenção tira os ganhos GCTO (mercadoria sem custo) e GSAC (tratada pelo SAC): o estoque é ajustado, mas o ganho não entra no resultado da loja">Considerar<select id="fCons"><option value="todos">Todos os ajustes</option><option value="prev">Ajustes de Prevenção (sem GCTO e GSAC)</option></select></label>
     <label>Fornecedor<select id="fForn"><option value="">Todos</option></select></label>
     <label>Categoria<select id="fGrupo"><option value="">Todos</option></select></label>
     <label>Status do item<select id="fSt"><option value="">Todos</option><option value="1">Ativo</option><option value="0">Fora de linha</option></select></label>
@@ -573,7 +574,11 @@ function rebuild(){
 }
 
 /* ---------------- filtros ---------------- */
-const F={ini:0,fim:0,dist:'',loja:'',tipos:new Set([0,1,2]),forn:'',grupo:'',abc:new Set(ABCS),base:'vp'};
+const F={ini:0,fim:0,dist:'',loja:'',tipos:new Set([0,1,2]),forn:'',grupo:'',abc:new Set(ABCS),base:'vp',prev:false};
+/* Ajustes de Prevenção: tira os ganhos que outra área ainda precisa corrigir (GCTO sem custo e GSAC tratada pelo SAC).
+   O ajuste no estoque continua necessário, mas esse ganho não é resultado da loja e mascararia a perda real. */
+const EXCL_PREV=new Set(['GCTO','GSAC']);let EXCL_IDX=null;
+const exclPrev=m=>{if(!EXCL_IDX||EXCL_IDX.n!==MOT.cod.length){EXCL_IDX=new Set(MOT.cod.map((c,i)=>EXCL_PREV.has(String(c).toUpperCase())?i:-1).filter(i=>i>=0));EXCL_IDX.n=MOT.cod.length;}return EXCL_IDX.has(m);};
 let MK_MIN=2024*12, MK_MAX=0;
 function setupFilters(){
   MK_MAX=mkOfDay(DATA_MAX);
@@ -615,7 +620,7 @@ function aggregate(mkIni,mkFim,opt={}){
     for(let k=0;k<s.n;k++){
       if(!s.alive[k])continue; const mk=s.mk[k]; if(mk<mkIni||mk>mkFim)continue;
       const l=s.l[k]; if(!lojas.has(l))continue;
-      const m=s.m[k]; const t=MOT.tipo[m]; if(!F.tipos.has(t))continue;
+      const m=s.m[k]; const t=MOT.tipo[m]; if(!F.tipos.has(t))continue; if(F.prev&&exclPrev(m))continue;
       const i=s.i[k]; let ok=itemCache[i]; if(ok<0){ok=itemOk(i)?1:0;itemCache[i]=ok;} if(!ok)continue;
       const ganho=GANHO[s.g[k]]; const v=s.v[k];
       if(ganho)A.ganho+=v;else A.perda+=v; A.n++;
@@ -836,7 +841,7 @@ function linhasFiltradas(extra,todas){
   const lojas=todas?new Set([...LOJAS.map(l=>l.num),CD_NUM]):lojasFiltro(); const out=[];
   for(const s of SEGS)for(let k=0;k<s.n;k++){
     if(!s.alive[k])continue;const mk=s.mk[k];if(mk<F.ini||mk>F.fim)continue;if(!lojas.has(s.l[k]))continue;
-    const m=s.m[k];if(!F.tipos.has(MOT.tipo[m]))continue;const i=s.i[k];if(!itemOk(i))continue;if(extra&&!extra(s,k))continue;out.push([s,k]);}
+    const m=s.m[k];if(!F.tipos.has(MOT.tipo[m]))continue;if(F.prev&&exclPrev(m))continue;const i=s.i[k];if(!itemOk(i))continue;if(extra&&!extra(s,k))continue;out.push([s,k]);}
   out.sort((a,b)=>b[0].d[b[1]]-a[0].d[a[1]]); return out;
 }
 function linhaObj(s,k){const i=s.i[k],m=s.m[k],g=GANHO[s.g[k]],v=s.v[k];
@@ -1072,18 +1077,32 @@ function pitstopResumo(){
   const anoMax=dayToDate(DATA_MAX).getUTCFullYear(),mkMin=(anoMax-1)*12;
   const ok=new Set(LOJAS.map(l=>l.num)),L={},P=new Set();
   const chaves=mk=>{const a=Math.floor(mk/12);return [a+'-'+String(mk%12+1).padStart(2,'0'),String(a)];};
-  const cel=(l,pk)=>{P.add(pk);const o=L[l]||(L[l]={});return o[pk]||(o[pk]={p:0,g:0,par:0,vp:null,vl:null});};
+  const cel=(l,pk)=>{P.add(pk);const o=L[l]||(L[l]={});return o[pk]||(o[pk]={p:0,g:0,gP:0,par:0,vp:null,vl:null});};
   for(const s of SEGS)for(let k=0;k<s.n;k++){
     if(!s.alive[k])continue;const mk=s.mk[k];if(mk<mkMin)continue;const l=s.l[k];if(!ok.has(l))continue;
-    const ganho=GANHO[s.g[k]],v=s.v[k],par=IT.par[s.i[k]];
-    for(const pk of chaves(mk)){const c=cel(l,pk);if(ganho)c.g+=v;else{c.p+=v;if(par)c.par+=v;}}
+    const ganho=GANHO[s.g[k]],v=s.v[k],par=IT.par[s.i[k]],ex=ganho&&exclPrev(s.m[k]);
+    for(const pk of chaves(mk)){const c=cel(l,pk);if(ganho){c.g+=v;if(!ex)c.gP+=v;}else{c.p+=v;if(par)c.par+=v;}}
   }
   for(const [key,r] of VENDAS){const i=key.indexOf('|'),l=+key.slice(0,i),mk=+key.slice(i+1);if(mk<mkMin||!ok.has(l))continue;
     for(const pk of chaves(mk)){const c=cel(l,pk);c.vp=(c.vp||0)+(r.vp||0);c.vl=(c.vl||0)+(r.vl||0);}}
   const r2=x=>x==null?null:Math.round(x*100)/100;
-  for(const l in L)for(const pk in L[l]){const c=L[l][pk];c.p=r2(c.p);c.g=r2(c.g);c.par=r2(c.par);c.vp=r2(c.vp);c.vl=r2(c.vl);}
+  for(const l in L)for(const pk in L[l]){const c=L[l][pk];c.p=r2(c.p);c.g=r2(c.g);c.gP=r2(c.gP);c.par=r2(c.par);c.vp=r2(c.vp);c.vl=r2(c.vl);}
   return {dadosAte:dayToDate(DATA_MAX).toISOString().slice(0,10),periodos:[...P].sort(),lojas:L};
 }
+
+/* ---- S.E.N.N.A. - Reunião de Indicadores ----
+   Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
+   No site do GitHub, quem edita grava o mesmo resumo em reuniao/resumo para a Reunião ler. Só números agregados, sem senha nem dado pessoal. */
+(function(){const MODN='ajustes';
+  const gera=()=>{const r=pitstopResumo();if(r)r.meta=META;return r;};
+  const pronto=async()=>{for(let k=0;k<160;k++){try{const r=gera();if(r)return r;}catch(e){}await new Promise(o=>setTimeout(o,500));}return null;};
+  (async()=>{let E=null;try{E=window.claude?await window.claude.use('embed'):null;}catch(e){}
+    if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
+      const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
+      try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+  })();})();
 let PS_T=null,PS_ULT=null;
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){
@@ -1147,7 +1166,8 @@ function bind(){
   $('#fFim').onchange=e=>{F.fim=+e.target.value;if(F.ini>F.fim){F.ini=F.fim;$('#fIni').value=F.ini;}ch();};
   $('#fDist').onchange=e=>{F.dist=e.target.value;fillLojaSel();ch();};
   $('#fLoja').onchange=e=>{F.loja=e.target.value;ch();};
-  $('#fForn').onchange=e=>{F.forn=e.target.value;ch();}; $('#fGrupo').onchange=e=>{F.grupo=e.target.value;ch();}; $('#fSt').onchange=e=>{F.st=e.target.value;ch();};
+  $('#fForn').onchange=e=>{F.forn=e.target.value;ch();};
+  $('#fCons').onchange=e=>{F.prev=e.target.value==='prev';ch();}; $('#fGrupo').onchange=e=>{F.grupo=e.target.value;ch();}; $('#fSt').onchange=e=>{F.st=e.target.value;ch();};
   $('#fBase').onchange=e=>{F.base=e.target.value;ch();};
   chipToggle($('#fTipo'),F.tipos,Number,ch); chipToggle($('#fAbc'),F.abc,String,ch);
   $('#fLimpar').onclick=()=>{Object.assign(F,{dist:'',loja:'',forn:'',grupo:'',st:'',base:'vp'});$('#fSt').value='';F.tipos.clear();[0,1,2].forEach(x=>F.tipos.add(x));F.abc.clear();ABCS.forEach(x=>F.abc.add(x));F.ini=0;
