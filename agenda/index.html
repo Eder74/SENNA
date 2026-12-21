@@ -176,6 +176,22 @@ table.esc{border-collapse:separate;border-spacing:0;font-size:12px}
 td.clk{cursor:pointer}
 .esc tfoot td{position:sticky;bottom:0;background:var(--surface-2);font-weight:bold;color:var(--title);border-top:2px solid var(--line);padding:6px 2px}
 .esc tfoot td.nm{background:var(--surface-2)}
+.esc thead th.fn{background:#FDECEC}.esc thead th.fm{background:#FFF4E0}.esc thead th.ff{background:#F1F5F9}
+.esc thead th.hoje.fn,.esc thead th.hoje.fm{background:var(--ldm-orange)}
+.esc td.fnc{background:repeating-linear-gradient(135deg,rgba(192,0,0,.05) 0 6px,transparent 6px 12px)}
+.fx{display:inline-block;font-style:normal;font-size:9.5px;font-weight:bold;line-height:14px;min-width:14px;border-radius:7px;color:#fff;text-align:center;margin-top:2px}
+.fx.fn{background:#C00000}.fx.fm{background:#D97706}.fx.ff{background:#64748B}
+.cel.alf{outline:2px dashed #D97706;outline-offset:1px}
+.cd.fnc{border-color:#C00000}
+.fch{font-size:10.5px;border-radius:5px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#F1F5F9;color:#475569}
+.fch.nacional{background:#FDECEC;color:#C00000;font-weight:bold}.fch.estadual,.fch.municipal{background:#FFF4E0;color:#B45309}
+.hd-status .pill+.pill{margin-left:6px}
+.par{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+.par .parh{display:flex;justify-content:space-between;align-items:center}.par .parh b{color:var(--title);font-size:13px}
+.par select{width:100%}
+.traj{border:1px dashed var(--ldm-orange);border-radius:10px;padding:10px 12px;margin-top:12px;background:rgba(254,80,0,.04)}
+.trt{margin-top:8px}.trt td,.trt th{padding:6px 8px}
+.cel.esc{border-color:#64748B}
 .leg{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin:10px 2px 0}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:16px;height:16px;border-radius:4px;background:var(--c)}
@@ -248,6 +264,7 @@ td.clk{cursor:pointer}
 <nav class="navrail" id="nav" aria-label="Seções">
   <button data-page="agenda" data-tip="Agenda do time" aria-label="Agenda do time" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button>
   <button data-page="equipe" data-tip="Equipe" aria-label="Equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.4.2 4.2 1.9 5 4.6"/></svg></button>
+  <button data-page="visitas" data-tip="Visitas e km (moderador)" aria-label="Visitas e quilometragem" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg></button>
   <button data-page="gastos" data-tip="Gastos (moderador)" aria-label="Gastos" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="13" rx="2"/><path d="M2.5 10h19"/><path d="M6 15h4"/></svg></button>
 </nav>
 
@@ -264,6 +281,7 @@ td.clk{cursor:pointer}
       </div>
       <span class="grow"></span>
       <label class="note" style="display:flex;align-items:center;gap:6px">Pessoa <select id="fPes"><option value="">Todo o time</option></select></label>
+      <button class="btn ghost" id="btnImp" type="button" hidden>Importar planilha</button>
       <button class="btn" id="btnNovo" type="button" hidden>+ Programar dia</button>
     </div>
     <div class="section-title">Onde o time está hoje <span class="grow"></span><span class="note" id="hjData"></span></div>
@@ -273,7 +291,7 @@ td.clk{cursor:pointer}
     <div class="leg" id="leg"></div>
     <div class="section-title">Resumo do mês por pessoa</div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbRes"></table></div>
-      <p class="note" style="margin:10px 0 0">Visitas = dias de rotina em loja. Dias úteis sem programação contam de segunda a sexta, sem feriados.</p></div>
+      <p class="note" style="margin:10px 0 0">Visitas = lojas visitadas em rotina (escritório, CD e home office não contam; mais de uma loja no dia conta cada uma). Dias úteis sem programação contam de segunda a sexta, sem os feriados nacionais.</p></div>
   </section>
 
   <section id="page-equipe" hidden>
@@ -282,14 +300,40 @@ td.clk{cursor:pointer}
       <div class="frm"><div class="lin">
         <label>Nome que aparece na agenda<input type="text" id="cNome" maxlength="30" placeholder="Ex.: Sousa" autocomplete="off"></label>
         <label>Data de nascimento<input type="date" id="cNasc"></label>
+      </div>
+      <div class="lin">
+        <label>CEP da residência<input type="text" id="cCep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="off"></label>
+        <label style="grid-column:span 2">Rua e número<input type="text" id="cRua" maxlength="80" placeholder="Rua das Ferramentas, 100" autocomplete="off"></label>
+        <label>Cidade<input type="text" id="cCid" maxlength="40" list="dlCid" placeholder="Ex.: Osasco" autocomplete="off"></label>
         <div style="display:flex;align-items:flex-end"><button class="btn" id="cSalvar" type="button">Cadastrar</button></div>
       </div>
-      <p class="note" style="margin:0">Pode ser só o sobrenome ou apelido (Rodrigo Sousa → Sousa). Da data de nascimento guardamos só dia e mês: é o que a regra da folga de aniversário usa. Depois de cadastrado, só o moderador edita ou remove.</p>
+      <datalist id="dlCid"></datalist>
+      <p class="note" style="margin:0">Pode ser só o sobrenome ou apelido (Rodrigo Sousa → Sousa). Da data de nascimento guardamos só dia e mês: é o que a regra da folga de aniversário usa. Depois de cadastrado, só o moderador edita ou remove. O endereço da residência é a origem "Casa" no cálculo de quilometragem e só quem preenche a agenda vê.</p>
       <div id="cMsg"></div></div>
     </div>
     <div class="section-title">Time <span class="grow"></span><span class="note" id="eqAno"></span></div>
     <div class="pessoas" id="eqLista"></div>
     <div id="eqOff"></div>
+  </section>
+
+  <section id="page-visitas" hidden>
+    <div class="filters">
+      <label>Ano<select id="vAno"></select></label>
+      <label>Mês<select id="vMes"><option value="">Ano todo</option></select></label>
+      <label>Pessoa<select id="vPes"><option value="">Todo o time</option></select></label>
+      <span style="flex:1"></span>
+      <button class="btn ghost small" id="vExp" type="button">Exportar Excel</button>
+    </div>
+    <div class="kpis" id="vKpis"></div>
+    <div class="section-title">Quilômetros por pessoa e mês <span class="grow"></span><span class="note">Clique numa célula para filtrar</span></div>
+    <div class="panel"><div class="scroll"><table class="tb heat" id="vMat"></table></div></div>
+    <div class="section-title">Lojas visitadas <span class="grow"></span><span class="note">Visitas de rotina em loja (sem escritório, CD e home office)</span></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="vLojas"></table></div></div>
+    <div class="section-title">Trajetos <span class="grow"></span><span class="note" id="vTrN"></span></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="vTr"></table></div>
+      <p class="note" style="margin:10px 0 0">Km estimado = distância em linha reta entre as cidades × 1,25. Quando alguém corrige o km de um trecho, a distância fica salva e passa a ser usada nos próximos trajetos entre os mesmos pontos.</p></div>
+    <div class="section-title">Distâncias salvas <span class="grow"></span><span class="note" id="vRotN"></span></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="vRot"></table></div></div>
   </section>
 
   <section id="page-gastos" hidden>
@@ -328,13 +372,92 @@ td.clk{cursor:pointer}
 /* ================= cadastros fixos ================= */
 const LOJAS=[[1,'Franca','SP Interior e MG','FRA'],[2,'CD Cajamar','CD','CD'],[8,'Jundiaí','SP Interior e MG','JUN'],[9,'Belo Horizonte','SP Interior e MG','BHZ'],[11,'Limeira','SP Interior e MG','LIM'],[12,'Ribeirão Preto','SP Interior e MG','RIB'],[15,'Praia Grande','Grande São Paulo','PGR'],[16,'Sorocaba','SP Interior e MG','SOR'],[17,'Campinas','SP Interior e MG','CAM'],[19,'Araraquara','SP Interior e MG','ARA'],[21,'Jacareí','Grande São Paulo','JAC'],[22,'Presidente Prudente','SP Interior e MG','PPR'],[23,'Mogi das Cruzes','Grande São Paulo','MOG'],[24,'Guarulhos','Grande São Paulo','GRU'],[25,'Marília','SP Interior e MG','MAR'],[26,'Barueri','Grande São Paulo','BAR'],[27,'Embu das Artes','Grande São Paulo','EMB'],[28,'Osasco','Grande São Paulo','OSA'],[29,'Piracicaba','SP Interior e MG','PIR'],[31,'Interlagos','Grande São Paulo','INT'],[32,'Outlet','Grande São Paulo','OUT']].map(([num,nome,dist,ab])=>({num,nome,dist,ab}));
 const lojaDe=n=>LOJAS.find(l=>l.num===+n)||{num:+n,nome:'Filial '+n,dist:'Fora do de-para',ab:String(n)};
-const HO='HO';
-const localNome=f=>f===HO?'Home office':lojaDe(f).nome;
-const localAb=f=>f===HO?'HO':lojaDe(f).ab;
+const HO='HO',ESC='ESC',CASA='CASA';
+const localNome=f=>f===HO?'Home office':f===ESC?'Escritório Barueri':f===CASA?'Casa':lojaDe(f).nome;
+const localAb=f=>f===HO?'HO':f===ESC?'ESC':f===CASA?'CASA':lojaDe(f).ab;
+const ehLoja=f=>f!=null&&f!==''&&f!==HO&&f!==ESC&&f!==CASA&&+f!==2;     /* visita que conta: loja (não escritório, CD nem home office) */
+const ehLocal=f=>f!==HO&&f!==ESC;                                      /* ação só em filial ou CD */
+const paradasDe=r=>r?(Array.isArray(r.paradas)&&r.paradas.length?r.paradas:(r.fil!=null?[{fil:r.fil,acao:r.acao||null,outro:r.outro||null}]:[])):[];
+const lojasDe=r=>r&&r.tipo==='rotina'?paradasDe(r).filter(x=>ehLoja(x.fil)):[];
+/* ---- distâncias estimadas ----
+   Coordenadas aproximadas do centro de cada cidade (referência para estimativa, não para navegação).
+   Estimativa = linha reta × 1,25 (fator médio de estrada). Mesma cidade não tem estimativa: informe o km. */
+const COORD={'São Paulo':[-23.550,-46.633],'Barueri':[-23.511,-46.876],'Osasco':[-23.532,-46.792],'Guarulhos':[-23.454,-46.533],'Mogi das Cruzes':[-23.522,-46.188],'Embu das Artes':[-23.649,-46.852],
+ 'Jacareí':[-23.305,-45.966],'Praia Grande':[-24.006,-46.403],'Jundiaí':[-23.186,-46.884],'Campinas':[-22.906,-47.061],'Sorocaba':[-23.501,-47.458],'Limeira':[-22.565,-47.401],'Piracicaba':[-22.725,-47.649],
+ 'Araraquara':[-21.794,-48.176],'Ribeirão Preto':[-21.177,-47.810],'Franca':[-20.539,-47.401],'Marília':[-22.214,-49.946],'Presidente Prudente':[-22.125,-51.389],'Belo Horizonte':[-19.917,-43.934],'Cajamar':[-23.356,-46.877],
+ 'Santo André':[-23.663,-46.538],'São Bernardo do Campo':[-23.691,-46.565],'São Caetano do Sul':[-23.623,-46.551],'Diadema':[-23.686,-46.620],'Mauá':[-23.668,-46.461],'Carapicuíba':[-23.522,-46.836],'Itapevi':[-23.549,-46.934],
+ 'Jandira':[-23.528,-46.902],'Santana de Parnaíba':[-23.444,-46.918],'Cotia':[-23.604,-46.919],'Taboão da Serra':[-23.626,-46.791],'Itapecerica da Serra':[-23.717,-46.849],'Francisco Morato':[-23.282,-46.745],'Franco da Rocha':[-23.322,-46.729],
+ 'Caieiras':[-23.364,-46.741],'Mairiporã':[-23.319,-46.587],'Arujá':[-23.396,-46.321],'Itaquaquecetuba':[-23.486,-46.348],'Suzano':[-23.543,-46.311],'Poá':[-23.529,-46.345],'Ferraz de Vasconcelos':[-23.541,-46.369],
+ 'Santos':[-23.961,-46.333],'São Vicente':[-23.963,-46.392],'Guarujá':[-23.993,-46.256],'Cubatão':[-23.895,-46.425],'Mongaguá':[-24.093,-46.621],'Itanhaém':[-24.183,-46.789],'Valinhos':[-22.971,-46.996],'Vinhedo':[-23.030,-46.975],
+ 'Indaiatuba':[-23.090,-47.218],'Sumaré':[-22.822,-47.267],'Hortolândia':[-22.858,-47.220],'Americana':[-22.739,-47.331],'Santa Bárbara d\'Oeste':[-22.754,-47.414],'Paulínia':[-22.761,-47.154],'Itu':[-23.264,-47.299],'Salto':[-23.200,-47.287],
+ 'Votorantim':[-23.547,-47.438],'São José dos Campos':[-23.180,-45.887],'Taubaté':[-23.026,-45.556],'Atibaia':[-23.117,-46.550],'Bragança Paulista':[-22.952,-46.542],'Várzea Paulista':[-23.211,-46.828],'Campo Limpo Paulista':[-23.207,-46.784],
+ 'Louveira':[-23.086,-46.951],'Itatiba':[-23.005,-46.839],'Rio Claro':[-22.411,-47.561],'Araras':[-22.357,-47.384],'Leme':[-22.186,-47.390],'São Carlos':[-22.018,-47.891],'Matão':[-21.603,-48.366],'Bauru':[-22.315,-49.061],
+ 'Sertãozinho':[-21.138,-47.990],'Cravinhos':[-21.340,-47.729],'Jardinópolis':[-21.018,-47.764],'Assis':[-22.661,-50.412],'Garça':[-22.211,-49.656],'Álvares Machado':[-22.079,-51.472],
+ 'Contagem':[-19.932,-44.054],'Betim':[-19.968,-44.198],'Nova Lima':[-19.986,-43.847],'Sabará':[-19.889,-43.806],'Santa Luzia':[-19.770,-43.851],'Ribeirão das Neves':[-19.767,-44.087]};
+const cidNorm=c=>{const n=norm(c);return Object.keys(COORD).find(k=>norm(k)===n)||null;};
+let ENDS=new Map();
+/* ---- distâncias salvas: o km corrigido vira a referência dos próximos trajetos ----
+   Entre locais fixos (lojas, CD, escritório) vale para todo o time e nos dois sentidos.
+   Casa ↔ local vale só para aquela pessoa e aquela cidade de residência (se ela mudar de cidade, recomeça). */
+let ROTAS=new Map();
+const slug=x=>norm(x).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+function chaveRota(a,b,pid){a=String(a);b=String(b);if(a===b)return null;
+  if(a===CASA||b===CASA){const o=a===CASA?b:a;if(o===CASA)return null;const e=ENDS.get(pid);if(!e||!e.cidade)return null;return 'C_'+pid+'_'+slug(e.cidade)+'_'+o;}
+  return 'L_'+[a,b].sort().join('_');}
+const kmSalvo=(a,b,pid)=>{const k=chaveRota(a,b,pid);const r=k&&ROTAS.get(k);return r&&r.km>0?r.km:null;};
+/* trechos de um dia: km informado > distância salva > estimativa */
+function montaTrechos(orig,fils,volta,pid,inf){const pts=[String(orig),...fils.map(String)];if(volta)pts.push(String(orig));inf=inf||{};
+  const out=[];for(let i=1;i<pts.length;i++){if(pts[i]===pts[i-1])continue;const a=pts[i-1],b=pts[i],j=out.length;const est=kmEst(a,b,pid),sv=kmSalvo(a,b,pid);
+    const v=inf[j],temInf=v!=null&&v!==''&&!isNaN(parseFloat(String(v).replace(',','.')));
+    const km=temInf?Math.max(0,Math.round(parseFloat(String(v).replace(',','.'))*10)/10):sv!=null?sv:est;
+    out.push({de:a,para:b,est,sv,km,inf:temInf,src:temInf?'inf':sv!=null?'salvo':est!=null?'est':null});}return out;}
+async function gravaRotas(T,pid){for(const t of T){if(t.src!=='inf'||!(t.km>0))continue;const k=chaveRota(t.de,t.para,pid);if(!k)continue;const at=ROTAS.get(k);if(at&&at.km===t.km)continue;
+  const e=ENDS.get(pid),doc={a:t.de,b:t.para,pid:k[0]==='C'?pid:null,cidade:k[0]==='C'&&e?e.cidade:null,km:t.km,por:ME||null,em:new Date().toISOString()};
+  try{await DB.doc('rotas/'+k).set(doc);ROTAS.set(k,{id:k,...doc});}catch(x){}}}   /* pid -> {cep,rua,cidade} (só quem preenche lê) */
+function cidadeDo(ponto,pid){if(ponto===CASA){const e=ENDS.get(pid);return e&&e.cidade?cidNorm(e.cidade)||e.cidade:null;}if(ponto===ESC)return 'Barueri';if(ponto===HO)return null;return CIDADE_FIL[+ponto]||null;}
+function kmEst(a,b,pid){const ca=cidadeDo(a,pid),cb=cidadeDo(b,pid);if(!ca||!cb||ca===cb)return null;const A=COORD[ca],B=COORD[cb];if(!A||!B)return null;
+  const rad=x=>x*Math.PI/180,dl=rad(B[0]-A[0]),dg=rad(B[1]-A[1]),h=Math.sin(dl/2)**2+Math.cos(rad(A[0]))*Math.cos(rad(B[0]))*Math.sin(dg/2)**2;return Math.round(6371*2*Math.asin(Math.sqrt(h))*1.25);}
+const nomePonto=(f,pid)=>f===CASA?'Casa'+(ENDS.get(pid)&&ENDS.get(pid).cidade?' ('+ENDS.get(pid).cidade+')':''):localNome(f);
 const ACOES=[{k:'RD',nome:'RD',ab:'RD',c:'#001A72'},{k:'RV',nome:'RV',ab:'RV',c:'#2563EB'},{k:'AUD',nome:'Auditoria',ab:'AUD',c:'#FE5000'},{k:'DEM',nome:'Demanda GRL/Dir.',ab:'DEM',c:'#7C3AED'},{k:'TRE',nome:'Treinamento',ab:'TRE',c:'#16A34A'},{k:'OUT',nome:'Outros',ab:'OUT',c:'#475569'}];
 const ACAO=Object.fromEntries(ACOES.map(a=>[a.k,a]));
-const FOLGAS=[{k:'BH',nome:'Banco de horas',ab:'BH',c:'#CBD5E1'},{k:'ANIV',nome:'Aniversário',ab:'🎂',c:'#FDE68A'},{k:'FER',nome:'Férias',ab:'FÉR',c:'#BAE6FD'},{k:'COM',nome:'Dia do Comerciário',ab:'DC',c:'#FBCFE8'}];
+const FOLGAS=[{k:'BH',nome:'Banco de horas',ab:'BH',c:'#CBD5E1'},{k:'FERD',nome:'Feriado',ab:'FRD',c:'#DDD6FE'},{k:'ANIV',nome:'Aniversário',ab:'🎂',c:'#FDE68A'},{k:'FER',nome:'Férias',ab:'FÉR',c:'#BAE6FD'},{k:'COM',nome:'Dia do Comerciário',ab:'DC',c:'#FBCFE8'}];
 const FOLGA=Object.fromEntries(FOLGAS.map(f=>[f.k,f]));
+/* ---- Feriados ----
+   Nacionais: Lei 662/1949, Lei 6.802/1980 (12/10), Lei 14.759/2023 (20/11) e Sexta-feira Santa. Carnaval e Corpus Christi nacionais são ponto facultativo.
+   Estadual: só SP (9 de julho). Minas Gerais não tem feriado estadual além dos nacionais.
+   Municipais: relação de feriados municipais para 2027 do Conselho Superior da Magistratura/TJSP (18/11/2026) e, para BH, a Lei municipal 11.397/2022 (TJMG).
+   Ficam só as datas que não são nacionais. Datas municipais podem mudar por lei local: confirme com a loja em caso de dúvida. */
+const CIDADE_FIL={1:'Franca',2:'Cajamar',8:'Jundiaí',9:'Belo Horizonte',11:'Limeira',12:'Ribeirão Preto',15:'Praia Grande',16:'Sorocaba',17:'Campinas',19:'Araraquara',21:'Jacareí',22:'Presidente Prudente',23:'Mogi das Cruzes',24:'Guarulhos',25:'Marília',26:'Barueri',27:'Embu das Artes',28:'Osasco',29:'Piracicaba',31:'São Paulo'};
+const UF_CID=c=>c==='Belo Horizonte'?'MG':'SP';
+const CC='CC';   /* Corpus Christi (Páscoa + 60) */
+const FER_MUN={'Araraquara':[[CC,'Corpus Christi'],['08-22','Aniversário de Araraquara']],'Barueri':[[CC,'Corpus Christi'],['06-24','São João Batista']],
+ 'Cajamar':[['01-20','São Sebastião'],['02-18','Aniversário de Cajamar'],[CC,'Corpus Christi']],'Campinas':[[CC,'Corpus Christi'],['08-12','Feriado municipal'],['12-08','Nossa Senhora da Conceição']],
+ 'Embu das Artes':[['02-18','Emancipação de Embu das Artes'],['10-07','Nossa Senhora do Rosário']],'Franca':[[CC,'Corpus Christi'],['11-28','Aniversário de Franca']],
+ 'Guarulhos':[[CC,'Corpus Christi'],['12-08','Nossa Senhora da Conceição']],'Jacareí':[['04-03','Aniversário de Jacareí'],[CC,'Corpus Christi'],['12-08','Nossa Senhora da Conceição']],
+ 'Jundiaí':[[CC,'Corpus Christi'],['08-15','Nossa Senhora do Desterro']],'Limeira':[[CC,'Corpus Christi'],['09-15','Nossa Senhora das Dores']],
+ 'Marília':[['04-04','Aniversário de Marília'],[CC,'Corpus Christi'],['07-11','São Bento']],'Mogi das Cruzes':[[CC,'Corpus Christi'],['07-26','Sant\'Ana'],['09-01','Aniversário de Mogi das Cruzes']],
+ 'Osasco':[['02-19','Emancipação de Osasco'],[CC,'Corpus Christi'],['06-13','Santo Antônio']],'Piracicaba':[['06-13','Santo Antônio'],['12-08','Imaculada Conceição']],
+ 'Praia Grande':[[CC,'Corpus Christi'],['06-29','São Pedro']],'Presidente Prudente':[['01-20','São Sebastião'],['09-14','Aniversário de Presidente Prudente'],['12-08','Imaculada Conceição']],
+ 'Ribeirão Preto':[['01-20','São Sebastião'],['06-19','Aniversário de Ribeirão Preto']],'São Paulo':[['01-25','Aniversário de São Paulo'],[CC,'Corpus Christi']],
+ 'Sorocaba':[[CC,'Corpus Christi'],['08-15','Nossa Senhora da Ponte']],'Belo Horizonte':[[CC,'Corpus Christi'],['08-15','Assunção de Nossa Senhora'],['12-08','Imaculada Conceição']]};
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return isoD(y,mes-1,dia);}
+const FER_CACHE=new Map();
+function feriadosAno(y){if(FER_CACHE.has(y))return FER_CACHE.get(y);const M=new Map(),P=pascoa(y),add=(iso,o)=>{(M.get(iso)||M.set(iso,[]).get(iso)).push(o);};
+  [['01-01','Confraternização Universal'],['04-21','Tiradentes'],['05-01','Dia do Trabalho'],['09-07','Independência do Brasil'],['10-12','Nossa Senhora Aparecida'],['11-02','Finados'],['11-15','Proclamação da República'],['11-20','Dia Nacional de Zumbi e da Consciência Negra'],['12-25','Natal']].forEach(([md,n])=>add(y+'-'+md,{n,t:'nacional'}));
+  add(somaDia(P,-2),{n:'Sexta-feira Santa',t:'nacional'});
+  add(somaDia(P,-48),{n:'Carnaval',t:'facultativo'});add(somaDia(P,-47),{n:'Carnaval',t:'facultativo'});
+  add(y+'-07-09',{n:'Revolução Constitucionalista',t:'estadual',onde:'SP'});
+  const cc=somaDia(P,60),porDia=new Map();
+  for(const cid in FER_MUN)FER_MUN[cid].forEach(([md,n])=>{const iso=md===CC?cc:y+'-'+md;const k=iso+'|'+n;(porDia.get(k)||porDia.set(k,{iso,n,cids:[]}).get(k)).cids.push(cid);});
+  porDia.forEach(o=>add(o.iso,{n:o.n,t:'municipal',cids:o.cids}));
+  if(!(M.get(cc)||[]).some(x=>x.t==='municipal'))add(cc,{n:'Corpus Christi',t:'facultativo'});
+  FER_CACHE.set(y,M);return M;}
+const ferDe=iso=>feriadosAno(+iso.slice(0,4)).get(iso)||[];
+const ferTxt=f=>f.t==='nacional'?`${f.n} · feriado nacional`:f.t==='estadual'?`${f.n} · feriado estadual (${f.onde})`:f.t==='facultativo'?`${f.n} · ponto facultativo nacional`:`${f.n} · feriado municipal em ${f.cids.join(', ')}`;
+const ferNac=iso=>ferDe(iso).some(f=>f.t==='nacional');
+/* feriado que vale na filial (nacional, estadual da UF ou municipal da cidade) */
+function ferNaFilial(fil,iso){const cid=CIDADE_FIL[+fil];if(!cid)return ferDe(iso).filter(f=>f.t==='nacional');const uf=UF_CID(cid);
+  return ferDe(iso).filter(f=>f.t==='nacional'||(f.t==='estadual'&&f.onde===uf)||(f.t==='municipal'&&f.cids.includes(cid)));}
 const LIM_COM=2,LIM_ANIV=1,MAX_RANGE=62;
 const CATS=[{k:'COMB',nome:'Combustível',c:'#FE5000'},{k:'PED',nome:'Pedágio',c:'#001A72'},{k:'EST',nome:'Estacionamento',c:'#2563EB'},{k:'ALI',nome:'Alimentação',c:'#16A34A'},{k:'HOS',nome:'Hospedagem',c:'#7C3AED'},{k:'TRA',nome:'Transporte (app, táxi, ônibus)',c:'#D97706'},{k:'PAS',nome:'Passagem',c:'#0F766E'},{k:'OUT',nome:'Outros',c:'#64748B'}];
 const CAT=Object.fromEntries(CATS.map(c=>[c.k,c]));
@@ -356,6 +479,7 @@ const fDc=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'—';
 const fDw=iso=>WDN[wdDe(iso)]+', '+fDc(iso);
 const nf2=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}),nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0});
 const fR=v=>'R$ '+nf2.format(v||0);
+const fN=v=>nf0.format(Math.round(v||0));
 const fR0=v=>'R$ '+nf0.format(Math.round(v||0));
 const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
 const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -383,13 +507,15 @@ function visual(r){
   if(!r)return null;
   if(r.tipo==='folga'){const f=FOLGA[r.folga]||{ab:'FOL',nome:'Folga',c:'#E2E8F0'};return {cls:'fol',c:f.c,l1:f.ab,l2:'folga',txt:f.nome};}
   if(r.fil===HO)return {cls:'ho',c:'transparent',l1:'HO',l2:'',txt:'Home office'+(r.obs?' · '+r.obs:'')};
-  const a=ACAO[r.acao]||{ab:'',nome:'',c:'#475569'};
-  return {cls:'',c:a.c,l1:localAb(r.fil),l2:a.ab,txt:localNome(r.fil)+(a.nome?' · '+a.nome:'')+(r.acao==='OUT'&&r.outro?' ('+r.outro+')':'')};
+  if(r.fil===ESC)return {cls:'ho esc',c:'transparent',l1:'ESC',l2:'',txt:'Escritório Barueri'+(r.obs?' · '+r.obs:'')};
+  const P=paradasDe(r),a=ACAO[r.acao]||{ab:'',nome:'',c:'#475569'};
+  const txt=P.map(x=>{const ax=ACAO[x.acao]||{nome:''};return localNome(x.fil)+(ax.nome?' · '+ax.nome:'')+(x.acao==='OUT'&&x.outro?' ('+x.outro+')':'');}).join(' → ')+(r.km?` · ${r.km} km`:'');
+  return {cls:'',c:a.c,l1:localAb(r.fil)+(P.length>1?'+'+(P.length-1):''),l2:a.ab,txt};
 }
 
 /* ================= navegação ================= */
-const PAGES=['agenda','equipe','gastos'];
-function irPara(p){if(!PAGES.includes(p)||(p==='gastos'&&!MOD))p='agenda';V.pag=p;
+const PAGES=['agenda','equipe','visitas','gastos'];
+function irPara(p){if(!PAGES.includes(p)||((p==='gastos'||p==='visitas')&&!MOD))p='agenda';V.pag=p;
   PAGES.forEach(x=>{$('#page-'+x).hidden=x!==p;});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
   if(p==='gastos')assinarGastos(G.ano);
@@ -423,7 +549,7 @@ async function registrosDoAno(ano){
 /* ================= render ================= */
 let RT=0;
 function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{
-  if(V.pag==='agenda')renderAgenda();else if(V.pag==='equipe')renderEquipe();else if(V.pag==='gastos')renderGastos();});}
+  if(V.pag==='agenda')renderAgenda();else if(V.pag==='equipe')renderEquipe();else if(V.pag==='gastos')renderGastos();else if(V.pag==='visitas')renderVisitas();});}
 
 function renderAgenda(){
   assinarDias(V.ano);
@@ -432,7 +558,7 @@ function renderAgenda(){
   const ps=ativos();
   $('#fPes').innerHTML='<option value="">Todo o time</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
   if(V.pes&&!ps.some(p=>p.id===V.pes))V.pes='';$('#fPes').value=V.pes;
-  $('#btnNovo').hidden=!PODE||!ps.length;
+  $('#btnNovo').hidden=!PODE||!ps.length;$('#btnImp').hidden=!PODE||!ps.length;
   renderHoje(ps);
   const L=V.pes?ps.filter(p=>p.id===V.pes):ps;
   $('#vista').classList.toggle('pode',PODE);
@@ -454,15 +580,17 @@ function renderEscala(L){
   const n=diasMes(V.ano,V.mes),h=hojeISO();$('#tVis').firstChild.textContent='Escala do mês ';
   $('#vDica').textContent=PODE?'Clique num dia para programar, mudar ou incluir gastos':'Clique num dia para ver o detalhe';
   const ds=[];for(let d=1;d<=n;d++)ds.push(isoD(V.ano,V.mes,d));
-  let html='<div class="esc-wrap"><table class="esc"><thead><tr><th class="nm">Time</th>'+ds.map(iso=>`<th class="${fds(iso)?'fds':''} ${iso===h?'hoje':''}"><span>${WD[wdDe(iso)]}</span><b>${+iso.slice(8)}</b></th>`).join('')+'</tr></thead><tbody>';
-  html+=L.map(p=>{const rt=ds.map(iso=>reg(p.id,iso)).filter(r=>r&&r.tipo==='rotina'&&r.fil!==HO);const nl=rt.filter(r=>+r.fil!==2).length,nc=rt.length-nl;
+  let html='<div class="esc-wrap"><table class="esc"><thead><tr><th class="nm">Time</th>'+ds.map(iso=>{const F=ferDe(iso);const cls=F.some(f=>f.t==='nacional')?'fn':F.some(f=>f.t==='estadual'||f.t==='municipal')?'fm':F.length?'ff':'';
+    return `<th class="${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${cls}" ${F.length?`title="${esc(F.map(ferTxt).join('\n'))}"`:''}><span>${WD[wdDe(iso)]}</span><b>${+iso.slice(8)}</b>${F.length?`<i class="fx ${cls}" aria-label="${esc(F.map(ferTxt).join('; '))}">${cls==='fn'?'F':cls==='fm'?'M':'P'}</i>`:''}</th>`;}).join('')+'</tr></thead><tbody>';
+  html+=L.map(p=>{const rs0=ds.map(iso=>reg(p.id,iso)).filter(r=>r&&r.tipo==='rotina');const nl=rs0.reduce((s,r)=>s+lojasDe(r).length,0),nc=rs0.filter(r=>paradasDe(r).some(x=>+x.fil===2)).length;
     const nm=p.nasc&&+p.nasc.slice(0,2)-1===V.mes?` · 🎂 ${p.nasc.slice(3)}/${p.nasc.slice(0,2)}`:'';
     return `<tr><td class="nm"><b>${esc(p.nome)}</b><div class="note">${nl} loja${nl===1?'':'s'}${nc?' · '+nc+' CD':''}${nm}</div></td>`+ds.map(iso=>{const r=reg(p.id,iso),v=visual(r),nv=p.nasc===iso.slice(5);
-      const tt=`${p.nome} · ${fDw(iso)}: ${v?v.txt:'sem programação'}${nv?' · aniversário':''}`;
-      const inner=v?`<div class="cel ${v.cls}" style="--c:${v.c}">${esc(v.l1)}${v.l2&&v.cls!=='fol'?`<small>${esc(v.l2)}</small>`:''}${r.nGastos?`<span class="g" title="${r.nGastos} gasto(s)">R$</span>`:''}${nv?'<span class="nv">🎂</span>':''}</div>`
+      const fl=r&&r.tipo==='rotina'?paradasDe(r).filter(x=>ehLocal(x.fil)).flatMap(x=>ferNaFilial(x.fil,iso)):[];
+      const tt=`${p.nome} · ${fDw(iso)}: ${v?v.txt:'sem programação'}${nv?' · aniversário':''}${fl.length?' · ATENÇÃO: '+fl.map(ferTxt).join('; '):''}`;
+      const inner=v?`<div class="cel ${v.cls} ${fl.length?'alf':''}" style="--c:${v.c}">${esc(v.l1)}${v.l2&&v.cls!=='fol'?`<small>${esc(v.l2)}</small>`:''}${r.nGastos?`<span class="g" title="${r.nGastos} gasto(s)">R$</span>`:''}${nv?'<span class="nv">🎂</span>':''}</div>`
         :`<div class="cel vz">${nv?'<span class="nv">🎂</span>':''}</div>`;
-      return `<td class="clk ${fds(iso)?'fds':''} ${iso===h?'hoje':''}" data-p="${esc(p.id)}" data-d="${iso}" title="${esc(tt)}">${inner}</td>`;}).join('')+'</tr>';}).join('');
-  html+='</tbody><tfoot><tr><td class="nm">Em loja / CD</td>'+ds.map(iso=>{const c=L.filter(p=>{const r=reg(p.id,iso);return r&&r.tipo==='rotina'&&r.fil!==HO;}).length;return `<td class="${fds(iso)?'fds':''}">${c||''}</td>`;}).join('')+'</tr></tfoot></table></div>';
+      return `<td class="clk ${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${ferNac(iso)?'fnc':''}" data-p="${esc(p.id)}" data-d="${iso}" title="${esc(tt)}">${inner}</td>`;}).join('')+'</tr>';}).join('');
+  html+='</tbody><tfoot><tr><td class="nm">Em loja / CD</td>'+ds.map(iso=>{const c=L.filter(p=>{const r=reg(p.id,iso);return r&&r.tipo==='rotina'&&paradasDe(r).some(x=>ehLocal(x.fil));}).length;return `<td class="${fds(iso)?'fds':''}">${c||''}</td>`;}).join('')+'</tr></tfoot></table></div>';
   $('#vista').innerHTML=html;
 }
 
@@ -473,28 +601,31 @@ function renderCal(L){
   for(let i=0;i<ini;i++)html+='<div class="cd fora" aria-hidden="true"></div>';
   for(let d=1;d<=n;d++){const iso=isoD(V.ano,V.mes,d);
     const it=L.map(p=>({p,r:reg(p.id,iso)})).filter(x=>x.r);const nv=L.filter(p=>p.nasc===iso.slice(5));
-    html+=`<button type="button" class="cd ${fds(iso)?'fds':''} ${iso===h?'hoje':''}" data-d="${iso}"><span class="dn"><span>${d}</span><span>${nv.length?'🎂':''}</span></span>`+
+    const F=ferDe(iso);
+    html+=`<button type="button" class="cd ${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${F.some(f=>f.t==='nacional')?'fnc':''}" data-d="${iso}"><span class="dn"><span>${d}</span><span>${nv.length?'🎂':''}</span></span>`+
+      F.map(f=>`<span class="fch ${f.t}" title="${esc(ferTxt(f))}">${esc(f.t==='municipal'?f.n+' · '+(f.cids.length>2?f.cids.length+' cidades':f.cids.join(', ')):f.t==='estadual'?f.n+' · '+f.onde:f.n)}</span>`).join('')+
       it.slice(0,6).map(({p,r})=>{const v=visual(r);return `<span class="ch ${v.cls}" style="--c:${v.c}" title="${esc(p.nome+': '+v.txt)}">${esc(p.nome)} · ${esc(v.cls==='fol'?FOLGA[r.folga]?.nome||'Folga':v.l1+(v.l2?' '+v.l2:''))}</span>`;}).join('')+
       (it.length>6?`<span class="note">+${it.length-6}</span>`:'')+'</button>';}
   html+='</div>';$('#vista').innerHTML=html;
 }
 
 function renderLegenda(){
-  $('#leg').innerHTML='<b style="color:var(--title)">Ações:</b>'+ACOES.map(a=>`<span><i style="--c:${a.c}"></i>${esc(a.nome)}</span>`).join('')+'<span><i class="ho"></i>Home office</span>'+
-    '<b style="color:var(--title);margin-left:8px">Folgas:</b>'+FOLGAS.map(f=>`<span><i style="--c:${f.c}"></i>${esc(f.ab)} ${esc(f.nome)}</span>`).join('')+'<span>🎂 aniversário · <b style="color:#16A34A">R$</b> dia com gasto</span>';
+  $('#leg').innerHTML='<b style="color:var(--title)">Ações:</b>'+ACOES.map(a=>`<span><i style="--c:${a.c}"></i>${esc(a.nome)}</span>`).join('')+'<span><i class="ho"></i>Home office</span><span><i class="ho" style="border-color:#64748B"></i>Escritório Barueri</span>'+
+    '<b style="color:var(--title);margin-left:8px">Folgas:</b>'+FOLGAS.map(f=>`<span><i style="--c:${f.c}"></i>${esc(f.ab)} ${esc(f.nome)}</span>`).join('')+'<span>🎂 aniversário · <b style="color:#16A34A">R$</b> dia com gasto</span>'+
+    '<b style="color:var(--title);margin-left:8px">Feriados:</b><span><i class="fx fn">F</i>nacional</span><span><i class="fx fm">M</i>estadual (SP) ou municipal</span><span><i class="fx ff">P</i>ponto facultativo</span><span>passe o mouse no dia para ver onde</span>';
 }
 
 function renderResumo(L){
   const n=diasMes(V.ano,V.mes),ds=[];for(let d=1;d<=n;d++)ds.push(isoD(V.ano,V.mes,d));
   const rows=L.map(p=>{const rs=ds.map(iso=>reg(p.id,iso)).filter(Boolean);const rot=rs.filter(r=>r.tipo==='rotina');
-    const loja=rot.filter(r=>r.fil!==HO&&+r.fil!==2),cd=rot.filter(r=>+r.fil===2),ho=rot.filter(r=>r.fil===HO);
+    const loja=rot.flatMap(lojasDe),cd=rot.filter(r=>paradasDe(r).some(x=>+x.fil===2)),ho=rot.filter(r=>r.fil===HO||r.fil===ESC);
     const fol=k=>rs.filter(r=>r.tipo==='folga'&&r.folga===k).length;
-    const sem=ds.filter(iso=>!fds(iso)&&!reg(p.id,iso)).length;
-    const ac={};rot.forEach(r=>{if(r.fil!==HO&&r.acao)ac[r.acao]=(ac[r.acao]||0)+1;});
-    return {p,loja:loja.length,lojas:new Set(loja.map(r=>r.fil)).size,cd:cd.length,ho:ho.length,bh:fol('BH'),an:fol('ANIV'),fe:fol('FER'),dc:fol('COM'),sem,ac};});
+    const sem=ds.filter(iso=>!fds(iso)&&!ferNac(iso)&&!reg(p.id,iso)).length;
+    const ac={};rot.forEach(r=>paradasDe(r).forEach(x=>{if(ehLocal(x.fil)&&x.acao)ac[x.acao]=(ac[x.acao]||0)+1;}));const km=rot.reduce((s,r)=>s+(r.km||0),0);
+    return {p,km,loja:loja.length,lojas:new Set(loja.map(r=>+r.fil)).size,cd:cd.length,ho:ho.length,bh:fol('BH'),an:fol('ANIV'),fe:fol('FER'),dc:fol('COM'),sem,ac};});
   const tot=rows.reduce((s,r)=>s+r.loja+r.cd,0);$('#hdRes').textContent=`${tot} visita(s) programada(s) no mês`;
-  $('#tbRes').innerHTML=`<thead><tr><th>Pessoa</th><th class="n">Visitas em loja</th><th class="n">Lojas diferentes</th><th class="n">CD</th><th class="n">Home office</th><th>Ações</th><th class="n">Banco de horas</th><th class="n">Aniversário</th><th class="n">Férias</th><th class="n">Comerciário</th><th class="n">Dias úteis sem programação</th></tr></thead><tbody>`+
-    rows.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.loja}</td><td class="n">${r.lojas}</td><td class="n">${r.cd}</td><td class="n">${r.ho}</td><td>${Object.keys(r.ac).length?ACOES.filter(a=>r.ac[a.k]).map(a=>`<span class="flag inf" style="border-color:${a.c}">${esc(a.ab)} ${r.ac[a.k]}</span>`).join(' '):'<span class="note">—</span>'}</td><td class="n">${r.bh||''}</td><td class="n">${r.an||''}</td><td class="n">${r.fe||''}</td><td class="n">${r.dc||''}</td><td class="n">${r.sem?`<span class="flag warn">${r.sem}</span>`:'<span class="flag ok">0</span>'}</td></tr>`).join('')+'</tbody>';
+  $('#tbRes').innerHTML=`<thead><tr><th>Pessoa</th><th class="n">Visitas em loja</th><th class="n">Lojas diferentes</th><th class="n">CD</th><th class="n">Escritório / home office</th><th class="n">Km</th><th>Ações</th><th class="n">Banco de horas</th><th class="n">Aniversário</th><th class="n">Férias</th><th class="n">Comerciário</th><th class="n">Dias úteis sem programação</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.loja}</td><td class="n">${r.lojas}</td><td class="n">${r.cd}</td><td class="n">${r.ho}</td><td class="n">${r.km?fN(r.km):''}</td><td>${Object.keys(r.ac).length?ACOES.filter(a=>r.ac[a.k]).map(a=>`<span class="flag inf" style="border-color:${a.c}">${esc(a.ab)} ${r.ac[a.k]}</span>`).join(' '):'<span class="note">—</span>'}</td><td class="n">${r.bh||''}</td><td class="n">${r.an||''}</td><td class="n">${r.fe||''}</td><td class="n">${r.dc||''}</td><td class="n">${r.sem?`<span class="flag warn">${r.sem}</span>`:'<span class="flag ok">0</span>'}</td></tr>`).join('')+'</tbody>';
 }
 
 $('#mAnt').onclick=()=>{V.mes--;if(V.mes<0){V.mes=11;V.ano--;}render();};
@@ -502,6 +633,124 @@ $('#mProx').onclick=()=>{V.mes++;if(V.mes>11){V.mes=0;V.ano++;}render();};
 $('#mHoje').onclick=()=>{V.ano=hj.getFullYear();V.mes=hj.getMonth();render();};
 $('#vModo').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;V.modo=b.dataset.modo;render();});
 $('#fPes').onchange=e=>{V.pes=e.target.value;render();};
+/* ================= importação em massa (retroativo) ================= */
+const IMP_COLS=['Data','Pessoa','Tipo','Folga','Origem','Loja 1','Ação 1','Loja 2','Ação 2','Loja 3','Ação 3','Volta para origem','Km do dia','Obs'];
+let IMP=null;
+function achaLocal(v){const t=String(v??'').trim();if(!t)return null;const n=norm(t);
+  if(/^(ho|home ?office|remoto)$/.test(n))return HO;if(/^(esc|escritorio|escritorio barueri|barueri escritorio|ho barueri)$/.test(n))return ESC;
+  if(/^(cd|cd cajamar|cajamar)$/.test(n))return '2';if(/^(casa|residencia)$/.test(n))return CASA;
+  const num=n.match(/^(\d{1,3})\b/);if(num&&LOJAS.some(l=>l.num===+num[1]))return String(+num[1]);
+  const l=LOJAS.find(l=>norm(l.nome)===n||norm(l.ab)===n)||LOJAS.find(l=>n.startsWith(norm(l.nome)));return l?String(l.num):undefined;}
+const achaAcao=v=>{const n=norm(v);if(!n)return null;const a=ACOES.find(a=>norm(a.k)===n||norm(a.nome)===n||norm(a.nome).startsWith(n)||(n.startsWith('dem')&&a.k==='DEM')||(n.startsWith('outr')&&a.k==='OUT')||(n.startsWith('aud')&&a.k==='AUD')||(n.startsWith('trein')&&a.k==='TRE'));return a?a.k:undefined;};
+const achaFolga=v=>{const n=norm(v);if(!n)return null;const f=FOLGAS.find(f=>norm(f.k)===n||norm(f.nome)===n||(n.startsWith('banco')&&f.k==='BH')||(n.startsWith('aniv')&&f.k==='ANIV')||(n.startsWith('ferias')&&f.k==='FER')||(n.startsWith('feriado')&&f.k==='FERD')||(n.includes('comerci')&&f.k==='COM'));return f?f.k:undefined;};
+function lerData(v){if(v==null||v==='')return null;
+  if(v instanceof Date&&!isNaN(v))return isoD(v.getFullYear(),v.getMonth(),v.getDate());
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return isoD(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());}
+  const t=String(v).trim();let m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);
+  const val=(y,mo,d)=>{const x=new Date(Date.UTC(y,mo-1,d));return x.getUTCFullYear()===y&&x.getUTCMonth()===mo-1&&x.getUTCDate()===d?isoD(y,mo-1,d):undefined;};
+  if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];return val(y,+m[2],+m[1]);}
+  m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return val(+m[1],+m[2],+m[3]);return undefined;}
+async function modeloImp(){if(!window.XLSX){toast('A biblioteca do Excel não carregou nesta tela.');return;}
+  const ex=ativos().slice(0,2).map(p=>p.nome);while(ex.length<2)ex.push('Nome como está em Equipe');
+  const rows=[IMP_COLS,
+    ['05/01/2026',ex[0],'Rotina','','Casa','Ribeirão Preto','RV','Franca','Auditoria','','','Sim','',''],
+    ['06/01/2026',ex[0],'Rotina','','','Escritório Barueri','','','','','','','',''],
+    ['07/01/2026',ex[1],'Rotina','','Escritório Barueri','Osasco','RD','','','','','Sim','48','km do odômetro'],
+    ['08/01/2026',ex[1],'Folga','Banco de horas','','','','','','','','','','']];
+  const lis=[['Pessoas cadastradas','Locais (Loja 1 a 3 e Origem)','Ações','Folgas','Tipo'],
+    ...Array.from({length:Math.max(ativos().length,LOJAS.length+4,ACOES.length,FOLGAS.length)},(_,i)=>[ativos()[i]?.nome||'',
+      i<LOJAS.length?LOJAS[i].nome+' ('+LOJAS[i].num+')':['Escritório Barueri','Home office','Casa (só na Origem)'][i-LOJAS.length]||'',
+      ACOES[i]?.nome||'',FOLGAS[i]?.nome||'',['Rotina','Folga'][i]||''])];
+  const ins=[['Como preencher'],['Uma linha por pessoa por dia. Data em dd/mm/aaaa.'],['Pessoa: o nome exatamente como está em Equipe (maiúsculas e acentos não importam).'],
+    ['Tipo Rotina: preencha Loja 1 (e Loja 2 e 3 se visitou mais de uma no dia) com a Ação de cada loja. Escritório Barueri e Home office vão sozinhos na Loja 1, sem ação.'],
+    ['Origem: obrigatória quando há loja no dia (Casa, Escritório Barueri ou a loja/CD de onde saiu). Volta para origem: Sim ou Não (vazio = Sim).'],
+    ['Km do dia: opcional. Se preencher, vale o total informado. Se deixar vazio, o S.E.N.N.A. usa as distâncias salvas e, sem elas, a estimativa.'],
+    ['Ação Outros: explique na coluna Obs.'],['Tipo Folga: preencha a coluna Folga (Banco de horas, Feriado, Aniversário, Férias, Dia do Comerciário).'],
+    ['As mesmas regras da tela valem: aniversário 1 vez no ano e no mês do aniversário; Dia do Comerciário até 2 por ano.'],
+    ['Gastos não entram por aqui: lance no dia, pela agenda.']];
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=IMP_COLS.map(c=>({wch:Math.max(12,c.length+2)}));
+  XLSX.utils.book_append_sheet(wb,ws,'Agenda');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(lis),'Listas');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ins),'Instruções');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(DL){try{await DL.save({filename:'SENNA_Agenda_Modelo_Importacao.xlsx',data:blob});}catch(e){if(!e||e.code!=='declined')toast('Não foi possível baixar o modelo.');}return;}toast('O download não está disponível nesta tela.');}
+function abrirImp(){IMP=null;
+  abrirModal('Importar agenda pela planilha','Para subir dias retroativos ou o ano todo de uma vez',`
+    <div class="bloco"><b>1. Baixe o modelo</b><p class="note" style="margin:4px 0 8px">Já vem com a lista de pessoas, lojas, ações e folgas e com exemplos.</p><button class="btn ghost small" type="button" id="iMod">Baixar modelo (Excel)</button></div>
+    <div class="bloco" style="margin-top:10px"><b>2. Escolha a planilha preenchida</b><p class="note" style="margin:4px 0 8px">Excel (.xlsx) ou CSV. A primeira aba precisa ter os títulos do modelo na linha 1.</p>
+      <input type="file" id="iArq" accept=".xlsx,.xls,.csv"></div>
+    <div id="iRes" style="margin-top:10px"></div>`);
+  $('#iMod').onclick=modeloImp;
+  $('#iArq').onchange=async e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;if(!window.XLSX){toast('A biblioteca do Excel não carregou nesta tela.');return;}
+    $('#iRes').innerHTML='<p class="note">Lendo a planilha…</p>';
+    try{const wb=XLSX.read(await fl.arrayBuffer(),{type:'array',cellDates:true});const ws=wb.Sheets[wb.SheetNames[0]];
+      const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});await validaImp(aoa);}
+    catch(x){$('#iRes').innerHTML=`<div class="aviso err">Não consegui ler o arquivo (${esc(x&&x.message||'erro')}). Use o modelo em .xlsx.</div>`;}};}
+async function validaImp(aoa){
+  const cab=(aoa[0]||[]).map(c=>norm(c));const col={};IMP_COLS.forEach(c=>{const i=cab.indexOf(norm(c));if(i>=0)col[c]=i;});
+  const falta=['Data','Pessoa'].filter(c=>col[c]==null);if(falta.length){$('#iRes').innerHTML=`<div class="aviso err">Faltam as colunas ${falta.join(', ')} na linha 1. Use o modelo.</div>`;return;}
+  const g=(r,c)=>col[c]==null?'':r[col[c]];
+  const linhas=aoa.slice(1).map((r,i)=>({n:i+2,r})).filter(x=>x.r.some(v=>String(v??'').trim()!==''));
+  if(!linhas.length){$('#iRes').innerHTML='<div class="aviso err">A planilha não tem linhas preenchidas.</div>';return;}
+  if(linhas.length>3000){$('#iRes').innerHTML='<div class="aviso err">Mais de 3.000 linhas: divida em arquivos menores (por exemplo, um por semestre).</div>';return;}
+  const out=[];const anos=new Set();
+  for(const {n,r} of linhas){const L={n,err:[],av:[]};out.push(L);
+    const d=lerData(g(r,'Data'));if(!d)L.err.push(d===null?'sem data':'data inválida');else{L.dia=d;anos.add(+d.slice(0,4));}
+    const pn=norm(g(r,'Pessoa'));const pp=PESSOAS.filter(p=>norm(p.nome)===pn);
+    if(!pn)L.err.push('sem pessoa');else if(!pp.length)L.err.push(`pessoa "${String(g(r,'Pessoa')).trim()}" não cadastrada em Equipe`);else L.p=pp.find(p=>p.ativo!==false)||pp[0];
+    const fk=achaFolga(g(r,'Folga'));let tipo=norm(g(r,'Tipo'));tipo=tipo.startsWith('fol')?'folga':tipo.startsWith('rot')?'rotina':!tipo?(fk?'folga':String(g(r,'Loja 1')).trim()?'rotina':''):'x';
+    if(!tipo)L.err.push('informe o Tipo (Rotina ou Folga)');else if(tipo==='x')L.err.push('Tipo deve ser Rotina ou Folga');L.tipo=tipo;
+    L.obs=String(g(r,'Obs')??'').trim().slice(0,200);
+    if(tipo==='folga'){if(fk===undefined)L.err.push(`folga "${g(r,'Folga')}" não reconhecida`);else if(!fk)L.err.push('informe qual folga');L.folga=fk;}
+    if(tipo==='rotina'){const P=[];
+      for(const k of [1,2,3]){const lv=g(r,'Loja '+k),av=g(r,'Ação '+k);if(!String(lv).trim()){if(String(av).trim())L.err.push(`Ação ${k} sem Loja ${k}`);continue;}
+        const f=achaLocal(lv);if(f===undefined||f===CASA){L.err.push(`Loja ${k} "${String(lv).trim()}" não reconhecida`);continue;}
+        if(!ehLocal(f)){if(k>1||String(g(r,'Loja 2')).trim())L.err.push('Escritório e home office vão sozinhos na Loja 1');P.push({fil:f,acao:null,outro:null});continue;}
+        const a=achaAcao(av);if(!a)L.err.push(a===undefined?`Ação ${k} "${av}" não reconhecida`:`informe a Ação ${k}`);
+        P.push({fil:+f,acao:a||null,outro:a==='OUT'?(L.obs||null):null});if(a==='OUT'&&L.obs.length<3)L.err.push('Ação Outros: explique na coluna Obs');}
+      if(!P.length)L.err.push('rotina sem local na Loja 1');
+      const fs=P.map(x=>String(x.fil));if(new Set(fs).size<fs.length)L.err.push('mesma loja repetida no dia');
+      L.par=P;
+      if(P.some(x=>ehLoja(x.fil))&&L.p){const ov=g(r,'Origem'),o=achaLocal(ov);const vt=norm(g(r,'Volta para origem'));const volta=!/^(nao|n|0|false)$/.test(vt);
+        const kd=String(g(r,'Km do dia')??'').trim();const kmDia=kd!==''?parseFloat(kd.replace(',','.')):null;
+        if(kd!==''&&!(kmDia>=0&&kmDia<3000))L.err.push('Km do dia inválido');
+        if(!String(ov).trim())L.err.push('informe a Origem (Casa, Escritório Barueri ou loja)');else if(o===undefined||o===HO)L.err.push(`Origem "${ov}" não reconhecida`);
+        else{if(o===CASA&&!(ENDS.get(L.p.id)?.cidade)&&kmDia==null)L.err.push(`${L.p.nome} sem endereço de residência: complete em Equipe ou informe o Km do dia`);
+          const T=montaTrechos(o,P.filter(x=>ehLocal(x.fil)).map(x=>x.fil),volta,L.p.id);
+          const sem=T.filter(t=>t.km==null);if(kmDia==null&&sem.length&&!(o===CASA&&!(ENDS.get(L.p.id)?.cidade)))L.err.push('sem km para '+sem.map(t=>nomePonto(t.de,L.p.id)+' → '+nomePonto(t.para,L.p.id)).join(', ')+' (mesma cidade): informe o Km do dia ou salve essa distância uma vez pela tela');
+          L.traj={orig:o===CASA||o===ESC?o:+o,volta,trechos:T.map(t=>({de:t.de,para:t.para,km:t.km,est:t.src==='est',src:t.src}))};
+          if(kmDia!=null){L.traj.kmDia=true;L.km=Math.round(kmDia*10)/10;}else L.km=Math.round(T.reduce((s,t)=>s+(t.km||0),0)*10)/10;}}
+      if(L.dia)P.filter(x=>ehLocal(x.fil)).forEach(x=>{const fe=ferNaFilial(+x.fil,L.dia);if(fe.length)L.av.push('feriado em '+localNome(x.fil)+': '+fe.map(f=>f.n).join('/'));});}}
+  /* regras do ano, repetidos e já existentes */
+  const EX=new Map();for(const a of anos){if(a<2020||a>hj.getFullYear()+1)continue;(await registrosDoAno(a)).forEach(r=>EX.set(r.pid+'_'+r.dia,r));}
+  const vistos=new Map();
+  out.forEach(L=>{if(!L.dia||!L.p)return;const a=+L.dia.slice(0,4);if(a<2020||a>hj.getFullYear()+1){L.err.push('ano fora do intervalo aceito');return;}
+    const k=L.p.id+'_'+L.dia;if(vistos.has(k)){L.err.push(`dia repetido na planilha (linha ${vistos.get(k)})`);return;}vistos.set(k,L.n);L.ex=EX.get(k)||null;});
+  for(const fk of ['ANIV','COM']){const lim=fk==='ANIV'?LIM_ANIV:LIM_COM;const grp=new Map();
+    out.filter(L=>!L.err.length&&L.tipo==='folga'&&L.folga===fk).forEach(L=>{const g2=L.p.id+'|'+L.dia.slice(0,4);(grp.get(g2)||grp.set(g2,[]).get(g2)).push(L);});
+    grp.forEach((Ls,g2)=>{const [pid,ano]=g2.split('|');const dias=new Set(Ls.map(L=>L.dia));const ja=[...EX.values()].filter(r=>r.pid===pid&&String(r.ano)===ano&&r.tipo==='folga'&&r.folga===fk&&!dias.has(r.dia));
+      Ls.forEach((L,i)=>{if(fk==='ANIV'){const p=L.p;if(!p.nasc)L.err.push('pessoa sem data de nascimento');else if(+p.nasc.slice(0,2)!==+L.dia.slice(5,7))L.err.push('aniversário fora do mês de nascimento');}
+        if(ja.length+i+1>lim)L.err.push(fk==='ANIV'?'aniversário já usado no ano':`Dia do Comerciário acima de ${LIM_COM} no ano`);});});}
+  IMP=out;desenhaImp();}
+function desenhaImp(){const out=IMP;const sub=$('#iSub')?$('#iSub').checked:false;
+  const ok=out.filter(L=>!L.err.length),er=out.length-ok.length,ex=ok.filter(L=>L.ex).length,vai=ok.filter(L=>!L.ex||sub).length;
+  const resumo=L=>L.tipo==='folga'?(FOLGA[L.folga]?.nome||'Folga'):L.par?L.par.map(x=>localNome(x.fil)+(x.acao?' · '+(ACAO[x.acao]?.ab||''):'')).join(' → '):'';
+  const ordem=[...out].sort((a,b)=>(b.err.length?1:0)-(a.err.length?1:0)||a.n-b.n);
+  $('#iRes').innerHTML=`<div class="kpis" style="margin:0 0 10px;grid-template-columns:repeat(4,minmax(0,1fr))"><div class="kp"><div class="l">Linhas lidas</div><div class="v">${out.length}</div></div><div class="kp"><div class="l">Prontas</div><div class="v">${ok.length}</div><div class="d">${ex?ex+' já têm programação':'nenhuma sobrescreve'}</div></div><div class="kp"><div class="l">Com erro</div><div class="v" style="${er?'color:var(--red)':''}">${er}</div><div class="d">${er?'não entram: corrija e importe de novo':'tudo certo'}</div></div><div class="kp"><div class="l">Km nas rotinas</div><div class="v">${fN(ok.reduce((s,L)=>s+(L.km||0),0))}</div></div></div>
+    ${ex?`<label style="flex-direction:row;align-items:center;gap:8px;font-weight:normal"><input type="checkbox" id="iSub" ${sub?'checked':''}> Substituir os ${ex} dia(s) que já têm programação (sem marcar, eles ficam como estão)</label>`:''}
+    <div class="scroll" style="max-height:340px;margin-top:8px"><table class="tb"><thead><tr><th class="n">Linha</th><th>Dia</th><th>Pessoa</th><th>Programação</th><th class="n">Km</th><th>Situação</th></tr></thead><tbody>${ordem.slice(0,500).map(L=>`<tr><td class="n">${L.n}</td><td>${L.dia?fD(L.dia):'—'}</td><td>${esc(L.p?.nome||'—')}</td><td class="wrap">${esc(resumo(L))}</td><td class="n">${L.km!=null?fN(L.km)+(L.traj?.kmDia?'*':''):''}</td><td class="wrap">${L.err.length?`<span class="flag err">erro</span> ${esc(L.err.join('; '))}`:L.ex?`<span class="flag warn">${sub?'substitui':'já existe, fica'}</span>`:'<span class="flag ok">ok</span>'}${L.av.length?' <span class="note">'+esc(L.av.join('; '))+'</span>':''}</td></tr>`).join('')}</tbody></table></div>
+    ${out.length>500?`<p class="note">Mostrando 500 de ${out.length} linhas (erros primeiro).</p>`:''}<p class="note">* Km do dia informado na planilha.</p>
+    <div class="acoes"><span class="grow note" id="iProg"></span><button class="btn" type="button" id="iOk" ${vai?'':'disabled'}>Importar ${vai} dia(s)</button></div>`;
+  const cb=$('#iSub');if(cb)cb.onchange=desenhaImp;$('#iOk').onclick=executaImp;}
+async function executaImp(){const sub=$('#iSub')?$('#iSub').checked:false;const L=IMP.filter(x=>!x.err.length&&(!x.ex||sub));if(!L.length)return;
+  if(!await confirma(`Gravar ${L.length} dia(s) na agenda?${sub?' Os dias que já existiam serão substituídos (gastos lançados continuam).':''}`,'Importar'))return;
+  const b=$('#iOk');if(b)b.disabled=true;let feitos=0,falhas=0;const agora=new Date().toISOString();
+  for(let i=0;i<L.length;i+=15){await Promise.all(L.slice(i,i+15).map(async x=>{const P=x.par||[];const rot=x.tipo==='rotina';
+      const doc={pid:x.p.id,dia:x.dia,ano:+x.dia.slice(0,4),tipo:x.tipo,folga:rot?null:x.folga,fil:rot?P[0].fil:null,acao:rot?P[0].acao:null,outro:rot?P[0].outro:null,paradas:rot?P:null,
+        traj:x.traj||null,km:x.traj?x.km:null,obs:x.obs||null,nGastos:x.ex&&x.ex.nGastos?x.ex.nGastos:0,imp:true,por:ME||null,em:agora};
+      try{await DB.doc('dias/'+x.p.id+'_'+x.dia).set(doc);if(doc.ano===anoDias)DIAS.set(x.p.id+'_'+x.dia,{id:x.p.id+'_'+x.dia,...doc});feitos++;}catch(e){falhas++;}}));
+    const pg=$('#iProg');if(pg)pg.textContent=`Gravando… ${feitos+falhas} de ${L.length}`;}
+  VREG={ano:null,regs:[]};
+  toast(falhas?`${feitos} dia(s) importados, ${falhas} falharam. Confira a permissão e importe de novo só os que faltaram.`:`${feitos} dia(s) importados.`);fecharModal();render();}
+$('#btnImp').onclick=abrirImp;
 $('#btnNovo').onclick=()=>formDia(V.pes||'',(()=>{const h=hojeISO();return +h.slice(0,4)===V.ano&&+h.slice(5,7)-1===V.mes?h:isoD(V.ano,V.mes,1);})());
 $('#vista').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;abrirDia(t.dataset.p||'',t.dataset.d);});
 $('#hoje').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;abrirDia(t.dataset.p,t.dataset.d);});
@@ -517,7 +766,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden
 function detalheDia(iso,pid){
   const L=ativos().filter(p=>!pid||p.id===pid);
   const linhas=L.map(p=>{const r=reg(p.id,iso),v=visual(r);return `<tr><td><b>${esc(p.nome)}</b>${p.nasc===iso.slice(5)?' 🎂':''}</td><td>${v?`<span class="flag inf" style="border-left:6px solid ${v.cls==='ho'?'#0F766E':v.c}">${esc(r.tipo==='folga'?'Folga':'Rotina')}</span> ${esc(v.txt)}`:'<span class="note">Sem programação</span>'}</td><td class="wrap">${r&&r.obs?esc(r.obs):''}</td>${PODE?`<td><button class="btn ghost small" type="button" data-ed="${esc(p.id)}">${r?'Abrir':'Programar'}</button></td>`:''}</tr>`;}).join('');
-  abrirModal(fDw(iso)+' · '+iso.slice(0,4),pid?'':'Programação do time no dia',`<div class="scroll"><table class="tb"><tbody>${linhas||'<tr><td class="note">Ninguém cadastrado.</td></tr>'}</tbody></table></div>`);
+  const F=ferDe(iso);
+  abrirModal(fDw(iso)+' · '+iso.slice(0,4),pid?'':'Programação do time no dia',`${F.length?`<div class="aviso" style="margin-bottom:10px">${F.map(f=>esc(ferTxt(f))).join('<br>')}</div>`:''}<div class="scroll"><table class="tb"><tbody>${linhas||'<tr><td class="note">Ninguém cadastrado.</td></tr>'}</tbody></table></div>`);
   $('#mdB').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>formDia(b.dataset.ed,iso));
 }
 
@@ -528,13 +778,33 @@ function abrirDia(pid,iso){
   formDia(pid,iso);}
 function formDia(pid,iso){
   const r=pid?reg(pid,iso):null;
-  FM={pid:pid||'',ini:iso,fim:'',uteis:true,tipo:r?r.tipo:'',folga:r&&r.folga||'',fil:r&&r.fil!=null?String(r.fil):'',acao:r&&r.acao||'',outro:r&&r.outro||'',obs:r&&r.obs||'',existe:!!r};
+  FM={pid:pid||'',ini:iso,fim:'',uteis:true,tipo:r?r.tipo:'',folga:r&&r.folga||'',obs:r&&r.obs||'',existe:!!r};carregaRota(r);
   desenhaForm();
 }
+function carregaRota(r){const P=paradasDe(r);FM.par=P.length?P.map(x=>({fil:x.fil!=null?String(x.fil):'',acao:x.acao||'',outro:x.outro||''})):[{fil:'',acao:'',outro:''}];
+  const t=r&&r.traj;FM.orig=t?String(t.orig):'';FM.volta=t?!!t.volta:true;FM.km={};if(t&&t.trechos)t.trechos.forEach((x,i)=>{if(x.src?x.src==='inf':!x.est)FM.km[i]=String(x.km);});}
+const precisaTraj=()=>FM.tipo==='rotina'&&FM.par.some(x=>ehLoja(x.fil));
+function trechosForm(){if(!precisaTraj()||!FM.orig)return [];return montaTrechos(FM.orig,FM.par.map(x=>x.fil).filter(f=>f&&ehLocal(f)),FM.volta,FM.pid,FM.km);}
 function desenhaForm(){
   const ps=ativos(),r=FM.pid?reg(FM.pid,FM.ini):null;
   const p=pesDe(FM.pid);
-  const optLocal='<option value="">Escolha</option>'+['CD','Grande São Paulo','SP Interior e MG'].map(g=>`<optgroup label="${g==='CD'?'Centro de distribuição':esc(g)}">`+LOJAS.filter(l=>l.dist===g).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(l=>`<option value="${l.num}">${esc(l.nome)} · ${l.num}</option>`).join('')+'</optgroup>').join('')+`<optgroup label="Remoto"><option value="${HO}">Home office</option></optgroup>`;
+  const optLojas=sel=>['CD','Grande São Paulo','SP Interior e MG'].map(g=>`<optgroup label="${g==='CD'?'Centro de distribuição':esc(g)}">`+LOJAS.filter(l=>l.dist===g).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(l=>`<option value="${l.num}" ${String(l.num)===sel?'selected':''}>${esc(l.nome)} · ${l.num}</option>`).join('')+'</optgroup>').join('');
+  const optLocal=(sel,i)=>'<option value="">Escolha</option>'+optLojas(sel)+(i===0?`<optgroup label="Escritório e remoto"><option value="${ESC}" ${sel===ESC?'selected':''}>Escritório Barueri</option><option value="${HO}" ${sel===HO?'selected':''}>Home office</option></optgroup>`:'');
+  const unico=FM.par[0]&&(FM.par[0].fil===HO||FM.par[0].fil===ESC);
+  const en=p?ENDS.get(p.id):null;
+  const parHtml=FM.par.map((x,i)=>`<div class="par" data-i="${i}"><div class="parh"><b>${FM.par.length>1?(i+1)+'ª parada':'Onde'}</b>${i>0?`<button type="button" class="btn ghost small" data-rmpar="${i}">Remover</button>`:''}</div>
+      <select data-fil="${i}" aria-label="Local da ${i+1}ª parada">${optLocal(x.fil,i)}</select>
+      ${x.fil&&ehLocal(x.fil)?`<div class="opc" data-opac="${i}" style="margin-top:8px">${ACOES.map(a=>`<button type="button" data-acao="${a.k}" aria-pressed="${x.acao===a.k}"><i style="--c:${a.c}"></i>${esc(a.nome)}</button>`).join('')}</div>
+      ${x.acao==='OUT'?`<label style="margin-top:8px">Explique a ação<textarea data-outro="${i}" maxlength="300" placeholder="O que será feito na filial">${esc(x.outro)}</textarea></label>`:''}`:''}</div>`).join('');
+  const T=trechosForm();
+  const optOrig=`<option value="">Escolha</option><option value="${CASA}" ${FM.orig===CASA?'selected':''}>Casa${en&&en.cidade?' ('+esc(en.cidade)+')':' (sem endereço cadastrado)'}</option><option value="${ESC}" ${FM.orig===ESC?'selected':''}>Escritório Barueri</option><optgroup label="Outra loja ou CD">${optLojas(FM.orig).replace(/<optgroup[^>]*>|<\/optgroup>/g,'')}</optgroup>`;
+  const trajHtml=precisaTraj()?`<div class="traj"><div style="font-size:12.5px;font-weight:bold;color:var(--title)">Trajeto do dia</div>
+      <div class="lin" style="margin-top:6px"><label>Saindo de<select id="fOrig">${optOrig}</select></label>
+      <label style="flex-direction:row;align-items:center;gap:8px;font-weight:normal;color:var(--text);align-self:end"><input type="checkbox" id="fVolta" ${FM.volta?'checked':''}> Volta para a origem no fim do dia</label></div>
+      ${T.length?`<table class="tb trt"><thead><tr><th>De</th><th>Para</th><th class="n">Km</th><th></th></tr></thead><tbody>${T.map((t,j)=>`<tr><td>${esc(nomePonto(t.de,FM.pid))}</td><td>${esc(nomePonto(t.para,FM.pid))}</td><td class="n"><input type="number" min="0" step="0.1" inputmode="decimal" data-km="${j}" value="${t.inf?esc(FM.km[j]):t.km??''}" placeholder="km" style="width:90px"></td><td class="note">${t.src==='inf'?(t.km!==(t.sv??t.est)?'informado · fica salvo':'informado'):t.src==='salvo'?'salvo'+(t.est!=null&&t.est!==t.sv?` (estimativa ${t.est})`:''):t.src==='est'?'estimado':'<span class="flag warn">informe</span>'}</td></tr>`).join('')}</tbody>
+        <tfoot><tr><td colspan="2"><b>Total do dia</b></td><td class="n"><b id="kmTot">${fN(T.reduce((s,t)=>s+(t.km||0),0))} km</b></td><td></td></tr></tfoot></table>
+      <p class="note" style="margin:6px 0 0">Corrigiu o km? Ele fica salvo para os próximos trajetos entre esses mesmos pontos (Casa ↔ loja vale só para esta pessoa).</p>`:''}
+      ${FM.orig===CASA&&!(en&&en.cidade)?'<div class="aviso" style="margin-top:6px">Sem endereço da residência no cadastro: informe o km de cada trecho ou peça ao moderador para completar em Equipe.</div>':''}</div>`:'';
   const mesNasc=p&&p.nasc?+p.nasc.slice(0,2)-1:null;
   const html=`<div class="frm">
     <div class="lin">
@@ -545,19 +815,16 @@ function desenhaForm(){
     <label style="flex-direction:row;align-items:center;gap:8px;font-weight:normal;color:var(--text)" id="lbUteis" ${FM.fim?'':'hidden'}><input type="checkbox" id="fUteis" ${FM.uteis?'checked':''}> Só dias úteis (segunda a sexta)</label>
     <div class="tipo">
       <button type="button" data-tipo="folga" aria-pressed="${FM.tipo==='folga'}">🌴 Marcar Folga<span>Banco de horas, aniversário, férias, comerciário</span></button>
-      <button type="button" data-tipo="rotina" aria-pressed="${FM.tipo==='rotina'}">🏁 Marcar Rotina<span>Visita a filial, CD ou home office</span></button>
+      <button type="button" data-tipo="rotina" aria-pressed="${FM.tipo==='rotina'}">🏁 Marcar Rotina<span>Visita a lojas, CD, escritório ou home office</span></button>
     </div>
     <div id="secFolga" ${FM.tipo==='folga'?'':'hidden'}>
       <div class="opc" id="opFolga">${FOLGAS.map(f=>`<button type="button" data-folga="${f.k}" aria-pressed="${FM.folga===f.k}"><i style="--c:${f.c}"></i>${esc(f.nome)}</button>`).join('')}</div>
       <p class="note" style="margin:8px 0 0">Aniversário: 1 vez no ano, dentro do mês de nascimento${mesNasc!=null?` (${MESES[mesNasc]})`:''}. Dia do Comerciário: até 2 no ano.</p>
     </div>
     <div id="secRotina" ${FM.tipo==='rotina'?'':'hidden'}>
-      <div class="lin"><label>Onde<select id="fFil">${optLocal}</select></label></div>
-      <div id="secAcao" ${FM.fil&&FM.fil!==HO?'':'hidden'} style="margin-top:12px">
-        <div style="font-size:12.5px;font-weight:bold;color:var(--title);margin-bottom:6px">Ação na filial</div>
-        <div class="opc" id="opAcao">${ACOES.map(a=>`<button type="button" data-acao="${a.k}" aria-pressed="${FM.acao===a.k}"><i style="--c:${a.c}"></i>${esc(a.nome)}</button>`).join('')}</div>
-        <label id="lbOutro" ${FM.acao==='OUT'?'':'hidden'} style="margin-top:10px">Explique a ação<textarea id="fOutro" maxlength="300" placeholder="O que será feito na filial">${esc(FM.outro)}</textarea></label>
-      </div>
+      ${parHtml}
+      ${!unico&&FM.par[0].fil?`<button type="button" class="btn ghost small" id="addPar" style="margin-top:8px">+ Outra loja no mesmo dia</button>`:''}
+      ${trajHtml}
     </div>
     <label>Observação (opcional)<input type="text" id="fObs" maxlength="200" value="${esc(FM.obs)}" placeholder="Ex.: sai cedo, combinado com o gerente"></label>
     <div id="fMsg"></div>
@@ -565,7 +832,6 @@ function desenhaForm(){
     <div id="secGastos"></div>
   </div>`;
   abrirModal(FM.existe?'Programação do dia':'Programar dia',p?`${p.nome} · ${fDw(FM.ini)}`:'Escolha a pessoa e o dia',html);
-  $('#fFil').value=FM.fil;
   ligaForm();renderGastosDia();validaForm();
 }
 function ligaForm(){
@@ -574,18 +840,27 @@ function ligaForm(){
   $('#fFim').onchange=e=>{FM.fim=e.target.value&&e.target.value>FM.ini?e.target.value:'';$('#lbUteis').hidden=!FM.fim;renderGastosDia();validaForm();};
   $('#fUteis').onchange=e=>{FM.uteis=e.target.checked;validaForm();};
   document.querySelectorAll('.tipo [data-tipo]').forEach(b=>b.onclick=()=>{FM.tipo=b.dataset.tipo;document.querySelectorAll('.tipo [data-tipo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
-    $('#secFolga').hidden=FM.tipo!=='folga';$('#secRotina').hidden=FM.tipo!=='rotina';if(FM.tipo==='folga'&&!FM.fim)FM.uteis=false;renderGastosDia();validaForm();});
+    if(FM.tipo==='folga'&&!FM.fim)FM.uteis=false;desenhaForm();});
   $('#opFolga').onclick=e=>{const b=e.target.closest('[data-folga]');if(!b||b.disabled)return;FM.folga=b.dataset.folga;if(FM.folga==='FER'){FM.uteis=false;$('#fUteis').checked=false;}$('#opFolga').querySelectorAll('[data-folga]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));validaForm();};
-  $('#fFil').onchange=e=>{FM.fil=e.target.value;$('#secAcao').hidden=!FM.fil||FM.fil===HO;validaForm();};
-  $('#opAcao').onclick=e=>{const b=e.target.closest('[data-acao]');if(!b)return;FM.acao=b.dataset.acao;$('#opAcao').querySelectorAll('[data-acao]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#lbOutro').hidden=FM.acao!=='OUT';if(FM.acao==='OUT')$('#fOutro').focus();validaForm();};
-  $('#fOutro').oninput=e=>{FM.outro=e.target.value;validaForm();};
+  const sr=$('#secRotina');
+  sr.onchange=e=>{const t=e.target;
+    if(t.dataset.fil!=null){const i=+t.dataset.fil;FM.par[i].fil=t.value;if(!ehLocal(t.value)){FM.par[i].acao='';FM.par=FM.par.slice(0,1);}FM.km={};desenhaForm();}
+    else if(t.id==='fOrig'){FM.orig=t.value;FM.km={};desenhaForm();}
+    else if(t.id==='fVolta'){FM.volta=t.checked;FM.km={};desenhaForm();}};
+  sr.oninput=e=>{const t=e.target;
+    if(t.dataset.outro!=null){FM.par[+t.dataset.outro].outro=t.value;validaForm();}
+    else if(t.dataset.km!=null){FM.km[+t.dataset.km]=t.value;const T=trechosForm();const lb=t.closest('tr')&&t.closest('tr').lastElementChild;if(lb)lb.textContent=t.value===''?'':'informado · fica salvo';const k=$('#kmTot');if(k)k.textContent=fN(T.reduce((s,x)=>s+(x.km||0),0))+' km';validaForm();}};
+  sr.onclick=e=>{const a=e.target.closest('[data-acao]'),rm=e.target.closest('[data-rmpar]');
+    if(a){const i=+a.closest('[data-opac]').dataset.opac;FM.par[i].acao=a.dataset.acao;desenhaForm();if(a.dataset.acao==='OUT'){const ta=document.querySelector(`[data-outro="${i}"]`);if(ta)ta.focus();}}
+    else if(rm){FM.par.splice(+rm.dataset.rmpar,1);FM.km={};desenhaForm();}
+    else if(e.target.id==='addPar'){FM.par.push({fil:'',acao:'',outro:''});FM.km={};desenhaForm();}};
   $('#fObs').oninput=e=>{FM.obs=e.target.value;};
   $('#fCan').onclick=fecharModal;
   $('#fOk').onclick=salvarForm;
   if($('#fDel'))$('#fDel').onclick=excluirReg;
 }
 function recarregaExistente(){const r=FM.pid?reg(FM.pid,FM.ini):null;
-  if(r)Object.assign(FM,{tipo:r.tipo,folga:r.folga||'',fil:r.fil!=null?String(r.fil):'',acao:r.acao||'',outro:r.outro||'',obs:r.obs||'',existe:true});
+  if(r){Object.assign(FM,{tipo:r.tipo,folga:r.folga||'',obs:r.obs||'',existe:true});carregaRota(r);}
   else FM.existe=false;
   desenhaForm();}
 
@@ -600,9 +875,13 @@ async function validaForm(){
   if(!ds.length){msg.push(['err','Nenhum dia no período escolhido (confira “só dias úteis”).']);err=true;}
   if(!FM.tipo){msg.push(['','Escolha Marcar Folga ou Marcar Rotina.']);err=true;}
   if(FM.tipo==='folga'&&!FM.folga){msg.push(['','Escolha o tipo da folga.']);err=true;}
-  if(FM.tipo==='rotina'){if(!FM.fil){msg.push(['','Escolha a filial ou home office.']);err=true;}
-    else if(FM.fil!==HO&&!FM.acao){msg.push(['','Escolha a ação na filial.']);err=true;}
-    else if(FM.fil!==HO&&FM.acao==='OUT'&&FM.outro.trim().length<3){msg.push(['','Explique a ação em Outros.']);err=true;}}
+  if(FM.tipo==='rotina'){FM.par.forEach((x,i)=>{const q=FM.par.length>1?` (${i+1}ª parada)`:'';
+      if(!x.fil){msg.push(['',`Escolha o local${q}.`]);err=true;}
+      else if(ehLocal(x.fil)&&!x.acao){msg.push(['',`Escolha a ação na filial${q}.`]);err=true;}
+      else if(ehLocal(x.fil)&&x.acao==='OUT'&&x.outro.trim().length<3){msg.push(['',`Explique a ação em Outros${q}.`]);err=true;}});
+    const fs=FM.par.map(x=>x.fil).filter(Boolean);if(new Set(fs).size<fs.length){msg.push(['err','A mesma loja aparece duas vezes no dia.']);err=true;}
+    if(precisaTraj()){if(!FM.orig){msg.push(['','Informe de onde a pessoa sai (casa, escritório ou outra loja) para calcular o km.']);err=true;}
+      else{const T=trechosForm();if(T.some(t=>t.km==null)){msg.push(['','Informe o km dos trechos marcados: sem endereço ou na mesma cidade não há estimativa.']);err=true;}}}}
   /* regras do ano */
   if(p&&FM.tipo==='folga'&&(FM.folga==='ANIV'||FM.folga==='COM')&&ds.length){
     const anos=[...new Set(ds.map(d=>+d.slice(0,4)))];
@@ -621,6 +900,9 @@ async function validaForm(){
     if(ja.length)msg.push(['',`${ja.length} dia(s) do período já têm programação e serão substituídos.`]);
     const cg=ds.map(d=>reg(p.id,d)).filter(r=>r&&r.nGastos);
     if(cg.length&&FM.tipo==='folga')msg.push(['',`Atenção: ${cg.length} dia(s) com gasto lançado vão virar folga. Os gastos continuam registrados.`]);}
+  if(FM.tipo==='rotina'&&FM.par.some(x=>x.fil&&ehLocal(x.fil))&&ds.length){const fs=ds.map(d=>({d,f:FM.par.filter(x=>x.fil&&ehLocal(x.fil)).flatMap(x=>ferNaFilial(+x.fil,d))})).filter(x=>x.f.length);
+    if(fs.length)msg.push(['',`Feriado na filial: ${fs.slice(0,3).map(x=>fDc(x.d)+' '+x.f.map(f=>f.n).join('/')).join('; ')}${fs.length>3?'…':''}. Confirme se a loja vai abrir e o horário.`]);}
+  if(FM.tipo==='folga'&&FM.folga==='FERD'&&ds.length){const sem=ds.filter(d=>!ferDe(d).some(f=>f.t!=='facultativo'));if(sem.length)msg.push(['',`${sem.length} dia(s) sem feriado no calendário (${sem.slice(0,3).map(fDc).join(', ')}). Confira se é feriado municipal de outra cidade ou use outro tipo de folga.`]);}
   if(FM.fim&&!err)msg.push(['ok',`${ds.length} dia(s) serão programados.`]);
   $('#fMsg').innerHTML=msg.map(([c,t])=>`<div class="aviso ${c}" style="margin-top:6px">${esc(t)}</div>`).join('');
   $('#fOk').disabled=err;VAL={ok:!err,ds};
@@ -633,12 +915,14 @@ async function salvarForm(){
   const p=pesDe(FM.pid),ds=VAL.ds;const b=$('#fOk');b.disabled=true;b.textContent='Salvando…';
   try{
     for(const d of ds){const ant=reg(p.id,d);
+      const rot=FM.tipo==='rotina',P=rot?FM.par.map(x=>({fil:ehLocal(x.fil)?+x.fil:x.fil,acao:ehLocal(x.fil)?x.acao:null,outro:ehLocal(x.fil)&&x.acao==='OUT'?x.outro.trim().slice(0,300):null})):[];
+      const T=rot?trechosForm():[],traj=T.length?{orig:FM.orig===CASA||FM.orig===ESC?FM.orig:+FM.orig,volta:FM.volta,trechos:T.map(t=>({de:t.de,para:t.para,km:t.km,est:t.src==='est',src:t.src}))}:null;
       const doc={pid:p.id,dia:d,ano:+d.slice(0,4),tipo:FM.tipo,folga:FM.tipo==='folga'?FM.folga:null,
-        fil:FM.tipo==='rotina'?(FM.fil===HO?HO:+FM.fil):null,acao:FM.tipo==='rotina'&&FM.fil!==HO?FM.acao:null,
-        outro:FM.tipo==='rotina'&&FM.fil!==HO&&FM.acao==='OUT'?FM.outro.trim().slice(0,300):null,obs:FM.obs.trim().slice(0,200)||null,
+        fil:rot?P[0].fil:null,acao:rot?P[0].acao:null,outro:rot?P[0].outro:null,paradas:rot?P:null,traj,km:traj?Math.round(T.reduce((s,t)=>s+(t.km||0),0)*10)/10:null,
+        obs:FM.obs.trim().slice(0,200)||null,
         nGastos:ant&&ant.nGastos?ant.nGastos:0,por:ME||null,em:new Date().toISOString()};
       await DB.doc('dias/'+p.id+'_'+d).set(doc);
-      DIAS.set(p.id+'_'+d,{id:p.id+'_'+d,...doc});}
+      DIAS.set(p.id+'_'+d,{id:p.id+'_'+d,...doc});if(T.length)await gravaRotas(T,p.id);}
     toast(ds.length>1?`${ds.length} dias programados para ${p.nome}.`:`Dia programado para ${p.nome}.`);
     render();
     if(ds.length===1&&FM.tipo==='rotina'){FM.existe=true;FM.fim='';desenhaForm();$('#fMsg').innerHTML='<div class="aviso ok" style="margin-top:6px">Salvo. Se teve gasto nesse dia, inclua abaixo.</div>';const g=$('#secGastos');if(g)g.scrollIntoView({behavior:'smooth',block:'nearest'});}
@@ -652,7 +936,7 @@ async function excluirReg(){const p=pesDe(FM.pid),r=reg(FM.pid,FM.ini);if(!r)ret
 /* ----- gastos do dia (no formulário) ----- */
 function renderGastosDia(){
   const box=$('#secGastos');if(!box)return;const p=pesDe(FM.pid),r=p?reg(p.id,FM.ini):null;
-  if(!r||r.tipo!=='rotina'||FM.fim||FM.tipo!=='rotina'){box.innerHTML='';box.className='';return;}
+  if(!r||r.tipo!=='rotina'||FM.fim||FM.tipo!=='rotina'||r.fil===HO){box.innerHTML='';box.className='';return;}
   box.className='bloco';
   const meus=MOD?GASTOS.filter(g=>g.pid===p.id&&g.dia===FM.ini):[];
   box.innerHTML=`<div class="section-title" style="margin-top:0">Gastos do dia <span class="grow"></span><span class="note">${r.nGastos?`${r.nGastos} lançado(s)`:'nenhum lançado'}</span></div>
@@ -685,18 +969,19 @@ async function excluirGasto(id){const g=GASTOS.find(x=>x.id===id);if(!g)return;
 /* ================= equipe ================= */
 let usoCache={ano:null,regs:[]};
 async function renderEquipe(){
+  $('#dlCid').innerHTML=Object.keys(COORD).sort((a,b)=>a.localeCompare(b,'pt-BR')).map(c=>`<option value="${esc(c)}">`).join('');
   const ano=hj.getFullYear();$('#eqAno').textContent='Uso das folgas em '+ano;
   $('#cadBox').style.display=PODE?'':'none';
   const regs=await registrosDoAno(ano);
   const ps=ativos();
   $('#eqLista').innerHTML=ps.length?ps.map(p=>{const rs=regs.filter(r=>r.pid===p.id);const f=k=>rs.filter(r=>r.tipo==='folga'&&r.folga===k);
-    const an=f('ANIV'),dc=f('COM');const vis=rs.filter(r=>r.tipo==='rotina'&&r.fil!==HO).length;
+    const an=f('ANIV'),dc=f('COM');const vis=rs.reduce((s,r)=>s+lojasDe(r).length,0);const en=ENDS.get(p.id);
     return `<div class="ps"><div class="t"><b>${esc(p.nome)}</b>${MOD?`<span class="lock"><button class="btn ghost small" type="button" data-pe="${esc(p.id)}">Editar</button><button class="btn ghost small" type="button" data-pr="${esc(p.id)}">Remover</button></span>`:''}</div>
       <div class="note">${p.nasc?`🎂 ${p.nasc.slice(3)}/${p.nasc.slice(0,2)} · folga de aniversário em ${MESES[+p.nasc.slice(0,2)-1]}`:'<span class="flag warn">sem data de nascimento</span>'}</div>
       <div class="u"><span>Aniversário</span><b>${an.length?'usado em '+fDc(an[0].dia):'disponível'}</b>
         <span>Comerciário</span><b>${dc.length} de ${LIM_COM}${dc.length?' ('+dc.map(r=>fDc(r.dia)).join(', ')+')':''}</b>
         <span>Férias</span><b>${f('FER').length} dia(s)</b><span>Banco de horas</span><b>${f('BH').length} dia(s)</b>
-        <span>Visitas no ano (lojas e CD)</span><b>${vis}</b></div></div>`;}).join(''):'<div class="panel note">Ninguém cadastrado ainda.</div>';
+        <span>Visitas a lojas no ano</span><b>${vis}</b>${PODE?`<span>Residência</span><b>${en&&en.cidade?esc(en.cidade):'<span class="flag warn">sem endereço</span>'}</b>`:''}</div></div>`;}).join(''):'<div class="panel note">Ninguém cadastrado ainda.</div>';
   const off=PESSOAS.filter(p=>p.ativo===false);
   $('#eqOff').innerHTML=MOD&&off.length?`<div class="section-title">Removidos da agenda <span class="grow"></span><span class="note">o histórico e os gastos continuam guardados</span></div><div class="pessoas">${off.map(p=>`<div class="ps off"><div class="t"><b>${esc(p.nome)}</b><button class="btn ghost small" type="button" data-pa="${esc(p.id)}">Reativar</button></div></div>`).join('')}</div>`:'';
 }
@@ -705,11 +990,15 @@ $('#cSalvar').onclick=async()=>{
   const m=t=>$('#cMsg').innerHTML=`<div class="aviso ${t[0]}" style="margin-top:10px">${esc(t[1])}</div>`;
   if(nome.length<2)return m(['err','Informe o nome que vai aparecer na agenda.']);
   if(!nasc)return m(['err','Informe a data de nascimento: ela define o mês da folga de aniversário.']);
+  const cep=$('#cCep').value.replace(/\D/g,''),rua=$('#cRua').value.trim().slice(0,80),cid=$('#cCid').value.trim().slice(0,40);
+  if(cep.length!==8||rua.length<4||cid.length<2)return m(['err','Informe o endereço da residência (CEP com 8 números, rua e cidade): é a origem "Casa" no cálculo do km.']);
   if(PESSOAS.some(p=>p.ativo!==false&&norm(p.nome)===norm(nome)))return m(['err',`Já existe "${nome}" na agenda. Use outro nome (ex.: sobrenome + inicial).`]);
   const b=$('#cSalvar');b.disabled=true;
   try{const id=novoId('p');const doc={nome,nasc:nasc.slice(5),ativo:true,por:ME||null,criadoEm:new Date().toISOString()};
     await DB.doc('pessoas/'+id).set(doc);if(!PESSOAS.some(p=>p.id===id))PESSOAS.push({id,...doc});
-    $('#cNome').value='';$('#cNasc').value='';m(['ok',`${nome} cadastrado.`]);render();
+    const en={cep:cep.slice(0,5)+'-'+cep.slice(5),rua,cidade:cidNorm(cid)||cid,por:ME||null,em:new Date().toISOString()};
+    try{await DB.doc('enderecos/'+id).set(en);ENDS.set(id,en);}catch(x){m(['err',`${nome} cadastrado, mas o endereço não foi gravado (${x&&x.code||'erro'}). Peça ao moderador para completar.`]);render();b.disabled=false;return;}
+    ['#cNome','#cNasc','#cCep','#cRua','#cCid'].forEach(k=>$(k).value='');m(['ok',`${nome} cadastrado.`]);render();
   }catch(e){m(['err','Não foi possível cadastrar ('+(e&&e.code||'erro')+'). Confira se você tem permissão de preenchimento.']);}
   b.disabled=false;};
 $('#eqLista').addEventListener('click',e=>{const ed=e.target.closest('[data-pe]'),rm=e.target.closest('[data-pr]');
@@ -720,15 +1009,80 @@ function editarPessoa(id){const p=pesDe(id);if(!p)return;
   abrirModal('Editar pessoa','Só o moderador altera o cadastro',`<div class="frm"><div class="lin">
     <label>Nome na agenda<input type="text" id="eNome" maxlength="30" value="${esc(p.nome)}"></label>
     <label>Aniversário (dia/mês)<span style="display:flex;gap:6px"><select id="eDia">${Array.from({length:31},(_,i)=>`<option value="${pad(i+1)}" ${p.nasc&&p.nasc.slice(3)===pad(i+1)?'selected':''}>${pad(i+1)}</option>`).join('')}</select><select id="eMes">${MESES.map((n,i)=>`<option value="${pad(i+1)}" ${p.nasc&&p.nasc.slice(0,2)===pad(i+1)?'selected':''}>${n}</option>`).join('')}</select></span></label>
-  </div><div id="eMsg"></div><div class="acoes"><button class="btn ghost" type="button" id="eCan">Cancelar</button><button class="btn" type="button" id="eOk">Salvar</button></div></div>`);
+  </div><div class="lin"><label>CEP da residência<input type="text" id="eCep" inputmode="numeric" maxlength="9" value="${esc(ENDS.get(id)?.cep||'')}"></label>
+    <label style="grid-column:span 2">Rua e número<input type="text" id="eRua" maxlength="80" value="${esc(ENDS.get(id)?.rua||'')}"></label>
+    <label>Cidade<input type="text" id="eCid" maxlength="40" list="dlCid" value="${esc(ENDS.get(id)?.cidade||'')}"></label></div>
+  <div id="eMsg"></div><div class="acoes"><button class="btn ghost" type="button" id="eCan">Cancelar</button><button class="btn" type="button" id="eOk">Salvar</button></div></div>`);
   $('#eCan').onclick=fecharModal;
   $('#eOk').onclick=async()=>{const nome=$('#eNome').value.trim().replace(/\s+/g,' ').slice(0,30),nasc=$('#eMes').value+'-'+$('#eDia').value;
     if(nome.length<2){$('#eMsg').innerHTML='<div class="aviso err">Informe o nome.</div>';return;}
     if(PESSOAS.some(x=>x.id!==id&&x.ativo!==false&&norm(x.nome)===norm(nome))){$('#eMsg').innerHTML='<div class="aviso err">Já existe outra pessoa com esse nome.</div>';return;}
-    try{await DB.doc('pessoas/'+id).update({nome,nasc});Object.assign(p,{nome,nasc});toast('Cadastro atualizado.');fecharModal();render();}catch(e){$('#eMsg').innerHTML='<div class="aviso err">Não foi possível salvar ('+esc(e&&e.code||'erro')+').</div>';}};}
+    const cep=$('#eCep').value.replace(/\D/g,''),rua=$('#eRua').value.trim().slice(0,80),cid=$('#eCid').value.trim().slice(0,40);
+    if((cep||rua||cid)&&(cep.length!==8||rua.length<4||cid.length<2)){$('#eMsg').innerHTML='<div class="aviso err">Endereço incompleto: CEP com 8 números, rua e cidade.</div>';return;}
+    try{await DB.doc('pessoas/'+id).update({nome,nasc});Object.assign(p,{nome,nasc});
+      if(cep){const en={cep:cep.slice(0,5)+'-'+cep.slice(5),rua,cidade:cidNorm(cid)||cid,por:ME||null,em:new Date().toISOString()};await DB.doc('enderecos/'+id).set(en);ENDS.set(id,en);}
+      toast('Cadastro atualizado.');fecharModal();render();}catch(e){$('#eMsg').innerHTML='<div class="aviso err">Não foi possível salvar ('+esc(e&&e.code||'erro')+').</div>';}};}
 async function removerPessoa(id){const p=pesDe(id);if(!p)return;
   if(!await confirma(`Remover ${p.nome} da agenda? A programação e os gastos já lançados continuam guardados, e você pode reativar depois.`,'Remover'))return;
   try{await DB.doc('pessoas/'+id).update({ativo:false});p.ativo=false;toast(p.nome+' removido da agenda.');render();}catch(e){toast('Não foi possível remover ('+(e&&e.code||'erro')+').');}}
+
+/* ================= visitas e km (moderador) ================= */
+const VV={ano:hj.getFullYear(),mes:'',pes:''};let VREG={ano:null,regs:[]};
+async function regsVisitas(){if(VV.ano===anoDias&&okD)return [...DIAS.values()];if(VREG.ano!==VV.ano){VREG={ano:VV.ano,regs:await registrosDoAno(VV.ano)};}return VREG.regs;}
+async function renderVisitas(){if(!MOD){irPara('agenda');return;}
+  const anos=new Set([hj.getFullYear(),hj.getFullYear()-1,VV.ano]);$('#vAno').innerHTML=[...anos].sort((a,b)=>b-a).map(a=>`<option ${a===VV.ano?'selected':''}>${a}</option>`).join('');
+  $('#vMes').innerHTML='<option value="">Ano todo</option>'+MESES.map((n,i)=>`<option value="${VV.ano}-${pad(i+1)}" ${VV.mes===VV.ano+'-'+pad(i+1)?'selected':''}>${n}</option>`).join('');
+  const todos=(await regsVisitas()).filter(r=>r.tipo==='rotina');
+  const pids=[...new Set(todos.map(r=>r.pid))];
+  $('#vPes').innerHTML='<option value="">Todo o time</option>'+pids.map(id=>({id,n:pesDe(id)?.nome||'—'})).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR')).map(x=>`<option value="${esc(x.id)}" ${VV.pes===x.id?'selected':''}>${esc(x.n)}</option>`).join('');
+  const L=todos.filter(r=>(!VV.mes||r.dia.startsWith(VV.mes))&&(!VV.pes||r.pid===VV.pes));
+  const km=L.reduce((s,r)=>s+(r.km||0),0),campo=L.filter(r=>lojasDe(r).length),vis=L.flatMap(r=>lojasDe(r).map(x=>({...x,dia:r.dia,pid:r.pid})));
+  const comb=MOD?GASTOS.filter(g=>g.cat==='COMB'&&g.ano===VV.ano&&(!VV.mes||g.mes===VV.mes)&&(!VV.pes||g.pid===VV.pes)).reduce((s,g)=>s+g.valor,0):0;
+  const semKm=campo.filter(r=>!r.km).length;
+  $('#vKpis').innerHTML=`<div class="kp"><div class="l">Km rodados</div><div class="v">${fN(km)} km</div><div class="d">${L.filter(r=>r.km).length} dia(s) com trajeto</div></div>
+    <div class="kp"><div class="l">Visitas a lojas</div><div class="v">${fN(vis.length)}</div><div class="d">${fN(new Set(vis.map(v=>+v.fil)).size)} lojas diferentes · ${campo.length} dia(s) em campo</div></div>
+    <div class="kp"><div class="l">Km por dia em campo</div><div class="v">${campo.length?fN(Math.round(km/campo.length)):'—'}</div><div class="d">${semKm?semKm+' dia(s) em loja sem trajeto (antes desta versão)':'todos os dias com trajeto'}</div></div>
+    <div class="kp"><div class="l">Combustível por km</div><div class="v">${km&&comb?fR(comb/km):'—'}</div><div class="d">${comb?fR0(comb)+' em combustível nos gastos':'sem gasto de combustível lançado'}</div></div>`;
+  /* matriz pessoa x mês (km) */
+  const M=todos.filter(r=>!VV.pes||r.pid===VV.pes),ms=MESES.map((_,i)=>VV.ano+'-'+pad(i+1));const ps=[...new Set(M.map(r=>r.pid))].map(id=>({id,n:pesDe(id)?.nome||'—'})).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
+  const cel=(pid,m)=>M.filter(r=>r.pid===pid&&r.dia.startsWith(m)).reduce((s,r)=>s+(r.km||0),0);const mx=Math.max(1,...ps.flatMap(p=>ms.map(m=>cel(p.id,m))));
+  $('#vMat').innerHTML=ps.length?`<thead><tr><th>Pessoa</th>${ms.map((m,i)=>`<th class="n">${MESES[i].slice(0,3)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`+
+    ps.map(p=>`<tr><td><b>${esc(p.n)}</b></td>${ms.map(m=>{const v=cel(p.id,m);return `<td class="n h" data-vp="${esc(p.id)}" data-vm="${m}" style="background:rgba(0,26,114,${v?(0.06+0.45*v/mx).toFixed(2):0});${v>mx*0.6?'color:#fff;':''}${VV.pes===p.id&&VV.mes===m?'outline:2px solid var(--ldm-orange);':''}">${v?fN(v):'<span class="note">—</span>'}</td>`;}).join('')}<td class="n"><b>${fN(M.filter(r=>r.pid===p.id).reduce((s,r)=>s+(r.km||0),0))}</b></td></tr>`).join('')+'</tbody>'
+    :`<tbody><tr><td class="note">Nenhuma rotina em ${VV.ano}.</td></tr></tbody>`;
+  /* lojas */
+  const hojeI=hojeISO(),todasVis=todos.filter(r=>r.dia<=hojeI).flatMap(r=>lojasDe(r).map(x=>({fil:+x.fil,dia:r.dia,pid:r.pid})));
+  const linhas=LOJAS.filter(l=>l.num!==2).map(l=>{const vv=vis.filter(v=>+v.fil===l.num),ult=todasVis.filter(v=>v.fil===l.num).map(v=>v.dia).sort().pop()||null;
+    return {l,n:vv.length,quem:[...new Set(vv.map(v=>pesDe(v.pid)?.nome||'—'))],ult,dias:ult?diasEntre(ult,hojeI):null};}).sort((a,b)=>(b.dias??9999)-(a.dias??9999));
+  $('#vLojas').innerHTML=`<thead><tr><th>Loja</th><th>Distrito</th><th class="n">Visitas no filtro</th><th>Quem visitou</th><th>Última visita</th><th class="n">Dias sem visita</th></tr></thead><tbody>`+
+    linhas.map(x=>`<tr><td><b>${esc(x.l.nome)}</b></td><td>${esc(x.l.dist)}</td><td class="n">${x.n||''}</td><td class="wrap">${esc(x.quem.join(', '))}</td><td>${x.ult?fD(x.ult):'<span class="note">sem visita em '+VV.ano+'</span>'}</td><td class="n">${x.dias==null?'<span class="flag err">—</span>':x.dias>30?`<span class="flag err">${x.dias}</span>`:x.dias>15?`<span class="flag warn">${x.dias}</span>`:`<span class="flag ok">${x.dias}</span>`}</td></tr>`).join('')+'</tbody>';
+  /* trajetos */
+  const S=L.filter(r=>r.traj||lojasDe(r).length).sort((a,b)=>b.dia.localeCompare(a.dia));
+  $('#vTrN').textContent=S.length?`${S.length} dia(s) · ${fN(km)} km`:'';
+  $('#vTr').innerHTML=S.length?`<thead><tr><th>Dia</th><th>Pessoa</th><th>Roteiro</th><th class="n">Km</th><th>Origem do km</th></tr></thead><tbody>`+
+    S.slice(0,400).map(r=>{const t=r.traj;const rot=t?[t.trechos[0]?.de,...t.trechos.map(x=>x.para)].map(f=>nomePonto(String(f),r.pid)).join(' → '):paradasDe(r).map(x=>localNome(x.fil)).join(' → ');
+      const fon=t?[...new Set(t.kmDia?['dia']:t.trechos.map(x=>x.src||(x.est?'est':'inf')))]:[];
+      return `<tr><td>${fD(r.dia)}</td><td><b>${esc(pesDe(r.pid)?.nome||'—')}</b></td><td class="wrap">${esc(rot)}</td><td class="n">${r.km!=null?fN(r.km):'—'}</td><td>${!t?'<span class="flag warn">sem trajeto</span>':fon.map(x=>({dia:'total do dia informado',inf:'informado',salvo:'distância salva',est:'estimado'}[x]||x)).join(' + ')}</td></tr>`;}).join('')+'</tbody>'
+    :'<tbody><tr><td class="note">Nenhum trajeto no filtro.</td></tr></tbody>';
+  renderRotas();
+}
+function renderRotas(){const L=[...ROTAS.values()].sort((a,b)=>String(b.em).localeCompare(String(a.em)));$('#vRotN').textContent=L.length?L.length+' distância(s)':'';
+  $('#vRot').innerHTML=L.length?`<thead><tr><th>De</th><th>Para</th><th>Vale para</th><th class="n">Km</th><th class="n">Estimativa</th><th>Atualizada</th><th></th></tr></thead><tbody>`+
+    L.map(r=>{const pid=r.pid;const est=kmEst(String(r.a),String(r.b),pid);return `<tr><td>${esc(r.a===CASA?'Casa ('+(r.cidade||'')+')':localNome(isNaN(+r.a)?r.a:+r.a))}</td><td>${esc(r.b===CASA?'Casa ('+(r.cidade||'')+')':localNome(isNaN(+r.b)?r.b:+r.b))}</td>
+      <td>${pid?esc(pesDe(pid)?.nome||'—'):'Todo o time'}</td><td class="n"><b>${fN(r.km)}</b></td><td class="n note">${est??'—'}</td><td>${r.em?fD(String(r.em).slice(0,10)):'—'}</td><td><button class="btn ghost small" type="button" data-rdel="${esc(r.id)}">Excluir</button></td></tr>`;}).join('')+'</tbody>'
+    :'<tbody><tr><td class="note">Nenhuma distância salva ainda. Ela aparece aqui quando alguém corrige o km de um trecho.</td></tr></tbody>';}
+$('#vRot').addEventListener('click',async e=>{const b=e.target.closest('[data-rdel]');if(!b)return;if(!await confirma('Excluir esta distância salva? Os próximos trajetos voltam a usar a estimativa. Dias já gravados não mudam.','Excluir'))return;
+  try{await DB.doc('rotas/'+b.dataset.rdel).delete();ROTAS.delete(b.dataset.rdel);renderRotas();toast('Distância excluída.');}catch(x){toast('Não foi possível excluir ('+(x&&x.code||'erro')+').');}});
+$('#vAno').onchange=e=>{VV.ano=+e.target.value;VV.mes='';renderVisitas();};
+$('#vMes').onchange=e=>{VV.mes=e.target.value;renderVisitas();};
+$('#vPes').onchange=e=>{VV.pes=e.target.value;renderVisitas();};
+$('#vMat').addEventListener('click',e=>{const t=e.target.closest('[data-vm]');if(!t)return;const same=VV.pes===t.dataset.vp&&VV.mes===t.dataset.vm;VV.pes=same?'':t.dataset.vp;VV.mes=same?'':t.dataset.vm;renderVisitas();});
+$('#vExp').onclick=async()=>{const L=(await regsVisitas()).filter(r=>r.tipo==='rotina'&&(r.traj||lojasDe(r).length)&&(!VV.mes||r.dia.startsWith(VV.mes))&&(!VV.pes||r.pid===VV.pes));
+  if(!L.length){toast('Nada para exportar no filtro.');return;}if(!window.XLSX){toast('A biblioteca do Excel não carregou nesta tela.');return;}
+  const rows=[];L.sort((a,b)=>a.dia.localeCompare(b.dia)).forEach(r=>{const t=r.traj;if(!t){rows.push({'Dia':fD(r.dia),'Pessoa':pesDe(r.pid)?.nome||'','De':'','Para':paradasDe(r).map(x=>localNome(x.fil)).join(' → '),'Km':'','Km informado':''});return;}
+    t.trechos.forEach(x=>rows.push({'Dia':fD(r.dia),'Pessoa':pesDe(r.pid)?.nome||'','De':nomePonto(String(x.de),r.pid),'Para':nomePonto(String(x.para),r.pid),'Km':x.km,'Km informado':x.est?'não (estimado)':'sim'}));});
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Trajetos');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
+  const nome='SENNA_Agenda_Trajetos_'+(VV.mes||VV.ano)+'.xlsx',blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(DL){try{await DL.save({filename:nome,data:blob});}catch(e){if(!e||e.code!=='declined')toast('Não foi possível exportar.');}return;}toast('O download não está disponível nesta tela.');};
 
 /* ================= gastos (moderador) ================= */
 function gFiltrados(semMes,semPes){return GASTOS.filter(g=>(semMes||!G.mes||g.mes===G.mes)&&(semPes||!G.pes||g.pid===G.pes)&&(!G.cat||g.cat===G.cat));}
@@ -796,9 +1150,9 @@ async function iniciar(){
   /* claude.ai: preenche quem é Editor; site do GitHub: Auditor, Piloto e Moderador (data.write) */
   PODE=MOD||ed||(!!window.SENNA&&wr===true);
   try{ME=USER&&USER.id?await USER.id():null;}catch(e){ME=null;}
-  document.querySelector('[data-page="gastos"]').hidden=!MOD;
+  document.querySelector('[data-page="gastos"]').hidden=!MOD;document.querySelector('[data-page="visitas"]').hidden=!MOD;
   document.body.classList.toggle('pode',PODE);
-  document.querySelector('.hd-status').insertAdjacentHTML('beforeend',`<span class="pill" style="background:${MOD?'rgba(254,80,0,.9)':PODE?'rgba(37,99,235,.85)':'rgba(255,255,255,.12)'}">${MOD?'Moderador · cadastro, preenchimento e gastos':PODE?'Preenchimento · programa dias e inclui gastos':'Modo visualização'}</span>`);
+  document.querySelector('#hdDb').insertAdjacentHTML('afterend',`<span class="pill" style="background:${MOD?'rgba(254,80,0,.9)':PODE?'rgba(37,99,235,.85)':'rgba(255,255,255,.12)'}">${MOD?'Moderador · cadastro, preenchimento e gastos':PODE?'Preenchimento · programa dias e inclui gastos':'Modo visualização'}</span>`);
   if(!DB){statusDb('off','Base compartilhada indisponível');$('#loading').remove();irPara('agenda');return;}
   statusDb('warn','Conectando…');
   const t=setTimeout(()=>{if(!okP)statusDb('warn','Base sem resposta: os dados podem estar incompletos');},10000);
@@ -807,7 +1161,12 @@ async function iniciar(){
     if($('#loading')){$('#loading').remove();irPara(location.hash.slice(1)||'agenda');}else render();
   },e=>{clearTimeout(t);statusDb('off','Erro ao ler a base ('+(e&&e.code||'erro')+')');if($('#loading')){$('#loading').remove();irPara('agenda');}});
   assinarDias(V.ano);if(MOD)assinarGastos(V.ano);
+  if(PODE)DB.collection('rotas').onSnapshot(s=>{const M=new Map();s.docs.forEach(d=>{if(d.exists)M.set(d.id,{id:d.id,...d.data()});});ROTAS=M;if(V.pag==='visitas')render();},()=>{});
+  if(PODE)DB.collection('enderecos').onSnapshot(s=>{const M=new Map();s.docs.forEach(d=>{if(d.exists)M.set(d.id,d.data());});ENDS=M;if(V.pag==='equipe')render();},()=>{});
 }
+/* o menu lateral começa abaixo do cabeçalho, seja qual for a altura dele */
+function ajustaMenu(){const n=$('#nav'),h=document.querySelector('header');if(!n||!h)return;n.style.paddingTop=window.matchMedia('(max-width:600px)').matches?'':(h.getBoundingClientRect().bottom+window.scrollY+12)+'px';}
+window.addEventListener('resize',ajustaMenu);new ResizeObserver(ajustaMenu).observe(document.querySelector('header'));ajustaMenu();
 iniciar();
 }
 </script>

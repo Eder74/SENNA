@@ -38,6 +38,16 @@ service cloud.firestore {
       allow read: if naoLoja();
       allow write: if papel(['auditor', 'piloto', 'moderador']);
     }
+    // Endereço da residência (origem "Casa" no cálculo de km): só quem preenche a agenda lê; só o Moderador corrige depois.
+    match /modulos/agenda/enderecos/{id} {
+      allow read, create: if papel(['auditor', 'piloto', 'moderador']);
+      allow update, delete: if papel(['moderador']);
+    }
+    // Distâncias salvas (km corrigido vira referência dos próximos trajetos): quem preenche a agenda lê e grava; só o Moderador exclui.
+    match /modulos/agenda/rotas/{id} {
+      allow read, create, update: if papel(['auditor', 'piloto', 'moderador']);
+      allow delete: if papel(['moderador']);
+    }
     match /modulos/agenda/gastos/{id} {
       allow read, update, delete: if papel(['moderador']);
       allow create: if papel(['auditor', 'piloto', 'moderador']);
