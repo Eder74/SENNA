@@ -109,3 +109,25 @@ o papel **Lojas**, o botão animado de voltar à Central e o filtro Status (Em a
 4. Para quem só faz solicitações, aprove o acesso com o papel **Lojas**.
 
 Os arquivos `*.senna.json` têm dados da LDM: nunca suba no GitHub (estão no `.gitignore`).
+
+## Atualização de 21/12/2026 · camada de segurança do perfil Lojas
+
+O que mudou: o usuário **Lojas** com filial vinculada passa a consultar Ajustes, Inventário Rotativo, NAL, Pit Stop, NFs Pendentes,
+Inventário Oficial e Estoque, vendo **só os dados da própria filial**. O recorte acontece no Firebase, e não só na tela:
+cada carga gravada por Piloto/Moderador gera também uma cópia recortada por filial em `lojas/F<filial>/`, e a regra do
+Firestore só deixa a loja ler a pasta dela (`assets/senna-fatias.js`).
+
+Também foram fechadas duas brechas que já existiam: a loja conseguia ler as bases completas dos módulos (`embutidos/`) e a
+lista de usuários com e-mail. Agora a loja lê só o Cadastro de Itens (usado na Solicitação e no Litígio) e o próprio cadastro.
+
+Passos:
+1. Substitua no repositório: `assets/senna-runtime.js`, `assets/senna-fatias.js` (novo), `moderacao/index.html`,
+   `importar/index.html`, `nal/index.html` e `firestore.rules`. Publique (`git add .`, `git commit`, `git push`).
+2. **Firebase › Firestore › Regras**: cole o `firestore.rules` novo e clique em Publicar.
+3. Como moderador, abra **Usuários** e clique em **Publicar dados das lojas** (a primeira vez grava a cópia de todas as
+   filiais e pode levar alguns minutos; não feche a página).
+4. Na mesma tela, preencha a **Filial** de cada usuário com papel **Lojas**. Sem filial, ele continua só com os pedidos.
+5. Abra o NAL uma vez como Piloto/Moderador: ele grava a cópia dos litígios abertos no S.E.N.N.A., que também vai para as lojas.
+
+Depois disso, toda carga nova publica a cópia das lojas sozinha (aviso no canto inferior esquerdo; não feche a página
+enquanto ele estiver aberto). Estoque e Pit Stop ficam inteiros para a loja: consulta de itens da LDM inteira e pódio da rede.

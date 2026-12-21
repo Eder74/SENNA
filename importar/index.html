@@ -77,6 +77,9 @@ const SUBS_CONHECIDAS=['partes','i'];
         log('  ✓ '+r+' registros antigos apagados');
         await fs.setDoc(fs.doc(DB,'modulos/'+mod),{ultimaImportacao:new Date().toISOString(),arquivo:file.name,geradoEm:M.geradoEm||null,registros:k},{merge:true});
       }catch(e){log('  ✗ parou com erro: '+(e.code||e.message||e)+'. Os dados gravados até aqui ficam; rode a importação de novo.');}}
+    /* recorta de novo os dados de cada filial (perfil Lojas) a partir do que acabou de ser importado */
+    log('▸ Publicando os dados das lojas (cópia por filial)…');
+    try{await SENNA.publicarFatias(null,{log:t=>log('  ✓ '+t)});}catch(e){log('  ✗ dados das lojas não publicados: '+(e.code||e.message||e)+'. Use Usuários › Publicar dados das lojas.');}
     log('Fim. Quem abrir ou recarregar o módulo já vê os dados novos.');$('#go').disabled=false;};
 })();
 </script></body></html>

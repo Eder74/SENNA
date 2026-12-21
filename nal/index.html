@@ -1281,10 +1281,21 @@ function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date
     itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),
     por:nome||'',st:s[0],obs,resp:a.resp||'',com:`Placa ${c.placa} · lacre ${c.lacre} · caminhão ${c.org==='sim'?'organizado':'desorganizado'}${c.orgObs?' ('+c.orgObs+')':''}\nRelato: ${c.desc||''}`,
     cls:s[1],img:a.img||'',mlit:a.par||'',nft:c.nft||'',ori:'S'};}
+/* Site do GitHub: quem edita (Piloto/Moderador) também grava a cópia em form/litigios, porque é dela que sai a fatia de cada loja.
+   O perfil Lojas não lê a base do módulo de litígio inteira: usa a cópia já recortada para a filial dele. */
+let COPIA_T=null;
+function copiaLitigios(){clearTimeout(COPIA_T);COPIA_T=setTimeout(async()=>{try{if(!SDB||!UCAP||!(await UCAP.canEdit()))return;const L=FORM_ROWS;
+  const meta=await SDB.doc('form/litigios').get();if(meta.exists&&meta.data().n===L.length&&meta.data().assin===assinLit(L))return;
+  const z=await gzipB64({rows:L});const TAM=200000,partes=Math.max(1,Math.ceil(z.length/TAM));const ant=meta.exists?(meta.data().partes||0):0;
+  for(let p=0;p<partes;p++)await SDB.doc('form/litigios/partes/p'+p).set({z:z.slice(p*TAM,(p+1)*TAM)});
+  await SDB.doc('form/litigios').set({quando:Date.now(),n:L.length,partes,assin:assinLit(L),por:ME||null});
+  for(let p=partes;p<ant;p++){try{await SDB.doc('form/litigios/partes/p'+p).delete();}catch(e){}}}catch(e){console.warn('cópia dos litígios não gravada',e);}},20000);}
+function assinLit(L){let h=0;const t=JSON.stringify(L);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;}
 async function ligarForm(){
-  if(window.SENNA&&typeof SENNA.fs==='function'){
+  let soCopia=false;if(window.SENNA&&typeof SENNA.fs==='function'){try{await SENNA.pronto;const P=SENNA.perfil();soCopia=!!(P&&P.papel==='loja');}catch(e){}}
+  if(window.SENNA&&typeof SENNA.fs==='function'&&!soCopia){
     try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),PD=new Map(),NM=new Map(),subs=new Set();
-      const upd=()=>setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'',PD.get(String(c.id)))),{quando:Date.now(),origem:'ao vivo'});
+      const upd=()=>{const m=setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'',PD.get(String(c.id)))),{quando:Date.now(),origem:'ao vivo'});copiaLitigios();return m;};
       fs.onSnapshot(fs.collection(base,'modulos/litigio/ped'),q=>{PD.clear();q.docs.forEach(d=>PD.set(d.id,d.data()));upd();},()=>{});
       fs.onSnapshot(fs.collection(base,'modulos/imagens/st'),q=>{IMGV.clear();q.docs.forEach(d=>{const x=d.data();if(!x||!x.lit)return;const k=String(x.lit);
         if(!IMGV.has(k))IMGV.set(k,[]);IMGV.get(k).push({prot:x.prot||'',st:x.st||'nov',ab:x.criadoEm||null,ret:x.retEm||null});});if(R)refresh();},()=>{});

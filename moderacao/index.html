@@ -15,17 +15,22 @@
 <header><div><h1>S.E.N.N.A. - Usuários</h1><p>Moderação de acessos · Lugar de quem faz</p></div><a href="../central/">← S.E.N.N.A. - Central</a></header>
 <main>
   <div class="panel note"><b>Papéis:</b> <b>Leitura</b> vê os módulos sem alterar nada. <b>Auditor</b> realiza checklists, registra fotos, assinaturas e pendências, e só lê os demais módulos. <b>Piloto</b> também sobe cargas, edita metas e configura o modelo do checklist. <b>Moderador</b> faz tudo e libera acessos.
-  Bloquear corta o acesso na hora, mesmo com a página aberta. A senha é de cada pessoa: para trocar, ela usa "Esqueci a senha" na tela de entrada.</div>
+  Bloquear corta o acesso na hora, mesmo com a página aberta. A senha é de cada pessoa: para trocar, ela usa "Esqueci a senha" na tela de entrada.<br>
+  <b>Filial:</b> obrigatória para o papel <b>Lojas</b> consultar os módulos (Ajustes, Rotativo, NAL, Pit Stop, NFs, I.O. e Estoque). Ela vê só os dados da filial vinculada; sem filial, fica só com os pedidos (Solicitação de Ajustes, Litígio, Imagens e B.O.).</div>
+  <div class="panel" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:240px"><b>Dados das lojas</b><div class="note" id="pubInfo">Cada carga nova já publica sozinha a cópia recortada por filial. Use o botão na primeira vez, depois desta atualização, ou se aparecer aviso de publicação pendente.</div></div>
+    <button class="btn" id="pubBtn">Publicar dados das lojas</button><label class="note"><input type="checkbox" id="pubTudo"> regravar tudo</label></div>
   <div style="display:flex;gap:10px;align-items:center;margin:6px 0 10px"><label class="note">Mostrar <select id="fSt"><option value="">Todos</option><option value="pendente" selected>Pendentes</option><option value="aprovado">Aprovados</option><option value="bloqueado">Bloqueados</option></select></label><span id="cnt" class="note"></span></div>
-  <div class="panel scroll" style="padding:0"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Pedido em</th><th>Situação</th><th>Papel</th><th>Ações</th></tr></thead><tbody id="tb"><tr><td colspan="6" class="note">Carregando…</td></tr></tbody></table></div>
+  <div class="panel scroll" style="padding:0"><table><thead><tr><th>Nome</th><th>E-mail</th><th>Pedido em</th><th>Situação</th><th>Papel</th><th>Filial</th><th>Ações</th></tr></thead><tbody id="tb"><tr><td colspan="7" class="note">Carregando…</td></tr></tbody></table></div>
 </main>
 <script>
 const $=s=>document.querySelector(s);const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let L=[];
+/* mesmo de-para de filiais dos módulos (lojas; o CD tem perfil próprio) */
+const FILIAIS=[[1,'Franca'],[8,'Jundiaí'],[9,'Belo Horizonte'],[11,'Limeira'],[12,'Ribeirão Preto'],[15,'Praia Grande'],[16,'Sorocaba'],[17,'Campinas'],[19,'Araraquara'],[21,'Jacareí'],[22,'Presidente Prudente'],[23,'Mogi das Cruzes'],[24,'Guarulhos'],[25,'Marília'],[26,'Barueri'],[27,'Embu das Artes'],[28,'Osasco'],[29,'Piracicaba'],[31,'Interlagos'],[32,'Outlet']];
 (async()=>{await SENNA.pronto;const P=SENNA.perfil();
   if(P.papel!=='moderador'){document.querySelector('main').innerHTML='<div class="panel">Esta página é só do moderador.</div>';return;}
   const fs=SENNA.fs(),DB=SENNA.base();const meuId=await (await claude.use('user')).id();
-  fs.onSnapshot(fs.collection(DB,'usuarios'),q=>{L=q.docs.map(d=>({id:d.id,...d.data()}));render();},e=>{$('#tb').innerHTML='<tr><td colspan="6" class="err">'+esc(e.code||e)+'</td></tr>';});
+  fs.onSnapshot(fs.collection(DB,'usuarios'),q=>{L=q.docs.map(d=>({id:d.id,...d.data()}));render();},e=>{$('#tb').innerHTML='<tr><td colspan="7" class="err">'+esc(e.code||e)+'</td></tr>';});
   $('#fSt').onchange=render;
   function render(){const f=$('#fSt').value;const v=L.filter(u=>!f||u.status===f).sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
     const pend=L.filter(u=>u.status==='pendente').length;$('#cnt').textContent=pend?pend+' aguardando liberação':'';
@@ -33,10 +38,17 @@ let L=[];
       return `<tr data-id="${u.id}"><td>${esc(u.nome||'—')}${eu?' <span class="note">(você)</span>':''}</td><td>${esc(u.email)}</td><td>${u.criadoEm?new Date(u.criadoEm).toLocaleString('pt-BR'):'—'}</td>
       <td><span class="tag ${tg}">${esc(u.status)}</span></td>
       <td><select data-papel ${eu?'disabled':''}>${['loja','nal','fiscal','monitoramento','leitor','auditor','piloto','moderador'].map(p=>`<option value="${p}" ${u.papel===p?'selected':''}>${{loja:'Lojas',nal:'NAL',fiscal:'Fiscal',monitoramento:'Monitoramento',leitor:'Leitura',auditor:'Auditor',piloto:'Piloto',moderador:'Moderador'}[p]}</option>`).join('')}</select></td>
-      <td>${eu?'':(u.status!=='aprovado'?'<button class="btn" data-ac="aprovado">Aprovar</button> ':'')+(u.status!=='bloqueado'?'<button class="btn ghost" data-ac="bloqueado">Bloquear</button>':'')}</td></tr>`;}).join(''):'<tr><td colspan="6" class="note">Ninguém nesta situação.</td></tr>';}
+      <td><select data-filial ${eu?'disabled':''} aria-label="Filial de ${esc(u.nome||u.email)}"><option value="">—</option>${FILIAIS.map(([n,nome])=>`<option value="${n}" ${+u.filial===n?'selected':''}>${n} · ${esc(nome)}</option>`).join('')}</select>${u.papel==='loja'&&u.status==='aprovado'&&!u.filial?' <span class="tag warn">sem filial</span>':''}</td>
+      <td>${eu?'':(u.status!=='aprovado'?'<button class="btn" data-ac="aprovado">Aprovar</button> ':'')+(u.status!=='bloqueado'?'<button class="btn ghost" data-ac="bloqueado">Bloquear</button>':'')}</td></tr>`;}).join(''):'<tr><td colspan="7" class="note">Ninguém nesta situação.</td></tr>';}
   $('#tb').addEventListener('click',async e=>{const b=e.target.closest('button[data-ac]');if(!b)return;const id=b.closest('tr').dataset.id;b.disabled=true;
     try{await fs.updateDoc(fs.doc(DB,'usuarios/'+id),{status:b.dataset.ac,moderadoEm:new Date().toISOString(),moderadoPor:meuId});}catch(er){alert('Não foi possível alterar: '+(er.code||er));b.disabled=false;}});
   $('#tb').addEventListener('change',async e=>{const s=e.target.closest('select[data-papel]');if(!s)return;const id=s.closest('tr').dataset.id;
     try{await fs.updateDoc(fs.doc(DB,'usuarios/'+id),{papel:s.value});}catch(er){alert('Não foi possível alterar: '+(er.code||er));}});
+  $('#tb').addEventListener('change',async e=>{const s=e.target.closest('select[data-filial]');if(!s)return;const id=s.closest('tr').dataset.id;
+    try{await fs.updateDoc(fs.doc(DB,'usuarios/'+id),{filial:s.value?+s.value:null});}catch(er){alert('Não foi possível alterar: '+(er.code||er));}});
+  $('#pubBtn').onclick=async()=>{const b=$('#pubBtn');b.disabled=true;$('#pubInfo').textContent='Publicando… pode levar alguns minutos na primeira vez. Não feche a página.';
+    try{const r=await SENNA.publicarFatias(null,{forcar:$('#pubTudo').checked,log:t=>{$('#pubInfo').textContent=t;}});
+      $('#pubInfo').textContent='Publicado: '+Object.entries(r).map(([m,x])=>m+' ('+x.fontesAlteradas+' fonte'+(x.fontesAlteradas===1?'':'s')+' atualizada'+(x.fontesAlteradas===1?'':'s')+')').join(' · ');}
+    catch(er){$('#pubInfo').textContent='Não foi possível publicar: '+((er&&er.code)||(er&&er.message)||er);}b.disabled=false;};
 })();
 </script></body></html>
