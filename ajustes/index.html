@@ -647,8 +647,8 @@ function setupFilters(){
 }
 function fillLojaSel(){
   const ls=LOJAS.filter(l=>!F.dist||l.distrito===F.dist).sort((a,b)=>a.nome.localeCompare(b.nome));
-  $('#fLoja').innerHTML='<option value="">Todas as lojas</option>'+ls.map(l=>`<option value="${l.num}">${esc(l.nome)}</option>`).join('')+`<option value="${CD_NUM}">CD Cajamar (filial 2)</option>`;
-  if(F.loja&&String(F.loja)!==String(CD_NUM)&&!ls.some(l=>String(l.num)===String(F.loja)))F.loja='';
+  $('#fLoja').innerHTML='<option value="LDM">LDM (todas as lojas + CD)</option><option value="">Todas as lojas</option>'+ls.map(l=>`<option value="${l.num}">${esc(l.nome)}</option>`).join('')+`<option value="${CD_NUM}">CD Cajamar (filial 2)</option>`;
+  if(F.loja&&F.loja!=='LDM'&&String(F.loja)!==String(CD_NUM)&&!ls.some(l=>String(l.num)===String(F.loja)))F.loja='';
   $('#fLoja').value=F.loja;
 }
 function chipToggle(container,set,parse,onChange){
@@ -657,18 +657,34 @@ function chipToggle(container,set,parse,onChange){
     container.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',set.has(parse(x.dataset.v))));onChange();};
   container.addEventListener('click',h);container.addEventListener('keydown',h);
 }
-function lojasFiltro(){if(String(F.loja)===String(CD_NUM))return new Set([CD_NUM]);return new Set(LOJAS.filter(l=>(!F.dist||l.distrito===F.dist)&&(!F.loja||String(l.num)===String(F.loja))).map(l=>l.num));}
+function lojasFiltro(){if(String(F.loja)===String(CD_NUM))return new Set([CD_NUM]);if(F.loja==='LDM')return new Set([...LOJAS.map(l=>l.num),CD_NUM]);return new Set(LOJAS.filter(l=>(!F.dist||l.distrito===F.dist)&&(!F.loja||String(l.num)===String(F.loja))).map(l=>l.num));}
 function itemOk(i){return (!F.forn||IT.forn[i]===F.forn)&&(!F.grupo||IT.grupo[i]===F.grupo)&&(!F.st||!PROD||!PROD.st||IT.st[i]===+F.st)&&F.abc.has(IT.abc[i]);}
+
+/* ---------------- CD Cajamar pelo Controle de Estoque CD (NET Geral = Perdas + Quebras) ----------------
+   Quando o filtro inclui o CD (opção "CD Cajamar" ou "LDM"), o resultado mensal trazido do site do Bruno entra nos totais,
+   no gráfico mensal e no NET por loja. Nos meses que o Controle de Estoque CD cobre, ele substitui os lançamentos do CD
+   da base (não soma duas vezes). Não tem item, motivo nem tipo de ajuste: com filtro de fornecedor, categoria, status,
+   curva ABC ou tipo de ajuste, o CD fica de fora para não misturar critérios. */
+let CD_PQ=null,CD_MES=new Map();
+function cdDefinir(doc){CD_PQ=doc||null;CD_MES=new Map();
+  ((doc&&doc.meses)||[]).forEach(m=>{const [y,mm]=String(m.mes).split('-').map(Number);if(!y||!mm)return;const ganho=Math.max(0,+m.ganho||0),geral=+m.geral||0;
+    CD_MES.set(y*12+mm-1,{g:ganho,p:ganho-geral});});
+  if(typeof render==='function')try{render();}catch(e){}}
+window.SENNA_CD_PQ=cdDefinir;
+const cdEntra=()=>CD_MES.size&&F.tipos.size===3&&!F.forn&&!F.grupo&&!F.st&&F.abc.size===ABCS.length;
 
 /* ---------------- agregação (1 passada) ---------------- */
 function aggregate(mkIni,mkFim,opt={}){
   const lojas=opt.lojas||lojasFiltro(); const itemCache=new Int8Array(IT.cod.length).fill(-1);
   const A={perda:0,ganho:0,n:0,itens:new Set(),mes:new Map(),loja:new Map(),tipo:[[0,0,0],[0,0,0],[0,0,0]],mot:new Map(),item:new Map(),itemMes:new Map(),forn:new Map(),grupo:new Map(),abc:new Map(),heat:new Map()};
   const add=(map,k,val,ganho)=>{let o=map.get(k);if(!o){o={p:0,g:0,n:0};map.set(k,o);}if(ganho)o.g+=val;else o.p+=val;o.n++;return o;};
+  const cdOn=lojas.has(CD_NUM)&&cdEntra();
+  if(cdOn)for(const [mk,o] of CD_MES){if(mk<mkIni||mk>mkFim)continue;A.ganho+=o.g;A.perda+=o.p;if(opt.light)continue;
+    const put=(map,k)=>{let x=map.get(k);if(!x){x={p:0,g:0,n:0};map.set(k,x);}x.g+=o.g;x.p+=o.p;};put(A.mes,mk);put(A.loja,CD_NUM);put(A.heat,CD_NUM+'|'+mk);}
   for(const s of SEGS){
     for(let k=0;k<s.n;k++){
       if(!s.alive[k])continue; const mk=s.mk[k]; if(mk<mkIni||mk>mkFim)continue;
-      const l=s.l[k]; if(!lojas.has(l))continue;
+      const l=s.l[k]; if(!lojas.has(l))continue; if(l===CD_NUM&&cdOn&&CD_MES.has(mk))continue;
       const m=s.m[k]; const t=MOT.tipo[m]; if(!F.tipos.has(t))continue; if(F.prev&&exclPrev(m))continue;
       const i=s.i[k]; let ok=itemCache[i]; if(ok<0){ok=itemOk(i)?1:0;itemCache[i]=ok;} if(!ok)continue;
       const ganho=GANHO[s.g[k]]; const v=s.v[k];
@@ -724,8 +740,8 @@ function renderPainel(A,V,lojas){
   const cob=A.perda?A.ganho/A.perda:null; const dNet=A.net-P.net;
   const k=(t,v,cls,s,badge)=>`<div class="kpi">${badge?`<span class="badge">${badge}</span>`:''}<div class="k">${t}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
   $('#kpis').innerHTML=
-    k('Resultado líquido (NET)',fRc(A.net),A.net<0?'neg':'pos',`Mesmo período do ano anterior: <b>${fRc(P.net)}</b><br>${dNet>=0?'Melhorou':'Piorou'} <b>${fRc(Math.abs(dNet))}</b>`,periodoTxt())+
-    k('NET em % da venda',fP(pct),pct!=null&&pct<META?'neg':'pos',`Meta: <b>${fP(META)}</b> · ano anterior: <b>${fP(pctP)}</b><br>Venda ${F.base==='vp'?'paga':'líquida'}: <b>${fRc(V.tot)}</b>`)+
+    k(F.loja==='LDM'?'NET LDM (lojas + CD)':'Resultado líquido (NET)',fRc(A.net),A.net<0?'neg':'pos',`${lojas.has(CD_NUM)&&CD_MES.size&&cdEntra()?'CD pelo Controle de Estoque CD (Perdas + Quebras)<br>':''}Mesmo período do ano anterior: <b>${fRc(P.net)}</b><br>${dNet>=0?'Melhorou':'Piorou'} <b>${fRc(Math.abs(dNet))}</b>`,periodoTxt())+
+    k('NET em % da venda',fP(pct),pct!=null&&pct<META?'neg':'pos',`Meta: <b>${fP(META)}</b> · ano anterior: <b>${fP(pctP)}</b><br>Venda ${F.base==='vp'?'paga':'líquida'}: <b>${fRc(V.tot)}</b>${lojas.has(CD_NUM)&&F.loja==='LDM'?'<br>CD não tem venda: NET da LDM sobre a venda das lojas':''}`)+
     k('Perda bruta',fRc(-A.perda),'neg',`${fN(A.n)} lançamentos no total<br>Ano anterior: <b>${fRc(-P.perda)}</b>`)+
     k('Ganho bruto',fRc(A.ganho),'pos',`Cobre <b>${cob==null?'—':fP(cob,0)}</b> da perda<br>Ano anterior: <b>${fRc(P.ganho)}</b>`)+
     k('Itens movimentados',fN(A.itens.size),'',`${fN(lojas.size)} loja(s) no filtro<br>${span+1} mês(es) analisado(s)`);
@@ -822,10 +838,10 @@ function topItens(A,limit=100){
     .filter(x=>x.net<0).sort((a,b)=>a.net-b.net).slice(0,limit);
 }
 function renderCD(){
-  const AL=aggregate(F.ini,F.fim,{lojas:new Set(LOJAS.filter(l=>(!F.dist||l.distrito===F.dist)&&(!F.loja||String(F.loja)===String(CD_NUM)||String(l.num)===String(F.loja))).map(l=>l.num))});
+  const AL=aggregate(F.ini,F.fim,{lojas:new Set(LOJAS.filter(l=>(!F.dist||l.distrito===F.dist)&&(!F.loja||F.loja==='LDM'||String(F.loja)===String(CD_NUM)||String(l.num)===String(F.loja))).map(l=>l.num))});
   const AC=aggregate(F.ini,F.fim,{lojas:new Set([CD_NUM])});
-  let temCD=false;for(const s of SEGS){for(let k=0;k<s.n;k++){if(s.alive[k]&&s.l[k]===CD_NUM){temCD=true;break;}}if(temCD)break;}
-  $('#cdAviso').hidden=temCD&&AC.n>0;
+  let temCD=CD_MES.size>0&&cdEntra();for(const s of SEGS){for(let k=0;k<s.n;k++){if(s.alive[k]&&s.l[k]===CD_NUM){temCD=true;break;}}if(temCD)break;}
+  $('#cdAviso').hidden=temCD&&(AC.n>0||AC.perda>0||AC.ganho>0);
   $('#cdAviso').innerHTML=temCD?`<b style="color:var(--title)">Sem lançamentos do CD Cajamar em ${periodoTxt()}.</b><div class="note">Amplie o período ou ajuste os filtros de tipo, fornecedor, grupo e ABC.</div>`
     :`<b style="color:var(--title)">Ainda não há lançamentos do CD Cajamar (filial 2) na base.</b><div class="note" style="margin-top:4px;">As visualizações abaixo já estão montadas e aparecem zeradas. Assim que uma carga trouxer linhas com <code>Num Loja</code> = 2, no mesmo formato das lojas, tudo passa a funcionar sem ajuste. Envie em <a href="#dados">Atualizar dados</a>.</div>`;
   const sh=(c,l)=>(c+l)?c/(c+l):0;
@@ -834,7 +850,7 @@ function renderCD(){
     k('NET do CD',AC.net,AL.net,AC.net<0?'neg':'pos',fRc)+k('Lançamentos do CD',AC.n,AL.n,'',fN)+k('Itens movimentados no CD',AC.itens.size,AL.itens.size,'',fN);
   // insights
   const ins=[];const card=(c,t,h)=>ins.push(`<div class="insight ${c}"><h5>${t}</h5>${h}</div>`);
-  if(!AC.n){card('blue','Comparativo pronto, aguardando dados do CD','Quando o CD entrar, aqui aparecem: o peso do CD no NET da rede, a cobertura de ganho sobre perda de cada lado, o motivo que mais diferencia os dois e os itens que perdem no CD e nas lojas ao mesmo tempo.');}
+  if(!AC.n&&!AC.perda&&!AC.ganho){card('blue','Comparativo pronto, aguardando dados do CD','Quando o CD entrar, aqui aparecem: o peso do CD no NET da rede, a cobertura de ganho sobre perda de cada lado, o motivo que mais diferencia os dois e os itens que perdem no CD e nas lojas ao mesmo tempo.');}
   else{
     card(AC.net<0?'red':'green','Peso do CD no resultado',`NET do CD de <b>${fRc(AC.net)}</b> contra <b>${fRc(AL.net)}</b> das lojas. O CD responde por <b>${fP(sh(AC.perda,AL.perda),1)}</b> da perda bruta da rede.`);
     const cobC=AC.perda?AC.ganho/AC.perda:null,cobL=AL.perda?AL.ganho/AL.perda:null;
@@ -1152,13 +1168,16 @@ function pitstopResumo(){
     if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
       const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
   })();})();
-let PS_T=null,PS_ULT=null;
+let PS_T=null,PS_ULT=null,RE_ULT=null;
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){
   try{
     if(!DB||!USER)return;                       /* sem base compartilhada não há o que gravar */
     if(!(await USER.canEdit()))return;              /* só quem edita o módulo gera o resumo */
     const r=pitstopResumo();if(!r)return;
+    /* Reunião de Indicadores: o resumo é regravado depois que as cargas chegam (antes ficava só com a base inicial,
+       ex.: até out/26, e o slide saía sem dez/26). Só lojas: o CD não entra no slide da reunião semanal. */
+    try{const cr=JSON.stringify(Object.assign({},r,{meta:META}));if(cr!==RE_ULT){await DB.doc('reuniao/resumo').set({v:1,modulo:'ajustes',geradoEm:new Date().toISOString(),corpo:cr});RE_ULT=cr;}}catch(e){}
     const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
     const ref=DB.doc('pitstop/resumo');
     if(PS_ULT===null){const s=await ref.get();if(s.exists&&s.data().corpo===corpo){PS_ULT=corpo;return;}}
@@ -1256,7 +1275,7 @@ function bind(){
 const NOMES_PAG={painel:'Painel',lojas:'Lojas',itens:'Itens e motivos',cd:'Loja x CD',lancamentos:'Lançamentos',dados:'Atualizar dados'};
 window.chatContexto=()=>{
   if(!BASE_SEG)return 'Página carregando.';
-  const A=window.__A,V=window.__V;const lj=F.loja?LOJA_MAP.get(+F.loja)?.nome:(F.dist||'todas as lojas');
+  const A=window.__A,V=window.__V;const lj=F.loja==='LDM'?'LDM (todas as lojas + CD)':F.loja?LOJA_MAP.get(+F.loja)?.nome:(F.dist||'todas as lojas');
   let t=`Aba aberta: ${NOMES_PAG[PAGE]||PAGE}. Período: ${periodoTxt()}. Filtro de loja: ${lj}. Tipos: ${[...F.tipos].map(i=>TIPOS[i]).join(', ')}. Fornecedor: ${F.forn||'todos'}. Categoria: ${F.grupo||'todas'}. Status do item: ${F.st==='1'?'ativo':F.st==='0'?'fora de linha':'todos'}. ABC: ${[...F.abc].join(', ')}. % sobre venda ${F.base==='vp'?'paga':'líquida'}. Meta: ${fP(META)}. Lançamentos até ${fD(DATA_MAX)}.`;
   if(A)t+=`\nNo filtro: perda ${fR(A.perda)}, ganho ${fR(A.ganho)}, NET ${fR(A.net)}, NET % ${fP(V&&V.tot?A.net/V.tot:null)}, ${fN(A.n)} lançamentos.`;
   t+=`\nCargas aplicadas: ${CARGAS.length}. Base de produtos: ${PROD?PROD.arquivo:'—'} (${PROD&&PROD.temAbc?'com':'sem'} curva ABC).`;
@@ -1497,7 +1516,7 @@ function fechar(){const m=$('#cdbMdl');if(m){m.hidden=true;m.innerHTML='';}PREV=
 async function gravar(erro){if(!DB){erro('Sem acesso à base compartilhada nesta tela.');return;}
   let me=null;try{const u=await window.claude.use('user');me=u?await u.me():null;}catch(e){}
   const doc={...PREV,geradoEm:GERADO,importadoEm:new Date().toISOString(),por:me&&me.id||null,porNome:me&&me.name||null,fonte:'LDM · Controle de Estoque · CD Cajamar'};
-  try{await DB.doc('cd/pq').set(doc);DOC=doc;fechar();render();if(window.toast)try{toast('NET Geral do CD atualizado.');}catch(e){}}
+  try{await DB.doc('cd/pq').set(doc);DOC=doc;fechar();render();if(window.SENNA_CD_PQ)window.SENNA_CD_PQ(DOC);if(window.toast)try{toast('NET Geral do CD atualizado.');}catch(e){}}
   catch(x){erro(x&&x.code==='permission-denied'?'Só Piloto e Moderador gravam os dados do CD.':'Não foi possível gravar ('+((x&&x.code)||'erro')+').');}}
 
 /* ---- aviso para o Piloto: o site do Bruno foi publicado depois da última atualização ---- */
@@ -1519,7 +1538,7 @@ async function iniciar(){monta();render();
   try{DB=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){DB=null;}
   try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;EDIT=u?!!(await u.canEdit()):false;}catch(e){EDIT=false;}
   const b=$('#cdbAtu');if(b)b.hidden=!EDIT;render();
-  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();aviso();},()=>{});
+  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();aviso();if(window.SENNA_CD_PQ)window.SENNA_CD_PQ(DOC);},()=>{});
   /* atalho da Central (Box do piloto): ../ajustes/#cd-atualizar abre a aba Loja x CD já com a janela de login */
   if(EDIT&&location.hash==='#cd-atualizar'){location.hash='cd';setTimeout(abrir,400);}
   if(EDIT)verificaNovidade();
