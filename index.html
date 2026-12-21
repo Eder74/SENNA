@@ -1,3 +1,162 @@
-<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=central/">
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#001A72"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png"><title>S.E.N.N.A.</title></head>
-<body><a href="central/">Abrir a S.E.N.N.A. - Central</a></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oficina LDM · Prevenção de Perdas</title>
+<meta name="claude:search" content="Oficina LDM: menu de entrada da Prevenção de Perdas da Loja do Mecânico. Uma garagem de Fórmula 1 em que o carro abre o S.E.N.N.A., a tela de monitoramento abre o VIGIA e as prateleiras de ferramentas abrem o Controle de Estoque do CD, com menu lateral para quem prefere uma lista simples.">
+<meta name="theme-color" content="#0E1014">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preload" as="image" href="assets/oficina.webp" type="image/webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Roboto+Slab:wght@800&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+:root{--or:#FE5000;--or-lip:#C83812;--bg:#0A0B0E;--g:#0E1014;--surf:#15171C;--surf2:#1C1F26;--bd:#2A2D36;--lip:#050608;--tx:#F2F3F5;--tx2:#B9BBC6;--tx3:#8E909C;--side:280px;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.5 Montserrat,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:var(--side) minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;background:var(--g);border-right:2px solid #1E2129;display:flex;flex-direction:column;padding:18px 14px calc(18px + env(safe-area-inset-bottom));gap:14px;z-index:20}
+.wm{font-family:"Roboto Slab",Georgia,serif;font-weight:800;letter-spacing:.14em;font-size:19px;padding:4px 8px}.wm i{color:var(--or);font-style:normal}
+.wm small{display:block;font-family:Montserrat,Arial,sans-serif;letter-spacing:.02em;font-size:11.5px;font-weight:600;color:var(--tx3);margin-top:4px}
+.hz{height:8px;border-radius:3px;background:repeating-linear-gradient(-45deg,var(--or) 0 12px,var(--g) 12px 24px)}
+.menu{display:flex;flex-direction:column;gap:10px;overflow:auto}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;padding:12px;border-radius:16px;border:2px solid var(--bd);background:var(--surf);box-shadow:0 4px 0 var(--lip);text-decoration:none;transition:border-color .15s,background .15s,transform .1s}
+.it .ic{width:44px;height:44px;border-radius:12px;background:var(--g);border:1px solid #2A2F38;display:flex;align-items:center;justify-content:center;color:var(--or);box-shadow:inset 0 0 0 1px rgba(254,80,0,.35)}
+.it .ic svg{width:24px;height:24px}
+.it b{display:block;font-size:15px;font-weight:800}.it span{display:block;font-size:12px;color:var(--tx2);line-height:1.35}
+.it:hover,.it.on{border-color:var(--or);background:rgba(254,80,0,.1);box-shadow:0 4px 0 var(--or-lip),0 0 22px rgba(254,80,0,.2)}
+.it:hover .ic svg,.it.on .ic svg{animation:quica 1.2s ease-in-out infinite}
+.it:active{transform:translateY(3px)}
+.sub{display:flex;flex-direction:column;gap:2px;margin:-4px 0 4px 56px}
+.sub a{font-size:13px;color:var(--tx2);text-decoration:none;padding:6px 8px;border-radius:8px}.sub a:hover{color:#fff;background:rgba(255,255,255,.05)}
+.side .pe{margin-top:auto;font-size:11.5px;color:var(--tx3);padding:0 6px}
+@keyframes quica{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.abre{display:none}
+.veu{display:none}
+@media (max-width:900px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .side{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);transform:translateX(-102%);transition:transform .25s ease;box-shadow:20px 0 50px rgba(0,0,0,.6)}
+ .side.aberto{transform:none}
+ .abre{display:inline-flex}
+ .veu{display:block;position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
+ .veu.on{opacity:1;pointer-events:auto}
+}
+</style>
+<div class="app">
+<aside class="side" id="side" aria-label="Menu da Oficina LDM">
+ <div class="wm">Oficina <i>LDM</i><small>Prevenção de Perdas · Loja do Mecânico</small></div>
+ <div class="hz" aria-hidden="true"></div>
+ <nav class="menu" id="menu"></nav>
+ <p class="pe">Passe o mouse (ou toque) no carro, na tela ou nas prateleiras da oficina. Ou entre por aqui.</p>
+</aside>
+<div class="veu" id="veu"></div>
+
+<style>
+.palco{display:flex;flex-direction:column;min-height:100vh}
+.topo{display:flex;align-items:center;gap:12px;padding:14px 22px;background:var(--g);border-bottom:2px solid #1E2129}
+.topo h1{margin:0;font-family:"Russo One","Arial Black",Arial,sans-serif;font-weight:400;font-size:clamp(20px,2.4vw,28px);letter-spacing:.02em}
+.topo h1 i{color:var(--or);font-style:normal}
+.topo p{margin:0 0 0 auto;font-size:13px;color:var(--tx2);max-width:46ch;text-align:right}
+.abre{align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:2px solid var(--bd);background:var(--surf);color:#fff;cursor:pointer;box-shadow:0 3px 0 var(--lip)}
+.cena{position:relative;flex:1;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(120% 90% at 50% 0%,#1a1209 0%,var(--bg) 60%)}
+.quadro{position:relative;width:min(100%,calc((100vh - 120px) * 1.7768));aspect-ratio:1672/941;border-radius:18px;overflow:hidden;border:2px solid var(--bd);box-shadow:0 4px 0 var(--lip),0 30px 80px rgba(0,0,0,.6)}
+.quadro picture,.quadro img{display:block;width:100%;height:100%}
+.quadro img{object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1),filter .4s}
+.quadro svg{position:absolute;inset:0;width:100%;height:100%}
+.sombra{fill:#000;opacity:0;transition:opacity .35s ease;pointer-events:none}
+.quadro.foco .sombra{opacity:.58}
+.hs{cursor:pointer;outline:none}
+.hs polygon{fill:rgba(254,80,0,0);stroke:var(--or);stroke-width:0;stroke-linejoin:round;transition:fill .25s,stroke-width .25s;vector-effect:non-scaling-stroke}
+.hs:hover polygon,.hs:focus-visible polygon,.hs.on polygon{fill:rgba(254,80,0,.08);stroke-width:3;stroke-dasharray:14 10;animation:corre 1.2s linear infinite;filter:drop-shadow(0 0 8px rgba(254,80,0,.9))}
+@keyframes corre{to{stroke-dashoffset:-48}}
+.pin{pointer-events:none}
+.pin circle.p{fill:var(--or)}
+.pin circle.o{fill:none;stroke:var(--or);stroke-width:2;transform-box:fill-box;transform-origin:center;animation:pulso 2s ease-out infinite}
+@keyframes pulso{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+.quadro.foco .pin{opacity:0;transition:opacity .2s}
+.etq{position:absolute;transform:translate(-50%,-100%);pointer-events:none;opacity:0;transition:opacity .2s,transform .25s;background:#fff;color:#14161B;border-radius:14px;padding:10px 14px;box-shadow:0 4px 0 #B9BBC6,0 18px 40px rgba(0,0,0,.5);border-left:5px solid var(--or);min-width:200px;max-width:280px;z-index:3}
+.etq b{display:block;font-family:"Russo One","Arial Black",Arial,sans-serif;font-weight:400;font-size:17px;letter-spacing:.02em}
+.etq span{display:block;font-size:12.5px;color:#4C4A55;line-height:1.35;margin-top:2px}
+.etq em{display:inline-block;margin-top:6px;font-style:normal;font-weight:800;font-size:12.5px;color:var(--or)}
+.etq.on{opacity:1;transform:translate(-50%,calc(-100% - 8px))}
+.rot{position:absolute;transform:translate(-50%,0);pointer-events:none;background:rgba(14,16,20,.82);border:1px solid rgba(254,80,0,.55);color:#fff;font-weight:800;font-size:12px;padding:4px 10px;border-radius:99px;white-space:nowrap;transition:opacity .2s}
+.quadro.foco .rot{opacity:0}
+.cards{display:none;gap:10px;padding:0 16px 22px}
+@media (max-width:900px){.palco{min-height:0}.cena{flex:0 0 auto}.topo{padding:10px 14px}.topo p{display:none}.cena{padding:12px}.quadro{width:100%}.cards{display:grid}.etq{display:none}.rot{font-size:10.5px;padding:3px 8px}}
+</style>
+<main class="palco">
+ <header class="topo"><button type="button" class="abre" id="abre" aria-label="Abrir o menu" aria-controls="side" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <h1>Oficina <i>LDM</i></h1><p>Escolha onde trabalhar: o carro leva ao S.E.N.N.A., a tela ao VIGIA e a bancada ao Controle de Estoque do CD.</p></header>
+ <section class="cena">
+  <div class="quadro" id="quadro">
+   <picture><source srcset="assets/oficina-sm.webp 836w, assets/oficina.webp 1672w" sizes="(max-width:900px) 100vw, 75vw" type="image/webp"><img src="assets/oficina.jpg" width="1672" height="941" alt="Garagem de corrida da Loja do Mecânico com um carro de Fórmula 1 laranja, uma tela de monitoramento do VIGIA na parede e uma bancada com prateleiras de ferramentas" id="foto"></picture>
+   <svg viewBox="0 0 1672 941" preserveAspectRatio="none" id="mapa" aria-hidden="false">
+    <defs><mask id="recorte"><rect width="1672" height="941" fill="#fff"/><polygon id="furo" points="" fill="#000"/></mask></defs>
+    <rect class="sombra" width="1672" height="941" mask="url(#recorte)"/>
+    <g id="hss"></g><g id="pins"></g>
+   </svg>
+   <div id="rots"></div>
+   <div class="etq" id="etq" role="presentation"></div>
+  </div>
+ </section>
+ <div class="cards" id="cards"></div>
+</main>
+</div>
+
+<script>
+{
+const DEST=[
+ {k:'senna',nome:'S.E.N.N.A.',desc:'Prevenção de Perdas: ajustes, inventários, NAL, Pit Stop, imagens e B.O.',href:'central/',alvo:'carro',
+  pts:[[22,640],[30,560],[85,520],[80,455],[160,448],[330,440],[345,425],[380,452],[470,482],[560,520],[700,560],[800,600],[925,650],[930,735],[800,770],[440,800],[300,795],[255,720],[150,670],[60,672]],pin:[470,600],
+  ic:'<path d="M3 15h4l3-5h6l3 5h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M12 10V6h3"/>',
+  sub:[['Central','central/'],['Pit Stop','pitstop/'],['Solicitação de Imagens','imagens/'],['B.O. Online','bo/']]},
+ {k:'vigia',nome:'VIGIA',desc:'Central de monitoramento: alarmes, patrimônio de câmeras, ocorrências e chamados.',href:'https://eder74.github.io/VIGIA/#inicio',alvo:'tela',
+  pts:[[88,137],[467,152],[464,385],[85,378]],pin:[276,262],
+  ic:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.5"/>',sub:[]},
+ {k:'estoque',nome:'Controle de Estoque CD',desc:'CD Cajamar: acuracidade, andamento dos inventários e Perdas & Quebras.',href:'https://brunobizetto.github.io/controle-estoque-cd/',alvo:'bancada',
+  pts:[[935,300],[940,290],[1330,190],[1672,165],[1672,735],[1405,735],[1400,690],[940,632]],pin:[1300,470],
+  ic:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',sub:[]}];
+const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
+const pts=d=>d.pts.map(p=>p.join(',')).join(' ');
+const svgIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.ic}</svg>`;
+const externo=h=>/^https?:/.test(h);
+/* menu lateral e cartões do celular */
+$('#menu').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>${d.sub.length?`<div class="sub">${d.sub.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</div>`:''}`).join('');
+$('#cards').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>`).join('');
+/* áreas clicáveis na imagem */
+$('#hss').innerHTML=DEST.map(d=>`<a class="hs" href="${d.href}" data-k="${d.k}" aria-label="${d.nome}: ${d.desc}"><polygon points="${pts(d)}"/></a>`).join('');
+$('#pins').innerHTML=DEST.map(d=>`<g class="pin"><circle class="o" cx="${d.pin[0]}" cy="${d.pin[1]}" r="14"/><circle class="p" cx="${d.pin[0]}" cy="${d.pin[1]}" r="9"/></g>`).join('');
+$('#rots').innerHTML=DEST.map(d=>`<span class="rot" style="left:${d.pin[0]/16.72}%;top:calc(${d.pin[1]/9.41}% + 16px)">${d.nome}</span>`).join('');
+const Q=$('#quadro'),E=$('#etq'),F=$('#furo'),IMG=$('#foto');let atual=null;
+function foca(k){const d=DEST.find(x=>x.k===k);atual=k;
+  document.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',el.dataset.k===k));
+  if(!d){Q.classList.remove('foco');E.classList.remove('on');IMG.style.transform='';return;}
+  F.setAttribute('points',pts(d));Q.classList.add('foco');
+  const xs=d.pts.map(p=>p[0]),ys=d.pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,top=Math.min(...ys);
+  E.innerHTML=`<b>${d.nome}</b><span>${d.desc}</span><em>${externo(d.href)?'Abrir':'Entrar'} →</em>`;
+  E.style.left=Math.min(84,Math.max(16,cx/16.72))+'%';E.style.top=Math.max(26,top/9.41)+'%';E.classList.add('on');
+  IMG.style.transformOrigin=`${cx/16.72}% ${(top+ (Math.max(...ys)-top)/2)/9.41}%`;IMG.style.transform='scale(1.025)';}
+document.querySelectorAll('.hs,.it').forEach(el=>{
+  el.addEventListener('mouseenter',()=>foca(el.dataset.k));el.addEventListener('focus',()=>foca(el.dataset.k));
+  el.addEventListener('mouseleave',()=>foca(null));el.addEventListener('blur',()=>foca(null));});
+/* toque no celular: 1º toque destaca, 2º toque entra */
+document.querySelectorAll('.hs').forEach(el=>el.addEventListener('click',e=>{if(matchMedia('(hover:none)').matches&&atual!==el.dataset.k){e.preventDefault();foca(el.dataset.k);}}));
+/* menu lateral no celular */
+const side=$('#side'),veu=$('#veu'),bt=$('#abre');
+const menu=on=>{side.classList.toggle('aberto',on);veu.classList.toggle('on',on);bt.setAttribute('aria-expanded',String(on));if(on)side.querySelector('a').focus();};
+bt.onclick=()=>menu(!side.classList.contains('aberto'));veu.onclick=()=>menu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
+}
+</script>
+</body>
+</html>

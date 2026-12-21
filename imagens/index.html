@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/senna-runtime.js" data-modulo="imagens"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.E.N.N.A. - Solicitação de Imagens</title>
+<meta name="claude:search" content="Módulo Solicitação de Imagens do sistema S.E.N.N.A. de prevenção de perdas: lojas, CD e outras áreas pedem análise de câmeras com data, hora, local e motivo; o Monitoramento verifica e devolve o retorno, que quem abriu e a retaguarda da Prevenção acompanham. Visual preto e laranja com tema de Fórmula 1.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--laranja:#FE5000;--bg:#0A0B0E;--surface:#15171C;--surface-2:#1C1F26;--line:#2A2D36;--text:#F2F3F5;--muted:#B9BBC6;--soft:#8E909C;
+--ok:#4DC878;--ok-bg:rgba(77,200,120,.16);--warn:#FEBD01;--warn-bg:rgba(254,189,1,.16);--bad:#FF6B6B;--bad-bg:rgba(255,107,107,.16);--neon:#03C2FD;--neon-bg:rgba(3,194,253,.14);
+--chip:#1C1F26;--garagem:#0E1014;--on-g:#F2F3F5;--on-g-muted:#B9BBC6;--lip:#050608;
+--sans:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--slab:"Roboto Slab",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);overflow-x:clip}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:var(--garagem);color:var(--on-g)}
+.top-in{max-width:1220px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.wm{font-family:var(--slab);font-weight:800;letter-spacing:.14em;font-size:20px}.wm i{color:var(--laranja);font-style:normal}
+.top .sep{width:1px;height:22px;background:#2E333C}.top .mod{font-weight:700;letter-spacing:.04em}
+.top a.volta{margin-left:auto;color:var(--on-g-muted);text-decoration:none;font-weight:600;font-size:13.5px}
+.hazard{height:8px;background:repeating-linear-gradient(-45deg,var(--laranja) 0 12px,#0E1014 12px 24px)}
+.hero{background:var(--garagem);color:var(--on-g)}
+.hero-in{max-width:1220px;margin:0 auto;padding:22px 18px 26px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.hero p{margin:0;color:var(--on-g-muted);max-width:62ch}
+.tabs{margin-left:auto;display:flex;gap:6px;padding:4px;overflow-x:auto}
+.tabs a{color:var(--on-g-muted);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs a b{background:var(--laranja);color:#fff;border-radius:99px;font-size:11.5px;padding:1px 7px}
+main{max-width:1220px;margin:0 auto;padding:22px 18px 90px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.box{padding:18px;margin-bottom:16px}
+.box h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box .n{font-family:var(--slab);font-weight:800;font-size:13px;color:var(--laranja);letter-spacing:.08em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13.5px;margin-bottom:14px}
+label.f small{font-weight:500;color:var(--muted);font-size:12.5px}
+.req{color:var(--laranja)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:#101216;border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.tipos button{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--lip);min-height:64px}
+.tipos button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.tipos button svg{flex:0 0 26px;width:26px;height:26px;color:var(--laranja)}
+.tipos button[aria-pressed=true]{border-color:var(--laranja);background:rgba(254,80,0,.14);box-shadow:0 3px 0 #C83812,0 0 18px rgba(254,80,0,.2)}
+.tipos button[aria-pressed=true] svg{filter:drop-shadow(0 0 6px rgba(254,80,0,.8));animation:quica 1.6s ease-in-out infinite}
+@keyframes quica{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.ev{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface-2)}
+.ev-h{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;font-size:13.5px}
+.ev-h .x{margin-left:auto}
+.ev-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ev-g label.f{margin:0}
+.ev-g .w2{grid-column:span 2}
+.x{min-width:44px;height:40px;border-radius:10px;border:2px solid var(--line);background:#101216;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:44px;font:inherit;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.big{font-size:16px;padding:14px 22px;width:100%}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin:-6px 0 12px}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;background:var(--warn-bg);color:var(--warn);margin:0 0 14px}
+.okmsg{border-radius:14px;padding:14px 16px;background:var(--ok-bg);color:var(--ok);margin:0 0 14px;border:2px solid rgba(77,200,120,.35)}
+.okmsg b{font-family:var(--slab);font-size:20px}
+.passos{margin:0;padding-left:20px;font-size:14px}.passos li{margin:6px 0}
+.anx{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.anx figure{margin:0;position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#101216;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-align:center;padding:4px}
+.anx figure img{width:100%;height:100%;object-fit:cover}
+.anx figure button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:8px;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}
+.anx .add{width:96px;height:96px;border-radius:12px;border:2px dashed var(--laranja);background:rgba(254,80,0,.06);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.anx a{color:inherit}
+.carga{font-size:13px;color:var(--muted)}
+.vazio{margin:0;color:var(--muted);font-size:14px;background:var(--surface-2);border-radius:12px;padding:14px}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;background:var(--chip);color:var(--muted)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.st.nov{background:rgba(254,80,0,.16);color:#FF7A3D}.st.ver{background:var(--neon-bg);color:var(--neon)}.st.ok{background:var(--ok-bg);color:var(--ok)}
+.st.ind{background:var(--warn-bg);color:var(--warn)}.st.can{background:var(--chip);color:var(--soft)}
+.sla{font-size:12px;font-weight:800;margin-top:4px}.sla.v{color:var(--ok)}.sla.a{color:var(--warn)}.sla.r{color:var(--bad)}
+.cards{display:grid;gap:10px}
+.sol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 4px 0 var(--lip);cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.sol:hover{border-color:var(--laranja)}
+.sol .p{font-family:var(--slab);font-weight:800;letter-spacing:.04em}
+.sol .t{font-size:13.5px;font-weight:700}
+.sol .m{font-size:13px;color:var(--muted);grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sol .r{grid-column:1/-1;font-size:13px;border-top:1px dashed var(--line);padding-top:8px;color:var(--text)}
+.sol .r b{color:var(--ok)}
+.sol .dir{text-align:right}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:160px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-weight:800;font-size:28px;line-height:1.15}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi.hot .v{color:var(--laranja);text-shadow:0 0 12px rgba(254,80,0,.4)}.kpi.bad .v{color:var(--bad)}.kpi.ok .v{color:var(--ok)}
+.bars .b{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,3fr) 44px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.bars .tr{height:14px;border-radius:99px;background:#101216;overflow:hidden}.bars .tr i{display:block;height:100%;border-radius:99px;background:var(--laranja);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.evo{display:flex;gap:10px;align-items:flex-end;height:210px;padding:24px 4px 0;overflow-x:auto}
+.evo .c{flex:1 0 46px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.evo .pi{font-size:12px;font-weight:800;color:var(--ok)}.evo .pi.r{color:var(--bad)}
+.evo .col{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 4px 4px;overflow:hidden;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+.evo .col i{display:block;width:100%}
+.evo .m{font-size:11.5px;color:var(--muted);white-space:nowrap}.evo .n{font-size:11px;color:var(--soft)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.mdl{position:fixed;inset:0;z-index:2147482700;background:rgba(5,6,8,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.mdl-b{background:var(--surface);color:var(--text);border-radius:18px;max-width:760px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border:2px solid var(--line);border-top:5px solid var(--laranja);padding:20px;box-shadow:0 4px 0 var(--lip)}
+.mdl-b h3{margin:0 0 10px;font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mdl-b .ac{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;font-size:14px;margin-bottom:12px}
+.det span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.par{background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;margin:10px 0;white-space:pre-wrap}
+.par.ret{border-left:4px solid var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #20232B;text-align:left;vertical-align:top}
+.log{font-size:12px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(520px,92vw);background:#fff;color:#14161B;border-radius:12px;padding:12px 16px;font-weight:700;box-shadow:0 4px 0 #B9BBC6,0 12px 30px rgba(0,0,0,.4);border-left:4px solid var(--laranja);display:none;z-index:2147482800}
+footer{text-align:center;font-size:12px;color:var(--soft);padding:16px}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0;width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:0 0 auto;justify-content:center}.hero h1{font-size:25px}}
+@media(max-width:640px){.row2{grid-template-columns:minmax(0,1fr)}.ev-g{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-g .w2{grid-column:1/-1}.tabs a{padding:9px 12px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#0E1014;color:#fff;border:1px solid rgba(254,80,0,.55);box-shadow:0 0 14px rgba(254,80,0,.18);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#15171C;color:#fff;border-color:#FE5000}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block;overflow:hidden;border-radius:6px}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+</style>
+<script id="senna-volta-js">
+/* Botão "Voltar à Central" em loop: o piloto já está no carro; o carro dá a partida, a câmera abre (zoom out),
+   ele completa uma volta na pista e a câmera fecha (zoom in) com o carro chegando à linha de largada.
+   O fim da volta é exatamente o quadro inicial, então o loop não tem emenda. Sem movimento se o aparelho pedir.
+   21/12/2026: fundo preto, pista cinza e "PREVENÇÃO LDM" no meio da pista quando a câmera abre. */
+(function(){
+var ID='../central/';
+var NS='http://www.w3.org/2000/svg';
+var CARRO='<rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#1E2026"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#14161B"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/>';
+/* Pista (estádio): reta de baixo com a largada em x=60, curvas de raio R. */
+var R=15.75,YB=40.5,YT=9,XL=24,XR=96,CY=(YB+YT)/2,ARC=Math.PI*R,L=36+ARC+72+ARC+36;
+var PISTA='M60 '+YB+' H'+XL+' A'+R+' '+R+' 0 0 1 '+XL+' '+YT+' H'+XR+' A'+R+' '+R+' 0 0 1 '+XR+' '+YB+' Z';
+var xadrez='';for(var i=0;i<4;i++)for(var j=0;j<2;j++)xadrez+='<rect x="'+(59+j)+'" y="'+(YB-4+i*2)+'" width="1" height="2" fill="'+((i+j)%2?'#0E1014':'#fff')+'"/>';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-mundo">'+
+'<g class="sv-pista"><path d="'+PISTA+'" fill="none" stroke="#E6E7EA" stroke-width="8" opacity=".55"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#3B3E46" stroke-width="7"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".35"/></g>'+
+'<text class="sv-nome" x="60" y="27.6" text-anchor="middle" font-family="\'Russo One\',\'Arial Black\',Arial,sans-serif" font-size="8.2" letter-spacing=".25" fill="#FFFFFF" opacity="0">PREVENÇÃO <tspan fill="#FE5000">LDM</tspan></text>'+
+'<g class="sv-lgd">'+xadrez+'</g>'+
+'<g class="sv-pos"><g transform="scale(.2) translate(-56 -42)"><g class="sv-car">'+CARRO+'</g></g></g>'+
+'</g>'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="104" y1="18" x2="118" y2="18"/><line x1="108" y1="26" x2="119" y2="26"/><line x1="106" y1="34" x2="118" y2="34"/></g>'+
+'<circle class="sv-puff" cx="110" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="110" cy="30" r="3" fill="#fff"/>'+
+'</svg>';
+var T=6500,P0=0.14,S=0.2,KMAX=1/S;
+function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function dist(u){var ua=.18,ud=.2,v=1/(1-ua/2-ud/2);
+ if(u<=0)return 0;if(u>=1)return 1;if(u<ua)return v*u*u/(2*ua);if(u<1-ud)return v*(ua/2+(u-ua));return 1-v*(1-u)*(1-u)/(2*ud);}
+/* ponto e ângulo da pista na distância d (0..L) */
+function pos(d){d=((d%L)+L)%L;var t;
+ if(d<36)return[60-d,YB,180];d-=36;
+ if(d<ARC){t=Math.PI/2+d/R;return[XL+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ if(d<72)return[XL+d,YT,0];d-=72;
+ if(d<ARC){t=-Math.PI/2+d/R;return[XR+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ return[XR-d,YB,180];}
+function quadro(el,p){
+ var u=p<P0?0:(p-P0)/(1-P0),d=dist(u)*L,c=pos(d);
+ var z=p<0.5?sm(P0+0.02,0.30,p):1-sm(0.74,0.95,p);
+ var k=Math.exp(Math.log(KMAX)*(1-z));
+ /* a câmera mantém o carro num ponto da tela que vai do close (56,42) até a posição real dele na pista */
+ var sx=56+(c[0]-56)*z,sy=42+(c[1]-42)*z;
+ el.mundo.setAttribute('transform','translate('+sx.toFixed(3)+' '+sy.toFixed(3)+') scale('+k.toFixed(4)+') translate('+(-c[0]).toFixed(3)+' '+(-c[1]).toFixed(3)+')');
+ /* carro desenhado de frente para a esquerda: indo para a direita ele é espelhado, nunca fica de cabeça para baixo */
+ var a=c[2],esq=Math.cos(a*Math.PI/180)<=0;
+ el.pos.setAttribute('transform','translate('+c[0].toFixed(3)+' '+c[1].toFixed(3)+') rotate('+(esq?a-180:a).toFixed(2)+')'+(esq?'':' scale(-1 1)'));
+ var tr=(p<P0)?'translate('+(Math.sin(p*T/13)*0.8).toFixed(2)+' '+(Math.cos(p*T/11)*0.6).toFixed(2)+')':'';
+ el.car.setAttribute('transform',tr);
+ el.pista.setAttribute('opacity',(0.35+0.65*z).toFixed(3));
+ el.nome.setAttribute('opacity',sm(0.86,1,z).toFixed(3));
+ var sp=Math.max(sm(P0,P0+0.03,p)*(1-sm(P0+0.06,P0+0.16,p)),sm(0.80,0.86,p)*(1-sm(0.93,0.99,p)));
+ el.spd.style.opacity=sp.toFixed(3);
+ var f1=(p<P0+0.02)?((p*7)%1):1,f2=(p<P0+0.02)?((p*7+0.5)%1):1;
+ el.pf[0].style.opacity=(0.9*(1-f1)).toFixed(3);el.pf[0].setAttribute('transform','translate('+(f1*10)+' '+(-f1*4)+')');
+ el.pf[1].style.opacity=(0.9*(1-f2)).toFixed(3);el.pf[1].setAttribute('transform','translate('+(f2*10)+' '+(-f2*4)+')');
+}
+var lista=[],rodando=false,t0=null,calmo=false;
+try{calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function laco(ts){
+ if(t0===null)t0=ts;var p=((ts-t0)%T)/T;
+ for(var i=lista.length-1;i>=0;i--){if(!lista[i].a.isConnected){lista.splice(i,1);continue;}quadro(lista[i],p);}
+ if(lista.length)requestAnimationFrame(laco);else rodando=false;}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.removeAttribute('onclick');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+var el={a:a,mundo:a.querySelector('.sv-mundo'),pos:a.querySelector('.sv-pos'),car:a.querySelector('.sv-car'),pista:a.querySelector('.sv-pista'),nome:a.querySelector('.sv-nome'),spd:a.querySelector('.sv-spd'),pf:a.querySelectorAll('.sv-puff')};
+quadro(el,0);
+if(calmo)return;
+lista.push(el);
+if(!rodando&&window.requestAnimationFrame){rodando=true;requestAnimationFrame(laco);}
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
+</head>
+<body>
+<header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Solicitação de Imagens</span><a class="volta" href="../central/" target="_top" id="lnkVolta">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
+<section class="hero"><div class="hero-in">
+ <div><h1>Solicitação de imagens</h1><p>Loja, CD ou outra área pede a análise das câmeras. O Monitoramento verifica e devolve o retorno aqui mesmo, só para quem abriu. A retaguarda e o NAL acompanham o status.</p></div>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova solicitação</a><a href="#minhas" id="tabMinhas">Minhas solicitações</a><a href="#fila" id="tabFila" hidden>Fila do Monitoramento <b id="nFila">0</b></a><a href="#painel" id="tabPainel" hidden>Painel da retaguarda</a></nav>
+</div></section>
+
+<main>
+<div id="vNova">
+ <div class="grid2">
+  <form class="box" id="form" novalidate>
+   <h2><span class="n">01</span>Quem está pedindo</h2>
+   <p class="sub" id="quem">Identificando quem está abrindo…</p>
+   <div id="acessoAviso" class="aviso" hidden></div>
+   <div class="row2">
+    <label class="f"><span>Unidade <span class="req">*</span></span><small>Loja, CD ou área que abre o pedido</small><select id="fUni"></select></label>
+    <label class="f"><span>Departamento <span class="req">*</span></span><small>Ex.: Prevenção, Logística, Operações da loja</small><input id="fDep" autocomplete="organization-title" maxlength="80"></label>
+   </div>
+   <p class="err" id="eQuem" hidden></p>
+   <label class="f">ID do litígio no NAL <small>Só se a imagem for para um chamado de litígio. O NAL mostra apenas se o Monitoramento já respondeu, nunca o retorno.</small><input id="fLit" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="Ex.: 123"></label>
+   <p class="err" id="eLit" hidden></p>
+
+   <h2 style="margin-top:6px"><span class="n">02</span>Tipo de solicitação de imagem <span class="req">*</span></h2>
+   <div class="tipos" id="tipos" role="group" aria-label="Tipo de solicitação de imagem"></div>
+   <p class="err" id="eTipo" hidden></p>
+
+   <h2 style="margin-top:6px"><span class="n">03</span>Quando e onde aconteceu <span class="req">*</span></h2>
+   <p class="sub">Um bloco por evento. Quanto mais exato o horário e a câmera, mais rápido o retorno.</p>
+   <div id="eventos"></div>
+   <p class="err" id="eEv" hidden></p>
+   <button type="button" class="btn ghost" id="addEv">+ Inserir outro evento</button>
+
+   <h2 style="margin-top:22px"><span class="n">04</span>Motivo da solicitação <span class="req">*</span></h2>
+   <label class="f">O que precisa ser verificado nas imagens<small>Ex.: pedido 123456 parado na doca 4 desde as 14h; cliente reclama de item faltando; caixa aberta no recebimento.</small><textarea id="fMot" maxlength="2000"></textarea></label>
+   <p class="err" id="eMot" hidden></p>
+
+   <h2 style="margin-top:6px"><span class="n">05</span>Anexos</h2>
+   <p class="sub">Fotos, prints ou PDF que ajudem (até 5). Opcional.</p>
+   <div class="anx" id="anexos"></div>
+   <input type="file" id="arq" accept="image/*,application/pdf" multiple hidden>
+   <p class="err" id="eAnx" hidden></p>
+
+   <button type="submit" class="btn big" id="btnEnviar" style="margin-top:10px">Enviar solicitação</button>
+   <p class="err" id="eEnvio" hidden style="margin-top:10px"></p>
+  </form>
+
+  <aside>
+   <div id="confirm" class="okmsg" hidden></div>
+   <div class="box"><h2>Como funciona</h2>
+    <ol class="passos"><li><b>Você abre</b> com data, hora, local e o motivo.</li><li><b>O Monitoramento verifica</b> as câmeras e muda o status para "Em verificação".</li><li><b>O Monitoramento retorna</b> com o resultado e, se tiver, prints das imagens.</li><li>O retorno aparece só para quem abriu, em <a href="#minhas" style="color:#FF7A3D">Minhas solicitações</a>. A retaguarda e o NAL veem apenas o status.</li></ol>
+    <p class="carga" style="margin:10px 0 0">Prazo de referência do Monitoramento: <b style="color:#fff">48 horas</b>.</p></div>
+   <div class="box"><h2>Últimas deste aparelho</h2><ul class="passos" id="ultimas" style="list-style:none;padding:0"></ul></div>
+  </aside>
+ </div>
+</div>
+
+<div id="vMinhas" hidden>
+ <section class="box"><h2><span class="n">MINHAS</span>Solicitações que você abriu</h2><p class="sub">Status e retorno do Monitoramento atualizam sozinhos. Toque na solicitação para ver o detalhe.</p><div class="cards" id="minhas"></div></section>
+</div>
+
+<div id="vFila" hidden>
+ <div class="kpis" id="kFila"></div>
+ <section class="box"><h2><span class="n">FILA</span>Aguardando o Monitoramento</h2><p class="sub">Mais antigas primeiro. Toque para verificar e dar o retorno.</p><div class="cards" id="fila"></div></section>
+ <section class="box"><h2><span class="n">FEITAS</span>Retornadas recentemente</h2><div class="cards" id="feitas"></div></section>
+</div>
+
+<div id="vPainel" hidden>
+ <div class="ctrl">
+  <label>Período<select id="pPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Tudo</option></select></label>
+  <label>Unidade<select id="pUni"><option value="">Todas</option></select></label>
+  <label>Tipo<select id="pTipo"><option value="">Todos</option></select></label>
+  <label>Status<select id="pSt"><option value="">Todos</option><option value="ab">Em aberto</option><option value="ret">Retornadas</option><option value="atr">Fora do prazo (48h)</option></select></label>
+  <label>Buscar<input id="pBusca" placeholder="Protocolo, unidade ou texto" autocomplete="off"></label>
+ </div>
+ <div class="kpis" id="kPainel"></div>
+ <section class="box"><h2><span class="n">SLA</span>Evolução mês a mês <span style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel</button></h2>
+  <p class="sub">Coluna = solicitações abertas no mês. Faixa verde = retornadas em até 48h, âmbar = retornadas fora do prazo, laranja = ainda em aberto. O número em cima é o % no prazo das retornadas.</p>
+  <div class="evo" id="gEvo"></div><div class="leg"><span style="--c:#4DC878">No prazo (48h)</span><span style="--c:#FEBD01">Fora do prazo</span><span style="--c:#FE5000">Em aberto</span></div></section>
+ <div class="grid2">
+  <section class="box"><h2><span class="n">LISTA</span>Solicitações do filtro</h2><div class="cards" id="lista"></div></section>
+  <aside>
+   <section class="box"><h2>Por tipo</h2><div class="bars" id="gTipo"></div></section>
+   <section class="box"><h2>Por unidade</h2><div class="bars" id="gUni"></div></section>
+  </aside>
+ </div>
+</div>
+</main>
+<div class="mdl" id="mdl" hidden><div class="mdl-b" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<input type="file" id="arqRet" accept="image/*,application/pdf" multiple hidden>
+<footer>S.E.N.N.A. · Prevenção de Perdas · Loja do Mecânico · Lugar de quem faz</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+const pad=n=>String(n).padStart(2,'0');
+const fDH=iso=>{if(!iso)return '—';const d=new Date(iso);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
+const fData=s=>s?s.split('-').reverse().join('/'):'—';
+const horas=(a,b)=>(new Date(b||Date.now())-new Date(a))/36e5;
+const fH=h=>h<1?Math.round(h*60)+' min':h<48?h.toFixed(1).replace('.',',')+' h':(h/24).toFixed(1).replace('.',',')+' dias';
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200);}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function showErr(id,t){const e=$('#'+id);e.textContent=t||'';e.hidden=!t;}
+
+/* ===== listas ===== */
+const LOJAS=['Franca','Jundiaí','Belo Horizonte','Limeira','Ribeirão Preto','Praia Grande','Sorocaba','Campinas','Araraquara','Jacareí','Presidente Prudente','Mogi das Cruzes','Guarulhos','Marília','Barueri','Embu das Artes','Osasco','Piracicaba','Interlagos'].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+const UNIDADES=['CD Cajamar',...LOJAS.map(l=>'Loja '+l),'Outlet','Escritório / Corporativo','Outra área'];
+/* "Local" do evento: onde as câmeras estão (confirmar a lista com o Monitoramento) */
+const LOCAIS=['CD Cajamar - Docas','CD Cajamar - Recebimento','CD Cajamar - Expedição','CD Cajamar - Armazenagem','CD Cajamar - Portaria','CD Cajamar - Reversa',...LOJAS.map(l=>'Loja '+l),'Outlet','Outro (descrever na câmera)'];
+const IC={
+ vivo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M16 10l6-3v10l-6-3"/><circle cx="6" cy="9" r="1" fill="currentColor"/></svg>',
+ rastreio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/><path d="M8.5 11h5M11 8.5v5"/></svg>',
+ carga:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h12v10H3z"/><path d="M15 10h3l3 3v4h-6"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>',
+ furto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M12 8v5M12 16v.5"/></svg>',
+ pedido:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>'};
+const TIPOS=[
+ {k:'vivo',t:'Ações ao vivo',d:'Ex.: identificação de pedidos parados nas docas'},
+ {k:'rastreio',t:'Análise via sistema e imagens',d:'Rastreio de pedidos reclamados por clientes'},
+ {k:'carga',t:'Divergências nas cargas',d:'Cargas para as lojas ou para o CD'},
+ {k:'furto',t:'Furtos, roubos, arrombamentos',d:'Ocorrências de segurança'},
+ {k:'pedido',t:'Pedidos não localizados',d:'Análise de procedimentos e outros'}];
+const tipoTxt=k=>{const t=TIPOS.find(x=>x.k===k);return t?t.t:k;};
+const STATUS={nov:'Aguardando o Monitoramento',ver:'Em verificação',ok:'Retornada',ind:'Imagem indisponível',can:'Cancelada'};
+const RESULT=['Ocorrência identificada nas imagens','Nada de irregular nas imagens','Inconclusivo (ângulo, qualidade ou horário)','Ação ao vivo realizada'];
+const SLA=48;
+
+/* ===== estado ===== */
+let DB=null,U=null,AS=null,DL=null,ME=null,MEU_NOME='',PAPEL='',MON=false,RETAG=false;
+const SOL=new Map();     /* id -> solicitação (sol/<uid>/c/<id>) */
+const RET=new Map();     /* id -> retorno do Monitoramento (ret/<id>): só o Monitoramento e quem abriu leem */
+const STX=new Map();     /* id -> status público (st/<id>): sem o texto do retorno; retaguarda e NAL leem */
+let NOMES={};
+const F={tipo:'',ev:[],anx:[]};let seqEv=0;
+
+/* ===== formulário ===== */
+$('#fUni').innerHTML='<option value="">Escolha</option>'+UNIDADES.map(u=>`<option>${esc(u)}</option>`).join('');
+const ult=lsGet('img.quem',null);if(ult){$('#fUni').value=ult.u||'';$('#fDep').value=ult.d||'';}
+$('#tipos').innerHTML=TIPOS.map(t=>`<button type="button" data-t="${t.k}" aria-pressed="false">${IC[t.k]}<span>${esc(t.t)}<small>${esc(t.d)}</small></span></button>`).join('');
+$('#tipos').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;F.tipo=b.dataset.t;marcaTipo();});
+function marcaTipo(){document.querySelectorAll('#tipos [data-t]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.t===F.tipo)));showErr('eTipo','');}
+
+function novoEv(){F.ev.push({id:++seqEv,di:'',hi:'',df:'',hf:'',loc:'',cam:''});desenhaEv();}
+function desenhaEv(){$('#eventos').innerHTML=F.ev.map((x,i)=>`<div class="ev" data-e="${x.id}">
+  <div class="ev-h">Evento ${i+1}<button type="button" class="x" data-rm ${F.ev.length<2?'hidden':''}>Excluir</button></div>
+  <div class="ev-g">
+   <label class="f">Data do início<input type="date" data-k="di" value="${esc(x.di)}" max="${hoje()}"></label>
+   <label class="f">Hora do início<input type="time" data-k="hi" value="${esc(x.hi)}"></label>
+   <label class="f">Data do final<input type="date" data-k="df" value="${esc(x.df)}" max="${hoje()}"></label>
+   <label class="f">Hora do final<input type="time" data-k="hf" value="${esc(x.hf)}"></label>
+   <label class="f w2">Local<select data-k="loc"><option value="">Selecione</option>${LOCAIS.map(l=>`<option ${l===x.loc?'selected':''}>${esc(l)}</option>`).join('')}</select></label>
+   <label class="f w2">Onde está a melhor câmera para analisar<input data-k="cam" value="${esc(x.cam)}" maxlength="160" placeholder="Ex.: câmera da doca 4, voltada para a esteira"></label>
+  </div></div>`).join('');}
+$('#eventos').addEventListener('input',e=>{const r=e.target.closest('[data-e]');if(!r||!e.target.dataset.k)return;const x=F.ev.find(v=>v.id===+r.dataset.e);x[e.target.dataset.k]=e.target.value;
+  if(e.target.dataset.k==='di'&&!x.df){x.df=x.di;const d=r.querySelector('[data-k="df"]');if(d)d.value=x.di;}});
+$('#eventos').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const r=b.closest('[data-e]');F.ev=F.ev.filter(v=>v.id!==+r.dataset.e);desenhaEv();});
+$('#addEv').onclick=()=>{novoEv();const l=document.querySelectorAll('#eventos [data-k="di"]');l[l.length-1].focus();};
+
+/* anexos (fotos, prints e PDF) */
+const MAX_PDF=640*1024;
+function anexosHTML(lista,podeRm,podeAdd,idAdd){return lista.map((f,i)=>`<figure>${/^image\//.test(f.tipo||'')?`<img src="${esc(f.url)}" alt="Anexo ${i+1}">`:`<span>PDF<br>${esc(f.nome||'')}</span>`}${podeRm?`<button type="button" data-ax="${i}" aria-label="Remover anexo">×</button>`:''}</figure>`).join('')+
+  (podeAdd?`<button type="button" class="add" id="${idAdd}" ${AS?'':'disabled title="Envio de anexos indisponível neste acesso"'}>+ Anexo</button>`:'');}
+function desenhaAnx(){$('#anexos').innerHTML=anexosHTML(F.anx,true,F.anx.length<5,'addAnx');const a=$('#addAnx');if(a)a.onclick=()=>$('#arq').click();}
+$('#anexos').addEventListener('click',e=>{const b=e.target.closest('[data-ax]');if(!b)return;F.anx.splice(+b.dataset.ax,1);desenhaAnx();});
+async function reduzir(file){if(!/^image\/(jpeg|png|webp)/.test(file.type||''))return file;try{const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.82));return b||file;}catch(e){return file;}}
+async function subir(files,lista,max,errId){showErr(errId,'');for(const f of [...files].slice(0,max-lista.length)){
+  if(f.type==='application/pdf'&&f.size>MAX_PDF){showErr(errId,`"${f.name}" passa de 640 KB. Mande um PDF menor ou um print da tela.`);continue;}
+  try{const b=await reduzir(f);const r=await AS.upload(b);lista.push({id:r.id,url:r.url,tipo:b.type||f.type||'',nome:f.name.slice(0,60)});}
+  catch(x){showErr(errId,'Um anexo não subiu ('+((x&&(x.message||x.code))||'erro')+').');}}}
+$('#arq').onchange=async e=>{const fs=e.target.files;e.target.value='';if(!fs.length||!AS)return;await subir(fs,F.anx,5,'eAnx');desenhaAnx();};
+
+/* envio */
+$('#form').addEventListener('submit',async e=>{e.preventDefault();
+  const uni=$('#fUni').value,dep=$('#fDep').value.trim(),mot=$('#fMot').value.trim();
+  let ok=true;const err=(id,t)=>{showErr(id,t);if(t)ok=false;};
+  err('eQuem',!uni?'Escolha a unidade.':!dep?'Informe o departamento.':'');
+  err('eTipo',F.tipo?'':'Escolha o tipo de solicitação.');
+  const evs=F.ev.filter(x=>x.di||x.hi||x.df||x.hf||x.loc||x.cam);
+  let eErr='';
+  if(!evs.length)eErr='Informe ao menos um evento com data, hora e local.';
+  else for(const [i,x] of evs.entries()){const n='Evento '+(i+1)+': ';
+    if(!x.di||!x.hi){eErr=n+'informe data e hora do início.';break;}
+    if(!x.df||!x.hf){eErr=n+'informe data e hora do final (pode ser aproximado).';break;}
+    if((x.df+'T'+x.hf)<(x.di+'T'+x.hi)){eErr=n+'o final está antes do início.';break;}
+    if(x.di>hoje()){eErr=n+'a data do início está no futuro.';break;}
+    if(!x.loc){eErr=n+'escolha o local.';break;}}
+  err('eEv',eErr);
+  const lit=$('#fLit').value.replace(/\D/g,'');err('eLit',$('#fLit').value.trim()&&!lit?'O ID do litígio é só número.':'');
+  err('eMot',mot.length<15?'Descreva o motivo com um pouco mais de detalhe (o que o Monitoramento deve procurar).':'');
+  if(!ok){const p=document.querySelector('.err:not([hidden])');if(p)p.scrollIntoView({block:'center',behavior:'smooth'});return;}
+  if(!DB||!ME){showErr('eEnvio','Sem acesso à base compartilhada nesta tela: a solicitação não pode ser enviada.');return;}
+  const b=$('#btnEnviar');b.disabled=true;b.textContent='Enviando…';showErr('eEnvio','');
+  const id=Math.floor((Date.now()-Date.UTC(2026,0,1))/1000)*10+Math.floor(Math.random()*10);
+  const doc={v:1,id,prot:'IMG-'+id,criadoEm:new Date().toISOString(),uid:ME,nome:MEU_NOME||null,uni,dep:dep.slice(0,80),tipo:F.tipo,
+    ev:evs.map(x=>({di:x.di,hi:x.hi,df:x.df,hf:x.hf,loc:x.loc,cam:x.cam.slice(0,160)})),mot:mot.slice(0,2000),lit:lit||'',anx:F.anx.map(f=>({id:f.id,tipo:f.tipo,nome:f.nome}))};
+  /* status público (sem o retorno): é o que a retaguarda e o NAL enxergam */
+  const stDoc={id,prot:doc.prot,uid:ME,uni,tipo:F.tipo,lit:lit||'',criadoEm:doc.criadoEm,st:'nov',verEm:null,retEm:null};
+  try{await DB.doc('sol/'+ME).set({ult:doc.criadoEm});await DB.doc('sol/'+ME+'/c/'+id).set(doc);await DB.doc('st/'+id).set(stDoc);STX.set(String(id),stDoc);}
+  catch(x){b.disabled=false;b.textContent='Enviar solicitação';const c=(x&&x.code)||'';showErr('eEnvio',c==='permission-denied'?'Seu acesso ainda não permite abrir solicitações de imagem. Peça ao moderador do S.E.N.N.A. para liberar.':'Não foi possível enviar agora ('+(c||'erro')+'). Tente de novo.');return;}
+  SOL.set(id,{...doc,_uid:ME});lsSet('img.quem',{u:uni,d:dep});
+  const l=lsGet('img.ult',[]);l.unshift({p:doc.prot,d:doc.criadoEm,t:tipoTxt(F.tipo),u:uni});lsSet('img.ult',l.slice(0,20));
+  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviada · ${esc(doc.prot)}</b><br>${esc(tipoTxt(F.tipo))} · ${esc(uni)}${lit?' · litígio '+esc(lit)+' (o NAL vê só o status)':''}. O retorno do Monitoramento aparece em <a href="#minhas" style="color:inherit">Minhas solicitações</a>.`;
+  F.tipo='';marcaTipo();F.ev=[];seqEv=0;novoEv();F.anx=[];desenhaAnx();$('#fMot').value='';$('#fLit').value='';
+  b.disabled=false;b.textContent='Enviar solicitação';c.scrollIntoView({block:'start',behavior:'smooth'});toast('Solicitação enviada: '+doc.prot);render();});
+
+/* ===== leitura ===== */
+const retDe=id=>RET.get(String(id))||null;
+const stDe=s=>{const r=retDe(s.id);if(r&&r.st)return r.st;const x=STX.get(String(s.id));return x&&x.st?x.st:'nov';};
+const aberta=s=>['nov','ver'].includes(stDe(s));
+const fimDe=s=>{const r=retDe(s.id);if(r&&r.retEm)return r.retEm;const x=STX.get(String(s.id));return x&&x.retEm?x.retEm:null;};
+const podeVerRet=s=>MON||s.uid===ME;
+const verDe=s=>{const r=retDe(s.id);if(r&&r.verEm)return r.verEm;const x=STX.get(String(s.id));return x&&x.verEm?x.verEm:null;};
+const hVer=s=>verDe(s)?horas(s.criadoEm,verDe(s)):null;          /* 1ª resposta: até o Monitoramento começar a verificar */
+const hRet=s=>fimDe(s)&&stDe(s)!=='can'?horas(s.criadoEm,fimDe(s)):null; /* atendimento: até o retorno final */
+const mediana=a=>{a=a.filter(x=>x!=null&&x>=0).sort((p,q)=>p-q);return a.length?a[Math.floor(a.length/2)]:null;};
+function slaH(s){const h=horas(s.criadoEm,fimDe(s));const c=h<=24?'v':h<=SLA?'a':'r';return `<div class="sla ${c}">${aberta(s)?'aberta há ':'retorno em '}${fH(h)}${h>SLA?' · fora do prazo':''}</div>`;}
+async function nomes(ids){ids=ids.filter(i=>i&&!(i in NOMES));if(!U||!ids.length)return;try{const ps=await U.profiles(ids);ids.forEach(i=>NOMES[i]=(ps&&ps[i]&&ps[i].name)||'');}catch(e){}}
+const nomeDe=s=>NOMES[s.uid]||s.nome||'';
+const evTxt=x=>`${fData(x.di)} ${x.hi||''} → ${x.df===x.di?'':fData(x.df)+' '}${x.hf||''} · ${x.loc}`;
+function card(s){const st=stDe(s),r=retDe(s.id);
+  return `<button type="button" class="sol" data-s="${s.id}"><div><span class="p">${esc(s.prot)}</span> <span class="t">· ${esc(tipoTxt(s.tipo))}</span>${s.lit?` <span class="st ver" style="font-size:11.5px">Litígio ${esc(s.lit)}</span>`:''}<div class="carga">${esc(s.uni)} · ${esc(s.dep||'')}${nomeDe(s)?' · '+esc(nomeDe(s)):''} · ${esc(fDH(s.criadoEm))}</div></div>
+   <div class="dir"><span class="st ${st}">${esc(STATUS[st]||st)}</span>${slaH(s)}</div>
+   <div class="m">${esc((s.ev||[]).map(evTxt).join(' | '))} — ${esc(s.mot)}</div>
+   ${r&&r.txt&&!aberta(s)&&podeVerRet(s)?`<div class="r"><b>Retorno:</b> ${esc(r.res?r.res+'. ':'')}${esc(r.txt.length>180?r.txt.slice(0,180)+'…':r.txt)}</div>`:''}</button>`;}
+let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{ultimasRender();minhasRender();if(MON)filaRender();if(RETAG||MON)painel();});}
+function ultimasRender(){const l=lsGet('img.ult',[]);$('#ultimas').innerHTML=l.length?l.slice(0,6).map(x=>`<li><b>${esc(x.p)}</b><div class="carga">${esc(fDH(x.d))} · ${esc(x.t)} · ${esc(x.u)}</div></li>`).join(''):'<li class="carga">Nenhuma solicitação enviada deste aparelho ainda.</li>';}
+function minhasRender(){const L=[...SOL.values()].filter(s=>s.uid===ME).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+  $('#minhas').innerHTML=L.length?L.map(card).join(''):'<p class="vazio">Você ainda não abriu solicitações de imagem pelo S.E.N.N.A.</p>';}
+
+/* ===== fila do Monitoramento ===== */
+function kpisHTML(L){const ab=L.filter(aberta),fe=L.filter(s=>!aberta(s)&&stDe(s)!=='can');
+  const atr=ab.filter(s=>horas(s.criadoEm)>SLA).length;const velho=ab.reduce((m,s)=>Math.max(m,horas(s.criadoEm)),0);
+  const tr=fe.map(hRet).filter(h=>h!=null),tv=L.map(hVer).filter(h=>h!=null);
+  const noPrazo=tr.length?Math.round(tr.filter(h=>h<=SLA).length/tr.length*100):null;const medR=mediana(tr),medV=mediana(tv);
+  return `<div class="kpi hot"><div class="l">Em aberto</div><div class="v">${ab.length}</div><div class="d">${ab.filter(s=>stDe(s)==='nov').length} ainda sem verificação</div></div>
+   <div class="kpi ${atr?'bad':''}"><div class="l">Abertas fora do prazo (48h)</div><div class="v">${atr}</div><div class="d">mais antiga: ${ab.length?fH(velho):'—'}</div></div>
+   <div class="kpi"><div class="l">1ª resposta · mediana</div><div class="v">${medV!=null?fH(medV):'—'}</div><div class="d">da abertura até o Monitoramento começar a verificar</div></div>
+   <div class="kpi"><div class="l">Atendimento · mediana</div><div class="v">${medR!=null?fH(medR):'—'}</div><div class="d">da abertura até o retorno · ${fe.length} atendidas</div></div>
+   <div class="kpi ${noPrazo!=null&&noPrazo>=90?'ok':noPrazo!=null&&noPrazo<70?'bad':''}"><div class="l">SLA · retorno em até 48h</div><div class="v">${noPrazo!=null?noPrazo+'%':'—'}</div><div class="d">${tr.filter(h=>h<=SLA).length} de ${tr.length} atendidas no prazo</div></div>`;}
+/* evolução mês a mês (pelo mês de abertura) */
+const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+function evolucao(L){const m=new Map();L.forEach(s=>{const d=new Date(s.criadoEm),k=d.getFullYear()+'-'+pad(d.getMonth()+1);if(!m.has(k))m.set(k,[]);m.get(k).push(s);});
+  const ks=[...m.keys()].sort().slice(-12);if(!ks.length)return '<p class="vazio">Sem solicitações no filtro.</p>';
+  const mx=Math.max(1,...ks.map(k=>m.get(k).length));
+  return ks.map(k=>{const g=m.get(k).filter(s=>stDe(s)!=='can'),hs=g.map(hRet);const ok=hs.filter(h=>h!=null&&h<=SLA).length,fora=hs.filter(h=>h!=null&&h>SLA).length,ab=g.length-ok-fora;
+    const pct=ok+fora?Math.round(ok/(ok+fora)*100):null;const h=v=>(v/mx*150).toFixed(1)+'px';const [a,mm]=k.split('-');
+    return `<div class="c" title="${MES[+mm-1]}/${a}: ${g.length} abertas · ${ok} no prazo · ${fora} fora · ${ab} em aberto"><span class="pi ${pct!=null&&pct<90?'r':''}">${pct!=null?pct+'%':'—'}</span>
+     <div class="col"><i style="height:${h(ok)};background:#4DC878"></i><i style="height:${h(fora)};background:#FEBD01"></i><i style="height:${h(ab)};background:#FE5000"></i></div>
+     <span class="m">${MES[+mm-1]}/${a.slice(2)}</span><span class="n">${g.length}</span></div>`;}).join('');}
+/* exportação: a base do filtro com os tempos de atendimento. O texto do retorno só sai para o Monitoramento. */
+const hNum=h=>h==null?'':+h.toFixed(2);
+async function exportar(){const L=filtrados();if(!L.length){toast('Nada para exportar no filtro.');return;}if(!window.XLSX){toast('A biblioteca do Excel não carregou. Recarregue a página.');return;}
+  const rows=L.map(s=>{const hr=hRet(s),r=retDe(s.id)||{};const o={'Protocolo':s.prot,'Aberta em':fDH(s.criadoEm),'Aberta por':nomeDe(s)||'','Unidade':s.uni,'Departamento':s.dep||'','Tipo':tipoTxt(s.tipo),
+    'Litígio (NAL)':s.lit||'','Eventos':(s.ev||[]).map(evTxt).join(' | '),'Câmeras indicadas':(s.ev||[]).map(x=>x.cam).filter(Boolean).join(' | '),'Motivo':s.mot,'Status':STATUS[stDe(s)]||stDe(s),
+    'Verificação iniciada em':verDe(s)?fDH(verDe(s)):'','Retorno em':fimDe(s)?fDH(fimDe(s)):'','Horas até 1ª resposta':hNum(hVer(s)),'Horas até o retorno':hNum(hr),
+    'SLA 48h':stDe(s)==='can'?'Cancelada':hr==null?(horas(s.criadoEm)>SLA?'Em aberto - fora do prazo':'Em aberto'):hr<=SLA?'No prazo':'Fora do prazo'};
+    if(MON){o['Resultado']=r.res||'';o['Retorno do Monitoramento']=r.txt||'';o['Analista']=r.resp||'';}return o;});
+  const wb=XLSX.utils.book_new();const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=Object.keys(rows[0]).map(k=>({wch:Math.min(48,Math.max(12,k.length+2))}));XLSX.utils.book_append_sheet(wb,ws,'Solicitacoes');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});const nome='SENNA_Solicitacoes_Imagens_'+hoje()+'.xlsx';
+  const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  if(DL){try{await DL.save({filename:nome,data:blob});}catch(x){if(!x||x.code!=='declined')toast('Não foi possível exportar.');}}else toast('Download indisponível nesta tela.');}
+$('#exp').onclick=exportar;
+function filaRender(){const L=[...SOL.values()];const ab=L.filter(aberta).sort((a,b)=>a.criadoEm.localeCompare(b.criadoEm));
+  $('#nFila').textContent=ab.length;$('#kFila').innerHTML=kpisHTML(L);
+  $('#fila').innerHTML=ab.length?ab.map(card).join(''):'<p class="vazio">Fila zerada. 🏁</p>';
+  const fe=L.filter(s=>!aberta(s)).sort((a,b)=>String(fimDe(b)||b.criadoEm).localeCompare(String(fimDe(a)||a.criadoEm))).slice(0,20);
+  $('#feitas').innerHTML=fe.length?fe.map(card).join(''):'<p class="vazio">Nenhum retorno dado ainda.</p>';}
+
+/* ===== painel da retaguarda ===== */
+function filtrados(){const per=+$('#pPer').value,uni=$('#pUni').value,tipo=$('#pTipo').value,st=$('#pSt').value,q=norm($('#pBusca').value);const lim=per?Date.now()-per*864e5:0;
+  return [...SOL.values()].filter(s=>{if(lim&&new Date(s.criadoEm).getTime()<lim)return false;if(uni&&s.uni!==uni)return false;if(tipo&&s.tipo!==tipo)return false;
+    if(st==='ab'&&!aberta(s))return false;if(st==='ret'&&aberta(s))return false;if(st==='atr'&&!(horas(s.criadoEm,fimDe(s))>SLA))return false;
+    if(q&&!norm([s.prot,s.uni,s.dep,s.mot,nomeDe(s),(retDe(s.id)||{}).txt].join(' ')).includes(q))return false;return true;}).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));}
+function barras(pares){const mx=Math.max(1,...pares.map(p=>p[1]));return pares.length?pares.map(([k,v])=>`<div class="b"><span>${esc(k)}</span><span class="tr"><i style="width:${(v/mx*100).toFixed(1)}%"></i></span><b>${v}</b></div>`).join(''):'<p class="vazio">Sem dados no filtro.</p>';}
+function painel(){const us=[...new Set([...SOL.values()].map(s=>s.uni))].sort((a,b)=>a.localeCompare(b,'pt-BR'));const pu=$('#pUni').value;
+  $('#pUni').innerHTML='<option value="">Todas</option>'+us.map(u=>`<option ${u===pu?'selected':''}>${esc(u)}</option>`).join('');
+  const pt=$('#pTipo').value;$('#pTipo').innerHTML='<option value="">Todos</option>'+TIPOS.map(t=>`<option value="${t.k}" ${t.k===pt?'selected':''}>${esc(t.t)}</option>`).join('');
+  const L=filtrados();$('#kPainel').innerHTML=kpisHTML(L);
+  $('#lista').innerHTML=L.length?L.slice(0,150).map(card).join('')+(L.length>150?`<p class="carga">+ ${L.length-150} solicitações; refine o filtro.</p>`:''):'<p class="vazio">Nenhuma solicitação no filtro.</p>';
+  const cont=f=>{const m=new Map();L.forEach(s=>{const k=f(s);m.set(k,(m.get(k)||0)+1);});return [...m].sort((a,b)=>b[1]-a[1]).slice(0,10);};
+  $('#gEvo').innerHTML=evolucao(L);
+  $('#gTipo').innerHTML=barras(cont(s=>tipoTxt(s.tipo)));$('#gUni').innerHTML=barras(cont(s=>s.uni));}
+['#pPer','#pUni','#pTipo','#pSt'].forEach(s=>$(s).onchange=painel);$('#pBusca').oninput=painel;
+['#minhas','#fila','#feitas','#lista'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-s]');if(r)abrir(+r.dataset.s);}));
+
+/* ===== detalhe e retorno ===== */
+let RA=[];
+function fechar(){$('#mdl').hidden=true;}
+$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')fechar();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)fechar();});
+const anxVer=l=>(l||[]).length?`<div class="anx">${l.map((f,i)=>`<figure>${/^image\//.test(f.tipo||'')?`<a href="/_blob/${esc(f.id)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f.id)}" alt="Anexo ${i+1}"></a>`:`<a href="/_blob/${esc(f.id)}" target="_blank" rel="noopener">PDF<br>${esc(f.nome||'')}</a>`}</figure>`).join('')}</div>`:'';
+function abrir(id){const s=SOL.get(id);if(!s)return;const r=retDe(id)||{};const st=stDe(s);
+  $('#mdlT').innerHTML=`${esc(s.prot)} <span class="st ${st}">${esc(STATUS[st])}</span>`;
+  const evs=`<div class="scroll"><table><thead><tr><th>Início</th><th>Final</th><th>Local</th><th>Melhor câmera</th></tr></thead><tbody>${(s.ev||[]).map(x=>`<tr><td>${esc(fData(x.di))} ${esc(x.hi)}</td><td>${esc(fData(x.df))} ${esc(x.hf)}</td><td>${esc(x.loc)}</td><td>${esc(x.cam||'—')}</td></tr>`).join('')}</tbody></table></div>`;
+  let corpo=`<div class="det"><div><span>Aberta em</span>${esc(fDH(s.criadoEm))}${slaH(s)}</div><div><span>Aberta por</span>${esc(nomeDe(s)||'—')}</div><div><span>Unidade</span>${esc(s.uni)}</div><div><span>Departamento</span>${esc(s.dep||'—')}</div><div><span>Tipo</span>${esc(tipoTxt(s.tipo))}</div>${s.lit?`<div><span>Litígio no NAL</span>${esc(s.lit)}</div>`:''}</div>
+   ${evs}<div class="par"><b>Motivo:</b> ${esc(s.mot)}</div>${anxVer(s.anx)}`;
+  if(MON){RA=(r.anx||[]).map(f=>({...f,url:'/_blob/'+f.id}));
+    corpo+=`<h3 style="font-size:15px;margin:16px 0 8px">Retorno do Monitoramento</h3>
+     <div class="row2"><label class="f">Status<select id="rSt">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===(r.st||'ver')?'selected':''}>${esc(v)}</option>`).join('')}</select></label>
+     <label class="f">Resultado<select id="rRes"><option value="">—</option>${RESULT.map(x=>`<option ${x===r.res?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>
+     <label class="f">Retorno para quem abriu<small>O que foi visto, horários e câmeras analisadas</small><textarea id="rTxt" maxlength="3000">${esc(r.txt||'')}</textarea></label>
+     <label class="f">Analista responsável<input id="rResp" value="${esc(r.resp||MEU_NOME||'')}" maxlength="80"></label>
+     <p class="legend" style="font-weight:700;font-size:13.5px;margin:0 0 6px">Prints das imagens <span class="carga">(até 6)</span></p><div class="anx" id="rAnx"></div><p class="err" id="eRAnx" hidden></p>
+     ${(r.log||[]).length?`<p class="log">${r.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(NOMES[l.por]||l.nome||'alguém')}: ${esc(STATUS[l.st]||l.st||'')}`).join('<br>')}</p>`:''}`;}
+  else if(!podeVerRet(s)){corpo+=st==='nov'?'<p class="carga">Aguardando o Monitoramento verificar.</p>':aberta(s)?'<p class="carga">O Monitoramento está verificando.</p>':`<div class="par">O Monitoramento já respondeu${fimDe(s)?' em '+esc(fDH(fimDe(s))):''}. <b>O retorno fica visível só para quem abriu a solicitação.</b></div>`;}
+  else if(r.st&&r.st!=='nov'){corpo+=r.txt?`<div class="par ret"><b>Retorno do Monitoramento${r.res?' · '+esc(r.res):''}:</b>\n${esc(r.txt)}</div>`:`<p class="carga">O Monitoramento já está verificando.</p>`;corpo+=anxVer(r.anx);
+    if(r.resp||r.retEm)corpo+=`<p class="carga">${r.resp?'Analista: '+esc(r.resp):''}${r.retEm?' · retornado em '+esc(fDH(r.retEm)):''}</p>`;}
+  else corpo+='<p class="carga">Aguardando o Monitoramento verificar.</p>';
+  $('#mdlC').innerHTML=corpo;
+  $('#mdlA').innerHTML=MON?`<button type="button" class="btn ghost" id="mCan">Fechar</button><button type="button" class="btn" id="mOk">Salvar retorno</button>`:'<button type="button" class="btn ghost" id="mCan">Fechar</button>';
+  $('#mdl').hidden=false;$('#mCan').onclick=fechar;
+  if(!MON)return;
+  const des=()=>{$('#rAnx').innerHTML=anexosHTML(RA,true,RA.length<6,'rAdd');const a=$('#rAdd');if(a)a.onclick=()=>$('#arqRet').click();};des();
+  $('#rAnx').onclick=e=>{const b=e.target.closest('[data-ax]');if(!b)return;RA.splice(+b.dataset.ax,1);des();};
+  $('#arqRet').onchange=async e=>{const fs=e.target.files;e.target.value='';if(!fs.length||!AS)return;await subir(fs,RA,6,'eRAnx');des();};
+  $('#mOk').onclick=async()=>{const n={st:$('#rSt').value,res:$('#rRes').value,txt:$('#rTxt').value.trim(),resp:$('#rResp').value.trim().slice(0,80)};
+    if(['ok','ind'].includes(n.st)&&n.txt.length<10){toast('Para retornar, escreva o que foi visto (ou por que não há imagem).');return;}
+    if(n.st==='ok'&&!n.res){toast('Escolha o resultado antes de retornar.');return;}
+    const agora=new Date().toISOString();
+    const novo={...r,...n,id,uid:s.uid,uni:s.uni,anx:RA.map(f=>({id:f.id,tipo:f.tipo,nome:f.nome})),tm:agora,por:ME||null,
+      verEm:r.verEm||(n.st!=='nov'?agora:null),retEm:['ok','ind','can'].includes(n.st)?(r.retEm&&['ok','ind','can'].includes(r.st)?r.retEm:agora):null,
+      log:[...(r.log||[]),{em:agora,por:ME||null,nome:MEU_NOME||null,st:n.st}].slice(-30)};
+    const stp={...(STX.get(String(id))||{}),id,prot:s.prot,uid:s.uid,uni:s.uni,tipo:s.tipo,lit:s.lit||'',criadoEm:s.criadoEm,st:n.st,verEm:novo.verEm,retEm:novo.retEm};
+    try{await DB.doc('ret/'+id).set(novo);await DB.doc('st/'+id).set(stp);RET.set(String(id),novo);STX.set(String(id),stp);toast((n.st==='ok'||n.st==='ind'?'Retorno enviado: ':'Status salvo: ')+s.prot);fechar();render();}
+    catch(x){toast('Não foi possível salvar ('+((x&&x.code)||'erro')+').');}};}
+
+/* ===== telas ===== */
+function rota(){let h=location.hash.slice(1);
+  const ml=h.match(/^lit-(\d{1,14})$/);if(ml){$('#fLit').value=ml[1];h='nova';try{history.replaceState(null,'','#nova');}catch(e){}}
+  if(h==='fila'&&!MON)h='nova';if(h==='painel'&&!(RETAG||MON))h='nova';
+  if(!['nova','minhas','fila','painel'].includes(h))h=MON?'fila':'nova';
+  ['nova','minhas','fila','painel'].forEach(k=>{$('#v'+k[0].toUpperCase()+k.slice(1)).hidden=k!==h;const a=$('#tab'+k[0].toUpperCase()+k.slice(1));if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(h==='painel')painel();if(h==='fila')filaRender();}
+window.addEventListener('hashchange',rota);
+
+/* ===== início ===== */
+async function iniciar(){
+  novoEv();desenhaAnx();ultimasRender();rota();
+  const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  U=await use('user');DB=await use('db');AS=await use('assets');DL=await use('downloads');desenhaAnx();
+  try{const p=window.SENNA&&window.SENNA.perfil?window.SENNA.perfil():null;PAPEL=(p&&p.papel)||'';}catch(e){}
+  if(U){try{const me=await U.me();ME=me&&me.id||null;MEU_NOME=me&&me.name||'';}catch(e){}}
+  MON=['monitoramento','moderador'].includes(PAPEL);RETAG=['piloto','moderador','auditor','leitor'].includes(PAPEL);
+  $('#quem').textContent=U?'Abrindo como '+(MEU_NOME||'usuário identificado')+'. Seu nome fica registrado na solicitação.'+(MON?' Perfil: Monitoramento (verificação e retorno).':RETAG?' Perfil: retaguarda da Prevenção (acompanha tudo).':''):'Não foi possível identificar o usuário nesta tela.';
+  $('#tabFila').hidden=!MON;$('#tabPainel').hidden=!(RETAG||MON);
+  if(PAPEL==='monitoramento'){const v=$('#lnkVolta');if(v)v.hidden=true;}
+  rota();
+  if(!DB){const a=$('#acessoAviso');a.hidden=false;a.textContent='Base compartilhada indisponível nesta tela.';return;}
+  const erro=()=>{};
+  const SUBS=new Set();
+  const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('sol/'+uid+'/c').onSnapshot(s=>{for(const [k,c] of [...SOL])if(c._uid===uid)SOL.delete(k);s.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id)SOL.set(x.id,{...x,_uid:uid});}});nomes([uid]).then(render);render();},erro);};
+  const leRet=s=>{RET.clear();s.docs.forEach(d=>{if(d.exists)RET.set(d.id,d.data());});nomes([...new Set([...RET.values()].flatMap(r=>(r.log||[]).map(l=>l.por)))]).then(render);render();};
+  const leSt=s=>{STX.clear();s.docs.forEach(d=>{if(d.exists)STX.set(d.id,d.data());});render();};
+  if(MON||RETAG){DB.collection('sol').onSnapshot(s=>{s.docs.forEach(d=>assina(d.id));render();},erro);DB.collection('st').onSnapshot(leSt,erro);}
+  if(MON)DB.collection('ret').onSnapshot(leRet,erro);
+  else if(ME){if(!RETAG){assina(ME);DB.collection('st').where('uid','==',ME).onSnapshot(leSt,erro);}DB.collection('ret').where('uid','==',ME).onSnapshot(leRet,erro);}
+}
+iniciar();
+}
+</script>
+</body>
+</html>

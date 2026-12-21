@@ -3,12 +3,14 @@
 <title>S.E.N.N.A. - Usuários</title><link rel="stylesheet" href="../assets/pagina.css">
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#001A72">
+<meta name="theme-color" content="#0E1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 
 <script src="../assets/firebase-config.js"></script>
 <script src="../assets/senna-runtime.js" data-modulo="moderacao" data-sem-dados="1"></script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
 </head><body>
 <header><div><h1>S.E.N.N.A. - Usuários</h1><p>Moderação de acessos · Lugar de quem faz</p></div><a href="../central/">← S.E.N.N.A. - Central</a></header>
 <main>
@@ -30,7 +32,7 @@ let L=[];
     $('#tb').innerHTML=v.length?v.map(u=>{const eu=u.id===meuId;const tg={aprovado:'ok',pendente:'warn',bloqueado:'err'}[u.status]||'warn';
       return `<tr data-id="${u.id}"><td>${esc(u.nome||'—')}${eu?' <span class="note">(você)</span>':''}</td><td>${esc(u.email)}</td><td>${u.criadoEm?new Date(u.criadoEm).toLocaleString('pt-BR'):'—'}</td>
       <td><span class="tag ${tg}">${esc(u.status)}</span></td>
-      <td><select data-papel ${eu?'disabled':''}>${['loja','leitor','auditor','piloto','moderador'].map(p=>`<option value="${p}" ${u.papel===p?'selected':''}>${{loja:'Lojas',leitor:'Leitura',auditor:'Auditor',piloto:'Piloto',moderador:'Moderador'}[p]}</option>`).join('')}</select></td>
+      <td><select data-papel ${eu?'disabled':''}>${['loja','monitoramento','leitor','auditor','piloto','moderador'].map(p=>`<option value="${p}" ${u.papel===p?'selected':''}>${{loja:'Lojas',monitoramento:'Monitoramento',leitor:'Leitura',auditor:'Auditor',piloto:'Piloto',moderador:'Moderador'}[p]}</option>`).join('')}</select></td>
       <td>${eu?'':(u.status!=='aprovado'?'<button class="btn" data-ac="aprovado">Aprovar</button> ':'')+(u.status!=='bloqueado'?'<button class="btn ghost" data-ac="bloqueado">Bloquear</button>':'')}</td></tr>`;}).join(''):'<tr><td colspan="6" class="note">Ninguém nesta situação.</td></tr>';}
   $('#tb').addEventListener('click',async e=>{const b=e.target.closest('button[data-ac]');if(!b)return;const id=b.closest('tr').dataset.id;b.disabled=true;
     try{await fs.updateDoc(fs.doc(DB,'usuarios/'+id),{status:b.dataset.ac,moderadoEm:new Date().toISOString(),moderadoPor:meuId});}catch(er){alert('Não foi possível alterar: '+(er.code||er));b.disabled=false;}});

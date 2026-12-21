@@ -9,8 +9,10 @@ service cloud.firestore {
       return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) && eu().status == 'aprovado';
     }
     function papel(lista) { return aprovado() && eu().papel in lista; }
-    // Lojas: só envia e acompanha os próprios pedidos na Solicitação de Ajustes.
-    function naoLoja() { return aprovado() && eu().papel != 'loja'; }
+    // Lojas: só envia e acompanha os próprios pedidos (Solicitação de Ajustes, Litígio e Solicitação de Imagens).
+    // Monitoramento: só enxerga a Solicitação de Imagens (fila, verificação e retorno); não lê os outros módulos.
+    function naoLoja() { return aprovado() && eu().papel != 'loja' && eu().papel != 'monitoramento'; }
+    function monitor() { return papel(['monitoramento', 'moderador']); }
 
     // Cadastro de usuários: cada pessoa só cria o próprio pedido, sempre como pendente/leitura.
     match /usuarios/{uid} {
@@ -24,8 +26,8 @@ service cloud.firestore {
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
     match /modulos/{modulo}/{resto=**} {
-      allow read: if naoLoja() && modulo != 'agenda';
-      allow write: if papel(['piloto', 'moderador']) && modulo != 'agenda';
+      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo']);
+      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo']);
     }
     // Agenda: todos (menos Lojas) veem a programação; Auditor, Piloto e Moderador preenchem.
     // Pessoa cadastrada só o Moderador edita ou remove. Gastos: quem preenche lança, só o Moderador lê, corrige e exclui.
@@ -88,6 +90,54 @@ service cloud.firestore {
     match /modulos/litigio/_blobs/{id} {
       allow read: if aprovado();
       allow create: if aprovado();
+    }
+
+    // Solicitação de Imagens: qualquer acesso aprovado (Lojas, CD, outras áreas) abre em sol/<seu id>/c e vê só as suas.
+    // O Monitoramento lê todas e grava o retorno em ret/<id>. O RETORNO só o Monitoramento e quem abriu leem.
+    // st/<id> é o status público (sem o retorno): a retaguarda da Prevenção e o NAL (vínculo com o litígio) leem.
+    match /modulos/imagens/sol/{uid} {
+      allow read: if naoLoja() || monitor() || (aprovado() && request.auth.uid == uid);
+      allow write: if aprovado() && request.auth.uid == uid;
+    }
+    match /modulos/imagens/sol/{uid}/c/{id} {
+      allow read: if naoLoja() || monitor() || (aprovado() && request.auth.uid == uid);
+      allow create: if aprovado() && request.auth.uid == uid && request.resource.data.uid == uid;
+      allow update, delete: if papel(['moderador']);
+    }
+    match /modulos/imagens/ret/{id} {
+      allow read: if monitor() || (aprovado() && resource.data.uid == request.auth.uid);
+      allow write: if monitor();
+    }
+    match /modulos/imagens/st/{id} {
+      allow read: if naoLoja() || monitor() || (aprovado() && resource.data.uid == request.auth.uid);
+      allow create: if aprovado() && request.resource.data.uid == request.auth.uid && request.resource.data.st == 'nov';
+      allow update: if monitor();
+      allow delete: if papel(['moderador']);
+    }
+    match /modulos/imagens/_blobs/{id} {
+      allow read, create: if aprovado();
+    }
+
+    // B.O. Online (trazido do VIGIA): a loja abre em sol/<seu id>/c e vê só as suas. Dados pessoais do solicitante em
+    // pii/<seu id>/s: só quem enviou e o Monitoramento leem. Etapa 2 (mon/<id>) só o Monitoramento grava.
+    // A retaguarda da Prevenção (naoLoja) acompanha as solicitações e a etapa 2, sem os dados pessoais.
+    match /modulos/bo/sol/{uid} {
+      allow read: if naoLoja() || monitor() || (aprovado() && request.auth.uid == uid);
+      allow write: if (aprovado() && request.auth.uid == uid) || (papel(['moderador']) && uid == '_vigia');
+    }
+    match /modulos/bo/sol/{uid}/c/{id} {
+      allow read: if naoLoja() || monitor() || (aprovado() && request.auth.uid == uid);
+      allow create: if (aprovado() && request.auth.uid == uid && request.resource.data.uid == uid) || (papel(['moderador']) && uid == '_vigia');
+      allow update, delete: if papel(['moderador']);
+    }
+    match /modulos/bo/pii/{uid}/s/{id} {
+      allow read: if monitor() || (aprovado() && request.auth.uid == uid);
+      allow create: if aprovado() && request.auth.uid == uid;
+      allow update, delete: if papel(['moderador']);
+    }
+    match /modulos/bo/mon/{id} {
+      allow read: if naoLoja() || monitor() || (aprovado() && resource.data.uid == request.auth.uid);
+      allow write: if monitor();
     }
 
     // Bases grandes que antes vinham embutidas no HTML (cadastro de produtos e bases iniciais).

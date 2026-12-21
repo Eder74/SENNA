@@ -1,0 +1,177 @@
+/* S.E.N.N.A. · tema único (21/12/2026)
+   Identidade da Central (garagem preta, faixa zebrada, laranja com brilho) + paleta e estilo de gráficos
+   do Controle de Estoque CD (cards com "lábio", cores neon sobre fundo escuro, ícones animados).
+   Carregado por último em todos os módulos: vale por cima do CSS de cada um. Só muda a tela;
+   PowerPoint, PDF e planilhas exportados continuam no padrão corporativo de cada módulo. */
+@import url("https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&family=Russo+One&display=swap");
+
+html:root:root{
+  /* base preta */
+  --sx-bg:#0A0B0E;--sx-garagem:#0E1014;--sx-surf:#15171C;--sx-surf2:#1C1F26;--sx-bd:#2A2D36;--sx-lip:#050608;--sx-inset:#101216;
+  --sx-tx:#F2F3F5;--sx-tx2:#B9BBC6;--sx-tx3:#8E909C;
+  /* acentos (paleta do Controle de Estoque CD) */
+  --sx-or:#FE5000;--sx-or-lip:#C83812;--sx-or-bg:rgba(254,80,0,.16);--sx-or-tx:#FF7A3D;
+  --sx-good:#4DC878;--sx-good-bg:rgba(77,200,120,.16);--sx-bad:#FF6B6B;--sx-bad-bg:rgba(255,107,107,.16);
+  --sx-warn:#FEBD01;--sx-warn-bg:rgba(254,189,1,.16);--sx-neon:#03C2FD;--sx-ciano:#7FD3FF;--sx-roxo:#B47CFF;--sx-amar:#FFD43B;
+  --sx-sans:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--sx-slab:"Roboto Slab",Georgia,serif;
+
+  /* nomes usados pelos módulos (família azul: Ajustes, Rotativo, NAL, NFs, I.O., Cadastro, Estoque, Agenda, Reunião) */
+  --ldm-orange:#FE5000;--ldm-blue:#0E1014;--ldm-white:#FFFFFF;
+  --bg:#0A0B0E;--surface:#15171C;--surface-2:#1C1F26;--text:#F2F3F5;--muted:#B9BBC6;--line:#2A2D36;
+  --title:#F2F3F5;--dark-card:#1C1F26;--green:#4DC878;--red:#FF6B6B;--amber:#FEBD01;
+  --chip-bg:#1C1F26;--hover:#24180F;--input:#101216;--header:#0E1014;--bb-title:#F2F3F5;
+  /* família garagem (Central, Solicitação, Litígio, Pit Stop, Checklists) */
+  --orange:#FE5000;--blue:#0E1014;--laranja:#FE5000;--azul:#0E1014;
+  --garagem:#0E1014;--garagem-2:#15171C;--on-g:#F2F3F5;--on-g-muted:#B9BBC6;
+  --soft:#8E909C;--ok:#4DC878;--ok-bg:rgba(77,200,120,.16);--warn:#FEBD01;--warn-bg:rgba(254,189,1,.16);
+  --bad:#FF6B6B;--bad-bg:rgba(255,107,107,.16);--chip:#1C1F26;
+  --sans:var(--sx-sans);--slab:var(--sx-slab);
+  color-scheme:dark;
+}
+html body{font-family:var(--sx-sans);background:var(--sx-bg);color:var(--sx-tx);}
+html body::before{background:var(--sx-garagem);}
+button,input,select,textarea{font-family:inherit;}
+::selection{background:rgba(254,80,0,.45);color:#fff;}
+*{scrollbar-color:#3A3E49 transparent;}
+::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-thumb{background:#2F333D;border-radius:8px;border:2px solid var(--sx-bg);}::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- cabeçalho: garagem preta + faixa zebrada (família azul) ---------- */
+body > header:not(.top),body > header#hdr{background:var(--sx-garagem) !important;border-bottom:0 !important;box-shadow:none;padding-bottom:26px !important;position:relative;}
+body > header:not(.top)::after,body > header#hdr::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:repeating-linear-gradient(-45deg,var(--sx-or) 0 12px,var(--sx-garagem) 12px 24px);}
+body > header h1{font-family:var(--sx-sans);font-weight:800;letter-spacing:.02em;color:#fff;}
+body > header p{color:var(--sx-tx2) !important;}
+body > header .tag{color:#FFB48C !important;}
+.brand-mark{background:var(--sx-garagem) !important;color:var(--sx-or) !important;border:1px solid #2A2F38;box-shadow:inset 0 0 0 1px rgba(254,80,0,.4),0 0 18px rgba(254,80,0,.25);font-family:var(--sx-slab);letter-spacing:.08em;}
+.pill{background:rgba(255,255,255,.07) !important;border:1px solid rgba(255,255,255,.1);}
+.pill.ok .dot{background:var(--sx-good) !important;box-shadow:0 0 8px var(--sx-good);} .pill.warn .dot{background:var(--sx-warn) !important;box-shadow:0 0 8px var(--sx-warn);} .pill.off .dot{background:var(--sx-bad) !important;box-shadow:0 0 8px var(--sx-bad);}
+
+/* família garagem: barra preta com filete laranja brilhante */
+.top{background:var(--sx-garagem) !important;box-shadow:0 1px 0 rgba(254,80,0,.6),0 6px 18px rgba(254,80,0,.08) !important;}
+.hazard{background:repeating-linear-gradient(-45deg,var(--sx-or) 0 12px,var(--sx-garagem) 12px 24px) !important;}
+
+
+/* uma faixa zebrada por módulo e sem a linha laranja diagonal atravessando o topo */
+.hero .neon,.hero::after,.vitrine .elev{display:none !important;content:none !important;}
+
+/* ---------- abas: a barra de ícones vira abas com nome, no celular e no computador ---------- */
+html body:has(> nav.navrail){padding-left:0 !important;}
+html body > header:not(.top){margin-left:0 !important;width:100% !important;}
+nav.navrail{position:sticky !important;top:0 !important;left:auto !important;bottom:auto !important;width:100% !important;height:auto !important;
+  flex-direction:row !important;align-items:center !important;justify-content:flex-start !important;gap:8px !important;padding:10px max(14px,env(safe-area-inset-left)) !important;
+  background:rgba(14,16,20,.94) !important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:0 !important;border-bottom:2px solid #1E2129 !important;
+  overflow-x:auto !important;overflow-y:hidden !important;scrollbar-width:none;z-index:60 !important;box-shadow:0 6px 18px rgba(0,0,0,.35);}
+nav.navrail::-webkit-scrollbar{display:none;}
+nav.navrail button{width:auto !important;height:auto !important;min-height:44px;flex:0 0 auto;padding:8px 14px 8px 11px !important;gap:8px;border-radius:14px !important;
+  border:2px solid transparent !important;color:var(--sx-tx3) !important;background:transparent !important;font-weight:700;font-size:13.5px;white-space:nowrap;
+  transition:background .15s,color .15s,border-color .15s,transform .1s;}
+nav.navrail button svg{width:22px !important;height:22px !important;flex:0 0 auto;}
+nav.navrail button:hover{color:#fff !important;background:rgba(255,255,255,.06) !important;}
+nav.navrail button:active{transform:translateY(2px);}
+nav.navrail button.active{color:#fff !important;border-color:var(--sx-or) !important;background:var(--sx-or-bg) !important;box-shadow:0 3px 0 var(--sx-or-lip),0 0 18px rgba(254,80,0,.22);}
+nav.navrail button.active svg{color:var(--sx-or);filter:drop-shadow(0 0 6px rgba(254,80,0,.7));}
+nav.navrail button::before,nav.navrail button::after{display:none !important;content:none !important;}
+nav.navrail .sx-lbl{display:inline-block;}
+nav.navrail button[hidden]{display:none !important;}
+.filters{top:var(--sx-nav-h,0px) !important;background:var(--sx-bg) !important;}
+
+/* abas de texto (Solicitação, Litígio, Checklists) no mesmo estilo */
+nav.tabs{background:var(--sx-surf2) !important;border:2px solid var(--sx-bd) !important;border-radius:14px !important;}
+nav.tabs a,nav.tabs button{border-radius:10px !important;transition:background .15s,color .15s;}
+nav.tabs a[aria-current=page],nav.tabs a.on,nav.tabs a.active,nav.tabs button.on,nav.tabs button.active,nav.tabs button[aria-selected=true]{background:var(--sx-or) !important;color:#fff !important;box-shadow:0 3px 0 var(--sx-or-lip),0 0 16px rgba(254,80,0,.3);}
+
+/* ---------- ícones animados (sem parar, leves) ---------- */
+@keyframes sxQuica{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+@keyframes sxBalanca{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes sxPulsa{0%,100%{transform:scale(1)}50%{transform:scale(.84)}}
+@keyframes sxGira{to{transform:rotate(360deg)}}
+@keyframes sxTeto{0%,55%,100%{transform:translateY(0)}65%{transform:translateY(-3px)}75%{transform:translateY(0)}82%{transform:translateY(-1px)}}
+@keyframes sxSobe{0%,100%{transform:translate(-1px,1px)}50%{transform:translate(1.5px,-1.5px)}}
+@keyframes sxBrilho{0%,100%{filter:drop-shadow(0 0 2px rgba(254,80,0,.35))}50%{filter:drop-shadow(0 0 9px rgba(254,80,0,.95))}}
+nav.navrail button svg,.mod .ic svg,nav.tabs svg,#sx-dock svg,#sx-sheet .sx-grid a svg{transform-box:fill-box;transform-origin:50% 60%;}
+nav.navrail button:nth-child(6n+1) svg,.mod:nth-child(6n+1) .ic svg{animation:sxQuica 2.2s ease-in-out infinite;}
+nav.navrail button:nth-child(6n+2) svg,.mod:nth-child(6n+2) .ic svg{animation:sxTeto 2.8s ease-in-out infinite;}
+nav.navrail button:nth-child(6n+3) svg,.mod:nth-child(6n+3) .ic svg{animation:sxBalanca 3s ease-in-out infinite;transform-origin:50% 15%;}
+nav.navrail button:nth-child(6n+4) svg,.mod:nth-child(6n+4) .ic svg{animation:sxPulsa 2.4s ease-in-out infinite;}
+nav.navrail button:nth-child(6n+5) svg,.mod:nth-child(6n+5) .ic svg{animation:sxSobe 2.6s ease-in-out infinite;}
+nav.navrail button:nth-child(6n) svg,.mod:nth-child(6n) .ic svg{animation:sxTeto 3.2s ease-in-out infinite;}
+nav.navrail button[data-page*="dados"] svg,nav.navrail button[data-page*="carga"] svg{animation:sxQuica 1.6s ease-in-out infinite;}
+nav.navrail button.active svg{animation-duration:1.4s;}
+.mod .ic{animation:sxBrilho 2.8s ease-in-out infinite;}
+#sx-dock .on svg{animation:sxQuica 1.8s ease-in-out infinite;}
+
+/* ---------- blocos com "lábio" (estilo do Controle de Estoque CD) ---------- */
+.panel,.box,.insight,.card,.modal-box,.grid > .mod,.sl,.bloco{background:var(--sx-surf) !important;border:2px solid var(--sx-bd) !important;border-radius:18px !important;box-shadow:0 4px 0 var(--sx-lip) !important;}
+.insight{border-top:4px solid var(--sx-or) !important;}
+.insight.green{border-top-color:var(--sx-good) !important;} .insight.red{border-top-color:var(--sx-bad) !important;} .insight.blue{border-top-color:var(--sx-neon) !important;}
+a.mod:hover{border-color:var(--sx-or) !important;box-shadow:0 4px 0 var(--sx-or-lip),0 0 28px rgba(254,80,0,.2) !important;}
+.panel h4,.insight h5,.insight b{color:#fff !important;}
+.section-title{color:#fff !important;border-left:0 !important;padding-left:0 !important;font-size:15px !important;}
+.section-title::before{content:"";width:6px;height:20px;border-radius:2px;background:var(--sx-or);box-shadow:0 0 10px rgba(254,80,0,.6);flex:0 0 auto;}
+
+/* KPIs: cartão escuro, faixa laranja com brilho, número em destaque */
+.kpi{background:var(--sx-surf) !important;color:var(--sx-tx) !important;border:2px solid var(--sx-bd) !important;border-top:4px solid var(--sx-or) !important;border-radius:18px !important;
+  box-shadow:0 4px 0 var(--sx-lip),inset 0 1px 0 rgba(255,255,255,.04) !important;}
+.kpi .k,.kpi .s{color:var(--sx-tx2) !important;} .kpi .s b{color:#fff !important;}
+.kpi .v{color:#fff;font-family:var(--sx-sans);font-weight:800 !important;letter-spacing:-.01em;}
+.kpi .v.neg{color:var(--sx-bad) !important;text-shadow:0 0 12px rgba(255,107,107,.35);} .kpi .v.pos{color:var(--sx-good) !important;text-shadow:0 0 12px rgba(77,200,120,.35);}
+.kpi .badge{background:rgba(255,255,255,.08) !important;color:var(--sx-tx2);}
+.impact div{background:var(--sx-surf2) !important;border:2px solid var(--sx-bd) !important;border-left:4px solid var(--sx-or) !important;border-radius:14px !important;}
+.impact .v{color:#fff !important;}
+
+/* botões com lábio */
+.btn{background:var(--sx-or) !important;color:#fff !important;border:2px solid var(--sx-or-lip) !important;border-radius:12px !important;box-shadow:0 3px 0 var(--sx-or-lip);font-weight:800 !important;transition:transform .08s,box-shadow .08s,filter .15s;}
+.btn:hover{filter:brightness(1.08);opacity:1 !important;} .btn:active{transform:translateY(3px);box-shadow:0 0 0 var(--sx-or-lip);}
+.btn.blue,.btn.ghost,.btn.sec,.btn.light,.btn.outline{background:var(--sx-surf2) !important;color:#fff !important;border-color:var(--sx-bd) !important;box-shadow:0 3px 0 var(--sx-lip);}
+.btn.green{background:#1E8E4E !important;border-color:#13603A !important;box-shadow:0 3px 0 #13603A;}
+.btn:disabled{opacity:.45 !important;transform:none;}
+
+/* chips, tags e campos */
+.chip{background:var(--sx-surf2) !important;border:2px solid var(--sx-bd) !important;color:var(--sx-tx2) !important;font-weight:700;}
+.chip[aria-pressed="true"],.chip.on,.chip.active{background:var(--sx-or-bg) !important;border-color:var(--sx-or) !important;color:#fff !important;}
+.tag.err{background:var(--sx-bad-bg) !important;color:var(--sx-bad) !important;} .tag.warn{background:var(--sx-warn-bg) !important;color:var(--sx-warn) !important;} .tag.ok{background:var(--sx-good-bg) !important;color:var(--sx-good) !important;}
+select,input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=email],input[type=password],textarea{background:var(--sx-inset) !important;color:var(--sx-tx) !important;border:2px solid var(--sx-bd) !important;border-radius:10px !important;}
+select:focus,input:focus,textarea:focus{border-color:var(--sx-or) !important;outline:none;box-shadow:0 0 0 3px rgba(254,80,0,.2);}
+.filters label{color:var(--sx-tx2) !important;}
+.upload{background:rgba(254,80,0,.06) !important;border:2px dashed var(--sx-or) !important;border-radius:14px !important;}
+.upload .t{color:#fff !important;}
+code{background:var(--sx-surf2) !important;border-color:var(--sx-bd) !important;color:var(--sx-ciano);}
+
+/* tabelas */
+table.tb th,table th{background:var(--sx-surf2) !important;color:var(--sx-tx2) !important;border-bottom:2px solid var(--sx-or) !important;letter-spacing:.02em;}
+table.tb th.sort:hover{background:#262A33 !important;color:#fff !important;}
+table.tb td{border-bottom-color:#20232B !important;}
+table.tb tr:nth-child(even) td{background:rgba(255,255,255,.025) !important;}
+table.tb tr.click:hover td{background:rgba(254,80,0,.1) !important;}
+table.tb td.neg{color:var(--sx-bad) !important;} table.tb td.pos{color:var(--sx-good) !important;}
+table.heat th.lj{color:#fff !important;}
+
+/* janelas, avisos e rodapé */
+.modal,.mdl,.overlay{background:rgba(5,6,8,.72) !important;}
+.modal-head{background:var(--sx-garagem) !important;border-bottom:0 !important;position:relative;padding-bottom:20px !important;}
+.modal-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:6px;background:repeating-linear-gradient(-45deg,var(--sx-or) 0 10px,var(--sx-garagem) 10px 20px);}
+.modal-head .sub{color:var(--sx-tx2) !important;}
+#toast{background:#fff !important;color:#14161B !important;border-left:4px solid var(--sx-or) !important;border-radius:12px !important;box-shadow:0 4px 0 #B9BBC6,0 12px 30px rgba(0,0,0,.4) !important;font-weight:600;}
+footer{color:var(--sx-tx3) !important;border-top-color:#1E2129 !important;}
+.res-ok{color:var(--sx-good) !important;} .res-err{color:var(--sx-bad) !important;} .res-warn{color:var(--sx-warn) !important;}
+.legend{color:var(--sx-tx2) !important;}
+
+/* ---------- barra do app (celular/tablet) em preto ---------- */
+#sx-dock{background:rgba(14,16,20,.97) !important;border-top:2px solid #1E2129 !important;box-shadow:0 -8px 24px rgba(0,0,0,.45) !important;backdrop-filter:blur(8px);}
+#sx-dock a,#sx-dock button{color:var(--sx-tx3) !important;border:2px solid transparent !important;border-radius:14px !important;font-family:var(--sx-sans) !important;}
+#sx-dock .on{color:#fff !important;background:var(--sx-or-bg) !important;border-color:var(--sx-or) !important;}
+#sx-sheet:not([hidden]){background:var(--sx-surf) !important;color:var(--sx-tx) !important;border:2px solid var(--sx-bd);box-shadow:0 4px 0 var(--sx-lip),0 20px 50px rgba(0,0,0,.6) !important;font-family:var(--sx-sans) !important;}
+#sx-sheet .sx-h{color:#fff !important;} #sx-sheet .sx-sub,#sx-sheet .sx-dica{color:var(--sx-tx2) !important;}
+#sx-sheet .sx-grid a,#sx-sheet .sx-list a,#sx-sheet .sx-list button{background:var(--sx-surf2) !important;border:2px solid var(--sx-bd) !important;color:#fff !important;box-shadow:0 3px 0 var(--sx-lip);border-radius:14px !important;}
+#sx-sheet .sx-grid a.on{background:var(--sx-or-bg) !important;border-color:var(--sx-or) !important;}
+#sx-sheet .sx-list .sx-sair{color:var(--sx-bad) !important;}
+#sx-bar{background:var(--sx-garagem) !important;border-left-color:var(--sx-or) !important;}
+
+@media (max-width:760px){
+  nav.navrail{padding:8px 10px !important;gap:6px !important;}
+  nav.navrail button{padding:7px 12px 7px 9px !important;font-size:12.5px;min-height:42px;}
+  nav.navrail button svg{width:20px !important;height:20px !important;}
+  .panel,.box,.insight,.card,.kpi{border-radius:16px !important;}
+}
+@media (prefers-reduced-motion:reduce){
+  nav.navrail svg,.mod .ic,.mod .ic svg,#sx-dock svg{animation:none !important;}
+}

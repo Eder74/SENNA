@@ -6,7 +6,7 @@
 <script src="../assets/senna-runtime.js" data-modulo="ajustes"></script>
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#001A72">
+<meta name="theme-color" content="#0E1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,7 +20,7 @@
 :root{
   --ldm-orange:#FE5000; --ldm-blue:#001A72; --ldm-white:#FFFFFF;
   --bg:#F4F6FB; --surface:#FFFFFF; --surface-2:#F8FAFC; --text:#1E293B; --muted:#64748B; --line:#E2E8F0;
-  --title:#001A72; --dark-card:#0A1554; --green:#16A34A; --red:#C00000; --amber:#D97706;
+  --title:#001A72; --dark-card:#1C1F26; --green:#16A34A; --red:#C00000; --amber:#D97706;
   --chip-bg:#F8FAFC; --hover:#FFF1E8; --input:#FFFFFF;
   color-scheme:light;
   box-sizing:border-box;
@@ -29,13 +29,13 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0B1020; --surface:#141B30; --surface-2:#1A2340; --text:#E5E9F2; --muted:#93A0B8; --line:#2A3453;
-    --title:#AFC2FF; --dark-card:#0A1554; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
+    --title:#AFC2FF; --dark-card:#1C1F26; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
     --chip-bg:#1A2340; --hover:#2A2016; --input:#0F1528; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0B1020; --surface:#141B30; --surface-2:#1A2340; --text:#E5E9F2; --muted:#93A0B8; --line:#2A3453;
-  --title:#AFC2FF; --dark-card:#0A1554; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
+  --title:#AFC2FF; --dark-card:#1C1F26; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
   --chip-bg:#1A2340; --hover:#2A2016; --input:#0F1528; color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);}
@@ -50,9 +50,9 @@ header{background:var(--ldm-blue);color:#fff;padding:18px 26px;display:flex;alig
 .brand{display:flex;align-items:center;gap:14px;}
 .brand-mark{background:var(--ldm-orange);color:#fff;font-weight:bold;font-size:17px;letter-spacing:.02em;border-radius:8px;padding:9px 10px;line-height:1;}
 header h1{font-size:19px;margin:0;}
-header p{margin:3px 0 0;font-size:12.5px;color:#C9D2F0;}
+header p{margin:3px 0 0;font-size:12.5px;color:#B9BBC6;}
 header .tag{font-size:12px;font-style:italic;color:#FFD9C2;}
-.hd-status{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:#C9D2F0;}
+.hd-status{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:#B9BBC6;}
 .hd-status b{color:#fff;}
 .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 11px;font-size:11.5px;color:#fff;}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#94A3B8;}
@@ -60,7 +60,7 @@ header .tag{font-size:12px;font-style:italic;color:#FFD9C2;}
 
 .navrail{position:fixed;left:0;top:var(--header-h,84px);bottom:0;width:64px;background:var(--ldm-blue);z-index:60;display:flex;flex-direction:column;align-items:center;
   padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));gap:8px;border-right:3px solid var(--ldm-orange);}
-.navrail button{width:46px;height:46px;border-radius:10px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;color:#C9D2F0;}
+.navrail button{width:46px;height:46px;border-radius:10px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;color:#B9BBC6;}
 .navrail button svg{width:24px;height:24px;}
 .navrail button:hover{background:rgba(255,255,255,.12);color:#fff;}
 .navrail button.active{background:#fff;color:var(--ldm-blue);}
@@ -92,10 +92,10 @@ select,input[type=text],input[type=number]{height:32px;padding:0 8px;border-radi
 
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px;}
 .kpi{background:var(--ldm-blue);color:#fff;border-radius:10px;padding:14px 16px;border-top:4px solid var(--ldm-orange);position:relative;min-height:118px;}
-.kpi .k{font-size:11px;color:#C9D2F0;font-weight:bold;line-height:1.3;}
+.kpi .k{font-size:11px;color:#B9BBC6;font-weight:bold;line-height:1.3;}
 .kpi .v{font-size:26px;font-weight:bold;line-height:1.15;margin:7px 0 3px;font-variant-numeric:tabular-nums;}
 .kpi .v.neg{color:#FFB4A2;} .kpi .v.pos{color:#6EE7A8;}
-.kpi .s{font-size:11px;color:#C9D2F0;line-height:1.45;} .kpi .s b{color:#fff;}
+.kpi .s{font-size:11px;color:#B9BBC6;line-height:1.45;} .kpi .s b{color:#fff;}
 .kpi .badge{position:absolute;top:10px;right:11px;font-size:10px;font-weight:bold;background:rgba(255,255,255,.16);padding:2px 8px;border-radius:9px;}
 
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;}
@@ -135,11 +135,11 @@ table.heat td{padding:7px 4px;text-align:center;border-radius:4px;font-variant-n
 .tag.err{background:#FDE2E2;color:#991B1B;} .tag.warn{background:#FEF3C7;color:#92400E;} .tag.ok{background:#DCFCE7;color:#166534;}
 code{background:var(--surface-2);border:1px solid var(--line);padding:0 4px;border-radius:3px;font-size:11.5px;}
 
-.modal{position:fixed;inset:0;background:rgba(0,26,114,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal{position:fixed;inset:0;background:rgba(5,6,8,.72);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
 .modal[hidden]{display:none;}
 .modal-box{background:var(--surface);border-radius:12px;width:100%;max-width:1100px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);}
 .modal-head{background:var(--ldm-blue);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:14px;border-bottom:5px solid var(--ldm-orange);}
-.modal-head h3{margin:0 0 3px;font-size:15px;} .modal-head .sub{font-size:11.5px;color:#C9D2F0;}
+.modal-head h3{margin:0 0 3px;font-size:15px;} .modal-head .sub{font-size:11.5px;color:#B9BBC6;}
 .modal-close{background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;flex:0 0 auto;}
 .modal-body{padding:14px 18px 18px;overflow:auto;}
 #toast{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:500;max-width:420px;background:var(--ldm-blue);color:#fff;border-left:4px solid var(--ldm-orange);
@@ -167,56 +167,102 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:18px;border-t
 <meta name="claude:search" content="Módulo Ajustes do sistema S.E.N.N.A. de prevenção de perdas: solicitações de ajuste de estoque (ganhos e perdas) por loja e motivo, antes e depois do inventário. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
 <style id="senna-volta-css">
 :where(a.senna-volta){display:inline-flex}
-a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
-a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#0E1014;color:#fff;border:1px solid rgba(254,80,0,.55);box-shadow:0 0 14px rgba(254,80,0,.18);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#15171C;color:#fff;border-color:#FE5000}
 a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
-.senna-volta svg{flex:none;display:block}
-.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
-.senna-volta.go .sv-hel{transform:translateY(0)}
-.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta svg{flex:none;display:block;overflow:hidden;border-radius:6px}
 .senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
-.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
-.senna-volta.go .sv-puff2{animation-delay:.55s}
-.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
-@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
-@keyframes svDrive{to{transform:translateX(-24px)}}
-@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
-@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
 @media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
-@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
 </style>
 <script id="senna-volta-js">
+/* Botão "Voltar à Central" em loop: o piloto já está no carro; o carro dá a partida, a câmera abre (zoom out),
+   ele completa uma volta na pista e a câmera fecha (zoom in) com o carro chegando à linha de largada.
+   O fim da volta é exatamente o quadro inicial, então o loop não tem emenda. Sem movimento se o aparelho pedir.
+   21/12/2026: fundo preto, pista cinza e "PREVENÇÃO LDM" no meio da pista quando a câmera abre. */
 (function(){
 var ID='../central/';
-var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
-'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
-'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
-'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+var NS='http://www.w3.org/2000/svg';
+var CARRO='<rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
 '<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
 '<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
-'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
-'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#1E2026"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#14161B"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
 '<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
-'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
-function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/>';
+/* Pista (estádio): reta de baixo com a largada em x=60, curvas de raio R. */
+var R=15.75,YB=40.5,YT=9,XL=24,XR=96,CY=(YB+YT)/2,ARC=Math.PI*R,L=36+ARC+72+ARC+36;
+var PISTA='M60 '+YB+' H'+XL+' A'+R+' '+R+' 0 0 1 '+XL+' '+YT+' H'+XR+' A'+R+' '+R+' 0 0 1 '+XR+' '+YB+' Z';
+var xadrez='';for(var i=0;i<4;i++)for(var j=0;j<2;j++)xadrez+='<rect x="'+(59+j)+'" y="'+(YB-4+i*2)+'" width="1" height="2" fill="'+((i+j)%2?'#0E1014':'#fff')+'"/>';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-mundo">'+
+'<g class="sv-pista"><path d="'+PISTA+'" fill="none" stroke="#E6E7EA" stroke-width="8" opacity=".55"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#3B3E46" stroke-width="7"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".35"/></g>'+
+'<text class="sv-nome" x="60" y="27.6" text-anchor="middle" font-family="\'Russo One\',\'Arial Black\',Arial,sans-serif" font-size="8.2" letter-spacing=".25" fill="#FFFFFF" opacity="0">PREVENÇÃO <tspan fill="#FE5000">LDM</tspan></text>'+
+'<g class="sv-lgd">'+xadrez+'</g>'+
+'<g class="sv-pos"><g transform="scale(.2) translate(-56 -42)"><g class="sv-car">'+CARRO+'</g></g></g>'+
+'</g>'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="104" y1="18" x2="118" y2="18"/><line x1="108" y1="26" x2="119" y2="26"/><line x1="106" y1="34" x2="118" y2="34"/></g>'+
+'<circle class="sv-puff" cx="110" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="110" cy="30" r="3" fill="#fff"/>'+
+'</svg>';
+var T=6500,P0=0.14,S=0.2,KMAX=1/S;
+function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function dist(u){var ua=.18,ud=.2,v=1/(1-ua/2-ud/2);
+ if(u<=0)return 0;if(u>=1)return 1;if(u<ua)return v*u*u/(2*ua);if(u<1-ud)return v*(ua/2+(u-ua));return 1-v*(1-u)*(1-u)/(2*ud);}
+/* ponto e ângulo da pista na distância d (0..L) */
+function pos(d){d=((d%L)+L)%L;var t;
+ if(d<36)return[60-d,YB,180];d-=36;
+ if(d<ARC){t=Math.PI/2+d/R;return[XL+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ if(d<72)return[XL+d,YT,0];d-=72;
+ if(d<ARC){t=-Math.PI/2+d/R;return[XR+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ return[XR-d,YB,180];}
+function quadro(el,p){
+ var u=p<P0?0:(p-P0)/(1-P0),d=dist(u)*L,c=pos(d);
+ var z=p<0.5?sm(P0+0.02,0.30,p):1-sm(0.74,0.95,p);
+ var k=Math.exp(Math.log(KMAX)*(1-z));
+ /* a câmera mantém o carro num ponto da tela que vai do close (56,42) até a posição real dele na pista */
+ var sx=56+(c[0]-56)*z,sy=42+(c[1]-42)*z;
+ el.mundo.setAttribute('transform','translate('+sx.toFixed(3)+' '+sy.toFixed(3)+') scale('+k.toFixed(4)+') translate('+(-c[0]).toFixed(3)+' '+(-c[1]).toFixed(3)+')');
+ /* carro desenhado de frente para a esquerda: indo para a direita ele é espelhado, nunca fica de cabeça para baixo */
+ var a=c[2],esq=Math.cos(a*Math.PI/180)<=0;
+ el.pos.setAttribute('transform','translate('+c[0].toFixed(3)+' '+c[1].toFixed(3)+') rotate('+(esq?a-180:a).toFixed(2)+')'+(esq?'':' scale(-1 1)'));
+ var tr=(p<P0)?'translate('+(Math.sin(p*T/13)*0.8).toFixed(2)+' '+(Math.cos(p*T/11)*0.6).toFixed(2)+')':'';
+ el.car.setAttribute('transform',tr);
+ el.pista.setAttribute('opacity',(0.35+0.65*z).toFixed(3));
+ el.nome.setAttribute('opacity',sm(0.86,1,z).toFixed(3));
+ var sp=Math.max(sm(P0,P0+0.03,p)*(1-sm(P0+0.06,P0+0.16,p)),sm(0.80,0.86,p)*(1-sm(0.93,0.99,p)));
+ el.spd.style.opacity=sp.toFixed(3);
+ var f1=(p<P0+0.02)?((p*7)%1):1,f2=(p<P0+0.02)?((p*7+0.5)%1):1;
+ el.pf[0].style.opacity=(0.9*(1-f1)).toFixed(3);el.pf[0].setAttribute('transform','translate('+(f1*10)+' '+(-f1*4)+')');
+ el.pf[1].style.opacity=(0.9*(1-f2)).toFixed(3);el.pf[1].setAttribute('transform','translate('+(f2*10)+' '+(-f2*4)+')');
+}
+var lista=[],rodando=false,t0=null,calmo=false;
+try{calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function laco(ts){
+ if(t0===null)t0=ts;var p=((ts-t0)%T)/T;
+ for(var i=lista.length-1;i>=0;i--){if(!lista[i].a.isConnected){lista.splice(i,1);continue;}quadro(lista[i],p);}
+ if(lista.length)requestAnimationFrame(laco);else rodando=false;}
 function up(a){
 if(a.getAttribute('data-sv'))return;
 a.setAttribute('data-sv','1');
-a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.removeAttribute('style');a.removeAttribute('onclick');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
 a.classList.add('senna-volta');
 a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
 a.title='Voltar à S.E.N.N.A. - Central';
 a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
-a.addEventListener('mouseenter',function(){play(a);});
-a.addEventListener('focus',function(){play(a);});
-a.addEventListener('mouseleave',function(){a.classList.remove('go');});
-a.addEventListener('blur',function(){a.classList.remove('go');});
+var el={a:a,mundo:a.querySelector('.sv-mundo'),pos:a.querySelector('.sv-pos'),car:a.querySelector('.sv-car'),pista:a.querySelector('.sv-pista'),nome:a.querySelector('.sv-nome'),spd:a.querySelector('.sv-spd'),pf:a.querySelectorAll('.sv-puff')};
+quadro(el,0);
+if(calmo)return;
+lista.push(el);
+if(!rodando&&window.requestAnimationFrame){rodando=true;requestAnimationFrame(laco);}
 }
 function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
 function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
 </head>
 <body>
 
@@ -1250,17 +1296,17 @@ window.CHAT_TOOLS=[
 .bb-panel{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:310;width:390px;max-width:calc(100vw - 24px);height:600px;max-height:calc(100vh - 40px);
   background:var(--bb-surface,#fff);border-radius:16px;box-shadow:0 22px 60px rgba(0,26,114,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,sans-serif;color:var(--bb-text,#1E293B);border:1px solid var(--bb-line,#E2E8F0);}
 .bb-panel[hidden],.bb-launch[hidden]{display:none;}
-.bb-head{background:#001A72;color:#fff;padding:12px 14px;border-bottom:4px solid #FE5000;display:flex;gap:10px;align-items:center;}
-.bb-head .bb-who{flex:1;min-width:0;} .bb-head b{font-size:14px;} .bb-head .bb-sub{font-size:11px;color:#C9D2F0;}
+.bb-head{background:#0E1014;color:#fff;padding:12px 14px;border-bottom:4px solid #FE5000;display:flex;gap:10px;align-items:center;}
+.bb-head .bb-who{flex:1;min-width:0;} .bb-head b{font-size:14px;} .bb-head .bb-sub{font-size:11px;color:#B9BBC6;}
 .bb-head .bb-ava{width:46px;height:46px;border-radius:50%;background:#fff;overflow:hidden;flex:0 0 auto;}
 .bb-x{background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;}
 .bb-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface2,#F8FAFC);}
 .bb-tabs button{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface,#fff);color:var(--bb-text,#1E293B);border-radius:20px;padding:4px 8px 4px 4px;cursor:pointer;font:12px Arial;}
 .bb-tabs button span.h{width:26px;height:26px;border-radius:50%;overflow:hidden;display:block;background:#EEF2FF;}
-.bb-tabs button[aria-pressed="true"]{border-color:#FE5000;background:#FFF1E8;color:#001A72;font-weight:bold;}
+.bb-tabs button[aria-pressed="true"]{border-color:#FE5000;background:#FFF1E8;color:#FF7A3D;font-weight:bold;}
 .bb-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bb-bg,#F4F6FB);}
 .bb-m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:normal;word-wrap:break-word;}
-.bb-m.u{align-self:flex-end;background:#001A72;color:#fff;border-bottom-right-radius:4px;}
+.bb-m.u{align-self:flex-end;background:#0E1014;color:#fff;border-bottom-right-radius:4px;}
 .bb-m.a{align-self:flex-start;background:var(--bb-surface,#fff);border:1px solid var(--bb-line,#E2E8F0);border-bottom-left-radius:4px;}
 .bb-m.a .nm{font-size:10.5px;font-weight:bold;color:#FE5000;margin-bottom:3px;}
 .bb-m.a ul{margin:4px 0;padding-left:18px;} .bb-m.a p{margin:0 0 6px;} .bb-m.a p:last-child{margin:0;}
@@ -1304,5 +1350,165 @@ window.CHAT_TOOLS=[
   if(location.hash==='#dados')location.hash='painel';
 })();
 </script>
+<style id="cd-bruno-css">
+#cdBruno{margin-top:16px}
+#cdBruno .hd{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+#cdBruno .hd h4{margin:0;font-size:15px}
+#cdBruno .hd .fonte{font-size:12px;color:var(--muted);margin-top:4px}
+#cdBruno .hd .grow{flex:1}
+#cdBruno .ks{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+#cdBruno .ks .kpi{min-height:0}
+#cdBruno .teto{height:14px;border-radius:99px;background:#101216;overflow:hidden;margin-top:8px}
+#cdBruno .teto i{display:block;height:100%;border-radius:99px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+#cdbMdl{position:fixed;inset:0;z-index:2147482700;background:rgba(5,6,8,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+#cdbMdl[hidden]{display:none}
+#cdbMdl .bx{background:var(--surface);border:2px solid var(--line);border-top:5px solid var(--ldm-orange);border-radius:18px;max-width:640px;width:100%;max-height:calc(100vh - 32px);overflow:auto;padding:20px}
+#cdbMdl h3{margin:0 0 6px;font-size:18px}
+#cdbMdl label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;margin:10px 0}
+#cdbMdl input{height:44px;font-size:16px}
+#cdbMdl .ac{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}
+#cdbMdl .msg{font-size:13px;font-weight:700;margin-top:8px;min-height:18px}
+#cdbMdl table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+#cdbMdl th,#cdbMdl td{padding:6px 8px;border-bottom:1px solid #20232B;text-align:right}#cdbMdl th:first-child,#cdbMdl td:first-child{text-align:left}
+</style>
+<script id="cd-bruno-js">
+/* ===== NET Geral do CD a partir do "LDM · Controle de Estoque · CD Cajamar" (site do Bruno) =====
+   Caminho B (21/12/2026): o Piloto entra com o login dele no site do Bruno AQUI, na hora. O S.E.N.N.A. baixa a página publicada,
+   abre os dados com a mesma criptografia do site (PBKDF2 + AES-GCM) e grava só o RESUMO MENSAL do CD (Perdas + Quebras) na base
+   do S.E.N.N.A. (modulos/ajustes/cd/pq). Usuário e senha nunca são gravados: ficam só na memória durante a leitura. */
+(function(){
+'use strict';
+const SITE='https://brunobizetto.github.io/controle-estoque-cd/';
+const RAW='https://raw.githubusercontent.com/brunobizetto/controle-estoque-cd/main/index.html';
+const D=document,$=s=>D.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf0=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:0}),nf1=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:1});
+const R=v=>{const a=Math.abs(v||0),s=(v||0)<0?'−':'';return a>=1e6?s+'R$ '+nf1.format(a/1e6)+' mi':a>=1e3?s+'R$ '+nf0.format(a/1e3)+' mil':s+'R$ '+nf0.format(a);};
+const RC=v=>(v<0?'−':'')+'R$ '+Math.abs(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const MESES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+let DB=null,EDIT=false,DOC=null,CH=null;
+
+/* ---- tela ---- */
+function monta(){const pg=$('#page-cd');if(!pg||$('#cdBruno'))return;
+  const s=D.createElement('section');s.id='cdBruno';s.className='panel';
+  s.innerHTML=`<div class="hd"><div><h4>NET Geral do CD Cajamar · Perdas + Quebras</h4><div class="fonte" id="cdbFonte">Fonte: LDM · Controle de Estoque · CD Cajamar</div></div><span class="grow"></span>
+    <button type="button" class="btn small" id="cdbAtu" hidden>Atualizar com o Controle de Estoque CD</button></div>
+    <div class="ks" id="cdbKs"></div><div class="chart sm"><canvas id="chCdBruno"></canvas></div>
+    <div class="note" id="cdbNota">Resultado geral do CD = perda líquida de inventário + quebras (avaria e vencimento), como o painel do Controle de Estoque CD calcula. Valor negativo = perda.</div>`;
+  pg.insertBefore(s,pg.firstElementChild);
+  $('#cdbAtu').onclick=abrir;}
+function render(){monta();const ks=$('#cdbKs');if(!ks)return;
+  if(!DOC||!DOC.meses||!DOC.meses.length){ks.innerHTML=`<div class="kpi" style="grid-column:1/-1"><div class="k">Sem dados do CD ainda</div><div class="s">${EDIT?'Use <b>Atualizar com o Controle de Estoque CD</b> e entre com o seu login daquele site.':'O Piloto ainda não trouxe os números do Controle de Estoque CD.'}</div></div>`;
+    if(CH){CH.destroy();CH=null;}$('#cdbFonte').textContent='Fonte: LDM · Controle de Estoque · CD Cajamar';return;}
+  const M=DOC.meses,ult=M[M.length-1],ano=M.reduce((s,m)=>s+m.geral,0),media=ano/M.length;
+  const teto=DOC.teto>0?DOC.teto:null,uso=teto?Math.abs(Math.min(0,ano))/teto:null;
+  const pctMes=M.length>1?M[M.length-2].geral:null;
+  ks.innerHTML=`<div class="kpi"><div class="k">NET Geral no ano ${esc(DOC.ano||'')}</div><div class="v ${ano<0?'neg':'pos'}">${R(ano)}</div><div class="s">perdas <b>${R(M.reduce((s,m)=>s+m.perdas,0))}</b> · quebras <b>${R(M.reduce((s,m)=>s+m.quebras,0))}</b></div></div>
+   <div class="kpi"><div class="k">${esc(ult.rot)} (último mês)</div><div class="v ${ult.geral<0?'neg':'pos'}">${R(ult.geral)}</div><div class="s">${pctMes!=null?'mês anterior: <b>'+R(pctMes)+'</b>':'&nbsp;'}</div></div>
+   <div class="kpi"><div class="k">Média por mês</div><div class="v ${media<0?'neg':'pos'}">${R(media)}</div><div class="s">${M.length} ${M.length===1?'mês':'meses'} com dados</div></div>
+   ${teto?`<div class="kpi"><div class="k">Uso do teto do ano (${R(-teto)})</div><div class="v ${uso>1?'neg':uso>.8?'':'pos'}">${nf0.format(uso*100)}%</div><div class="teto"><i style="width:${Math.min(100,uso*100).toFixed(1)}%;background:${uso>1?'#FF6B6B':uso>.8?'#FEBD01':'#4DC878'}"></i></div></div>`:''}`;
+  $('#cdbFonte').innerHTML=`Fonte: LDM · Controle de Estoque · CD Cajamar · dados do site de ${esc(fDH(DOC.geradoEm))} · trazidos ao S.E.N.N.A. em ${esc(fDH(DOC.importadoEm))}${DOC.porNome?' por '+esc(DOC.porNome):''}`;
+  if(!window.Chart)return;if(CH)CH.destroy();
+  CH=new Chart($('#chCdBruno'),{type:'bar',data:{labels:M.map(m=>m.rot),datasets:[
+     {type:'line',label:'NET Geral',data:M.map(m=>m.geral),borderColor:'#FE5000',backgroundColor:'#FE5000',order:0},
+     {label:'Perdas',data:M.map(m=>m.perdas),backgroundColor:'#FF6B6B',stack:'s',order:1},
+     {label:'Quebras',data:M.map(m=>m.quebras),backgroundColor:'#FEBD01',stack:'s',order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+     plugins:{tooltip:{callbacks:{label:c=>c.dataset.label+': '+RC(c.raw)}}},
+     scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,ticks:{callback:v=>R(v)}}}}});}
+function fDH(iso){if(!iso)return '—';const d=new Date(iso);return d.toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+/* ---- criptografia (mesma do site do Controle de Estoque CD) ---- */
+const cr=window.crypto&&window.crypto.subtle,enc=new TextEncoder(),dec=new TextDecoder('utf-8');
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+const hex=buf=>Array.from(new Uint8Array(buf)).map(x=>x.toString(16).padStart(2,'0')).join('');
+async function abrirPac(chave,pac){return dec.decode(await cr.decrypt({name:'AES-GCM',iv:b64u8(pac.iv)},chave,b64u8(pac.ct)));}
+async function chaveRaw(b64){return cr.importKey('raw',b64u8(b64),'AES-GCM',false,['decrypt']);}
+async function abrirJSON(b64,pac){return JSON.parse(await abrirPac(await chaveRaw(b64),pac));}
+async function sbEntrada(sb,uid){if(!sb||!sb.url||!sb.chave)return null;const h={'Content-Type':'application/json',apikey:sb.chave};if(/^eyJ/.test(sb.chave))h.Authorization='Bearer '+sb.chave;
+  const r=await fetch(sb.url.replace(/\/+$/,'')+'/rest/v1/rpc/ldm_entrada_ler',{method:'POST',headers:h,body:JSON.stringify({p_uid:uid}),cache:'no-store'});
+  if(r.status===404)return null;if(!r.ok)throw new Error('banco '+r.status);const tx=await r.text();const v=tx?JSON.parse(tx):null;return typeof v==='string'&&v?v:null;}
+async function abrirDados(P,login,senha){
+  const l=login.trim().toLowerCase();
+  const uid=hex(await cr.digest('SHA-256',enc.encode(P.sal+'|'+l)));const ent=P.usuarios&&P.usuarios[uid];if(!ent)throw new Error('login');
+  let alvo=ent;
+  if(ent.x){try{const kx=await cr.importKey('raw',await cr.digest('SHA-256',enc.encode('ldm-sbx|'+P.sal+'|'+l)),'AES-GCM',false,['decrypt']);
+    const t=await sbEntrada(JSON.parse(await abrirPac(kx,ent.x)),uid);if(t)alvo=JSON.parse(t);}catch(e){}}
+  if(!alvo.s)throw new Error('login');
+  const base=await cr.importKey('raw',enc.encode(senha),'PBKDF2',false,['deriveBits']);
+  const bits=new Uint8Array(await cr.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64u8(alvo.s),iterations:P.iter},base,256));
+  let ses;try{ses=JSON.parse(await abrirPac(await cr.importKey('raw',bits,'AES-GCM',false,['decrypt']),alvo));}catch(e){throw new Error('login');}
+  if(P.fichas&&P.fichas[uid]){for(const kf of [ses.ku,ses.k&&ses.k.p].filter(Boolean)){try{const F=await abrirJSON(kf,P.fichas[uid]);if(F&&F.k){ses.k=F.k;break;}}catch(e){}}}
+  const agg=await abrirJSON(ses.k.agg,P.agg);let todos=null;if(ses.k.todos&&P.todos){try{todos=await abrirJSON(ses.k.todos,P.todos);}catch(e){}}
+  const kv=ses.k.valores||(todos&&todos.kValores);
+  if(kv&&P.valores){try{const V=await abrirJSON(kv,P.valores);if(V&&V.perdas)agg.perdas=V.perdas;}catch(e){}}
+  return agg.perdas||null;}
+/* o PAYLOAD é um JSON grande dentro de um <script>: acha o começo e fecha as chaves respeitando os textos */
+function extraiPayload(html){const i=html.indexOf('const PAYLOAD');if(i<0)throw new Error('formato');const a=html.indexOf('{',i);let d=0,str=false,e=false;
+  for(let k=a;k<html.length;k++){const c=html[k];if(str){if(e)e=false;else if(c==='\\')e=true;else if(c==='"')str=false;continue;}
+    if(c==='"')str=true;else if(c==='{')d++;else if(c==='}'){d--;if(!d)return JSON.parse(html.slice(a,k+1));}}throw new Error('formato');}
+async function baixarSite(msg){for(const u of [SITE,RAW]){try{msg('Baixando a página publicada do Controle de Estoque CD…');const r=await fetch(u,{cache:'no-store'});if(!r.ok)continue;
+    const t=await r.text();if(t.includes('const PAYLOAD'))return t;}catch(e){}}return null;}
+function resumo(pq){
+  if(pq.emPct)throw new Error('pct');
+  const ano=String(pq.dataAtualizacao||'').slice(0,4)||String(new Date().getFullYear());
+  const meses=(pq.mesesComDados||[]).map(m=>{const i=MESES.findIndex(x=>x.toLowerCase()===String(m.mes||'').toLowerCase().slice(0,3));
+    const perdaLiq=+m.perdaLiq||0,quebra=+m.quebraTot||((+m.quebraAvar||0)+(+m.quebraVenc||0));
+    return {mes:ano+'-'+String(i+1).padStart(2,'0'),rot:(i>=0?MESES[i].toLowerCase():String(m.mes))+'/'+ano.slice(2),
+      perdas:-perdaLiq,quebras:-quebra,geral:-(perdaLiq+quebra),perdaBruta:-(+m.perdaBruta||0),ganho:+m.positivo||0,quebraAvar:-(+m.quebraAvar||0),quebraVenc:-(+m.quebraVenc||0),totalSite:m.total!=null?-(+m.total):null};})
+    .filter(m=>/^\d{4}-\d{2}$/.test(m.mes)).sort((a,b)=>a.mes.localeCompare(b.mes));
+  if(!meses.length)throw new Error('vazio');
+  const k=pq.kpis||{};return {ano,meses,teto:+k.teto>0?+k.teto:null,dataAtualizacao:pq.dataAtualizacao||null};}
+
+/* ---- janela de atualização ---- */
+let PREV=null,GERADO=null;
+function abrir(){let m=$('#cdbMdl');if(!m){m=D.createElement('div');m.id='cdbMdl';D.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m)fechar();});}
+  PREV=null;m.hidden=false;
+  m.innerHTML=`<div class="bx" role="dialog" aria-modal="true" aria-labelledby="cdbT"><h3 id="cdbT">Trazer o NET Geral do CD</h3>
+   <p class="note">Entre com o seu usuário e a sua senha do <b>Controle de Estoque CD</b>. O S.E.N.N.A. abre os dados aqui no seu navegador e grava só o resumo mensal do CD (Perdas + Quebras). <b>Usuário e senha não são gravados em lugar nenhum.</b></p>
+   <form id="cdbF" autocomplete="off"><label>Usuário do Controle de Estoque CD<input id="cdbU" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+   <label>Senha<input id="cdbP" type="password" autocomplete="current-password"></label>
+   <div class="msg" id="cdbMsg"></div><div id="cdbPrev"></div>
+   <div class="ac"><label class="btn ghost small" style="margin:0;flex-direction:row;font-weight:800" title="Se a página não baixar sozinha: salve o site do Bruno (Ctrl+S) e envie o arquivo .html">Usar arquivo salvo<input type="file" id="cdbArq" accept=".html,.htm,text/html" hidden></label>
+   <span style="flex:1"></span><button type="button" class="btn ghost" id="cdbX">Cancelar</button><button type="submit" class="btn" id="cdbOk">Ler os dados</button></div></form></div>`;
+  $('#cdbX').onclick=fechar;$('#cdbU').focus();
+  let arquivo=null;$('#cdbArq').onchange=e=>{arquivo=e.target.files[0]||null;if(arquivo)$('#cdbMsg').textContent='Arquivo escolhido: '+arquivo.name;};
+  $('#cdbF').onsubmit=async e=>{e.preventDefault();const msg=t=>{$('#cdbMsg').style.color='';$('#cdbMsg').textContent=t;},erro=t=>{$('#cdbMsg').style.color='var(--red)';$('#cdbMsg').textContent=t;};
+    if(PREV){return gravar(erro);}
+    const u=$('#cdbU').value,p=$('#cdbP').value;if(!u.trim()||!p){erro('Informe usuário e senha.');return;}
+    if(!cr){erro('Este navegador não oferece criptografia. Use Chrome, Edge ou Safari atualizados.');return;}
+    const b=$('#cdbOk');b.disabled=true;
+    try{const html=arquivo?await arquivo.text():await baixarSite(msg);
+      if(!html){erro('Não consegui baixar a página do Controle de Estoque CD. Salve o site do Bruno no computador (Ctrl+S) e use "Usar arquivo salvo".');b.disabled=false;return;}
+      const P=extraiPayload(html);GERADO=P.geradoEm||null;msg('Conferindo o acesso… (leva alguns segundos)');
+      const pq=await abrirDados(P,u,p);$('#cdbP').value='';
+      if(!pq){erro('Seu acesso no Controle de Estoque CD não inclui o Perdas & Quebras do CD.');b.disabled=false;return;}
+      PREV=resumo(pq);
+      const tot=PREV.meses.reduce((s,m)=>s+m.geral,0);
+      $('#cdbPrev').innerHTML=`<table><thead><tr><th>Mês</th><th>Perdas</th><th>Quebras</th><th>NET Geral</th></tr></thead><tbody>${PREV.meses.map(m=>`<tr><td>${esc(m.rot)}</td><td>${RC(m.perdas)}</td><td>${RC(m.quebras)}</td><td><b>${RC(m.geral)}</b></td></tr>`).join('')}
+        <tr><td><b>Ano ${esc(PREV.ano)}</b></td><td></td><td></td><td><b>${RC(tot)}</b></td></tr></tbody></table>`;
+      msg(`Dados do site de ${fDH(GERADO)}. Confira com o painel do Bruno e grave.`);b.textContent='Gravar no S.E.N.N.A.';b.disabled=false;$('#cdbU').disabled=true;$('#cdbP').disabled=true;}
+    catch(x){b.disabled=false;$('#cdbP').value='';const c=x&&x.message;
+      erro(c==='login'?'Usuário ou senha do Controle de Estoque CD incorretos.':c==='pct'?'Seu acesso no Controle de Estoque CD mostra o Perdas & Quebras só em % do teto. Peça ao Bruno o acesso com valores em R$.':c==='vazio'?'O Perdas & Quebras do CD ainda não tem meses com dados.':c==='formato'?'A página do Controle de Estoque CD mudou de formato. Me avise para ajustar a leitura.':'Não foi possível ler os dados ('+(c||'erro')+').');}};}
+function fechar(){const m=$('#cdbMdl');if(m){m.hidden=true;m.innerHTML='';}PREV=null;}
+async function gravar(erro){if(!DB){erro('Sem acesso à base compartilhada nesta tela.');return;}
+  let me=null;try{const u=await window.claude.use('user');me=u?await u.me():null;}catch(e){}
+  const doc={...PREV,geradoEm:GERADO,importadoEm:new Date().toISOString(),por:me&&me.id||null,porNome:me&&me.name||null,fonte:'LDM · Controle de Estoque · CD Cajamar'};
+  try{await DB.doc('cd/pq').set(doc);DOC=doc;fechar();render();if(window.toast)try{toast('NET Geral do CD atualizado.');}catch(e){}}
+  catch(x){erro(x&&x.code==='permission-denied'?'Só Piloto e Moderador gravam os dados do CD.':'Não foi possível gravar ('+((x&&x.code)||'erro')+').');}}
+
+/* ---- início ---- */
+async function iniciar(){monta();render();
+  try{DB=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){DB=null;}
+  try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;EDIT=u?!!(await u.canEdit()):false;}catch(e){EDIT=false;}
+  const b=$('#cdbAtu');if(b)b.hidden=!EDIT;render();
+  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();},()=>{});
+  /* o gráfico só desenha direito com a aba visível */
+  D.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#nav button[data-page="cd"]');if(t)setTimeout(render,60);});
+  window.addEventListener('hashchange',()=>{if(location.hash==='#cd')setTimeout(render,60);});}
+if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',iniciar);else iniciar();
+})();
+</script>
+
 </body>
 </html>

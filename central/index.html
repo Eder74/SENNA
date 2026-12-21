@@ -6,7 +6,7 @@
 <script src="../assets/senna-runtime.js" data-modulo="central"></script>
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#001A72">
+<meta name="theme-color" content="#0E1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -87,12 +87,14 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
 <meta name="claude:search" content="Central do sistema S.E.N.N.A. de prevenção de perdas da Loja do Mecânico: porta de entrada com os módulos Ajustes, Solicitação de Ajustes, Inventários Rotativos, NAL, Checklists, Pit Stop, NFs Pendentes, Inventário Oficial e Estoque. Visual laranja e azul inspirado em Fórmula 1.">
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
 </head>
 <body>
 <div class="top">
   <div class="bar">
     <div class="brand"><span class="wm" aria-label="S.E.N.N.A.">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><small>Loja do Mecânico · Prevenção de Perdas &amp; Controle de Estoque</small></div>
-    <div class="today" id="hoje"></div>
+    <a href="../" target="_top" style="margin-left:auto;margin-right:16px;color:#FFB48C;font-weight:800;font-size:13px;text-decoration:none;border:1px solid rgba(254,80,0,.5);border-radius:10px;padding:8px 12px" title="Menu da Oficina LDM: S.E.N.N.A., VIGIA e Controle de Estoque CD">⟵ Oficina LDM</a><div class="today" id="hoje"></div>
   </div>
   <div class="hazard" aria-hidden="true"></div>
   <div class="hero">
@@ -122,7 +124,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
   <!-- faixa preta diagonal: linha de velocidade -->
   <path d="M200 520 L210 470 C300 420 380 300 430 150 L520 150 C470 310 380 430 290 520 Z" fill="#111317"/>
   <!-- filete azul LDM -->
-  <path d="M210 470 C300 420 380 300 430 150 L448 150 C398 306 316 430 228 482 Z" fill="#001A72"/>
+  <path d="M210 470 C300 420 380 300 430 150 L448 150 C398 306 316 430 228 482 Z" fill="#0E1014"/>
   <!-- filete branco -->
   <path d="M520 150 C470 310 380 430 290 520 L272 520 C360 430 452 310 502 150 Z" fill="#FFFFFF" opacity=".9"/>
   <!-- base inferior grafite -->
@@ -185,7 +187,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
 
 <script>
 "use strict";
-const MODULOS=[{"nome": "Ajustes", "icone": "ajustes", "link": "../ajustes/", "desc": "Perdas, ganhos e resultado líquido dos ajustes de estoque das lojas e do CD, com metas, mapa de calor e cargas de dados."}, {"nome": "Solicitação de Ajustes", "icone": "solicitacao", "link": "../solicitacao/", "desc": "As lojas pedem ajuste de estoque item a item, com custo conferido na hora; a Prevenção analisa, aprova e acompanha por loja, motivo e data do I.O."}, {"nome": "Inventários Rotativos", "icone": "rotativo", "link": "../rotativo/", "desc": "IR Diário: acompanhamento das contagens rotativas das lojas, avanço contra a meta e acuracidade."}, {"nome": "NAL", "icone": "nal", "link": "../nal/", "desc": "Núcleo de Atendimento Loja: chamados de litígio entre lojas e CD, procedência, prazo de tratamento e fila em aberto."}, {"nome": "Checklists", "icone": "checklist", "link": "../checklists/", "desc": "Checklist de Prevenção das visitas às lojas: nota com reincidência, selos A a E, evidências com foto e assinatura, pendências de 7 dias e histórico por loja."}, {"nome": "Pit Stop", "icone": "pitstop", "link": "../pitstop/", "status": "rasc", "desc": "A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com a fila do box das lojas que mais precisam de atenção."}, {"nome": "NFs Pendentes", "icone": "nfs", "link": "../nfs/", "desc": "Dias entre o envio e a entrada das NFs de transferência, com atraso acima de 3 dias por filial, por mês e por rota."}, {"nome": "Inventário Oficial", "icone": "oficial", "link": "../io/", "desc": "Madrugada do inventário: conferências automáticas, fila de crítica TOP100, arquivos de ajuste, conferência do 410 e histórico com pontos de atenção por loja."}, {"nome": "Estoque", "icone": "estoque", "link": "../estoque/", "desc": "Posição diária do estoque por tipo de depósito (WN, EX, WA, MC, LT, WT e WI), alertas por regra e de-para da saúde do estoque nas últimas 30 posições."}, {"nome": "Agenda", "icone": "agenda", "link": "../agenda/", "desc": "Programação visual das visitas do time às lojas e ao CD, folgas com as regras de aniversário e comerciário, e resumo de gastos por pessoa e mês para o moderador."}, {"nome": "Abertura de Litígio", "icone": "litigio", "link": "../litigio/", "desc": "Lojas e CD abrem litígios de falta, sobra ou avaria (1 NF por chamado, com checklist, itens e fotos); a Prevenção trata e o chamado entra direto no NAL, sem o SharePoint."}];
+const MODULOS=[{"nome": "Ajustes", "icone": "ajustes", "link": "../ajustes/", "desc": "Perdas, ganhos e resultado líquido dos ajustes de estoque das lojas e do CD, com metas, mapa de calor e cargas de dados."}, {"nome": "Solicitação de Ajustes", "icone": "solicitacao", "link": "../solicitacao/", "desc": "As lojas pedem ajuste de estoque item a item, com custo conferido na hora; a Prevenção analisa, aprova e acompanha por loja, motivo e data do I.O."}, {"nome": "Inventários Rotativos", "icone": "rotativo", "link": "../rotativo/", "desc": "IR Diário: acompanhamento das contagens rotativas das lojas, avanço contra a meta e acuracidade."}, {"nome": "NAL", "icone": "nal", "link": "../nal/", "desc": "Núcleo de Atendimento Loja: chamados de litígio entre lojas e CD, procedência, prazo de tratamento e fila em aberto."}, {"nome": "Checklists", "icone": "checklist", "link": "../checklists/", "desc": "Checklist de Prevenção das visitas às lojas: nota com reincidência, selos A a E, evidências com foto e assinatura, pendências de 7 dias e histórico por loja."}, {"nome": "Pit Stop", "icone": "pitstop", "link": "../pitstop/", "status": "rasc", "desc": "A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com a fila do box das lojas que mais precisam de atenção."}, {"nome": "NFs Pendentes", "icone": "nfs", "link": "../nfs/", "desc": "Dias entre o envio e a entrada das NFs de transferência, com atraso acima de 3 dias por filial, por mês e por rota."}, {"nome": "Inventário Oficial", "icone": "oficial", "link": "../io/", "desc": "Madrugada do inventário: conferências automáticas, fila de crítica TOP100, arquivos de ajuste, conferência do 410 e histórico com pontos de atenção por loja."}, {"nome": "Estoque", "icone": "estoque", "link": "../estoque/", "desc": "Posição diária do estoque por tipo de depósito (WN, EX, WA, MC, LT, WT e WI), alertas por regra e de-para da saúde do estoque nas últimas 30 posições."}, {"nome": "Agenda", "icone": "agenda", "link": "../agenda/", "desc": "Programação visual das visitas do time às lojas e ao CD, folgas com as regras de aniversário e comerciário, e resumo de gastos por pessoa e mês para o moderador."}, {"nome": "Abertura de Litígio", "icone": "litigio", "link": "../litigio/", "desc": "Lojas e CD abrem litígios de falta, sobra ou avaria (1 NF por chamado, com checklist, itens e fotos); a Prevenção trata e o chamado entra direto no NAL, sem o SharePoint."}, {"nome": "Solicitação de Imagens", "icone": "imagens", "link": "../imagens/", "desc": "Loja, CD ou outra área pede a análise das câmeras; o Monitoramento verifica e devolve o retorno, que quem abriu e a retaguarda acompanham."}, {"nome": "B.O. Online", "icone": "bo", "link": "../bo/", "desc": "Furto com a loja aberta, em 2 etapas: a loja solicita e o Monitoramento registra o B.O. aberto pelo Jurídico e o pedido de ajuste de estoque, com prazos por filial."}];
 const ICON={
  ajustes:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg>',
  rotativo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/><path d="M9 12l2 2 4-4"/></svg>',
@@ -195,6 +197,8 @@ const ICON={
  checklist:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8l1.5 1.5L12 7"/><path d="M14 8h3"/><path d="M8 14l1.5 1.5L12 13"/><path d="M14 14h3"/></svg>',
  solicitacao:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6"/><path d="M12 15v4M10 17h4"/></svg>',
  estoque:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4"/><path d="M3 17l9 4 9-4"/></svg>',
+bo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 11h6M9 14.5h4"/></svg>',
+imagens:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/><circle cx="18" cy="10.5" r=".6" fill="currentColor"/></svg>',
 litigio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h13v10H3z"/><path d="M16 10h3l2 3v4h-5"/><path d="M9 10v3M9 15.5v.5"/></svg>',
 agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg>',
  oficial:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2"/><path d="M9 12l2 2 4-4"/></svg>'};
@@ -210,7 +214,14 @@ const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDat
 
 <script>
 (async()=>{let ed=false;try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;ed=u?await u.canEdit():false;}catch(e){}
-  const box=document.getElementById('boxPiloto');if(box&&ed)box.hidden=false;})();
+  const box=document.getElementById('boxPiloto');if(box&&ed)box.hidden=false;
+  /* Reunião de Indicadores: só para Piloto e Moderador; agora também aparece no computador */
+  if(ed&&!document.getElementById('modReuniao')){const g=document.getElementById('grid');if(g){
+    const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M7 12l3-3 2 2 4-4"/></svg>';
+    const a=document.createElement('a');a.className='mod';a.id='modReuniao';a.href='../reuniao/';a.target='_top';
+    a.addEventListener('click',e=>{e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+    a.innerHTML=`<div class="ic">${ic}</div><h3>Reunião de Indicadores</h3><p>Monta os slides da reunião semanal com os números dos módulos, apresenta na tela e exporta em PowerPoint.</p><div class="foot"><span class="st on">Só Piloto</span><span class="go">Abrir módulo →</span></div>`;
+    g.appendChild(a);}}})();
 </script>
 
 <style>

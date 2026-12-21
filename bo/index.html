@@ -1,0 +1,533 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/senna-runtime.js" data-modulo="bo"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S.E.N.N.A. - B.O. Online</title>
+<meta name="claude:search" content="Módulo B.O. Online do sistema S.E.N.N.A. de prevenção de perdas: a loja solicita o boletim de ocorrência de furto com a loja aberta e o Monitoramento registra a abertura do B.O. pelo Jurídico e o pedido de ajuste de estoque, com prazos e radar por filial. Visual preto e laranja com tema de Fórmula 1.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--laranja:#FE5000;--bg:#0A0B0E;--surface:#15171C;--surface-2:#1C1F26;--line:#2A2D36;--text:#F2F3F5;--muted:#B9BBC6;--soft:#8E909C;
+--ok:#4DC878;--ok-bg:rgba(77,200,120,.16);--warn:#FEBD01;--warn-bg:rgba(254,189,1,.16);--bad:#FF6B6B;--bad-bg:rgba(255,107,107,.16);--neon:#03C2FD;--neon-bg:rgba(3,194,253,.14);
+--chip:#1C1F26;--garagem:#0E1014;--on-g:#F2F3F5;--on-g-muted:#B9BBC6;--lip:#050608;
+--sans:"Montserrat",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--slab:"Roboto Slab",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--sans);overflow-x:clip}
+:focus-visible{outline:3px solid var(--laranja);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:var(--garagem);color:var(--on-g)}
+.top-in{max-width:1220px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:10px 18px;flex-wrap:wrap}
+.wm{font-family:var(--slab);font-weight:800;letter-spacing:.14em;font-size:20px}.wm i{color:var(--laranja);font-style:normal}
+.top .sep{width:1px;height:22px;background:#2E333C}.top .mod{font-weight:700;letter-spacing:.04em}
+.top a.volta{margin-left:auto;color:var(--on-g-muted);text-decoration:none;font-weight:600;font-size:13.5px}
+.hazard{height:8px;background:repeating-linear-gradient(-45deg,var(--laranja) 0 12px,#0E1014 12px 24px)}
+.hero{background:var(--garagem);color:var(--on-g)}
+.hero-in{max-width:1220px;margin:0 auto;padding:22px 18px 26px;display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
+.hero h1{font-size:30px;line-height:1.1;margin:0 0 6px;font-weight:800}
+.hero p{margin:0;color:var(--on-g-muted);max-width:62ch}
+.tabs{margin-left:auto;display:flex;gap:6px;padding:4px;overflow-x:auto}
+.tabs a{color:var(--on-g-muted);text-decoration:none;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.tabs a b{background:var(--laranja);color:#fff;border-radius:99px;font-size:11.5px;padding:1px 7px}
+main{max-width:1220px;margin:0 auto;padding:22px 18px 90px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:16px;align-items:start}
+.box{padding:18px;margin-bottom:16px}
+.box h2{margin:0 0 4px;font-size:17px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.box .n{font-family:var(--slab);font-weight:800;font-size:13px;color:var(--laranja);letter-spacing:.08em}
+.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13.5px;margin-bottom:14px}
+label.f small{font-weight:500;color:var(--muted);font-size:12.5px}
+.req{color:var(--laranja)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--text);background:#101216;border:2px solid var(--line);border-radius:10px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.row2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:14px}
+.tipos button{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2);color:var(--text);font:inherit;font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--lip);min-height:64px}
+.tipos button small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:2px}
+.tipos button svg{flex:0 0 26px;width:26px;height:26px;color:var(--laranja)}
+.tipos button[aria-pressed=true]{border-color:var(--laranja);background:rgba(254,80,0,.14);box-shadow:0 3px 0 #C83812,0 0 18px rgba(254,80,0,.2)}
+.tipos button[aria-pressed=true] svg{filter:drop-shadow(0 0 6px rgba(254,80,0,.8));animation:quica 1.6s ease-in-out infinite}
+@keyframes quica{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+.ev{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--surface-2)}
+.ev-h{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-weight:800;font-size:13.5px}
+.ev-h .x{margin-left:auto}
+.ev-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ev-g label.f{margin:0}
+.ev-g .w2{grid-column:span 2}
+.x{min-width:44px;height:40px;border-radius:10px;border:2px solid var(--line);background:#101216;color:var(--muted);font:inherit;font-weight:700;font-size:13px;cursor:pointer;padding:0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;min-height:44px;font:inherit;font-weight:800;font-size:14px;text-decoration:none;cursor:pointer}
+.btn.big{font-size:16px;padding:14px 22px;width:100%}
+.btn.sm{min-height:36px;padding:6px 10px;font-size:13px}
+.err{color:var(--bad);font-size:13px;font-weight:600;margin:-6px 0 12px}
+.aviso{border-radius:12px;padding:12px 14px;font-size:14px;background:var(--warn-bg);color:var(--warn);margin:0 0 14px}
+.okmsg{border-radius:14px;padding:14px 16px;background:var(--ok-bg);color:var(--ok);margin:0 0 14px;border:2px solid rgba(77,200,120,.35)}
+.okmsg b{font-family:var(--slab);font-size:20px}
+.passos{margin:0;padding-left:20px;font-size:14px}.passos li{margin:6px 0}
+.anx{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.anx figure{margin:0;position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;border:2px solid var(--line);background:#101216;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);text-align:center;padding:4px}
+.anx figure img{width:100%;height:100%;object-fit:cover}
+.anx figure button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:8px;border:0;background:rgba(0,0,0,.7);color:#fff;cursor:pointer}
+.anx .add{width:96px;height:96px;border-radius:12px;border:2px dashed var(--laranja);background:rgba(254,80,0,.06);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.anx a{color:inherit}
+.carga{font-size:13px;color:var(--muted)}
+.vazio{margin:0;color:var(--muted);font-size:14px;background:var(--surface-2);border-radius:12px;padding:14px}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:800;white-space:nowrap;background:var(--chip);color:var(--muted)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.st.nov{background:rgba(254,80,0,.16);color:#FF7A3D}.st.ver{background:var(--neon-bg);color:var(--neon)}.st.ok{background:var(--ok-bg);color:var(--ok)}
+.st.ind{background:var(--warn-bg);color:var(--warn)}.st.can{background:var(--chip);color:var(--soft)}
+.sla{font-size:12px;font-weight:800;margin-top:4px}.sla.v{color:var(--ok)}.sla.a{color:var(--warn)}.sla.r{color:var(--bad)}
+.cards{display:grid;gap:10px}
+.sol{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:14px;border:2px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:0 4px 0 var(--lip);cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%}
+.sol:hover{border-color:var(--laranja)}
+.sol .p{font-family:var(--slab);font-weight:800;letter-spacing:.04em}
+.sol .t{font-size:13.5px;font-weight:700}
+.sol .m{font-size:13px;color:var(--muted);grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sol .r{grid-column:1/-1;font-size:13px;border-top:1px dashed var(--line);padding-top:8px;color:var(--text)}
+.sol .r b{color:var(--ok)}
+.sol .dir{text-align:right}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:160px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--muted);font-weight:700}
+.kpi .v{font-weight:800;font-size:28px;line-height:1.15}
+.kpi .d{font-size:12px;color:var(--muted)}
+.kpi.hot .v{color:var(--laranja);text-shadow:0 0 12px rgba(254,80,0,.4)}.kpi.bad .v{color:var(--bad)}.kpi.ok .v{color:var(--ok)}
+.bars .b{display:grid;grid-template-columns:minmax(0,2.4fr) minmax(0,3fr) 44px;gap:10px;align-items:center;font-size:13px;padding:5px 0}
+.bars .tr{height:14px;border-radius:99px;background:#101216;overflow:hidden}.bars .tr i{display:block;height:100%;border-radius:99px;background:var(--laranja);box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+.evo{display:flex;gap:10px;align-items:flex-end;height:210px;padding:24px 4px 0;overflow-x:auto}
+.evo .c{flex:1 0 46px;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.evo .pi{font-size:12px;font-weight:800;color:var(--ok)}.evo .pi.r{color:var(--bad)}
+.evo .col{width:100%;max-width:56px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 4px 4px;overflow:hidden;box-shadow:inset 0 -4px 0 rgba(0,0,0,.35)}
+.evo .col i{display:block;width:100%}
+.evo .m{font-size:11.5px;color:var(--muted);white-space:nowrap}.evo .n{font-size:11px;color:var(--soft)}
+.leg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.mdl{position:fixed;inset:0;z-index:2147482700;background:rgba(5,6,8,.75);display:flex;align-items:center;justify-content:center;padding:16px}
+.mdl-b{background:var(--surface);color:var(--text);border-radius:18px;max-width:760px;width:100%;max-height:calc(100vh - 32px);overflow:auto;border:2px solid var(--line);border-top:5px solid var(--laranja);padding:20px;box-shadow:0 4px 0 var(--lip)}
+.mdl-b h3{margin:0 0 10px;font-size:19px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mdl-b .ac{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;font-size:14px;margin-bottom:12px}
+.det span{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.par{background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;margin:10px 0;white-space:pre-wrap}
+.par.ret{border-left:4px solid var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:8px 10px;border-bottom:1px solid #20232B;text-align:left;vertical-align:top}
+.log{font-size:12px;color:var(--muted);margin-top:8px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);max-width:min(520px,92vw);background:#fff;color:#14161B;border-radius:12px;padding:12px 16px;font-weight:700;box-shadow:0 4px 0 #B9BBC6,0 12px 30px rgba(0,0,0,.4);border-left:4px solid var(--laranja);display:none;z-index:2147482800}
+footer{text-align:center;font-size:12px;color:var(--soft);padding:16px}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0;width:100%;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs a{flex:0 0 auto;justify-content:center}.hero h1{font-size:25px}}
+@media(max-width:640px){.row2{grid-template-columns:minmax(0,1fr)}.ev-g{grid-template-columns:repeat(2,minmax(0,1fr))}.ev-g .w2{grid-column:1/-1}.tabs a{padding:9px 12px;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<style id="senna-volta-css">
+:where(a.senna-volta){display:inline-flex}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#0E1014;color:#fff;border:1px solid rgba(254,80,0,.55);box-shadow:0 0 14px rgba(254,80,0,.18);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#15171C;color:#fff;border-color:#FE5000}
+a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
+.senna-volta svg{flex:none;display:block;overflow:hidden;border-radius:6px}
+.senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
+@media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
+</style>
+<script id="senna-volta-js">
+/* Botão "Voltar à Central" em loop: o piloto já está no carro; o carro dá a partida, a câmera abre (zoom out),
+   ele completa uma volta na pista e a câmera fecha (zoom in) com o carro chegando à linha de largada.
+   O fim da volta é exatamente o quadro inicial, então o loop não tem emenda. Sem movimento se o aparelho pedir.
+   21/12/2026: fundo preto, pista cinza e "PREVENÇÃO LDM" no meio da pista quando a câmera abre. */
+(function(){
+var ID='../central/';
+var NS='http://www.w3.org/2000/svg';
+var CARRO='<rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+'<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
+'<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#1E2026"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#14161B"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/>';
+/* Pista (estádio): reta de baixo com a largada em x=60, curvas de raio R. */
+var R=15.75,YB=40.5,YT=9,XL=24,XR=96,CY=(YB+YT)/2,ARC=Math.PI*R,L=36+ARC+72+ARC+36;
+var PISTA='M60 '+YB+' H'+XL+' A'+R+' '+R+' 0 0 1 '+XL+' '+YT+' H'+XR+' A'+R+' '+R+' 0 0 1 '+XR+' '+YB+' Z';
+var xadrez='';for(var i=0;i<4;i++)for(var j=0;j<2;j++)xadrez+='<rect x="'+(59+j)+'" y="'+(YB-4+i*2)+'" width="1" height="2" fill="'+((i+j)%2?'#0E1014':'#fff')+'"/>';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-mundo">'+
+'<g class="sv-pista"><path d="'+PISTA+'" fill="none" stroke="#E6E7EA" stroke-width="8" opacity=".55"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#3B3E46" stroke-width="7"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".35"/></g>'+
+'<text class="sv-nome" x="60" y="27.6" text-anchor="middle" font-family="\'Russo One\',\'Arial Black\',Arial,sans-serif" font-size="8.2" letter-spacing=".25" fill="#FFFFFF" opacity="0">PREVENÇÃO <tspan fill="#FE5000">LDM</tspan></text>'+
+'<g class="sv-lgd">'+xadrez+'</g>'+
+'<g class="sv-pos"><g transform="scale(.2) translate(-56 -42)"><g class="sv-car">'+CARRO+'</g></g></g>'+
+'</g>'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="104" y1="18" x2="118" y2="18"/><line x1="108" y1="26" x2="119" y2="26"/><line x1="106" y1="34" x2="118" y2="34"/></g>'+
+'<circle class="sv-puff" cx="110" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="110" cy="30" r="3" fill="#fff"/>'+
+'</svg>';
+var T=6500,P0=0.14,S=0.2,KMAX=1/S;
+function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function dist(u){var ua=.18,ud=.2,v=1/(1-ua/2-ud/2);
+ if(u<=0)return 0;if(u>=1)return 1;if(u<ua)return v*u*u/(2*ua);if(u<1-ud)return v*(ua/2+(u-ua));return 1-v*(1-u)*(1-u)/(2*ud);}
+/* ponto e ângulo da pista na distância d (0..L) */
+function pos(d){d=((d%L)+L)%L;var t;
+ if(d<36)return[60-d,YB,180];d-=36;
+ if(d<ARC){t=Math.PI/2+d/R;return[XL+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ if(d<72)return[XL+d,YT,0];d-=72;
+ if(d<ARC){t=-Math.PI/2+d/R;return[XR+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ return[XR-d,YB,180];}
+function quadro(el,p){
+ var u=p<P0?0:(p-P0)/(1-P0),d=dist(u)*L,c=pos(d);
+ var z=p<0.5?sm(P0+0.02,0.30,p):1-sm(0.74,0.95,p);
+ var k=Math.exp(Math.log(KMAX)*(1-z));
+ /* a câmera mantém o carro num ponto da tela que vai do close (56,42) até a posição real dele na pista */
+ var sx=56+(c[0]-56)*z,sy=42+(c[1]-42)*z;
+ el.mundo.setAttribute('transform','translate('+sx.toFixed(3)+' '+sy.toFixed(3)+') scale('+k.toFixed(4)+') translate('+(-c[0]).toFixed(3)+' '+(-c[1]).toFixed(3)+')');
+ /* carro desenhado de frente para a esquerda: indo para a direita ele é espelhado, nunca fica de cabeça para baixo */
+ var a=c[2],esq=Math.cos(a*Math.PI/180)<=0;
+ el.pos.setAttribute('transform','translate('+c[0].toFixed(3)+' '+c[1].toFixed(3)+') rotate('+(esq?a-180:a).toFixed(2)+')'+(esq?'':' scale(-1 1)'));
+ var tr=(p<P0)?'translate('+(Math.sin(p*T/13)*0.8).toFixed(2)+' '+(Math.cos(p*T/11)*0.6).toFixed(2)+')':'';
+ el.car.setAttribute('transform',tr);
+ el.pista.setAttribute('opacity',(0.35+0.65*z).toFixed(3));
+ el.nome.setAttribute('opacity',sm(0.86,1,z).toFixed(3));
+ var sp=Math.max(sm(P0,P0+0.03,p)*(1-sm(P0+0.06,P0+0.16,p)),sm(0.80,0.86,p)*(1-sm(0.93,0.99,p)));
+ el.spd.style.opacity=sp.toFixed(3);
+ var f1=(p<P0+0.02)?((p*7)%1):1,f2=(p<P0+0.02)?((p*7+0.5)%1):1;
+ el.pf[0].style.opacity=(0.9*(1-f1)).toFixed(3);el.pf[0].setAttribute('transform','translate('+(f1*10)+' '+(-f1*4)+')');
+ el.pf[1].style.opacity=(0.9*(1-f2)).toFixed(3);el.pf[1].setAttribute('transform','translate('+(f2*10)+' '+(-f2*4)+')');
+}
+var lista=[],rodando=false,t0=null,calmo=false;
+try{calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function laco(ts){
+ if(t0===null)t0=ts;var p=((ts-t0)%T)/T;
+ for(var i=lista.length-1;i>=0;i--){if(!lista[i].a.isConnected){lista.splice(i,1);continue;}quadro(lista[i],p);}
+ if(lista.length)requestAnimationFrame(laco);else rodando=false;}
+function up(a){
+if(a.getAttribute('data-sv'))return;
+a.setAttribute('data-sv','1');
+a.removeAttribute('style');a.removeAttribute('onclick');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.classList.add('senna-volta');
+a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
+a.title='Voltar à S.E.N.N.A. - Central';
+a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
+var el={a:a,mundo:a.querySelector('.sv-mundo'),pos:a.querySelector('.sv-pos'),car:a.querySelector('.sv-car'),pista:a.querySelector('.sv-pista'),nome:a.querySelector('.sv-nome'),spd:a.querySelector('.sv-spd'),pf:a.querySelectorAll('.sv-puff')};
+quadro(el,0);
+if(calmo)return;
+lista.push(el);
+if(!rodando&&window.requestAnimationFrame){rodando=true;requestAnimationFrame(laco);}
+}
+function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
+function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
+<style id="bo-css">
+.guia{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.guia .col{border:2px solid var(--line);border-radius:16px;padding:14px;background:var(--surface-2);font-size:14px}
+.guia .col h4{margin:0 0 6px;font-size:14px}.guia .sim{border-color:rgba(77,200,120,.45)}.guia .sim h4{color:var(--ok)}.guia .nao{border-color:rgba(255,107,107,.45)}.guia .nao h4{color:var(--bad)}
+.guia ol{margin:0;padding-left:18px}.guia li{margin:4px 0}
+details.dif{margin:-4px 0 14px;font-size:13.5px;color:var(--muted)}details.dif summary{cursor:pointer;font-weight:700;color:var(--text)}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+.grade .full{grid-column:1/-1}
+.nq{display:inline-flex;width:22px;height:22px;border-radius:7px;background:rgba(254,80,0,.16);color:#FF7A3D;font-size:11.5px;font-weight:800;align-items:center;justify-content:center;margin-right:6px}
+.op{display:flex;gap:8px;flex-wrap:wrap}
+.op label{display:inline-flex}.op input{position:absolute;opacity:0;width:1px;height:1px}
+.op span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--surface-2);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 3px 0 var(--lip)}
+.op input:checked+span{border-color:var(--laranja);background:rgba(254,80,0,.14);color:#fff;box-shadow:0 3px 0 #C83812}
+.op input:focus-visible+span{outline:3px solid var(--laranja);outline-offset:2px}
+.campo{margin-bottom:12px}.campo .erro{color:var(--bad);font-size:12.5px;font-weight:700}
+.campo.invalido input,.campo.invalido select{border-color:var(--bad)!important}
+.bloq{display:none;border-radius:14px;padding:12px 14px;background:var(--bad-bg);color:var(--bad);border:2px solid rgba(255,107,107,.45);margin:6px 0 12px;font-size:14px}
+.bloq.on{display:block}.bloq b{display:block}
+.lgpd{font-size:12.5px;color:var(--muted);margin:0 0 10px}
+.passo{display:inline-flex;gap:3px;margin-top:4px}.passo i{width:16px;height:6px;border-radius:3px;background:#2A2D36}.passo i.f{background:var(--ok)}.passo i.at{background:var(--laranja)}
+.sol.c{border-color:rgba(255,107,107,.55)}
+.pii{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;background:var(--surface-2);border-radius:12px;padding:12px;font-size:14px;margin:8px 0}
+.pii small{display:block;font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase}
+.trava{font-size:13px;color:var(--muted);background:var(--surface-2);border-radius:12px;padding:10px 12px}
+.hist{margin:0;padding-left:18px;font-size:13px}.hist li{margin:4px 0}.hist small{display:block;color:var(--muted)}
+.tw{overflow-x:auto}.tw table td,.tw table th{white-space:nowrap}
+.luz{display:inline-block;width:12px;height:12px;border-radius:50%}.luz.v{background:var(--ok);box-shadow:0 0 8px var(--ok)}.luz.a{background:var(--warn);box-shadow:0 0 8px var(--warn)}.luz.c{background:var(--bad);box-shadow:0 0 8px var(--bad)}
+tr.clic{cursor:pointer}tr.clic:hover td{background:rgba(254,80,0,.08)}
+@media(max-width:640px){.guia,.grade{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- B.O. Online</span><a class="volta" href="../central/" target="_top" id="lnkVolta">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
+<section class="hero"><div class="hero-in">
+ <div><h1>B.O. online</h1><p>Furto com a loja aberta, em 2 etapas: a loja solicita, o Monitoramento registra a abertura do B.O. pelo Jurídico e o pedido de ajuste de estoque.</p></div>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#solicitacoes" id="tabSolicitacoes">Solicitações</a><a href="#nova" id="tabNova">Solicitar B.O. online</a><a href="#monitoramento" id="tabMonitoramento">Monitoramento <b id="nMon">0</b></a><a href="#lojas" id="tabLojas">Filiais</a><a href="#regras" id="tabRegras">Quando solicitar</a></nav>
+</div></section>
+<main>
+ <div class="kpis" id="kpis"></div>
+ <div id="tela"></div>
+</main>
+<div class="mdl" id="mdl" hidden><div class="mdl-b" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<footer>S.E.N.N.A. · Prevenção de Perdas · Loja do Mecânico · Lugar de quem faz</footer>
+
+<script>
+/* S.E.N.N.A. - B.O. Online (trazido do VIGIA em 21/12/2026, mesmas perguntas, regra e prazos)
+   Etapa 1: a loja solicita. Dados pessoais do solicitante ficam em bo/pii/<uid>/s/<id>: só quem enviou e o Monitoramento leem.
+   Etapa 2: o Monitoramento (e o Moderador) registra B.O. aberto pelo Jurídico e o pedido de ajuste de estoque em bo/mon/<id>.
+   A retaguarda da Prevenção acompanha a situação, sem os dados pessoais. */
+{
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fD=iso=>iso?String(iso).slice(0,10).split('-').reverse().join('/'):'—';
+const fDH=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return '—';}};
+const isoLocal=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const HOJE=isoLocal(new Date());
+const dias=(de,ate)=>Math.round((new Date(String(ate).slice(0,10)+'T12:00:00')-new Date(String(de).slice(0,10)+'T12:00:00'))/864e5);
+const so=v=>String(v??'').replace(/\D/g,'');
+const fCPF=v=>{const d=so(v).slice(0,11);return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d)/,'.$1-$2');};
+const fTel=v=>{const d=so(v).slice(0,11);if(d.length<=2)return d;if(d.length<=6)return `(${d.slice(0,2)}) ${d.slice(2)}`;if(d.length<=10)return `(${d.slice(0,2)}) ${d.slice(2,6)}-${d.slice(6)}`;return `(${d.slice(0,2)}) ${d.slice(2,7)}-${d.slice(7)}`;};
+function cpfOk(v){const c=so(v);if(c.length!==11||/^(\d)\1{10}$/.test(c))return false;for(const t of [9,10]){let s=0;for(let i=0;i<t;i++)s+=+c[i]*(t+1-i);const d=(s*10)%11%10;if(d!==+c[t])return false;}return true;}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200);}
+
+/* ===== cadastro (mesmo do VIGIA) ===== */
+const LOJAS=[{num:1,nome:'Franca',distrito:'SP Interior e MG'},{num:8,nome:'Jundiaí',distrito:'SP Interior e MG'},{num:9,nome:'Belo Horizonte',distrito:'SP Interior e MG'},{num:11,nome:'Limeira',distrito:'SP Interior e MG'},{num:12,nome:'Ribeirão Preto',distrito:'SP Interior e MG'},{num:15,nome:'Praia Grande',distrito:'Grande São Paulo'},{num:16,nome:'Sorocaba',distrito:'SP Interior e MG'},{num:17,nome:'Campinas',distrito:'SP Interior e MG'},{num:19,nome:'Araraquara',distrito:'SP Interior e MG'},{num:21,nome:'Jacareí',distrito:'Grande São Paulo'},{num:22,nome:'Presidente Prudente',distrito:'SP Interior e MG'},{num:23,nome:'Mogi das Cruzes',distrito:'Grande São Paulo'},{num:24,nome:'Guarulhos',distrito:'Grande São Paulo'},{num:25,nome:'Marília',distrito:'SP Interior e MG'},{num:26,nome:'Barueri',distrito:'Grande São Paulo'},{num:27,nome:'Embu das Artes',distrito:'Grande São Paulo'},{num:28,nome:'Osasco',distrito:'Grande São Paulo'},{num:29,nome:'Piracicaba',distrito:'SP Interior e MG'},{num:31,nome:'Interlagos',distrito:'Grande São Paulo'},{num:32,nome:'Outlet',distrito:'Grande São Paulo'}];
+const lojaDe=n=>LOJAS.find(l=>l.num===+n);
+const LOJAS_AZ=LOJAS.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
+const DISTRITOS=[...new Set(LOJAS.map(l=>l.distrito))];
+const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
+const FORMAS={arrombamento:'Arrombamento',pernoite:'Pernoite',clientes:'Adentraram como clientes (loja aberta)',coacao:'Coação de associado'};
+const SN={s:'Sim',n:'Não'};
+const Q=[
+ {n:1,k:'loja',t:'Loja',tipo:'loja',bloco:'sol'},
+ {n:2,k:'nome',t:'Nome',tipo:'nome',bloco:'sol'},
+ {n:3,k:'rg',t:'RG',tipo:'txt',pii:true,bloco:'sol',max:20},
+ {n:4,k:'rgEmissao',t:'Data de emissão (RG)',tipo:'data',pii:true,bloco:'sol'},
+ {n:5,k:'rgUf',t:'Estado de emissão (RG)',tipo:'uf',pii:true,bloco:'sol'},
+ {n:6,k:'cpf',t:'CPF',tipo:'cpf',pii:true,bloco:'sol'},
+ {n:7,k:'nascimento',t:'Data de nascimento',tipo:'data',pii:true,bloco:'sol'},
+ {n:8,k:'naturalidade',t:'Naturalidade',tipo:'txt',pii:true,bloco:'sol',max:60,padrao:'Brasileiro (a)'},
+ {n:9,k:'telefone',t:'Telefone de contato',tipo:'tel',pii:true,bloco:'sol',dica:'Com DDD. Ex.: (16) 94012-3327'},
+ {n:10,k:'mae',t:'Nome da mãe do solicitante',tipo:'txt',pii:true,bloco:'sol',max:120},
+ {n:11,k:'data',t:'Data da ocorrência',tipo:'data',bloco:'oc'},
+ {n:12,k:'hora',t:'Hora da ocorrência',tipo:'hora',bloco:'oc',dica:'Ex.: 17:50'},
+ {n:13,k:'forma',t:'Forma de entrada dos suspeitos',tipo:'forma',bloco:'oc'},
+ {n:14,k:'dano',t:'Houve dano patrimonial?',tipo:'sn',bloco:'oc'},
+ {n:15,k:'cftv',t:'Houve confirmação por imagem (CFTV) dos fatos?',tipo:'sn',bloco:'oc'},
+ {n:16,k:'presenciada',t:'A ação foi presenciada por associados da loja?',tipo:'sn',bloco:'oc'}];
+const PII=Q.filter(q=>q.pii).map(q=>q.k);
+function bloqueio(r){
+  if(r.forma==='coacao')return {t:'Não solicite o B.O. online: coação caracteriza roubo.',x:'Roubo envolve violência, intimidação ou ameaça. O B.O. tem que ser feito pela loja, acionando a autoridade policial no local.'};
+  if(r.forma==='arrombamento'||r.forma==='pernoite')return {t:'Não solicite o B.O. online: furto com a loja fechada.',x:'O B.O. tem que ser feito pela loja, acionando a autoridade policial no local para a perícia técnica.'};
+  if(r.cftv==='n'&&r.presenciada==='n')return {t:'Não solicite o B.O. online: o furto não foi identificado.',x:'Sem constatação ocular pela equipe e sem imagens confirmando o fato, não há como registrar furto. Se a única informação é um relato de terceiro, considere como perda da loja.'};
+  return null;}
+
+/* ===== etapa 2: situação e prazos (iguais ao VIGIA) ===== */
+const LIM={boDias:2,ajusteDias:5};
+let SOL={},MON={},PIIC={},NOMES={};
+function situacao(s){const m=MON[s.id]||{};
+  if(m.boAberto==='s'&&m.ajuste==='s')return {k:'fim',t:'Concluído',sev:'v',passo:3};
+  if(m.boAberto==='s')return {k:'ajuste',t:`B.O. ${m.boNum?'nº '+m.boNum+' ':''}aberto, ajuste de estoque pendente`,sev:dias(m.boEm||s.enviadoEm,HOJE)>LIM.ajusteDias?'c':'a',passo:2};
+  return {k:'bo',t:'Aguardando abertura do B.O. pelo Jurídico',sev:dias(s.enviadoEm,HOJE)>LIM.boDias?'c':'a',passo:1};}
+const aberta=s=>situacao(s).k!=='fim';
+function motivoCrit(s){const st=situacao(s),m=MON[s.id]||{};if(st.sev!=='c')return '';return st.k==='bo'?`${dias(s.enviadoEm,HOJE)} dias sem B.O. aberto`:`${dias(m.boEm||s.enviadoEm,HOJE)} dias sem pedido de ajuste`;}
+const lista=()=>Object.values(SOL).sort((a,b)=>String(b.enviadoEm).localeCompare(String(a.enviadoEm)));
+function sevLoja(){const P={};for(const s of lista()){if(!aberta(s))continue;const v=situacao(s).sev;if(!P[s.loja]||v==='c')P[s.loja]=v;}return P;}
+
+/* ===== estado ===== */
+let DB=null,U=null,ME=null,MEU_NOME='',PAPEL='',MON_ED=false,VE_TUDO=false,ST='carregando';
+const S={tab:'solicitacoes',loja:null,dist:'',sit:''};let RASC=null;
+
+/* ===== telas ===== */
+function guia(compacta){return `<div class="guia"><div class="col sim"><h4>Solicite</h4><p style="margin:0">Apenas quando se tratar de <b>furto ocorrido com a loja aberta</b>, identificado pela equipe por constatação ocular ou por imagens com apoio do monitoramento.</p></div>
+  <div class="col nao"><h4>Não solicite</h4><ol><li><b>Roubo.</b> O B.O. tem que ser feito pela loja, acionando a autoridade policial no local.</li><li><b>Furto com a loja fechada.</b> O B.O. tem que ser feito pela loja, acionando a autoridade policial no local para a perícia técnica.</li><li><b>Furto não identificado</b> pela equipe por constatação ocular ou por imagens com apoio do monitoramento. Se a única informação é um relato de terceiro, considere como perda da loja.</li></ol></div></div>
+  <details class="dif"${compacta?'':' open'}><summary>Furto e roubo: a diferença</summary><p><b>Furto</b> é retirar algo que pertence por direito a outra pessoa, contra a vontade dela, mas sem uso de violência e sem o conhecimento da vítima. Normalmente é praticado às escondidas, para que o autor não seja notado. Está previsto no artigo 155 do Código Penal.</p><p><b>Roubo</b> é a apropriação ilegal da propriedade de outra pessoa por meio de violência, intimidação ou ameaça.</p></details>`;}
+function vRegras(){return `<section class="box"><h2><span class="n">REGRA</span>Quando solicitar</h2><p class="sub">A regra que o formulário aplica. Quando a resposta da loja cai num dos casos de "não solicite", o envio é bloqueado e a orientação aparece no lugar.</p>${guia(false)}</section>`;}
+function novoRasc(){const r={};for(const q of Q)r[q.k]=q.padrao||'';r.loja=S.loja||'';return r;}
+function campo(q){const r=RASC,v=r[q.k]??'',id='f_'+q.k,rot=`<span><span class="nq">${q.n}</span>${esc(q.t)} <span class="req">*</span></span>`;let inp='';
+  if(q.tipo==='loja')inp=`<select id="${id}" name="${q.k}"><option value="">Selecione a loja</option>${LOJAS_AZ.map(l=>`<option value="${l.num}"${String(v)===String(l.num)?' selected':''}>${esc(l.nome)} (filial ${l.num})</option>`).join('')}</select>`;
+  else if(q.tipo==='nome')inp=`<input id="${id}" name="${q.k}" maxlength="120" autocomplete="name" list="nomesLoja" value="${esc(v)}"><datalist id="nomesLoja"></datalist>`;
+  else if(q.tipo==='uf')inp=`<select id="${id}" name="${q.k}"><option value="">Selecione</option>${UFS.map(u=>`<option${v===u?' selected':''}>${u}</option>`).join('')}</select>`;
+  else if(q.tipo==='data')inp=`<input id="${id}" type="date" name="${q.k}" max="${HOJE}" value="${esc(v)}">`;
+  else if(q.tipo==='hora')inp=`<input id="${id}" type="time" name="${q.k}" value="${esc(v)}">`;
+  else if(q.tipo==='cpf')inp=`<input id="${id}" name="${q.k}" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" value="${esc(fCPF(v))}">`;
+  else if(q.tipo==='tel')inp=`<input id="${id}" name="${q.k}" inputmode="tel" maxlength="15" placeholder="(16) 94012-3327" value="${esc(fTel(v))}">`;
+  else if(q.tipo==='forma'||q.tipo==='sn'){const ops=q.tipo==='forma'?FORMAS:SN;
+    return `<div class="campo full" data-c="${q.k}" role="radiogroup" aria-labelledby="l_${q.k}"><p class="legend" id="l_${q.k}" style="font-weight:700;font-size:13.5px;margin:0 0 6px">${rot}</p><span class="op">${Object.entries(ops).map(([k,t])=>`<label><input type="radio" name="${q.k}" value="${k}"${v===k?' checked':''}><span>${esc(t)}</span></label>`).join('')}</span><span class="erro"></span></div>`;}
+  else inp=`<input id="${id}" name="${q.k}" maxlength="${q.max||120}" value="${esc(v)}">`;
+  const full=['nome','mae'].includes(q.k)?' full':'';
+  return `<label class="f campo${full}" data-c="${q.k}" for="${id}">${rot}${inp}${q.dica?`<small>${esc(q.dica)}</small>`:''}<span class="erro"></span></label>`;}
+function vNova(){if(!RASC)RASC=novoRasc();
+  return `<section class="box"><h2><span class="n">ETAPA 1</span>Solicitar B.O. online</h2><p class="sub">Preenchida pela loja. Ao enviar, o Monitoramento recebe a solicitação, registra a abertura do B.O. pelo Jurídico e o pedido de ajuste de estoque.</p>${guia(true)}</section>
+  <form id="fSol" novalidate>
+   <section class="box"><h2><span class="n">01</span>Solicitante</h2><p class="lgpd">Dados de quem vai constar no boletim. Ficam numa área restrita, visível só para quem enviou e para o Monitoramento.</p><div class="grade">${Q.filter(q=>q.bloco==='sol').map(campo).join('')}</div></section>
+   <section class="box"><h2><span class="n">02</span>Ocorrência</h2><p class="sub">Quando aconteceu e como foi identificada.</p><div class="grade">${Q.filter(q=>q.bloco==='oc').map(campo).join('')}</div><div class="bloq" id="bloq" role="alert"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px"><span class="err" id="fMsg" style="margin:0;flex:1"></span><button type="button" class="btn ghost" data-limparform>Limpar</button><button class="btn" type="submit" id="fEnviar">Enviar solicitação</button></div></section>
+  </form>`;}
+function passos(s){const p=situacao(s).passo;return `<span class="passo" aria-label="Passo ${p} de 3">${[0,1,2].map(i=>`<i class="${i<p?'f':i===p?'at':''}"></i>`).join('')}</span>`;}
+function cartao(s){const l=lojaDe(s.loja),st=situacao(s),mc=motivoCrit(s);
+  return `<button type="button" class="sol ${st.sev}" data-sol="${esc(s.id)}"><div><span class="p">${esc(l?l.nome:'Filial '+s.loja)}</span> <span class="t">· furto em ${fD(s.data)} às ${esc(s.hora)}</span><div class="carga">${esc(s.nome)}${s.origem==='vigia'?' · trazida do VIGIA':''}</div></div>
+   <div class="dir"><span class="st ${st.k==='fim'?'ok':st.sev==='c'?'nov':'ver'}">${esc(st.t)}</span><div>${passos(s)}</div></div>
+   <div class="m">${mc?`<b style="color:var(--bad)">${esc(mc)}</b> · `:''}${s.cftv==='s'?'Confirmado por imagem':'Sem imagem'} · ${s.presenciada==='s'?'Presenciado pela equipe':'Não presenciado'}${s.dano==='s'?' · Dano patrimonial':''} · enviado em ${fDH(s.enviadoEm)}</div></button>`;}
+function filtrar(L){return L.filter(s=>(!S.loja||s.loja===S.loja)&&(!S.dist||(lojaDe(s.loja)||{}).distrito===S.dist)&&(!S.sit||(S.sit==='aberta'?aberta(s):S.sit==='crit'?situacao(s).sev==='c':S.sit===situacao(s).k)));}
+function filtros(){const opt=(v,t,c)=>`<option value="${v}"${c===v?' selected':''}>${esc(t)}</option>`;
+  return `<div class="ctrl"><label>Loja<select data-f="loja"><option value="">Todas</option>${LOJAS_AZ.map(l=>`<option value="${l.num}"${S.loja===l.num?' selected':''}>${esc(l.nome)}</option>`).join('')}</select></label>
+   <label>Distrito<select data-f="dist">${opt('','Todos',S.dist)}${DISTRITOS.map(d=>opt(d,d,S.dist)).join('')}</select></label>
+   <label>Situação<select data-f="sit">${opt('','Todas',S.sit)}${opt('aberta','Em aberto',S.sit)}${opt('crit','Fora do prazo',S.sit)}${opt('bo','Aguardando B.O.',S.sit)}${opt('ajuste','Ajuste pendente',S.sit)}${opt('fim','Concluídas',S.sit)}</select></label></div>`;}
+function vLista(){const L=filtrar(lista());
+  return `<section class="box"><h2><span class="n">LISTA</span>Solicitações de B.O. online</h2><p class="sub">${VE_TUDO?'Tudo o que as lojas enviaram, com a situação de cada uma.':'As solicitações que você enviou, com a situação de cada uma.'} Toque para ver o preenchimento completo.</p>${filtros()}
+   ${L.length?`<div class="cards">${L.map(cartao).join('')}</div>`:`<p class="vazio">${Object.keys(SOL).length?'Nenhuma solicitação com esses filtros.':'Nenhuma solicitação enviada ainda.'}</p>`}</section>`;}
+function vMonit(){const L=lista().sort((a,b)=>(situacao(a).sev==='c'?0:1)-(situacao(b).sev==='c'?0:1)||String(a.enviadoEm).localeCompare(String(b.enviadoEm)));
+  const g=[['bo','Aguardando abertura do B.O. pelo Jurídico'],['ajuste','B.O. aberto, falta pedir o ajuste de estoque'],['fim','Concluídas']];
+  return `<section class="box"><h2><span class="n">ETAPA 2</span>Monitoramento</h2><p class="sub">${MON_ED?'Abra a solicitação para ver os dados do solicitante e registrar o B.O. e o ajuste de estoque.':'Somente o Monitoramento registra esta etapa e vê os dados pessoais; aqui você acompanha a situação.'}</p>
+   ${L.length?g.map(([k,t])=>{const its=L.filter(s=>situacao(s).k===k).slice(0,k==='fim'?15:999);return its.length?`<h3 style="font-size:15px;margin:18px 0 8px">${t} <span class="chip">${its.length}</span></h3><div class="cards">${its.map(cartao).join('')}</div>`:'';}).join(''):'<p class="vazio">Nenhuma solicitação ainda.</p>'}</section>`;}
+function vLojas(){const L=lista(),ano=HOJE.slice(0,4),SV=sevLoja();
+  const rows=LOJAS_AZ.map(l=>{const os=L.filter(s=>s.loja===l.num);return {l,sev:SV[l.num]||'v',bo:os.filter(s=>situacao(s).k==='bo').length,aj:os.filter(s=>situacao(s).k==='ajuste').length,cr:os.filter(s=>aberta(s)&&situacao(s).sev==='c').length,ano:os.filter(s=>String(s.data).startsWith(ano)).length,ult:os[0]&&os[0].data};})
+    .sort((a,b)=>b.cr-a.cr||(b.bo+b.aj)-(a.bo+a.aj)||b.ano-a.ano||a.l.nome.localeCompare(b.l.nome));
+  return `<section class="box"><h2><span class="n">RADAR</span>Filiais</h2><p class="sub">Toque numa filial para ver as solicitações dela.</p>
+  <div class="tw"><table><thead><tr><th>Filial</th><th>Distrito</th><th>Radar</th><th class="num">Aguardando B.O.</th><th class="num">Ajuste pendente</th><th class="num">Fora do prazo</th><th class="num">Solicitações ${ano}</th><th>Última ocorrência</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr class="clic" data-loja="${r.l.num}"><td><b>${esc(r.l.nome)}</b> <small style="color:var(--muted)">${r.l.num}</small></td><td>${esc(r.l.distrito)}</td><td><span class="luz ${r.sev}"></span></td><td class="num">${r.bo||'—'}</td><td class="num">${r.aj||'—'}</td><td class="num">${r.cr||'—'}</td><td class="num">${r.ano||'—'}</td><td>${r.ult?fD(r.ult):'—'}</td></tr>`).join('')}</tbody></table></div>
+  <div class="leg"><span style="--c:#FF6B6B">Fora do prazo: mais de ${LIM.boDias} dias sem B.O. aberto ou mais de ${LIM.ajusteDias} dias sem pedido de ajuste</span><span style="--c:#FEBD01">Em andamento</span><span style="--c:#4DC878">Nada em aberto</span></div></section>`;}
+function kpis(){const L=lista(),ab=L.filter(aberta);const k={bo:ab.filter(s=>situacao(s).k==='bo').length,aj:ab.filter(s=>situacao(s).k==='ajuste').length,cr:ab.filter(s=>situacao(s).sev==='c').length};
+  $('#nMon').textContent=k.bo+k.aj;
+  $('#kpis').innerHTML=`<div class="kpi ${k.cr?'bad':''}"><div class="l">Fora do prazo</div><div class="v">${k.cr}</div><div class="d">B.O. em até ${LIM.boDias} dias · ajuste em até ${LIM.ajusteDias}</div></div>
+   <div class="kpi hot"><div class="l">Aguardando B.O. do Jurídico</div><div class="v">${k.bo}</div><div class="d">etapa 2, passo 1</div></div>
+   <div class="kpi"><div class="l">B.O. aberto, ajuste pendente</div><div class="v">${k.aj}</div><div class="d">etapa 2, passo 2</div></div>
+   <div class="kpi ok"><div class="l">Concluídas</div><div class="v">${L.length-ab.length}</div><div class="d">${L.filter(s=>String(s.data).startsWith(HOJE.slice(0,4))).length} solicitações em ${HOJE.slice(0,4)}</div></div>`;}
+function render(){kpis();const T={solicitacoes:vLista,nova:vNova,monitoramento:vMonit,lojas:vLojas,regras:vRegras};
+  if(ST!=='ok'&&S.tab!=='regras'){$('#tela').innerHTML=`<p class="vazio">${ST==='carregando'?'Conectando à base do S.E.N.N.A.…':'A base do S.E.N.N.A. não respondeu nesta tela.'}</p>`;return;}
+  $('#tela').innerHTML=T[S.tab]();
+  ['solicitacoes','nova','monitoramento','lojas','regras'].forEach(k=>{const a=$('#tab'+k[0].toUpperCase()+k.slice(1));if(k===S.tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(S.tab==='nova')ligarForm();}
+function rota(){const h=location.hash.slice(1);S.tab=['solicitacoes','nova','monitoramento','lojas','regras'].includes(h)?h:(PAPEL==='loja'?'nova':'solicitacoes');render();}
+window.addEventListener('hashchange',rota);
+function irPara(t){if(location.hash==='#'+t)rota();else location.hash=t;}
+
+/* ===== formulário ===== */
+function atualizarNomes(){const dl=$('#nomesLoja');if(!dl||!RASC)return;const ns=[...new Set(lista().filter(s=>!RASC.loja||s.loja===+RASC.loja).map(s=>s.nome).filter(Boolean))].sort((a,b)=>a.localeCompare(b));dl.innerHTML=ns.map(n=>`<option value="${esc(n)}">`).join('');}
+function checarBloqueio(){const b=bloqueio(RASC),el=$('#bloq');if(!el)return b;el.classList.toggle('on',!!b);el.innerHTML=b?`<b>${esc(b.t)}</b>${esc(b.x)}`:'';$('#fEnviar').disabled=!!b;return b;}
+function validar(){const r=RASC,E={};
+  for(const q of Q){const v=String(r[q.k]??'').trim();if(!v){E[q.k]='Obrigatória.';continue;}
+    if(q.tipo==='cpf'&&!cpfOk(v))E[q.k]='CPF inválido.';if(q.tipo==='tel'&&![10,11].includes(so(v).length))E[q.k]='Informe DDD e número.';if(q.tipo==='data'&&v>HOJE)E[q.k]='Não pode ser data futura.';}
+  if(r.nascimento&&r.nascimento<=HOJE&&dias(r.nascimento,HOJE)<18*365)E.nascimento=E.nascimento||'O solicitante precisa ser maior de idade.';
+  if(r.rgEmissao&&r.nascimento&&r.rgEmissao<r.nascimento)E.rgEmissao='Anterior ao nascimento.';
+  if(r.data&&dias(r.data,HOJE)>180)E.data=E.data||'Ocorrência com mais de 180 dias: fale com o Supervisor de PP.';return E;}
+function mostrarErros(E){document.querySelectorAll('#fSol [data-c]').forEach(el=>{const e=E[el.dataset.c];el.classList.toggle('invalido',!!e);el.querySelector('.erro').textContent=e||'';});}
+function ligarForm(){const f=$('#fSol');if(!f)return;atualizarNomes();checarBloqueio();
+  const muda=t=>{if(!t.name)return;let v=t.value;if(t.type==='radio'&&!t.checked)return;
+    if(t.name==='cpf'){v=fCPF(v);t.value=v;}if(t.name==='telefone'){v=fTel(v);t.value=v;}
+    RASC[t.name]=t.name==='loja'?(v?+v:''):v;const c=t.closest('[data-c]');if(c&&c.classList.contains('invalido')){c.classList.remove('invalido');c.querySelector('.erro').textContent='';}
+    if(t.name==='loja')atualizarNomes();if(['forma','cftv','presenciada'].includes(t.name))checarBloqueio();};
+  f.addEventListener('input',e=>muda(e.target));f.addEventListener('change',e=>muda(e.target));
+  f.addEventListener('click',e=>{if(e.target.closest('[data-limparform]')){RASC=novoRasc();render();}});
+  f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#fMsg');msg.textContent='';
+    if(checarBloqueio()){msg.textContent='Este caso não é de B.O. online.';return;}
+    const E=validar();mostrarErros(E);const n=Object.keys(E).length;
+    if(n){msg.textContent=`Confira ${n} campo${n===1?'':'s'} destacado${n===1?'':'s'}.`;const p=document.querySelector('#fSol .invalido');if(p)p.scrollIntoView({behavior:'smooth',block:'center'});return;}
+    if(!DB||!ME){msg.textContent='Não foi possível identificar seu usuário nesta tela.';return;}
+    const r=RASC,agora=new Date().toISOString();
+    const id=`${r.data.replace(/-/g,'')}-${String(r.loja).padStart(2,'0')}-${Math.random().toString(36).slice(2,8)}`;
+    const pii={uid:ME,enviadoEm:agora};for(const k of PII)pii[k]=String(r[k]).trim();pii.cpf=so(pii.cpf);pii.telefone=so(pii.telefone);
+    const sol={id,uid:ME,loja:+r.loja,nome:String(r.nome).trim(),data:r.data,hora:r.hora,forma:r.forma,dano:r.dano,cftv:r.cftv,presenciada:r.presenciada,enviadoEm:agora,enviadoPor:ME,enviadoPorNome:MEU_NOME||null};
+    const b=$('#fEnviar');b.disabled=true;b.textContent='Enviando…';
+    try{await DB.doc('pii/'+ME+'/s/'+id).set(pii);await DB.doc('sol/'+ME).set({ult:agora});await DB.doc('sol/'+ME+'/c/'+id).set(sol);
+      SOL[id]={...sol,_uid:ME};RASC=null;S.loja=null;S.sit='';toast('Solicitação enviada ao Monitoramento.');irPara('solicitacoes');}
+    catch(err){b.disabled=false;b.textContent='Tentar de novo';msg.textContent=err&&err.code==='permission-denied'?'Sem permissão para enviar solicitações neste acesso.':'Não foi possível enviar. Confira a conexão e tente de novo.';}});}
+
+/* ===== detalhe (etapa 2) ===== */
+let ATUAL=null;
+async function carregarPII(id){const s=SOL[id];if(!s||!DB||PIIC[id])return;const uid=s._uid||s.uid;if(!uid||uid==='_vigia'){PIIC[id]={faltando:true};if(ATUAL===id)abrir(id);return;}
+  try{const d=await DB.doc('pii/'+uid+'/s/'+id).get();PIIC[id]=d.exists?d.data():{faltando:true};}catch(e){PIIC[id]={erro:true};}if(ATUAL===id)abrir(id);}
+async function nomes(ids){ids=[...new Set(ids)].filter(i=>i&&!(i in NOMES));if(!U||!ids.length)return;try{const ps=await U.profiles(ids);ids.forEach(i=>NOMES[i]=(ps[i]&&ps[i].name)||'');}catch(e){}
+  document.querySelectorAll('[data-uid]').forEach(el=>{if(el.dataset.uid&&NOMES[el.dataset.uid])el.textContent=NOMES[el.dataset.uid];});}
+function fechar(){$('#mdl').hidden=true;ATUAL=null;}
+$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')fechar();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)fechar();});
+function abrir(id){const s=SOL[id];if(!s)return;ATUAL=id;const m=MON[id]||{},l=lojaDe(s.loja),st=situacao(s),pode=MON_ED&&!!DB,dono=(s._uid||s.uid)===ME,p=PIIC[id];
+  const vePII=MON_ED||dono;
+  const resp=(t,v)=>`<div><span>${t}</span>${esc(v)}</div>`;
+  const piiHtml=!vePII?'<p class="trava">Os dados pessoais do solicitante (RG, CPF, nascimento, telefone, nome da mãe) ficam visíveis só para quem enviou e para o Monitoramento.</p>'
+    :!p?'<p class="trava">Carregando os dados do solicitante…</p>':p.erro?'<p class="trava">Não foi possível ler os dados do solicitante.</p>':p.faltando?`<p class="trava">${s.origem==='vigia'?'Solicitação trazida do VIGIA: os dados pessoais continuam no VIGIA.':'Os dados pessoais desta solicitação não foram encontrados.'}</p>`
+    :`<div class="pii"><div><small>RG</small>${esc(p.rg)}</div><div><small>Emissão do RG</small>${fD(p.rgEmissao)}, ${esc(p.rgUf)}</div><div><small>CPF</small>${esc(fCPF(p.cpf))}</div><div><small>Nascimento</small>${fD(p.nascimento)}</div><div><small>Naturalidade</small>${esc(p.naturalidade)}</div><div><small>Telefone</small>${esc(fTel(p.telefone))}</div><div style="grid-column:1/-1"><small>Nome da mãe</small>${esc(p.mae)}</div></div>`;
+  const hist=(m.hist||[]).slice().reverse();const dis=pode?'':' disabled';
+  const sn=(name,v)=>`<span class="op">${Object.entries(SN).map(([k,t])=>`<label><input type="radio" name="${name}" value="${k}"${v===k?' checked':''}${dis}><span>${t}</span></label>`).join('')}</span>`;
+  $('#mdlT').innerHTML=`${esc(l?l.nome:'')}: furto em ${fD(s.data)} às ${esc(s.hora)} <span class="st ${st.k==='fim'?'ok':st.sev==='c'?'nov':'ver'}">${esc(st.t)}</span>`;
+  $('#mdlC').innerHTML=`<p class="carga" style="margin:0 0 6px;font-weight:800;letter-spacing:.06em">ETAPA 1 · A LOJA</p>
+   <div class="det"><div><span>Loja</span>${esc(l?l.nome:'')} (${s.loja})</div><div><span>Solicitante</span>${esc(s.nome)}</div><div><span>Enviado por</span><b data-uid="${esc(s.enviadoPor||'')}">${esc(NOMES[s.enviadoPor]||s.enviadoPorNome||(s.origem==='vigia'?'VIGIA':''))}</b></div><div><span>Enviado em</span>${fDH(s.enviadoEm)}</div></div>
+   ${piiHtml}
+   <div class="det">${resp('11. Data da ocorrência',fD(s.data))}${resp('12. Hora da ocorrência',s.hora)}${resp('13. Forma de entrada',FORMAS[s.forma]||s.forma)}${resp('14. Dano patrimonial?',SN[s.dano]||'—')}${resp('15. Confirmação por imagem (CFTV)?',SN[s.cftv]||'—')}${resp('16. Presenciada por associados?',SN[s.presenciada]||'—')}</div>
+   <p class="carga" style="margin:14px 0 6px;font-weight:800;letter-spacing:.06em">ETAPA 2 · O MONITORAMENTO</p>
+   <form id="fMon" novalidate>
+    <div class="campo"><p class="legend" style="font-weight:700;font-size:13.5px;margin:0 0 6px">Já foi aberto B.O. pelo Jurídico?${m.boEm?` <span class="carga">registrado em ${fD(m.boEm)}</span>`:''}</p>${sn('boAberto',m.boAberto)}</div>
+    <label class="f">Número do B.O.<small>Obrigatório quando o B.O. foi aberto.</small><input name="boNum" maxlength="40" value="${esc(m.boNum||'')}"${dis}></label>
+    <div class="campo"><p class="legend" style="font-weight:700;font-size:13.5px;margin:0 0 6px">Solicitado ajuste ao controle de estoque?${m.ajusteEm?` <span class="carga">registrado em ${fD(m.ajusteEm)}</span>`:''}</p>${sn('ajuste',m.ajuste)}</div>
+    <label class="f">Observações<textarea name="obs" maxlength="1000"${dis}>${esc(m.obs||'')}</textarea></label>
+    <p class="err" id="mMsg" hidden></p></form>
+   ${hist.length?`<p class="carga" style="margin:10px 0 6px;font-weight:800">HISTÓRICO</p><ol class="hist">${hist.map(h=>`<li>${esc(h.txt)}<small>${fDH(h.em)}${h.por?`, <span data-uid="${esc(h.por)}">${esc(NOMES[h.por]||h.porNome||'')}</span>`:''}</small></li>`).join('')}</ol>`:''}`;
+  $('#mdlA').innerHTML=`<button type="button" class="btn ghost" id="mFechar">Fechar</button>${pode?'<button type="button" class="btn" id="mSalvar">Salvar etapa 2</button>':''}`;
+  $('#mdl').hidden=false;$('#mFechar').onclick=fechar;if(pode)$('#mSalvar').onclick=salvarMon;
+  nomes([s.enviadoPor,...(m.hist||[]).map(h=>h.por)].filter(Boolean));
+  if(vePII&&!p)carregarPII(id);}
+async function salvarMon(){const id=ATUAL,f=$('#fMon'),antes=MON[id]||{},msg=$('#mMsg');const err=t=>{msg.textContent=t;msg.hidden=!t;};err('');
+  const rv=n=>{const x=f.querySelector(`input[name="${n}"]:checked`);return x?x.value:'';};
+  const novo={boAberto:rv('boAberto'),boNum:String(f.elements.boNum.value||'').trim(),ajuste:rv('ajuste'),obs:String(f.elements.obs.value||'').trim()};
+  if(novo.boAberto==='s'&&!novo.boNum){err('Informe o número do B.O.');f.elements.boNum.focus();return;}
+  if(novo.ajuste==='s'&&novo.boAberto!=='s'){err('O ajuste de estoque é pedido com o B.O. em mãos. Registre o B.O. primeiro.');return;}
+  const agora=new Date().toISOString(),txt=[];
+  if(novo.boAberto!==(antes.boAberto||''))txt.push(`B.O. aberto pelo Jurídico: ${SN[novo.boAberto]||'—'}`);
+  if(novo.boNum!==(antes.boNum||''))txt.push(`Número do B.O.: ${novo.boNum||'—'}`);
+  if(novo.ajuste!==(antes.ajuste||''))txt.push(`Ajuste solicitado ao controle de estoque: ${SN[novo.ajuste]||'—'}`);
+  if(novo.obs!==(antes.obs||''))txt.push('Observações atualizadas');
+  if(!txt.length){err('Nada mudou.');return;}
+  const s=SOL[id];
+  const doc={...antes,...novo,id,uid:s._uid||s.uid||null,loja:s.loja,atualizadoEm:agora,atualizadoPor:ME,
+    boEm:novo.boAberto==='s'?(antes.boAberto==='s'?antes.boEm:HOJE):'',ajusteEm:novo.ajuste==='s'?(antes.ajuste==='s'?antes.ajusteEm:HOJE):'',
+    hist:[...(antes.hist||[]),{em:agora,por:ME,porNome:MEU_NOME||null,txt:txt.join('; ')+'.'}].slice(-60)};
+  const b=$('#mSalvar');b.disabled=true;b.textContent='Salvando…';
+  try{await DB.doc('mon/'+id).set(doc);MON[id]=doc;toast('Etapa 2 salva.');abrir(id);render();}
+  catch(x){b.disabled=false;b.textContent='Tentar de novo';err(x&&x.code==='permission-denied'?'Somente o Monitoramento pode salvar esta etapa.':'Não foi possível salvar. Tente de novo.');}}
+
+/* ===== trazer do VIGIA (cópia de segurança .json, sem dados pessoais) ===== */
+async function importarVigia(file){const j=JSON.parse(await file.text());if(j.sistema!=='VIGIA'||!j.docs)throw new Error('formato');let ns=0,nm=0;
+  for(const [p,d] of Object.entries(j.docs)){const i=p.lastIndexOf('/'),c=p.slice(0,i),id=p.slice(i+1);
+    if(c==='solicitacoes'){await DB.doc('sol/_vigia/c/'+id).set({...d,id,uid:'_vigia',origem:'vigia'});ns++;}
+    else if(c==='monitoramento'){await DB.doc('mon/'+id).set({...d,id,uid:'_vigia'});nm++;}}
+  await DB.doc('sol/_vigia').set({ult:new Date().toISOString(),importadoPor:ME});return [ns,nm];}
+
+/* ===== eventos ===== */
+document.addEventListener('click',e=>{if(e.target.closest('#mdl'))return;
+  const so_=e.target.closest('[data-sol]');if(so_){abrir(so_.dataset.sol);return;}
+  const lj=e.target.closest('tr[data-loja]');if(lj){S.loja=+lj.dataset.loja;S.sit='';irPara('solicitacoes');}});
+document.addEventListener('change',e=>{const f=e.target.dataset&&e.target.dataset.f;if(!f)return;S[f]=f==='loja'?(e.target.value?+e.target.value:null):e.target.value;render();});
+
+/* ===== início ===== */
+async function iniciar(){rota();
+  const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+  U=await use('user');DB=await use('db');
+  try{const p=window.SENNA&&window.SENNA.perfil?window.SENNA.perfil():null;PAPEL=(p&&p.papel)||'';}catch(e){}
+  if(U){try{const me=await U.me();ME=me&&me.id||null;MEU_NOME=me&&me.name||'';}catch(e){}}
+  MON_ED=['monitoramento','moderador'].includes(PAPEL);VE_TUDO=MON_ED||['piloto','auditor','leitor'].includes(PAPEL);
+  if(PAPEL==='monitoramento'){const v=$('#lnkVolta');if(v)v.hidden=true;}
+  if(!DB){ST='semdb';render();return;}
+  const erro=()=>{ST='erro';render();};
+  const SUBS=new Set();
+  const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('sol/'+uid+'/c').onSnapshot(q=>{for(const k of Object.keys(SOL))if(SOL[k]._uid===uid)delete SOL[k];q.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id)SOL[x.id]={...x,_uid:uid};}});ST='ok';render();},erro);};
+  const leMon=q=>{MON={};q.docs.forEach(d=>{if(d.exists)MON[d.id]=d.data();});render();};
+  if(VE_TUDO){DB.collection('sol').onSnapshot(q=>{q.docs.forEach(d=>assina(d.id));if(!q.docs.length){ST='ok';render();}},erro);DB.collection('mon').onSnapshot(leMon,()=>{});}
+  else if(ME){assina(ME);DB.collection('mon').where('uid','==',ME).onSnapshot(leMon,()=>{});setTimeout(()=>{if(ST==='carregando'){ST='ok';render();}},4000);}
+  /* Moderador: botão para trazer o histórico do VIGIA */
+  if(PAPEL==='moderador'){const box=document.createElement('section');box.className='box';box.innerHTML=`<h2><span class="n">VIGIA</span>Trazer o histórico do VIGIA</h2><p class="sub">No VIGIA, em Perfis de acesso › Cópia de segurança, use <b>Exportar cópia</b> e envie o arquivo aqui. Entram as solicitações e a etapa 2, sem os dados pessoais (eles não vão na cópia do VIGIA).</p>
+    <label class="btn ghost" style="cursor:pointer">Escolher cópia do VIGIA (.json)<input type="file" id="arqVigia" accept=".json,application/json" hidden></label> <span class="carga" id="resVigia"></span>`;
+    document.querySelector('main').appendChild(box);
+    $('#arqVigia').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;$('#resVigia').textContent='Importando…';
+      try{const [a,b]=await importarVigia(f);$('#resVigia').textContent=`${a} solicitações e ${b} registros da etapa 2 trazidos do VIGIA.`;}catch(x){$('#resVigia').textContent=x&&x.message==='formato'?'Arquivo não é uma cópia do VIGIA.':'Não foi possível importar ('+((x&&x.code)||'erro')+').';}};}
+}
+iniciar();
+}
+</script>
+</body>
+</html>

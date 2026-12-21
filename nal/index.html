@@ -6,7 +6,7 @@
 <script src="../assets/senna-runtime.js" data-modulo="nal"></script>
 <link rel="stylesheet" href="../assets/app.css">
 <link rel="manifest" href="../manifest.webmanifest">
-<meta name="theme-color" content="#001A72">
+<meta name="theme-color" content="#0E1014">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -20,7 +20,7 @@
 :root{
   --ldm-orange:#FE5000; --ldm-blue:#001A72; --ldm-white:#FFFFFF;
   --bg:#F4F6FB; --surface:#FFFFFF; --surface-2:#F8FAFC; --text:#1E293B; --muted:#64748B; --line:#E2E8F0;
-  --title:#001A72; --dark-card:#0A1554; --green:#16A34A; --red:#C00000; --amber:#D97706;
+  --title:#001A72; --dark-card:#1C1F26; --green:#16A34A; --red:#C00000; --amber:#D97706;
   --chip-bg:#F8FAFC; --hover:#FFF1E8; --input:#FFFFFF;
   color-scheme:light;
   box-sizing:border-box;
@@ -29,13 +29,13 @@
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0B1020; --surface:#141B30; --surface-2:#1A2340; --text:#E5E9F2; --muted:#93A0B8; --line:#2A3453;
-    --title:#AFC2FF; --dark-card:#0A1554; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
+    --title:#AFC2FF; --dark-card:#1C1F26; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
     --chip-bg:#1A2340; --hover:#2A2016; --input:#0F1528; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0B1020; --surface:#141B30; --surface-2:#1A2340; --text:#E5E9F2; --muted:#93A0B8; --line:#2A3453;
-  --title:#AFC2FF; --dark-card:#0A1554; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
+  --title:#AFC2FF; --dark-card:#1C1F26; --green:#4ADE80; --red:#FF6B6B; --amber:#FBBF24;
   --chip-bg:#1A2340; --hover:#2A2016; --input:#0F1528; color-scheme:dark;
 }
 html{scroll-padding-top:env(safe-area-inset-top,0px);}
@@ -50,9 +50,9 @@ header{background:var(--ldm-blue);color:#fff;padding:18px 26px;display:flex;alig
 .brand{display:flex;align-items:center;gap:14px;}
 .brand-mark{background:var(--ldm-orange);color:#fff;font-weight:bold;font-size:17px;letter-spacing:.02em;border-radius:8px;padding:9px 10px;line-height:1;}
 header h1{font-size:19px;margin:0;}
-header p{margin:3px 0 0;font-size:12.5px;color:#C9D2F0;}
+header p{margin:3px 0 0;font-size:12.5px;color:#B9BBC6;}
 header .tag{font-size:12px;font-style:italic;color:#FFD9C2;}
-.hd-status{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:#C9D2F0;}
+.hd-status{display:flex;flex-direction:column;align-items:flex-end;gap:5px;font-size:12px;color:#B9BBC6;}
 .hd-status b{color:#fff;}
 .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:20px;padding:4px 11px;font-size:11.5px;color:#fff;}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:#94A3B8;}
@@ -60,7 +60,7 @@ header .tag{font-size:12px;font-style:italic;color:#FFD9C2;}
 
 .navrail{position:fixed;left:0;top:var(--header-h,84px);bottom:0;width:64px;background:var(--ldm-blue);z-index:60;display:flex;flex-direction:column;align-items:center;
   padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));gap:8px;border-right:3px solid var(--ldm-orange);}
-.navrail button{width:46px;height:46px;border-radius:10px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;color:#C9D2F0;}
+.navrail button{width:46px;height:46px;border-radius:10px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative;color:#B9BBC6;}
 .navrail button svg{width:24px;height:24px;}
 .navrail button:hover{background:rgba(255,255,255,.12);color:#fff;}
 .navrail button.active{background:#fff;color:var(--ldm-blue);}
@@ -92,10 +92,10 @@ select,input[type=text],input[type=number]{height:32px;padding:0 8px;border-radi
 
 .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:14px;}
 .kpi{background:var(--ldm-blue);color:#fff;border-radius:10px;padding:14px 16px;border-top:4px solid var(--ldm-orange);position:relative;min-height:118px;}
-.kpi .k{font-size:11px;color:#C9D2F0;font-weight:bold;line-height:1.3;}
+.kpi .k{font-size:11px;color:#B9BBC6;font-weight:bold;line-height:1.3;}
 .kpi .v{font-size:26px;font-weight:bold;line-height:1.15;margin:7px 0 3px;font-variant-numeric:tabular-nums;}
 .kpi .v.neg{color:#FFB4A2;} .kpi .v.pos{color:#6EE7A8;}
-.kpi .s{font-size:11px;color:#C9D2F0;line-height:1.45;} .kpi .s b{color:#fff;}
+.kpi .s{font-size:11px;color:#B9BBC6;line-height:1.45;} .kpi .s b{color:#fff;}
 .kpi .badge{position:absolute;top:10px;right:11px;font-size:10px;font-weight:bold;background:rgba(255,255,255,.16);padding:2px 8px;border-radius:9px;}
 
 .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;}
@@ -135,11 +135,11 @@ table.heat td{padding:7px 4px;text-align:center;border-radius:4px;font-variant-n
 .tag.err{background:#FDE2E2;color:#991B1B;} .tag.warn{background:#FEF3C7;color:#92400E;} .tag.ok{background:#DCFCE7;color:#166534;}
 code{background:var(--surface-2);border:1px solid var(--line);padding:0 4px;border-radius:3px;font-size:11.5px;}
 
-.modal{position:fixed;inset:0;background:rgba(0,26,114,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
+.modal{position:fixed;inset:0;background:rgba(5,6,8,.72);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px;}
 .modal[hidden]{display:none;}
 .modal-box{background:var(--surface);border-radius:12px;width:100%;max-width:1100px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35);}
 .modal-head{background:var(--ldm-blue);color:#fff;padding:14px 18px;display:flex;justify-content:space-between;gap:14px;border-bottom:5px solid var(--ldm-orange);}
-.modal-head h3{margin:0 0 3px;font-size:15px;} .modal-head .sub{font-size:11.5px;color:#C9D2F0;}
+.modal-head h3{margin:0 0 3px;font-size:15px;} .modal-head .sub{font-size:11.5px;color:#B9BBC6;}
 .modal-close{background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:6px;cursor:pointer;font-size:16px;flex:0 0 auto;}
 .modal-body{padding:14px 18px 18px;overflow:auto;}
 #toast{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:500;max-width:420px;background:var(--ldm-blue);color:#fff;border-left:4px solid var(--ldm-orange);
@@ -165,7 +165,7 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:18px;border-t
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 </style>
 <style>
-.kpi .meta{font-size:10.5px;color:#C9D2F0;margin-top:4px;}
+.kpi .meta{font-size:10.5px;color:#B9BBC6;margin-top:4px;}
 .kpi .v.warn{color:#FFD58A;}
 .cls{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:bold;}
 .cls.g{background:#DCFCE7;color:#166534;} .cls.b{background:#FEF3C7;color:#92400E;} .cls.c{background:#FDE2E2;color:#991B1B;}
@@ -201,56 +201,102 @@ input[type=date]{height:32px;padding:0 8px;border-radius:6px;border:1px solid va
 <meta name="claude:search" content="Módulo NAL do sistema S.E.N.N.A. de prevenção de perdas: litígios logísticos entre lojas e CD por tipo (falta, avaria, sobra) e assertividade. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
 <style id="senna-volta-css">
 :where(a.senna-volta){display:inline-flex}
-a.senna-volta.senna-volta{align-items:center;gap:8px;background:#001A72;color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
-a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#0a2a96;color:#fff}
+a.senna-volta.senna-volta{align-items:center;gap:8px;background:#0E1014;color:#fff;border:1px solid rgba(254,80,0,.55);box-shadow:0 0 14px rgba(254,80,0,.18);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
+a.senna-volta.senna-volta:hover,a.senna-volta.senna-volta:focus-visible{background:#15171C;color:#fff;border-color:#FE5000}
 a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset:2px}
-.senna-volta svg{flex:none;display:block}
-.senna-volta .sv-hel{transform:translateY(-15px);transition:transform .35s ease-in}
-.senna-volta.go .sv-hel{transform:translateY(0)}
-.senna-volta.go .sv-car{animation:svShake .08s linear .4s 6,svDrive .45s ease-in .9s forwards}
+.senna-volta svg{flex:none;display:block;overflow:hidden;border-radius:6px}
 .senna-volta .sv-puff,.senna-volta .sv-spd{opacity:0}
-.senna-volta.go .sv-puff{animation:svPuff .5s ease-out .4s 2}
-.senna-volta.go .sv-puff2{animation-delay:.55s}
-.senna-volta.go .sv-spd{animation:svSpd .45s ease-out .9s forwards}
-@keyframes svShake{0%,100%{transform:translate(0,0)}50%{transform:translate(1px,-1px)}}
-@keyframes svDrive{to{transform:translateX(-24px)}}
-@keyframes svPuff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(10px,-4px) scale(1.4)}}
-@keyframes svSpd{0%{opacity:0}40%{opacity:1}100%{opacity:.85}}
 @media(max-width:600px){.senna-volta .sv-txt{display:none}a.senna-volta.senna-volta{padding:3px 6px}}
-@media(prefers-reduced-motion:reduce){.senna-volta *{animation:none!important;transition:none!important}.senna-volta .sv-hel{transform:none}}
 </style>
 <script id="senna-volta-js">
+/* Botão "Voltar à Central" em loop: o piloto já está no carro; o carro dá a partida, a câmera abre (zoom out),
+   ele completa uma volta na pista e a câmera fecha (zoom in) com o carro chegando à linha de largada.
+   O fim da volta é exatamente o quadro inicial, então o loop não tem emenda. Sem movimento se o aparelho pedir.
+   21/12/2026: fundo preto, pista cinza e "PREVENÇÃO LDM" no meio da pista quando a câmera abre. */
 (function(){
 var ID='../central/';
-var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
-'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="96" y1="18" x2="116" y2="18"/><line x1="100" y1="26" x2="118" y2="26"/><line x1="96" y1="34" x2="114" y2="34"/></g>'+
-'<circle class="sv-puff" cx="108" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="108" cy="30" r="3" fill="#fff"/>'+
-'<g class="sv-car"><rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
+var NS='http://www.w3.org/2000/svg';
+var CARRO='<rect x="4" y="32" width="16" height="4" rx="1" fill="#FE5000"/>'+
 '<path d="M10 34 L38 27 L64 25 L92 25 L100 18 L106 18 L106 36 L12 38 Z" fill="#FE5000"/>'+
 '<rect x="98" y="12" width="9" height="16" rx="1" fill="#fff"/><rect x="98" y="12" width="9" height="4" rx="1" fill="#FE5000"/>'+
-'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#000d3d"/>'+
-'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#001A72"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
+'<ellipse cx="66" cy="25" rx="10" ry="3" fill="#1E2026"/>'+
+'<g class="sv-hel"><circle cx="66" cy="19" r="7" fill="#fff"/><rect x="59" y="17" width="9" height="4" rx="2" fill="#14161B"/><rect x="66" y="12" width="2" height="14" fill="#FE5000"/></g>'+
 '<circle cx="26" cy="37" r="7" fill="#111"/><circle cx="26" cy="37" r="2.5" fill="#FE5000"/>'+
-'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/></g></svg>';
-function play(a){a.classList.remove('go');void a.offsetWidth;a.classList.add('go');}
+'<circle cx="92" cy="37" r="8" fill="#111"/><circle cx="92" cy="37" r="3" fill="#FE5000"/>';
+/* Pista (estádio): reta de baixo com a largada em x=60, curvas de raio R. */
+var R=15.75,YB=40.5,YT=9,XL=24,XR=96,CY=(YB+YT)/2,ARC=Math.PI*R,L=36+ARC+72+ARC+36;
+var PISTA='M60 '+YB+' H'+XL+' A'+R+' '+R+' 0 0 1 '+XL+' '+YT+' H'+XR+' A'+R+' '+R+' 0 0 1 '+XR+' '+YB+' Z';
+var xadrez='';for(var i=0;i<4;i++)for(var j=0;j<2;j++)xadrez+='<rect x="'+(59+j)+'" y="'+(YB-4+i*2)+'" width="1" height="2" fill="'+((i+j)%2?'#0E1014':'#fff')+'"/>';
+var SVG='<svg class="sv-ico" width="96" height="38" viewBox="0 0 120 48" aria-hidden="true" focusable="false">'+
+'<g class="sv-mundo">'+
+'<g class="sv-pista"><path d="'+PISTA+'" fill="none" stroke="#E6E7EA" stroke-width="8" opacity=".55"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#3B3E46" stroke-width="7"/>'+
+'<path d="'+PISTA+'" fill="none" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" opacity=".35"/></g>'+
+'<text class="sv-nome" x="60" y="27.6" text-anchor="middle" font-family="\'Russo One\',\'Arial Black\',Arial,sans-serif" font-size="8.2" letter-spacing=".25" fill="#FFFFFF" opacity="0">PREVENÇÃO <tspan fill="#FE5000">LDM</tspan></text>'+
+'<g class="sv-lgd">'+xadrez+'</g>'+
+'<g class="sv-pos"><g transform="scale(.2) translate(-56 -42)"><g class="sv-car">'+CARRO+'</g></g></g>'+
+'</g>'+
+'<g class="sv-spd" stroke="#FE5000" stroke-width="2.5" stroke-linecap="round"><line x1="104" y1="18" x2="118" y2="18"/><line x1="108" y1="26" x2="119" y2="26"/><line x1="106" y1="34" x2="118" y2="34"/></g>'+
+'<circle class="sv-puff" cx="110" cy="32" r="4" fill="#fff"/><circle class="sv-puff sv-puff2" cx="110" cy="30" r="3" fill="#fff"/>'+
+'</svg>';
+var T=6500,P0=0.14,S=0.2,KMAX=1/S;
+function sm(a,b,x){x=(x-a)/(b-a);x=x<0?0:x>1?1:x;return x*x*(3-2*x);}
+function dist(u){var ua=.18,ud=.2,v=1/(1-ua/2-ud/2);
+ if(u<=0)return 0;if(u>=1)return 1;if(u<ua)return v*u*u/(2*ua);if(u<1-ud)return v*(ua/2+(u-ua));return 1-v*(1-u)*(1-u)/(2*ud);}
+/* ponto e ângulo da pista na distância d (0..L) */
+function pos(d){d=((d%L)+L)%L;var t;
+ if(d<36)return[60-d,YB,180];d-=36;
+ if(d<ARC){t=Math.PI/2+d/R;return[XL+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ if(d<72)return[XL+d,YT,0];d-=72;
+ if(d<ARC){t=-Math.PI/2+d/R;return[XR+R*Math.cos(t),CY+R*Math.sin(t),(t*180/Math.PI)+90];}d-=ARC;
+ return[XR-d,YB,180];}
+function quadro(el,p){
+ var u=p<P0?0:(p-P0)/(1-P0),d=dist(u)*L,c=pos(d);
+ var z=p<0.5?sm(P0+0.02,0.30,p):1-sm(0.74,0.95,p);
+ var k=Math.exp(Math.log(KMAX)*(1-z));
+ /* a câmera mantém o carro num ponto da tela que vai do close (56,42) até a posição real dele na pista */
+ var sx=56+(c[0]-56)*z,sy=42+(c[1]-42)*z;
+ el.mundo.setAttribute('transform','translate('+sx.toFixed(3)+' '+sy.toFixed(3)+') scale('+k.toFixed(4)+') translate('+(-c[0]).toFixed(3)+' '+(-c[1]).toFixed(3)+')');
+ /* carro desenhado de frente para a esquerda: indo para a direita ele é espelhado, nunca fica de cabeça para baixo */
+ var a=c[2],esq=Math.cos(a*Math.PI/180)<=0;
+ el.pos.setAttribute('transform','translate('+c[0].toFixed(3)+' '+c[1].toFixed(3)+') rotate('+(esq?a-180:a).toFixed(2)+')'+(esq?'':' scale(-1 1)'));
+ var tr=(p<P0)?'translate('+(Math.sin(p*T/13)*0.8).toFixed(2)+' '+(Math.cos(p*T/11)*0.6).toFixed(2)+')':'';
+ el.car.setAttribute('transform',tr);
+ el.pista.setAttribute('opacity',(0.35+0.65*z).toFixed(3));
+ el.nome.setAttribute('opacity',sm(0.86,1,z).toFixed(3));
+ var sp=Math.max(sm(P0,P0+0.03,p)*(1-sm(P0+0.06,P0+0.16,p)),sm(0.80,0.86,p)*(1-sm(0.93,0.99,p)));
+ el.spd.style.opacity=sp.toFixed(3);
+ var f1=(p<P0+0.02)?((p*7)%1):1,f2=(p<P0+0.02)?((p*7+0.5)%1):1;
+ el.pf[0].style.opacity=(0.9*(1-f1)).toFixed(3);el.pf[0].setAttribute('transform','translate('+(f1*10)+' '+(-f1*4)+')');
+ el.pf[1].style.opacity=(0.9*(1-f2)).toFixed(3);el.pf[1].setAttribute('transform','translate('+(f2*10)+' '+(-f2*4)+')');
+}
+var lista=[],rodando=false,t0=null,calmo=false;
+try{calmo=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
+function laco(ts){
+ if(t0===null)t0=ts;var p=((ts-t0)%T)/T;
+ for(var i=lista.length-1;i>=0;i--){if(!lista[i].a.isConnected){lista.splice(i,1);continue;}quadro(lista[i],p);}
+ if(lista.length)requestAnimationFrame(laco);else rodando=false;}
 function up(a){
 if(a.getAttribute('data-sv'))return;
 a.setAttribute('data-sv','1');
-a.removeAttribute('style');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
+a.removeAttribute('style');a.removeAttribute('onclick');a.setAttribute('target','_top');a.removeAttribute('rel');a.addEventListener('click',function(e){e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
 a.classList.add('senna-volta');
 a.setAttribute('aria-label','Voltar à S.E.N.N.A. - Central');
 a.title='Voltar à S.E.N.N.A. - Central';
 a.innerHTML=SVG+'<span class="sv-txt">Voltar à Central</span>';
-a.addEventListener('mouseenter',function(){play(a);});
-a.addEventListener('focus',function(){play(a);});
-a.addEventListener('mouseleave',function(){a.classList.remove('go');});
-a.addEventListener('blur',function(){a.classList.remove('go');});
+var el={a:a,mundo:a.querySelector('.sv-mundo'),pos:a.querySelector('.sv-pos'),car:a.querySelector('.sv-car'),pista:a.querySelector('.sv-pista'),nome:a.querySelector('.sv-nome'),spd:a.querySelector('.sv-spd'),pf:a.querySelectorAll('.sv-puff')};
+quadro(el,0);
+if(calmo)return;
+lista.push(el);
+if(!rodando&&window.requestAnimationFrame){rodando=true;requestAnimationFrame(laco);}
 }
 function scan(){try{var l=document.querySelectorAll('a[href*="'+ID+'"]');for(var i=0;i<l.length;i++)up(l[i]);}catch(e){}}
 function start(){scan();try{var mo=new MutationObserver(scan);mo.observe(document.body,{childList:true,subtree:true});}catch(e){}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
 </head>
 <body>
 <header id="hdr">
@@ -531,7 +577,16 @@ const METAS_PADRAO={sla:10,pOk:75,pMin:60,aOk:85,aMin:75,minCh:3};
 let METAS={...METAS_PADRAO};
 let BASE_ATIVA='embutida';
 let BASE=null, CARGAS=[], ALL=[], CORTE=0, CUT=0;
-let FORM_ROWS=[],FORM_INFO=null,FORM_EMB=false;   /* chamados abertos no módulo Abertura de Litígio do S.E.N.N.A. */
+let FORM_ROWS=[],FORM_INFO=null,FORM_EMB=false;
+/* Solicitação de Imagens vinculada ao litígio: o NAL só enxerga o STATUS (modulos/imagens/st), nunca o retorno do Monitoramento */
+const IMGV=new Map(); /* id do litígio (texto) -> [{prot,st,ab,ret}] */
+const IMG_ST={nov:'pendente',ver:'pendente',ok:'resp',ind:'resp',can:'can'};
+function imgInfo(r){const l=IMGV.get(String(r.id));if(!l||!l.length)return null;const vivos=l.filter(x=>IMG_ST[x.st]!=='can');if(!vivos.length)return null;
+  const pend=vivos.filter(x=>IMG_ST[x.st]==='pendente');return {l:vivos,pend:pend.length>0};}
+function imgTag(r){const i=imgInfo(r);if(!i)return '';
+  if(i.pend)return ' <span class="tag warn" title="Solicitação de imagens aberta para este litígio">Pendente análise Monitoramento</span>';
+  return r.fin?' <span class="tag ok" title="O Monitoramento respondeu a solicitação de imagens">Imagens respondidas</span>':' <span class="tag err" title="O Monitoramento respondeu; o retorno fica com quem abriu a solicitação de imagens">Pendente avaliação NAL</span>';}
+function imgTxt(r){const i=imgInfo(r);if(!i)return '';return i.pend?'Pendente análise Monitoramento':(r.fin?'Imagens respondidas':'Pendente avaliação NAL');}   /* chamados abertos no módulo Abertura de Litígio do S.E.N.N.A. */
 const F={mes:'u90',ini:null,fim:null,fl:'',dist:'',loja:'',mot:''};
 let R=null;
 const charts={};
@@ -764,7 +819,7 @@ function exportXlsx(nome,cols,rows){
 const stTag=r=>{if(r.rej)return '<span class="tag err">'+esc(r.st)+'</span>';if(r.fin)return '<span class="tag ok">'+esc(r.st)+'</span>';return '<span class="tag warn">'+esc(r.st)+'</span>';};
 const clsCell=r=>`<span class="dotc" style="background:${corCls(r.c)}"></span>${esc(CLS_LBL[r.c])}`;
 const COLS_CH=[
-  {k:'id',t:'ID',n:1},
+  {k:'id',t:'ID',n:1,f:r=>esc(r.id)+imgTag(r)},
   {k:'t',t:'Aberto em',f:r=>fDH(r.t),x:r=>fDH(r.t)},
   {k:'fl',t:'Fluxo',f:r=>FL_LBL[r.fl],x:r=>FL_LBL[r.fl]},
   {k:'orig',t:'Origem'},{k:'dest',t:'Destino'},
@@ -918,7 +973,7 @@ function abrirChamado(r,voltar){
   let h='<div class="flds">'+campo('Fluxo',FL_LBL[r.fl])+campo('Loja envolvida',r.loja!=null?esc(lojaNome(r.loja))+' · '+esc(lojaDist(r.loja)):esc(r.lojaTxt))+
     campo('Nota fiscal',esc(r.nf)+(r.serie?' / série '+esc(r.serie):''))+campo('NF de triangulação',esc(r.nft))+
     campo('Checklist',esc(r.chk)+(zerado(r.chk)?' <span class="tag warn">não informado</span>':''))+campo('Packing list',esc(r.pl)+(zerado(r.pl)?' <span class="tag warn">não informado</span>':''))+
-    campo('Responsável no NAL',esc(r.resp))+campo('Última modificação',fDH(r.tm))+campo('Solicitação de imagens',esc(r.img))+
+    campo('Responsável no NAL',esc(r.resp))+campo('Última modificação',fDH(r.tm))+campo('Solicitação de imagens',(r.img?esc(r.img):'')+(imgInfo(r)?(r.img?'<br>':'')+imgInfo(r).l.map(x=>esc(x.prot)+' · '+(IMG_ST[x.st]==='pendente'?'pendente análise Monitoramento':'respondida em '+(x.ret?fDH((d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes()))(new Date(x.ret))):'—'))).join('<br>')+imgTag(r)+'<div class="note">O retorno das imagens fica só com quem abriu a solicitação.</div>':'')+(window.SENNA&&SENNA.fs?`<div style="margin-top:6px"><a class="btn ghost small" href="../imagens/#lit-${encodeURIComponent(r.id)}" target="_top">Abrir solicitação de imagens</a></div>`:''))+
     campo('Motivo apurado pelo NAL',tx(r.mlit),true)+campo('Observações',tx(r.obs),true)+campo('Comentários da loja',tx(r.com),true)+'</div>';
   h+=`<h4 style="margin:16px 0 8px;font-size:12.5px;color:var(--title);">Itens informados (Código BSeller + quantidade)</h4>`;
   if(r.itens.length)h+='<div class="scroll" style="max-height:240px;"><table class="tb"><thead><tr><th>Código BSeller</th><th>Descrição</th><th>Categoria</th><th>Status</th><th class="n">Quantidade</th><th class="n">Custo unit.</th><th class="n">Valor a custo</th></tr></thead><tbody>'+r.itens.map(x=>`<tr><td><b>${esc(x.cod)}</b></td><td>${x.cad?esc(x.d):'<span class="tag warn">fora do cadastro</span>'}</td><td>${x.cad?esc(x.cat):'—'}</td><td>${x.cad?(x.at?'Ativo':'Fora de linha'):'—'}</td><td class="n">${fN(x.q)}</td><td class="n">${x.cad?(x.cu>0?fR(x.cu):'<span class="tag warn">custo zero</span>'):'—'}</td><td class="n">${x.v!=null&&x.cad?fR(x.v):'—'}</td></tr>`).join('')+'</tbody></table></div>';
@@ -1053,7 +1108,7 @@ function renderChamados(){
   table('#tbCh',COLS_CH,rows,{sort:{k:'t',d:-1},offset:chPag*POR_PAG,limit:POR_PAG,click:r=>{MODAL=null;abrirChamado(r);},onSort:()=>{chPag=0;}});
   $('#chPager').innerHTML=`<span>${fN(rows.length)} chamados · página ${chPag+1} de ${pags}</span><button class="btn ghost small" id="chAnt" ${chPag?'':'disabled'}>Anterior</button><button class="btn ghost small" id="chProx" ${chPag<pags-1?'':'disabled'}>Próxima</button>`;
   $('#chAnt').onclick=()=>{chPag--;renderChamados();};$('#chProx').onclick=()=>{chPag++;renderChamados();};
-  const ex=COLS_CH.concat([{k:'mlit',t:'Motivo apurado'},{k:'obs',t:'Observações'},{k:'com',t:'Comentários'},{k:'itx',t:'Código BSeller + Quantidade'},{k:'chk',t:'Checklist'},{k:'pl',t:'Packing list'},{k:'nft',t:'NF triangulação'},{k:'img',t:'Chamado imagens'},{k:'tm',t:'Modificado',x:r=>fDH(r.tm)}]);
+  const ex=COLS_CH.concat([{k:'mlit',t:'Motivo apurado'},{k:'obs',t:'Observações'},{k:'com',t:'Comentários'},{k:'itx',t:'Código BSeller + Quantidade'},{k:'chk',t:'Checklist'},{k:'pl',t:'Packing list'},{k:'nft',t:'NF triangulação'},{k:'img',t:'Chamado imagens'},{k:'imgst',t:'Imagens (Monitoramento)',x:imgTxt},{k:'tm',t:'Modificado',x:r=>fDH(r.tm)}]);
   $('#expCh').onclick=()=>exportXlsx('NAL_chamados',ex,sortedRows('#tbCh',COLS_CH,rows,{k:'t',d:-1}));
 }
 
@@ -1219,6 +1274,8 @@ async function ligarForm(){
   if(window.SENNA&&typeof SENNA.fs==='function'){
     try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),NM=new Map(),subs=new Set();
       const upd=()=>setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'')),{quando:Date.now(),origem:'ao vivo'});
+      fs.onSnapshot(fs.collection(base,'modulos/imagens/st'),q=>{IMGV.clear();q.docs.forEach(d=>{const x=d.data();if(!x||!x.lit)return;const k=String(x.lit);
+        if(!IMGV.has(k))IMGV.set(k,[]);IMGV.get(k).push({prot:x.prot||'',st:x.st||'nov',ab:x.criadoEm||null,ret:x.retEm||null});});if(R)refresh();},()=>{});
       fs.onSnapshot(fs.collection(base,'modulos/litigio/ana'),q=>{AN.clear();q.docs.forEach(d=>AN.set(d.id,d.data()));upd();},()=>{});
       fs.onSnapshot(fs.collection(base,'modulos/litigio/lit'),q=>{q.docs.forEach(d=>{const uid=d.id;if(subs.has(uid))return;subs.add(uid);
         fs.getDoc(fs.doc(base,'usuarios/'+uid)).then(s=>{if(s.exists())NM.set(uid,s.data().nome||'');upd();}).catch(()=>{});
@@ -1316,17 +1373,17 @@ window.CHAT_TOOLS=[{name:'ler_aba',description:'Lê os números e textos que o m
 .bb-panel{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:310;width:390px;max-width:calc(100vw - 24px);height:600px;max-height:calc(100vh - 40px);
   background:var(--bb-surface,#fff);border-radius:16px;box-shadow:0 22px 60px rgba(0,26,114,.35);display:flex;flex-direction:column;overflow:hidden;font-family:Arial,sans-serif;color:var(--bb-text,#1E293B);border:1px solid var(--bb-line,#E2E8F0);}
 .bb-panel[hidden],.bb-launch[hidden]{display:none;}
-.bb-head{background:#001A72;color:#fff;padding:12px 14px;border-bottom:4px solid #FE5000;display:flex;gap:10px;align-items:center;}
-.bb-head .bb-who{flex:1;min-width:0;} .bb-head b{font-size:14px;} .bb-head .bb-sub{font-size:11px;color:#C9D2F0;}
+.bb-head{background:#0E1014;color:#fff;padding:12px 14px;border-bottom:4px solid #FE5000;display:flex;gap:10px;align-items:center;}
+.bb-head .bb-who{flex:1;min-width:0;} .bb-head b{font-size:14px;} .bb-head .bb-sub{font-size:11px;color:#B9BBC6;}
 .bb-head .bb-ava{width:46px;height:46px;border-radius:50%;background:#fff;overflow:hidden;flex:0 0 auto;}
 .bb-x{background:rgba(255,255,255,.14);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:15px;}
 .bb-tabs{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface2,#F8FAFC);}
 .bb-tabs button{flex:1;display:flex;align-items:center;gap:6px;border:1px solid var(--bb-line,#E2E8F0);background:var(--bb-surface,#fff);color:var(--bb-text,#1E293B);border-radius:20px;padding:4px 8px 4px 4px;cursor:pointer;font:12px Arial;}
 .bb-tabs button span.h{width:26px;height:26px;border-radius:50%;overflow:hidden;display:block;background:#EEF2FF;}
-.bb-tabs button[aria-pressed="true"]{border-color:#FE5000;background:#FFF1E8;color:#001A72;font-weight:bold;}
+.bb-tabs button[aria-pressed="true"]{border-color:#FE5000;background:#FFF1E8;color:#FF7A3D;font-weight:bold;}
 .bb-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--bb-bg,#F4F6FB);}
 .bb-m{max-width:88%;padding:9px 12px;border-radius:12px;font-size:13px;line-height:1.5;white-space:normal;word-wrap:break-word;}
-.bb-m.u{align-self:flex-end;background:#001A72;color:#fff;border-bottom-right-radius:4px;}
+.bb-m.u{align-self:flex-end;background:#0E1014;color:#fff;border-bottom-right-radius:4px;}
 .bb-m.a{align-self:flex-start;background:var(--bb-surface,#fff);border:1px solid var(--bb-line,#E2E8F0);border-bottom-left-radius:4px;}
 .bb-m.a .nm{font-size:10.5px;font-weight:bold;color:#FE5000;margin-bottom:3px;}
 .bb-m.a ul{margin:4px 0;padding-left:18px;} .bb-m.a p{margin:0 0 6px;} .bb-m.a p:last-child{margin:0;}

@@ -32,7 +32,9 @@
     ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4'],
     ['agenda','Agenda','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
     ['litigio','Abertura de Litígio','M3 7h13v10H3zM16 10h3l2 3v4h-5M9 10v3'],
-    ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4']];
+    ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4'],
+    ['bo','B.O. Online','M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12h6M9 15h4'],
+    ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']];
 
   /* ---------- tela de acesso ---------- */
   const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#001A72;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
@@ -88,11 +90,12 @@
     document.getElementById('sx-sim').onclick=()=>{ls(LEMBRAR_K,String(Date.now()+D30));ss(SESS_K,null);ok();};
     document.getElementById('sx-nao').onclick=async()=>{try{await authMod.setPersistence(auth,authMod.browserSessionPersistence);}catch(e){}ls(LEMBRAR_K,null);ss(SESS_K,'1');ok();};
     document.getElementById('sx-sim').focus();});}
-  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas'}[p]||p);
+  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento'}[p]||p);
   /* Auditor: faz checklists e só lê os demais módulos.
      Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
-  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio';
+  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo';
   const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
+  const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
   function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
     b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
@@ -111,7 +114,7 @@
     const sh=document.createElement('div');sh.id='sx-sheet';sh.hidden=true;
     document.body.append(d,sh);
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
-      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!soLoja()||m[0]==='solicitacao'||m[0]==='litigio')&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
+      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!soLoja()||['solicitacao','litigio','imagens','bo'].includes(m[0]))&&(!soMon()||['imagens','bo'].includes(m[0]))&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
           <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
@@ -166,7 +169,17 @@
     id:async()=>UID,me:async()=>({id:UID,name:PERFIL.nome||'',email:PERFIL.email||null}),
     profiles:async ids=>{const out={};for(const id of ids||[]){try{const s=await fs.getDoc(fs.doc(DBF,'usuarios/'+id));const d=s.exists()?s.data():{};out[id]={id,name:d.nome||'',email:d.email||null};}catch(e){out[id]={id,name:''};}}return out;},
     search:async()=>[]};
-  const DOWNLOADS={save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=filename||'arquivo';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return {ok:true};}};
+  /* downloads: o arquivo sai sempre com o tipo certo pela extensão. Sem isso o PowerPoint (que por dentro é um zip)
+     chegava no celular como "pasta zip" cheia de arquivos pequenos. No iPhone/iPad instalado, abre a tela de compartilhar. */
+  const MIME={pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pdf:'application/pdf',csv:'text/csv;charset=utf-8',txt:'text/plain;charset=utf-8',json:'application/json',
+    png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',zip:'application/zip'};
+  const DOWNLOADS={save:async({filename,data})=>{const nome=filename||'arquivo';const ext=(nome.split('.').pop()||'').toLowerCase();const tipo=MIME[ext];
+    let blob=data instanceof Blob?data:new Blob([data]);if(tipo&&blob.type!==tipo)blob=new Blob([blob],{type:tipo});
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    if(ios&&navigator.canShare){try{const f=new File([blob],nome,{type:blob.type||tipo||'application/octet-stream'});
+      if(navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return {ok:true};}}catch(e){if(e&&e.name==='AbortError')return {ok:false};}}
+    const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=nome;a.type=blob.type;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return {ok:true};}};
   /* fotos e assinaturas: guardadas no próprio Firestore (sem Firebase Storage), lidas por /_blob/<id> */
   const BLOB_MAX=900000,BLOBS=new Map();
   const blobDoc=id=>fs.doc(DBF,`modulos/${MOD}/_blobs/${id}`);
@@ -227,7 +240,8 @@
         if(d.status!=='aprovado'){if(antes==='aprovado'){location.reload();return;}telaAguardando(d.status);return;}
         if(antes&&antes!=='aprovado'){location.reload();return;}
         if(antes==='aprovado')return;
-        if(d.papel==='loja'&&MOD!=='solicitacao'&&MOD!=='litigio'){location.replace(RAIZ+'solicitacao/');return;}
+        if(d.papel==='loja'&&!['solicitacao','litigio','imagens','bo'].includes(MOD)){location.replace(RAIZ+'solicitacao/');return;}
+        if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
