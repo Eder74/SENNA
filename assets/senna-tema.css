@@ -164,7 +164,7 @@ footer{color:var(--sx-tx3) !important;border-top-color:#1E2129 !important;}
 #sx-sheet .sx-grid a,#sx-sheet .sx-list a,#sx-sheet .sx-list button{background:var(--sx-surf2) !important;border:2px solid var(--sx-bd) !important;color:#fff !important;box-shadow:0 3px 0 var(--sx-lip);border-radius:14px !important;}
 #sx-sheet .sx-grid a.on{background:var(--sx-or-bg) !important;border-color:var(--sx-or) !important;}
 #sx-sheet .sx-list .sx-sair{color:var(--sx-bad) !important;}
-#sx-bar{background:var(--sx-garagem) !important;border-left-color:var(--sx-or) !important;}
+#sx-bar{background:var(--sx-garagem) !important;border-left-color:var(--sx-or) !important;bottom:calc(10px + var(--sx-rodape-h,0px)) !important;}
 
 @media (max-width:760px){
   nav.navrail{padding:8px 10px !important;gap:6px !important;}

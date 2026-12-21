@@ -620,18 +620,21 @@ function rebuild(){
 }
 
 /* ---------------- filtros ---------------- */
-const F={ini:0,fim:0,dist:'',loja:'',tipos:new Set([0,1,2]),forn:'',grupo:'',abc:new Set(ABCS),base:'vp',prev:false};
+const F={auto:true,ini:0,fim:0,dist:'',loja:'',tipos:new Set([0,1,2]),forn:'',grupo:'',abc:new Set(ABCS),base:'vp',prev:false};
 /* Ajustes de Prevenção: tira os ganhos que outra área ainda precisa corrigir (GCTO sem custo e GSAC tratada pelo SAC).
    O ajuste no estoque continua necessário, mas esse ganho não é resultado da loja e mascararia a perda real. */
 const EXCL_PREV=new Set(['GCTO','GSAC']);let EXCL_IDX=null;
 const exclPrev=m=>{if(!EXCL_IDX||EXCL_IDX.n!==MOT.cod.length){EXCL_IDX=new Set(MOT.cod.map((c,i)=>EXCL_PREV.has(String(c).toUpperCase())?i:-1).filter(i=>i>=0));EXCL_IDX.n=MOT.cod.length;}return EXCL_IDX.has(m);};
 let MK_MIN=2024*12, MK_MAX=0;
 function setupFilters(){
-  MK_MAX=mkOfDay(DATA_MAX);
+  const maxAnt=MK_MAX;MK_MAX=mkOfDay(DATA_MAX);
   const opts=[];for(let mk=MK_MIN;mk<=MK_MAX;mk++)opts.push(`<option value="${mk}">${mkLabel(mk)}</option>`);
   const keepI=F.ini,keepF=F.fim;
   $('#fIni').innerHTML=opts.join(''); $('#fFim').innerHTML=opts.join('');
-  if(!keepI){F.fim=MK_MAX;F.ini=Math.floor(MK_MAX/12)*12;} else {F.ini=Math.min(keepI,MK_MAX);F.fim=Math.min(Math.max(keepF,F.ini),MK_MAX);}
+  /* Período padrão = janeiro do ano até o último mês com dados. Enquanto a pessoa não mexer no período, ele acompanha as
+     cargas novas (antes ficava preso no último mês da base embutida, ex.: out/26, mesmo com dez/26 carregado). */
+  if(!keepI||F.auto){F.fim=MK_MAX;F.ini=Math.floor(MK_MAX/12)*12;}
+  else{F.ini=Math.min(keepI,MK_MAX);F.fim=keepF===maxAnt?MK_MAX:Math.min(Math.max(keepF,F.ini),MK_MAX);}
   $('#fIni').value=F.ini;$('#fFim').value=F.fim;
   const dists=[...new Set(LOJAS.map(l=>l.distrito))].sort();
   $('#fDist').innerHTML='<option value="">Todos</option>'+dists.map(d=>`<option>${esc(d)}</option>`).join('');$('#fDist').value=F.dist;
@@ -1208,15 +1211,15 @@ function bind(){
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.page;}});
   window.addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
   const ch=()=>{LC_PAGE=0;render();};
-  $('#fIni').onchange=e=>{F.ini=+e.target.value;if(F.fim<F.ini){F.fim=F.ini;$('#fFim').value=F.fim;}ch();};
-  $('#fFim').onchange=e=>{F.fim=+e.target.value;if(F.ini>F.fim){F.ini=F.fim;$('#fIni').value=F.ini;}ch();};
+  $('#fIni').onchange=e=>{F.auto=false;F.ini=+e.target.value;if(F.fim<F.ini){F.fim=F.ini;$('#fFim').value=F.fim;}ch();};
+  $('#fFim').onchange=e=>{F.auto=false;F.fim=+e.target.value;if(F.ini>F.fim){F.ini=F.fim;$('#fIni').value=F.ini;}ch();};
   $('#fDist').onchange=e=>{F.dist=e.target.value;fillLojaSel();ch();};
   $('#fLoja').onchange=e=>{F.loja=e.target.value;ch();};
   $('#fForn').onchange=e=>{F.forn=e.target.value;ch();};
   $('#fCons').onchange=e=>{F.prev=e.target.value==='prev';ch();}; $('#fGrupo').onchange=e=>{F.grupo=e.target.value;ch();}; $('#fSt').onchange=e=>{F.st=e.target.value;ch();};
   $('#fBase').onchange=e=>{F.base=e.target.value;ch();};
   chipToggle($('#fTipo'),F.tipos,Number,ch); chipToggle($('#fAbc'),F.abc,String,ch);
-  $('#fLimpar').onclick=()=>{Object.assign(F,{dist:'',loja:'',forn:'',grupo:'',st:'',base:'vp'});$('#fSt').value='';F.tipos.clear();[0,1,2].forEach(x=>F.tipos.add(x));F.abc.clear();ABCS.forEach(x=>F.abc.add(x));F.ini=0;
+  $('#fLimpar').onclick=()=>{Object.assign(F,{dist:'',loja:'',forn:'',grupo:'',st:'',base:'vp'});$('#fSt').value='';F.tipos.clear();[0,1,2].forEach(x=>F.tipos.add(x));F.abc.clear();ABCS.forEach(x=>F.abc.add(x));F.ini=0;F.auto=true;
     $('#fBase').value='vp';setupFilters();ch();};
   const modo=(sel,fn)=>$(sel).addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$(sel).querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===c));fn(c.dataset.m);render();});
   modo('#mensalModo',m=>MENSAL_MODO=m); modo('#heatModo',m=>HEAT_MODO=m);
@@ -1497,12 +1500,29 @@ async function gravar(erro){if(!DB){erro('Sem acesso à base compartilhada nesta
   try{await DB.doc('cd/pq').set(doc);DOC=doc;fechar();render();if(window.toast)try{toast('NET Geral do CD atualizado.');}catch(e){}}
   catch(x){erro(x&&x.code==='permission-denied'?'Só Piloto e Moderador gravam os dados do CD.':'Não foi possível gravar ('+((x&&x.code)||'erro')+').');}}
 
+/* ---- aviso para o Piloto: o site do Bruno foi publicado depois da última atualização ---- */
+let PUB=null;
+async function verificaNovidade(){try{const r=await fetch(SITE,{method:'HEAD',cache:'no-store'});const lm=r.headers.get('last-modified');if(lm)PUB=new Date(lm);}catch(e){}aviso();}
+function aviso(){if(!EDIT)return;let el=$('#cdbAviso');
+  const base=DOC&&DOC.geradoEm?new Date(DOC.geradoEm):null;
+  const novo=!DOC||(PUB&&base&&PUB-base>36e5);
+  if(!novo){if(el)el.remove();return;}
+  if(!el){el=D.createElement('div');el.id='cdbAviso';el.className='insight';el.style.cssText='margin:14px 0 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+    const alvo=$('#filtros');if(!alvo)return;alvo.insertAdjacentElement('afterend',el);}
+  el.innerHTML=`<div style="flex:1;min-width:220px"><h5 style="margin:0 0 2px">${DOC?'O Controle de Estoque CD tem dados mais novos':'O NET Geral do CD ainda não foi trazido'}</h5>
+    <span class="note">${DOC?`Publicado em ${PUB.toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}; o S.E.N.N.A. está com a versão de ${fDH(DOC.geradoEm)}.`:'Entre com o seu login do Controle de Estoque CD para trazer Perdas + Quebras do CD para a aba Loja x CD.'}</span></div>
+    <button class="btn small" type="button" id="cdbAvisoBt">Atualizar o CD agora</button>`;
+  $('#cdbAvisoBt').onclick=()=>{location.hash='cd';setTimeout(abrir,250);};}
+
 /* ---- início ---- */
 async function iniciar(){monta();render();
   try{DB=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){DB=null;}
   try{const u=window.claude&&window.claude.use?await window.claude.use('user'):null;EDIT=u?!!(await u.canEdit()):false;}catch(e){EDIT=false;}
   const b=$('#cdbAtu');if(b)b.hidden=!EDIT;render();
-  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();},()=>{});
+  if(DB)DB.doc('cd/pq').onSnapshot(s=>{DOC=s.exists?s.data():null;render();aviso();},()=>{});
+  /* atalho da Central (Box do piloto): ../ajustes/#cd-atualizar abre a aba Loja x CD já com a janela de login */
+  if(EDIT&&location.hash==='#cd-atualizar'){location.hash='cd';setTimeout(abrir,400);}
+  if(EDIT)verificaNovidade();
   /* o gráfico só desenha direito com a aba visível */
   D.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#nav button[data-page="cd"]');if(t)setTimeout(render,60);});
   window.addEventListener('hashchange',()=>{if(location.hash==='#cd')setTimeout(render,60);});}

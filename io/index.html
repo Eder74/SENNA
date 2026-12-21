@@ -327,6 +327,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   <button data-page="rede" data-tip="Visão da rede" aria-label="Visão da rede" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg></button>
   <button data-page="acur" data-tip="Acuracidades: Rotativo + I.O." aria-label="Acuracidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></button>
   <button data-page="loja" data-tip="Inventário da loja" aria-label="Inventário da loja"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 10l9-6 9 6v10H3z"/><path d="M9 20v-6h6v6"/></svg></button>
+  <button data-page="cal" data-tip="Calendário" aria-label="Calendário"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button>
   <button data-page="madrugada" data-tip="Madrugada: processar e criticar" aria-label="Madrugada" data-ed="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
   <button data-page="conferir" data-tip="Conferir 410" aria-label="Conferir 410" data-ed="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h11"/></svg></button>
   <button data-page="base" data-tip="Base e importação" aria-label="Base e importação" data-ed="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3 8 3s8-1.3 8-3v-13"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></button>
@@ -465,6 +466,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   </div>
   <div class="section-title">Rascunhos da madrugada</div>
   <div class="panel"><div class="scroll"><table class="tb" id="bRasc"></table></div></div>
+</section>
+<section id="page-cal" hidden>
+  <div class="cal-k" id="calK"></div>
+  <div class="section-title">Calendário dos inventários oficiais <span class="grow"></span><span class="note" id="calFonte"></span></div>
+  <div class="cal-wrap">
+    <div class="panel"><div class="cal-h"><button class="btn ghost small" data-cal="ant" aria-label="Mês anterior">‹</button><b id="calMesT"></b><button class="btn ghost small" data-cal="hoje">Hoje</button><button class="btn ghost small" data-cal="prox" aria-label="Próximo mês">›</button></div><div class="cal-g" id="calGrade"></div></div>
+    <div class="panel"><h4>Próximos inventários</h4><div class="cal-l" id="calLista"></div></div>
+  </div>
+  <div id="calEd" hidden>
+    <div class="section-title">Atualizar o calendário</div>
+    <div class="panel"><div class="note" style="margin-bottom:10px">Baixe o modelo, preencha uma linha por inventário (filial + data) e importe. Se já existe calendário, o modelo vem com ele preenchido: é só editar e importar de volta. A importação confere filial, data, hora e tipo antes de gravar.</div>
+      <div class="cal-ed"><button class="btn ghost" data-cal="modelo">Baixar modelo (.xlsx)</button><label class="btn" style="cursor:pointer">Importar calendário<input type="file" id="calArq" hidden accept=".xlsx,.xls,.csv"></label><span class="mini" id="calMsg"></span></div>
+      <div class="cal-prev" id="calPrev"></div></div>
+  </div>
 </section>
 </main>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1041,11 +1056,11 @@ async function excluirInventario(id){const r=INV.find(x=>x.id===id);if(!r)return
       const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
   })();})();
 /* ================= navegação ================= */
-const PAGES=['rede','acur','loja','madrugada','conferir','base'];
+const PAGES=['rede','acur','loja','cal','madrugada','conferir','base'];
 function ir(p){if(!PAGES.includes(p))p='rede';if(!EDITOR&&['madrugada','conferir','base'].includes(p))p='rede';
   PAGES.forEach(x=>{$('#page-'+x).hidden=x!==p;});$$('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
   if(location.hash!=='#'+p)history.replaceState(null,'','#'+p);
-  ({rede:renderRede,acur:renderAcur,loja:renderLoja,madrugada:renderMadrugada,conferir:renderConferir,base:renderBase})[p]();}
+  ({rede:renderRede,acur:renderAcur,loja:renderLoja,cal:renderCal,madrugada:renderMadrugada,conferir:renderConferir,base:renderBase})[p]();}
 $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ir(b.dataset.page);});
 window.addEventListener('hashchange',()=>ir(location.hash.slice(1)));
 function setHdrH(){document.documentElement.style.setProperty('--header-h',$('#hdr').offsetHeight+'px');}
@@ -1599,5 +1614,130 @@ function xlsDown(nome,abas){if(!window.XLSX){toast('Leitor de Excel não carrego
 })();
 
 </script>
+<style id="io-cal-css">
+.cal-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-top:14px}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+.cal-h{display:flex;align-items:center;gap:8px;margin-bottom:10px}.cal-h b{flex:1;font-size:15px}
+.cal-h button{min-width:40px;min-height:40px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-g .dw{font-size:11px;font-weight:800;color:var(--muted);text-align:center;padding:4px 0;text-transform:uppercase}
+.cal-g .d{min-height:78px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid #20232B;padding:5px;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cal-g .d.fora{opacity:.35}.cal-g .d.hoje{border-color:var(--ldm-orange);box-shadow:0 0 0 1px var(--ldm-orange) inset}
+.cal-g .d .n{font-size:11.5px;font-weight:800;color:var(--muted)}
+.cal-g .ev{font-size:11px;font-weight:700;line-height:1.2;padding:3px 5px;border-radius:6px;background:rgba(254,80,0,.18);color:#fff;border-left:3px solid var(--ldm-orange);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.cal-g .ev.feito{background:rgba(77,200,120,.14);border-left-color:#4DC878;color:var(--muted)}
+.cal-l{display:flex;flex-direction:column;gap:8px}
+.cal-l .it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--surface-2)}
+.cal-l .dt{text-align:center;border-radius:10px;background:#0E1014;border:1px solid rgba(254,80,0,.45);padding:6px 4px;line-height:1.05}
+.cal-l .dt b{display:block;font-size:22px;color:#fff}.cal-l .dt span{font-size:11px;font-weight:800;color:#FF7A3D;text-transform:uppercase}
+.cal-l .lj b{display:block;font-size:14px}.cal-l .lj span{font-size:12px;color:var(--muted)}
+.cal-l .fx{font-size:12px;font-weight:800;text-align:right;white-space:nowrap}
+.cal-l .fx.perto{color:#FEBD01}.cal-l .fx.hj{color:#FF6B6B}
+.cal-ed{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.cal-prev{margin-top:10px}
+@media(max-width:900px){.cal-wrap{grid-template-columns:minmax(0,1fr)}.cal-g .d{min-height:58px}.cal-g .ev{font-size:10px;padding:2px 3px}}
+</style>
+<script id="io-cal-js">
+/* ================= Calendário dos inventários oficiais (21/12/2026) =================
+   Todos veem os próximos inventários; o Piloto importa a planilha do calendário a partir do modelo (Baixar modelo).
+   Fica em modulos/io/calendario/geral (um documento com a lista). Uma linha por inventário: filial + data. */
+const CAL={itens:[],em:null,por:null,lido:false,mes:null,prev:null};
+const CAL_COLS=['Filial','Loja','Data','Hora de início','Empresa de inventário','Tipo','Responsável da Prevenção','Observações'];
+const CAL_TIPOS=['Oficial','Recontagem','Parcial'];
+const MES_N=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const hojeISO=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const diasAte=iso=>Math.round((new Date(iso+'T12:00:00')-new Date(hojeISO()+'T12:00:00'))/864e5);
+const lojaCal=n=>LOJAS.find(l=>l.num===+n);
+async function calCarregar(){if(CAL.lido)return;CAL.lido=true;
+  if(!SDB){try{const v=JSON.parse(localStorage.getItem('io.calendario')||'null');if(v){Object.assign(CAL,{itens:v.itens||[],em:v.em});}}catch(e){}return;}
+  try{SDB.doc('calendario/geral').onSnapshot(s=>{const d=s.exists?s.data():null;CAL.itens=(d&&d.itens)||[];CAL.em=d&&d.em||null;CAL.por=d&&d.porNome||null;if(!$('#page-cal').hidden)renderCal();},()=>{});}catch(e){}}
+function renderCal(){calCarregar();
+  const H=hojeISO(),L=CAL.itens.slice().sort((a,b)=>(a.data+a.hora).localeCompare(b.data+b.hora));
+  const fut=L.filter(x=>x.data>=H),pas=L.filter(x=>x.data<H),prox=fut[0];
+  const mesAtual=H.slice(0,7),noMes=L.filter(x=>x.data.startsWith(mesAtual));
+  const ano=H.slice(0,4),anoL=L.filter(x=>x.data.startsWith(ano));
+  $('#calK').innerHTML=`<div class="kpi"><div class="k">Próximo inventário</div><div class="v" style="font-size:22px">${prox?esc((lojaCal(prox.filial)||{}).nome||'Filial '+prox.filial):'—'}</div><div class="s">${prox?`${fD(prox.data)}${prox.hora?' às '+esc(prox.hora):''} · <b>${diasAte(prox.data)===0?'hoje':diasAte(prox.data)===1?'amanhã':'em '+diasAte(prox.data)+' dias'}</b>`:'Nenhum inventário agendado.'}</div></div>
+   <div class="kpi"><div class="k">Programados daqui pra frente</div><div class="v">${fut.length}</div><div class="s">${fut.filter(x=>diasAte(x.data)<=30).length} nos próximos 30 dias</div></div>
+   <div class="kpi"><div class="k">Neste mês</div><div class="v">${noMes.length}</div><div class="s">${noMes.filter(x=>x.data<H).length} já realizados</div></div>
+   <div class="kpi"><div class="k">No ano ${ano}</div><div class="v">${anoL.length}</div><div class="s">${anoL.filter(x=>x.data<H).length} realizados · ${anoL.filter(x=>x.data>=H).length} a fazer</div></div>`;
+  /* mês exibido */
+  if(!CAL.mes)CAL.mes=prox?prox.data.slice(0,7):mesAtual;
+  const [y,m]=CAL.mes.split('-').map(Number);const ini=new Date(y,m-1,1),dIni=(ini.getDay()+6)%7,nd=new Date(y,m,0).getDate();
+  let cel='';['seg','ter','qua','qui','sex','sáb','dom'].forEach(d=>cel+=`<div class="dw">${d}</div>`);
+  for(let i=0;i<42;i++){const dt=new Date(y,m-1,1-dIni+i),iso=dt.getFullYear()+'-'+String(dt.getMonth()+1).padStart(2,'0')+'-'+String(dt.getDate()).padStart(2,'0');
+    if(i>=35&&dt.getMonth()!==m-1)break;
+    const evs=L.filter(x=>x.data===iso);
+    cel+=`<div class="d${dt.getMonth()!==m-1?' fora':''}${iso===H?' hoje':''}"><span class="n">${dt.getDate()}</span>${evs.map(x=>`<span class="ev${x.data<H?' feito':''}" title="${esc(((lojaCal(x.filial)||{}).nome||'Filial '+x.filial)+(x.hora?' · '+x.hora:'')+(x.empresa?' · '+x.empresa:'')+(x.tipo?' · '+x.tipo:''))}">${esc((lojaCal(x.filial)||{}).nome||'Filial '+x.filial)}</span>`).join('')}</div>`;}
+  $('#calMesT').textContent=MES_N[m-1][0].toUpperCase()+MES_N[m-1].slice(1)+' de '+y;$('#calGrade').innerHTML=cel;
+  $('#calLista').innerHTML=fut.length?fut.slice(0,12).map(x=>{const l=lojaCal(x.filial)||{},d=diasAte(x.data),dt=new Date(x.data+'T12:00:00');
+    return `<div class="it"><div class="dt"><b>${dt.getDate()}</b><span>${MES_N[dt.getMonth()].slice(0,3)}</span></div><div class="lj"><b>${esc(l.nome||'Filial '+x.filial)} <span style="color:var(--muted);font-weight:600">· filial ${esc(x.filial)}</span></b><span>${[x.hora&&('início '+x.hora),x.tipo,x.empresa,x.resp&&('PP: '+x.resp)].filter(Boolean).map(esc).join(' · ')}${x.obs?'<br>'+esc(x.obs):''}</span></div>
+     <div class="fx ${d===0?'hj':d<=7?'perto':''}">${d===0?'hoje':d===1?'amanhã':'em '+d+' dias'}</div></div>`;}).join('')+(fut.length>12?`<p class="note">+ ${fut.length-12} inventários mais à frente no calendário.</p>`:'')
+   :`<p class="note">${L.length?'Todos os inventários do calendário já passaram.':'Nenhum inventário no calendário ainda.'}${EDITOR?' Importe a planilha do calendário abaixo.':''}</p>`;
+  $('#calFonte').textContent=CAL.em?`Calendário atualizado em ${new Date(CAL.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}${CAL.por?' por '+CAL.por:''} · ${L.length} inventários (${pas.length} realizados)`:'';
+  $('#calEd').hidden=!EDITOR;}
+/* ---- modelo e importação ---- */
+function calModelo(){if(!window.XLSX){toast('A biblioteca do Excel não carregou. Recarregue a página.');return;}
+  const ano=new Date().getFullYear()+(new Date().getMonth()>=10?1:0);
+  const ex=[[1,'Franca',`15/02/${ano}`,'22:00','Nome da empresa','Oficial','Nome do analista',''],[17,'Campinas',`22/02/${ano}`,'21:30','Nome da empresa','Oficial','Nome do analista','Loja fecha mais cedo']];
+  const atuais=CAL.itens.slice().sort((a,b)=>a.data.localeCompare(b.data)).map(x=>[+x.filial,(lojaCal(x.filial)||{}).nome||'',fD(x.data),x.hora||'',x.empresa||'',x.tipo||'',x.resp||'',x.obs||'']);
+  const wb=XLSX.utils.book_new();
+  const ws=XLSX.utils.aoa_to_sheet([CAL_COLS,...(atuais.length?atuais:ex)]);ws['!cols']=[{wch:7},{wch:20},{wch:12},{wch:14},{wch:26},{wch:12},{wch:26},{wch:40}];
+  XLSX.utils.book_append_sheet(wb,ws,'Calendario');
+  const ins=[['Como preencher o calendário dos inventários oficiais'],[''],['Uma linha por inventário. Não mude o nome nem a ordem das colunas da aba Calendario.'],
+   ['Filial: número da filial (obrigatório). Veja a aba Lojas.'],['Loja: nome da loja. Opcional, só para conferência: vale o número da filial.'],
+   ['Data: dd/mm/aaaa (obrigatório). Pode ser uma data do Excel.'],['Hora de início: hh:mm. Opcional.'],['Empresa de inventário, Responsável da Prevenção e Observações: texto livre, opcionais.'],
+   ['Tipo: '+CAL_TIPOS.join(', ')+'. Vazio vira Oficial.'],[''],['Ao importar você escolhe: substituir o calendário inteiro ou só atualizar/acrescentar (mesma filial + mesma data atualiza a linha).'],
+   [atuais.length?'Esta planilha já veio com o calendário atual: edite e importe de volta.':'As duas linhas da aba Calendario são exemplos: apague antes de importar.']];
+  const wi=XLSX.utils.aoa_to_sheet(ins);wi['!cols']=[{wch:110}];XLSX.utils.book_append_sheet(wb,wi,'Instrucoes');
+  const wl=XLSX.utils.aoa_to_sheet([['Filial','Loja','Distrito'],...LOJAS.slice().sort((a,b)=>a.num-b.num).map(l=>[l.num,l.nome,l.distrito||''])]);wl['!cols']=[{wch:7},{wch:22},{wch:20}];XLSX.utils.book_append_sheet(wb,wl,'Lojas');
+  const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+  const nome=atuais.length?'SENNA_Calendario_IO_atual.xlsx':'SENNA_Calendario_IO_modelo.xlsx';
+  if(DL){DL.save({filename:nome,data:blob}).catch(()=>toast('Não foi possível baixar.'));}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();a.remove();}}
+const calTxt=v=>String(v==null?'':v).trim();
+function calData(v){if(v==null||v==='')return null;if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10);}
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+  const s=calTxt(v);let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[2]-1,+m[1]);if(d.getDate()===+m[1]&&d.getMonth()===+m[2]-1)return y+'-'+String(+m[2]).padStart(2,'0')+'-'+String(+m[1]).padStart(2,'0');return null;}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0].slice(0,10):null;}
+function calHora(v){if(v==null||v==='')return '';if(typeof v==='number'&&v>=0&&v<1){const mi=Math.round(v*1440);return String(Math.floor(mi/60)).padStart(2,'0')+':'+String(mi%60).padStart(2,'0');}
+  const m=calTxt(v).match(/^(\d{1,2})[:hH](\d{2})?/);if(!m)return null;const h=+m[1],mi=+(m[2]||0);return h<24&&mi<60?String(h).padStart(2,'0')+':'+String(mi).padStart(2,'0'):null;}
+async function calLer(file){const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});const nm=wb.SheetNames.find(n=>norm(n).startsWith('calend'))||wb.SheetNames[0];
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets[nm],{header:1,raw:true,defval:''});
+  const hi=rows.findIndex(r=>r.some(c=>norm(c)==='filial')&&r.some(c=>norm(c)==='data'));if(hi<0)throw new Error('cab');
+  const H=rows[hi].map(norm),col=t=>H.indexOf(norm(t));const ix={f:col('Filial'),d:col('Data'),h:col('Hora de início'),e:col('Empresa de inventário'),t:col('Tipo'),r:col('Responsável da Prevenção'),o:col('Observações')};
+  const ok=[],err=[],chaves=new Set();
+  rows.slice(hi+1).forEach((r,i)=>{const lin=hi+i+2;if(!r.some(c=>calTxt(c)!==''))return;
+    const f=parseInt(calTxt(r[ix.f]),10),d=calData(r[ix.d]),h=ix.h>=0?calHora(r[ix.h]):'',tp=ix.t>=0?calTxt(r[ix.t]):'';
+    const prob=[];if(!lojaCal(f))prob.push('filial "'+calTxt(r[ix.f])+'" não existe');if(!d)prob.push('data "'+calTxt(r[ix.d])+'" inválida (use dd/mm/aaaa)');if(h===null)prob.push('hora "'+calTxt(r[ix.h])+'" inválida (use hh:mm)');
+    const tipo=tp?CAL_TIPOS.find(x=>norm(x)===norm(tp)):'Oficial';if(!tipo)prob.push('tipo "'+tp+'" não é '+CAL_TIPOS.join('/'));
+    const k=f+'|'+d;if(!prob.length&&chaves.has(k))prob.push('linha repetida (mesma filial e data)');
+    if(prob.length){err.push('Linha '+lin+': '+prob.join('; ')+'.');return;}chaves.add(k);
+    ok.push({filial:f,data:d,hora:h||'',tipo,empresa:ix.e>=0?calTxt(r[ix.e]).slice(0,80):'',resp:ix.r>=0?calTxt(r[ix.r]).slice(0,80):'',obs:ix.o>=0?calTxt(r[ix.o]).slice(0,200):''});});
+  return {ok,err};}
+async function calGravar(modo){const P=CAL.prev;if(!P)return;let itens;
+  if(modo==='subst')itens=P.ok;else{const m=new Map(CAL.itens.map(x=>[x.filial+'|'+x.data,x]));P.ok.forEach(x=>m.set(x.filial+'|'+x.data,x));itens=[...m.values()];}
+  itens.sort((a,b)=>a.data.localeCompare(b.data)||a.filial-b.filial);
+  let nome=null;try{const me=UCAP?await UCAP.me():null;nome=me&&me.name||null;}catch(e){}
+  const doc={itens,em:new Date().toISOString(),por:ME||null,porNome:nome};
+  try{if(SDB)await SDB.doc('calendario/geral').set(doc);else localStorage.setItem('io.calendario',JSON.stringify(doc));
+    Object.assign(CAL,{itens,em:doc.em,por:nome,prev:null});$('#calPrev').innerHTML='';$('#calMsg').textContent='';toast(`Calendário gravado: ${itens.length} inventários.`);renderCal();}
+  catch(e){toast('Não foi possível gravar o calendário ('+((e&&e.code)||'erro')+').');}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cal]');if(!b)return;const a=b.dataset.cal;
+  if(a==='ant'||a==='prox'){let [y,m]=CAL.mes.split('-').map(Number);m+=a==='ant'?-1:1;if(m<1){m=12;y--;}if(m>12){m=1;y++;}CAL.mes=y+'-'+String(m).padStart(2,'0');renderCal();}
+  else if(a==='hoje'){CAL.mes=hojeISO().slice(0,7);renderCal();}
+  else if(a==='modelo')calModelo();
+  else if(a==='subst'||a==='somar')calGravar(a);
+  else if(a==='cancelar'){CAL.prev=null;$('#calPrev').innerHTML='';$('#calMsg').textContent='';}});
+document.addEventListener('change',async e=>{if(e.target.id!=='calArq')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!window.XLSX){toast('A biblioteca do Excel não carregou.');return;}
+  $('#calMsg').textContent='Lendo a planilha…';
+  try{const P=await calLer(f);CAL.prev=P;
+    $('#calMsg').textContent=`${f.name}: ${P.ok.length} inventários prontos${P.err.length?` e ${P.err.length} linha(s) com erro (não entram)`:''}.`;
+    $('#calPrev').innerHTML=(P.err.length?`<div class="insight red" style="margin-bottom:10px"><h5>Corrija na planilha e importe de novo, ou siga sem essas linhas</h5>${P.err.slice(0,15).map(esc).join('<br>')}${P.err.length>15?'<br>…':''}</div>`:'')+
+      (P.ok.length?`<div class="scroll"><table class="tb"><thead><tr><th>Filial</th><th>Loja</th><th>Data</th><th>Hora</th><th>Tipo</th><th>Empresa</th><th>Responsável PP</th></tr></thead><tbody>${P.ok.slice(0,40).map(x=>`<tr><td>${x.filial}</td><td>${esc((lojaCal(x.filial)||{}).nome)}</td><td>${fD(x.data)}</td><td>${esc(x.hora||'—')}</td><td>${esc(x.tipo)}</td><td>${esc(x.empresa||'—')}</td><td>${esc(x.resp||'—')}</td></tr>`).join('')}</tbody></table></div>${P.ok.length>40?`<p class="note">+ ${P.ok.length-40} linhas</p>`:''}
+       <div class="cal-ed" style="margin-top:10px"><button class="btn" data-cal="subst">Substituir o calendário inteiro (${P.ok.length})</button><button class="btn ghost" data-cal="somar">Atualizar e acrescentar</button><button class="btn ghost" data-cal="cancelar">Cancelar</button></div>`:'');}
+  catch(x){CAL.prev=null;$('#calPrev').innerHTML='';$('#calMsg').textContent=x&&x.message==='cab'?'Não achei as colunas Filial e Data. Use o modelo (Baixar modelo).':'Não foi possível ler a planilha.';}});
+</script>
+
 </body>
 </html>

@@ -115,10 +115,16 @@ function corrigeEl(el){
      .replace(AZ,'#FE5000');
   el.setAttribute('style',s);}
 function varre(r){if(!r||r.nodeType!==1)return;corrigeEl(r);var l=r.querySelectorAll('[style]');for(var i=0;i<l.length;i++)corrigeEl(l[i]);}
+/* alturas da barra do app (celular) e de rodapés fixos (ex.: Concluir visita do Checklists), para nada ficar por baixo */
+var MT=0;function mede(){clearTimeout(MT);MT=setTimeout(function(){try{
+  /* elementos "position:fixed" não têm offsetParent: a visibilidade vem do display calculado */
+  var vis=function(el){return el&&getComputedStyle(el).display!=='none'?Math.round(el.getBoundingClientRect().height):0;};
+  H.style.setProperty('--sx-dock-h',vis(D.getElementById('sx-dock'))+'px');
+  H.style.setProperty('--sx-rodape-h',vis(D.querySelector('.barra-fim'))+'px');}catch(e){}},60);}
 function inicia(){
-  metaCor();abas();varre(D.body);
+  metaCor();abas();varre(D.body);mede();window.addEventListener('resize',mede);
   try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];
-    if(m.type==='attributes')corrigeEl(m.target);else for(var j=0;j<m.addedNodes.length;j++)varre(m.addedNodes[j]);}})
+    if(m.type==='attributes')corrigeEl(m.target);else{for(var j=0;j<m.addedNodes.length;j++)varre(m.addedNodes[j]);mede();}}})
     .observe(D.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style']});}catch(e){}
   procuraChart(20);}
 if(D.readyState==='loading')D.addEventListener('DOMContentLoaded',inicia);else inicia();

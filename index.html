@@ -109,30 +109,65 @@ a{color:inherit}
    <div class="etq" id="etq" role="presentation"></div>
   </div>
  </section>
+ <p class="intro">Toque onde quer trabalhar hoje.</p>
  <div class="cards" id="cards"></div>
 </main>
 </div>
+
+<style>
+/* ===== celular (largura pequena, ou toque em retrato mesmo com "Site para computador") ===== */
+.tile{position:relative;display:block;height:min(52vw,230px);border-radius:20px;overflow:hidden;text-decoration:none;border:2px solid var(--bd);box-shadow:0 4px 0 var(--lip);
+  background-image:url(assets/oficina.webp);background-repeat:no-repeat;background-color:#111;transition:transform .12s,border-color .15s}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,11,14,0) 30%,rgba(10,11,14,.92) 100%)}
+.tile:active{transform:scale(.985);border-color:var(--or)}
+.tile .tx{position:absolute;left:12px;right:12px;bottom:12px;z-index:1;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:end}
+.tile .ic{width:44px;height:44px;border-radius:12px;background:rgba(14,16,20,.85);border:1px solid rgba(254,80,0,.6);display:flex;align-items:center;justify-content:center;color:var(--or)}
+.tile .ic svg{width:24px;height:24px;animation:quica 1.8s ease-in-out infinite}
+.tile b{display:block;font-family:"Russo One","Arial Black",Arial,sans-serif;font-weight:400;font-size:20px;line-height:1.1;color:#fff}
+.tile .tx>span:nth-child(2)>span{display:block;font-size:12.5px;line-height:1.3;color:#D7D9E0;margin-top:2px}
+.tile em{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--or);border-radius:10px;padding:8px 12px;box-shadow:0 3px 0 var(--or-lip);white-space:nowrap}
+.tile .pin-m{position:absolute;top:14px;right:14px;width:14px;height:14px;border-radius:50%;background:var(--or);z-index:1;box-shadow:0 0 0 0 rgba(254,80,0,.7);animation:pulsoM 2s ease-out infinite}
+@keyframes pulsoM{0%{box-shadow:0 0 0 0 rgba(254,80,0,.7)}100%{box-shadow:0 0 0 16px rgba(254,80,0,0)}}
+html.cel .app{grid-template-columns:minmax(0,1fr)}
+html.cel .side{position:fixed;inset:0 auto 0 0;width:min(86vw,320px);transform:translateX(-102%);transition:transform .25s ease;box-shadow:20px 0 50px rgba(0,0,0,.6)}
+html.cel .side.aberto{transform:none}
+html.cel .abre{display:inline-flex}
+html.cel .veu{display:block;position:fixed;inset:0;background:rgba(5,6,8,.6);z-index:15;opacity:0;pointer-events:none;transition:opacity .25s}
+html.cel .veu.on{opacity:1;pointer-events:auto}
+html.cel .topo{padding:10px 14px}html.cel .topo p{display:none}
+@media (max-width:900px){.cena{display:none}.cards{display:grid;padding:14px 14px 24px;gap:14px}.topo{position:sticky;top:0;z-index:10}
+  .palco{min-height:0}.intro{display:block}}
+html.cel .cena{display:none}html.cel .cards{display:grid;padding:14px 14px 24px;gap:14px}html.cel .palco{min-height:0}html.cel .intro{display:block}
+.intro{display:none;margin:14px 14px 0;font-size:14px;color:var(--tx2)}
+</style>
+
 
 <script>
 {
 const DEST=[
  {k:'senna',nome:'S.E.N.N.A.',desc:'Prevenção de Perdas: ajustes, inventários, NAL, Pit Stop, imagens e B.O.',href:'central/',alvo:'carro',
   pts:[[22,640],[30,560],[85,520],[80,455],[160,448],[330,440],[345,425],[380,452],[470,482],[560,520],[700,560],[800,600],[925,650],[930,735],[800,770],[440,800],[300,795],[255,720],[150,670],[60,672]],pin:[470,600],
-  ic:'<path d="M3 15h4l3-5h6l3 5h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M12 10V6h3"/>',
-  sub:[['Central','central/'],['Pit Stop','pitstop/'],['Solicitação de Imagens','imagens/'],['B.O. Online','bo/']]},
+  ic:'<path d="M3 15h4l3-5h6l3 5h2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M12 10V6h3"/>',sub:[],
+  bp:'3% 77%',bs:'185%'},
  {k:'vigia',nome:'VIGIA',desc:'Central de monitoramento: alarmes, patrimônio de câmeras, ocorrências e chamados.',href:'https://eder74.github.io/VIGIA/#inicio',alvo:'tela',
   pts:[[88,137],[467,152],[464,385],[85,378]],pin:[276,262],
-  ic:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.5"/>',sub:[]},
+  ic:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.5"/>',sub:[],bp:'1% 20%',bs:'320%'},
  {k:'estoque',nome:'Controle de Estoque CD',desc:'CD Cajamar: acuracidade, andamento dos inventários e Perdas & Quebras.',href:'https://brunobizetto.github.io/controle-estoque-cd/',alvo:'bancada',
   pts:[[935,300],[940,290],[1330,190],[1672,165],[1672,735],[1405,735],[1400,690],[940,632]],pin:[1300,470],
-  ic:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',sub:[]}];
+  ic:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',sub:[],bp:'100% 47%',bs:'220%'}];
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
 const pts=d=>d.pts.map(p=>p.join(',')).join(' ');
 const svgIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.ic}</svg>`;
 const externo=h=>/^https?:/.test(h);
 /* menu lateral e cartões do celular */
 $('#menu').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>${d.sub.length?`<div class="sub">${d.sub.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</div>`:''}`).join('');
-$('#cards').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>`).join('');
+$('#cards').innerHTML=DEST.map(d=>`<a class="tile" href="${d.href}" data-k="${d.k}" style="background-position:${d.bp};background-size:${d.bs} auto"><span class="pin-m" aria-hidden="true"></span>
+  <span class="tx"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span><em>${externo(d.href)?'Abrir':'Entrar'} →</em></span></a>`).join('');
+/* celular com "Site para computador" ligado: a página chega com ~980px e fica miúda; aqui ela volta ao tamanho do aparelho */
+try{if(matchMedia('(pointer:coarse)').matches&&screen.width<700&&innerWidth>screen.width*1.3){const m=document.querySelector('meta[name=viewport]');m.setAttribute('content','width='+screen.width+', initial-scale=1, viewport-fit=cover');document.documentElement.classList.add('cel');
+  /* se o navegador ignorar a troca, amplia a página na proporção da tela */
+  setTimeout(()=>{if(innerWidth>screen.width*1.3)document.documentElement.style.zoom=(innerWidth/screen.width).toFixed(3);},120);}}catch(e){}
+if(matchMedia('(pointer:coarse) and (orientation:portrait)').matches)document.documentElement.classList.add('cel');
 /* áreas clicáveis na imagem */
 $('#hss').innerHTML=DEST.map(d=>`<a class="hs" href="${d.href}" data-k="${d.k}" aria-label="${d.nome}: ${d.desc}"><polygon points="${pts(d)}"/></a>`).join('');
 $('#pins').innerHTML=DEST.map(d=>`<g class="pin"><circle class="o" cx="${d.pin[0]}" cy="${d.pin[1]}" r="14"/><circle class="p" cx="${d.pin[0]}" cy="${d.pin[1]}" r="9"/></g>`).join('');
