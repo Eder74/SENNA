@@ -35,11 +35,11 @@ service cloud.firestore {
       allow read: if minhaFatia(f) || naoLoja();
       allow write: if papel(['piloto', 'moderador']);
     }
-    // O que o perfil Lojas (com filial) lê direto do módulo, sem recorte:
+    // O que o perfil Lojas lê direto do módulo, sem recorte (Central: status dos módulos, para a tela inicial abrir):
     //  - metas/configuração e o resumo do Pit Stop dos módulos de consulta;
     //  - Pit Stop inteiro (pódio da rede liberado) e Estoque inteiro (consulta de itens da LDM inteira, para vender com estoque de outra filial).
     match /modulos/{modulo}/{col}/{resto=**} {
-      allow read: if lojaComFilial() && (modulo in ['pitstop', 'estoque']
+      allow read: if (papel(['loja']) && modulo == 'central') || lojaComFilial() && (modulo in ['pitstop', 'estoque']
         || (modulo in ['ajustes', 'rotativo', 'nal', 'nfs', 'io'] && col in ['config', 'pitstop'])
         || (modulo == 'solicitacao' && col == 'pitstop'));
     }

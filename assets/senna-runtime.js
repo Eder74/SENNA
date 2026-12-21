@@ -100,9 +100,10 @@
   const MODS_PAPEL={loja:['solicitacao','litigio','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio']};
   /* Lojas com filial vinculada pelo moderador: também consulta os módulos abaixo, sempre pela fatia da própria filial
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
-  const MODS_LOJA_FILIAL=['ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','imagens','bo'];
+  const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','imagens','bo'];
+  const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','imagens','bo'];
   const filialDoPerfil=()=>{const f=PERFIL&&PERFIL.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
-  const modsDoPerfil=()=>PERFIL&&PERFIL.papel==='loja'?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_PAPEL.loja):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
+  const modsDoPerfil=()=>PERFIL&&PERFIL.papel==='loja'?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
   /* o que o usuário Lojas lê da fatia: coleções do módulo (c) e bases embutidas (e). Mesma lista de SENNA_FATIAS.LEITURA. */
   const FATIA_LEITURA={ajustes:{c:['cargas'],e:['ajustes-payload']},rotativo:{c:['cargas'],e:['rotativo-payload']},
     nal:{c:['cargas','form'],e:['nal-payload']},nfs:{c:['cargas','nrs'],e:['nfs-payload']},io:{c:['inventarios','acuracidades','calendario'],e:[]}};
@@ -119,7 +120,7 @@
   function dock(){if(document.getElementById('sx-dock'))return;
     const atual=MODULOS.find(m=>m[0]===MOD);
     const d=document.createElement('nav');d.id='sx-dock';d.setAttribute('aria-label','Navegação do app');
-    const inicio=PERFIL&&PERFIL.papel==='loja'?(lojaFatia()?'ajustes/':'solicitacao/'):'central/';
+    const inicio='central/';
     d.innerHTML=`<a href="${RAIZ}${inicio}" class="${MOD==='central'?'on':''}">${ico(MODULOS[0][2])}<span>Início</span></a>
       <button type="button" data-sh="mods" class="${MOD!=='central'&&atual?'on':''}">${ico('M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z')}<span>${esc(atual&&MOD!=='central'?atual[1]:'Módulos')}</span></button>
       <button type="button" data-sh="conta">${ico('M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0')}<span>Conta</span></button>`;
@@ -230,9 +231,10 @@
   window.SENNA={pronto:READY,modulo:MOD,perfil:()=>PERFIL,fs:()=>fs,base:()=>DBF,
     embutido:async nome=>{await READY;
       const f=lojaFatia(),fat=f&&Object.values(FATIA_LEITURA).some(L=>L.e.includes(nome));const base=fat?'lojas/F'+f+'/e/'+nome:'embutidos/'+nome;
-      const m=await fs.getDoc(fs.doc(DBF,base));
-      if(!m.exists())throw new Error(fat?'Os dados da sua filial ainda não foram publicados. Avise a Prevenção de Perdas.':'Dado "'+nome+'" não foi importado. Use Importar dados.');
-      let z='';for(let i=0;i<m.data().partes;i++){const p=await fs.getDoc(fs.doc(DBF,base+'/partes/p'+i));z+=p.data().z;}return z;},
+      try{const m=await fs.getDoc(fs.doc(DBF,base));
+        if(!m.exists())throw fat?Object.assign(new Error('Os dados da sua filial ainda não foram publicados. Avise a Prevenção de Perdas.'),{code:'sem-fatia'}):new Error('Dado "'+nome+'" não foi importado. Use Importar dados.');
+        let z='';for(let i=0;i<m.data().partes;i++){const p=await fs.getDoc(fs.doc(DBF,base+'/partes/p'+i));z+=p.data().z;}return z;}
+      catch(e){if(lojaFatia())avisoLoja(e);throw e;}},
     gravarEmbutido:async(nome,z,extra)=>{await READY;const n=Math.ceil(z.length/T_EMB)||1;let nAnt=0;
       try{const m=await fs.getDoc(fs.doc(DBF,'embutidos/'+nome));if(m.exists())nAnt=m.data().partes||0;}catch(e){}
       for(let i=0;i<n;i++)await fs.setDoc(fs.doc(DBF,`embutidos/${nome}/partes/p${i}`),{z:z.slice(i*T_EMB,(i+1)*T_EMB)});
@@ -261,6 +263,21 @@
     try{return await FAT_RODANDO;}finally{FAT_RODANDO=null;}}
   window.addEventListener('beforeunload',e=>{if(FAT_RODANDO||FAT_PEND.size){e.preventDefault();e.returnValue='';}});
 
+  /* Lojas: aviso fixo no topo explicando por que os dados da filial não abriram (em vez de só "não foi possível abrir a base") */
+  function avisoLoja(e){if(document.getElementById('sx-avl'))return;const c=e&&e.code;
+    const t=c==='permission-denied'?'O Firebase negou a leitura dos dados da sua filial. A Prevenção precisa publicar as regras novas do Firestore (firestore.rules).'
+      :c==='sem-fatia'?'Os dados da sua filial ainda não foram publicados. A Prevenção precisa clicar em Usuários › Publicar dados das lojas.'
+      :'Não foi possível abrir os dados da sua filial ('+(c||(e&&e.message)||e)+').';
+    const a=document.createElement('div');a.id='sx-avl';a.setAttribute('role','alert');
+    a.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147482500;max-width:92vw;background:#7F1D1D;color:#fff;border:1px solid #FCA5A5;border-radius:10px;padding:10px 14px;font:13px/1.4 Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)';
+    a.textContent=t+' Filial '+lojaFatia()+'.';document.body.appendChild(a);}
+  /* Central: cada perfil vê só os cards dos módulos que pode abrir */
+  function filtrarCentral(){if(MOD!=='central'||!PERFIL||PERFIL.papel!=='loja')return;const ok=modsDoPerfil()||[];
+    const aplica=()=>{const g=document.getElementById('grid');if(!g)return;let n=0;
+      g.querySelectorAll('.mod').forEach(el=>{const h=el.getAttribute('href')||'';const m=(h.match(/\.\.\/([a-z]+)\//)||[])[1];
+        const vale=m&&ok.includes(m);el.hidden=!vale;el.style.display=vale?'':'none';if(vale)n++;});
+      const sa=document.getElementById('sAtivos');if(sa)sa.textContent=n;const sb=document.getElementById('sBreve');if(sb&&sb.parentElement)sb.parentElement.style.display='none';};
+    aplica();setTimeout(aplica,800);setTimeout(aplica,2500);}
   /* Lojas: filtro de loja travado na própria filial (os dados já vêm só da filial; isto evita mostrar as outras lojas zeradas) */
   const TRAVA={ajustes:['fLoja'],rotativo:['fLoja'],nal:['fLoja'],nfs:['fFil'],pitstop:['pdfLoja']},TRAVA_DIST={ajustes:'fDist',rotativo:'fDist',nal:'fDist',nfs:'fDist',pitstop:'pdfDist'};
   function travarFiltros(){const f=lojaFatia();if(!f||!TRAVA[MOD])return;
@@ -294,11 +311,11 @@
         if(antes&&antes!=='aprovado'){location.reload();return;}
         if(antes==='aprovado'){if(PERFIL_ANT&&(PERFIL_ANT.papel!==d.papel||PERFIL_ANT.filial!==d.filial))location.reload();return;}
         PERFIL_ANT={papel:d.papel,filial:d.filial};
-        if(d.papel==='loja'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+(filialDoPerfil()?'ajustes/':'solicitacao/'));return;}
+        if(d.papel==='loja'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
-        document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();travarFiltros();});
+        document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
