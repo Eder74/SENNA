@@ -20,7 +20,7 @@
   const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const MODULOS=[
     ['central','Central','M3 10l9-6 9 6v10H3z'],
-    ['ajustes','Ajustes','M4 19h16M7 16V9m5 7V5m5 11v-4'],
+    ['ajustes','Resultados','M4 19h16M7 16V9m5 7V5m5 11v-4'],
     ['rotativo','Inventários Rotativos','M4 12a8 8 0 0 1 14-5l2-2v6h-6l2-2a5 5 0 1 0 1 6'],
     ['io','Inventário Oficial','M5 4h14v16H5zM8 8h8M8 12h8M8 16h5'],
     ['nal','NAL','M3 7h13v10H3zM16 10h3l2 3v4h-5'],
@@ -37,8 +37,8 @@
     ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']];
 
   /* ---------- tela de acesso ---------- */
-  const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#001A72;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
-  #sx-ov[hidden]{display:none}
+  const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#0E1014;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
+  #sx-ov[hidden]{display:none} #sx-ov.lg #sx-bx{display:none}
   #sx-bx{background:#fff;color:#1E293B;border-radius:14px;width:100%;max-width:380px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.4)}
   #sx-hd{background:#001A72;color:#fff;padding:18px 20px;border-bottom:6px solid #FE5000;display:flex;gap:12px;align-items:center}
   #sx-hd b.m{background:#FE5000;border-radius:8px;padding:8px 9px;font-size:15px}
@@ -54,8 +54,14 @@
   #sx-bar a{color:#FFD9C2;font-weight:bold;cursor:pointer;text-decoration:none}`;
   function ui(){if(document.getElementById('sx-ov'))return;const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
     const ov=document.createElement('div');ov.id='sx-ov';ov.innerHTML=`<div id="sx-bx" role="dialog" aria-modal="true" aria-labelledby="sx-t"><div id="sx-hd"><b class="m">LDM</b><div><h1 id="sx-t">S.E.N.N.A.</h1><p>Prevenção de Perdas · Lugar de quem faz</p></div></div><div id="sx-bd">Carregando…</div></div>`;
-    document.body.appendChild(ov);}
-  const bd=()=>document.getElementById('sx-bd');
+    document.body.appendChild(ov);ov.classList.add('lg');largada(true);}
+  /* qualquer tela de login/aviso tira a largada da frente; enquanto só carrega, fica o carrinho na pista */
+  const bd=()=>{const ov=document.getElementById('sx-ov');if(ov)ov.classList.remove('lg');largada(false);return document.getElementById('sx-bd');};
+  let LG_QUER=false;
+  function largada(on){LG_QUER=on;try{if(window.SENNA_LARGADA){on?SENNA_LARGADA.mostrar(''):SENNA_LARGADA.esconder();}}catch(e){}}
+  /* tela de largada e acessórios de evento (gorro de Natal etc.): carregados junto com a camada de acesso */
+  [['senna-eventos.js'],['senna-largada.js',()=>{if(LG_QUER)largada(true);}]].forEach(([f,cb])=>{const s=document.createElement('script');s.src=RAIZ+'assets/'+f;s.async=false;
+    if(cb)s.onload=cb;(document.head||document.documentElement).appendChild(s);});
   const msg=(t,c)=>{const m=document.getElementById('sx-msg');if(m){m.textContent=t;m.className=c||'';}};
   const erroTxt=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',
     'auth/email-already-in-use':'Este e-mail já tem acesso. Use "Entrar".','auth/weak-password':'A senha precisa ter pelo menos 8 caracteres.',
@@ -139,13 +145,14 @@
     d.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>abrir(b.dataset.sh));
     document.addEventListener('click',e=>{if(!sh.hidden&&!sh.contains(e.target)&&!d.contains(e.target))sh.hidden=true;});
     document.documentElement.classList.add('sx-app');}
+  const irPara=h=>{try{if(window.SENNA_LARGADA){SENNA_LARGADA.navegar(h);return;}}catch(e){}location.href=h;};
   /* links entre módulos abrem na mesma janela (no app instalado, nova aba sairia do app) */
   document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;
     let u;try{u=new URL(a.getAttribute('href'),location.href);}catch(x){return;}
-    if(u.origin===location.origin&&!a.hasAttribute('download')&&!u.pathname.includes('/_blob/')&&a.target&&a.target!=='_self'){e.preventDefault();location.href=u.href;}},true);
+    if(u.origin===location.origin&&!a.hasAttribute('download')&&!u.pathname.includes('/_blob/')&&a.target&&a.target!=='_self'){e.preventDefault();e.stopPropagation();irPara(u.href);}},true);
   /* window.open para páginas do próprio site também abre na mesma janela */
   const abrirOrig=window.open.bind(window);
-  window.open=function(url,alvo,opc){try{const u=new URL(url,location.href);if(u.origin===location.origin&&!u.pathname.includes('/_blob/')){location.href=u.href;return window;}}catch(e){}return abrirOrig(url,alvo,opc);};
+  window.open=function(url,alvo,opc){try{const u=new URL(url,location.href);if(u.origin===location.origin&&!u.pathname.includes('/_blob/')){irPara(u.href);return window;}}catch(e){}return abrirOrig(url,alvo,opc);};
   if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register(RAIZ+'sw.js',{scope:RAIZ}).catch(()=>{});});}
 
   /* ---------- base de dados no formato que os módulos esperam ---------- */
@@ -276,6 +283,7 @@
     const aplica=()=>{const g=document.getElementById('grid');if(!g)return;let n=0;
       g.querySelectorAll('.mod').forEach(el=>{const h=el.getAttribute('href')||'';const m=(h.match(/\.\.\/([a-z]+)\//)||[])[1];
         const vale=m&&ok.includes(m);el.hidden=!vale;el.style.display=vale?'':'none';if(vale)n++;});
+      g.querySelectorAll('.box-sec').forEach(b=>{const tem=[...b.querySelectorAll('.mod')].some(el=>el.style.display!=='none');b.hidden=!tem;b.style.display=tem?'':'none';});
       const sa=document.getElementById('sAtivos');if(sa)sa.textContent=n;const sb=document.getElementById('sBreve');if(sb&&sb.parentElement)sb.parentElement.style.display='none';};
     aplica();setTimeout(aplica,800);setTimeout(aplica,2500);}
   /* Lojas: filtro de loja travado na própria filial (os dados já vêm só da filial; isto evita mostrar as outras lojas zeradas) */
@@ -315,7 +323,7 @@
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
-        document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();});
+        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

@@ -261,7 +261,7 @@ const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agost
 const anoDe=pk=>pk.slice(0,4);
 const perNome=pk=>pk.length===4?`Ano ${pk} · acumulado`:`${MESN[+pk.slice(5)-1]} de ${pk.slice(0,4)}`;
 const perTxt=pk=>pk.length===4?`${pk} (acumulado)`:`${MESN[+pk.slice(5)-1].toLowerCase()} de ${pk.slice(0,4)}`;
-const MODS={ajustes:{nome:'Ajustes'},io:{nome:'Inventário Oficial'},checklists:{nome:'Checklists'},nal:{nome:'NAL'},nfs:{nome:'NFs Pendentes'},rotativo:{nome:'Inventários Rotativos'},solicitacoes:{nome:'Solicitação de Ajustes'}};
+const MODS={ajustes:{nome:'Resultados'},io:{nome:'Inventário Oficial'},checklists:{nome:'Checklists'},nal:{nome:'NAL'},nfs:{nome:'NFs Pendentes'},rotativo:{nome:'Inventários Rotativos'},solicitacoes:{nome:'Solicitação de Ajustes'}};
 const lojaDe=n=>LOJAS.find(l=>l.num===n);
 const LOJAS_AZ=LOJAS.slice().sort((a,b)=>a.nome.localeCompare(b.nome));
 
