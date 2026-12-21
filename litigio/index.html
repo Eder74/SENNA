@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>S.E.N.N.A. - Abertura de Litígio</title>
-<meta name="claude:search" content="Módulo Abertura de Litígio do sistema S.E.N.N.A. de prevenção de perdas: lojas e CD abrem litígios logísticos de falta, sobra ou avaria (uma NF por chamado, com checklist, itens e fotos), a Prevenção trata status, classificação e parecer, e os chamados entram no painel do NAL. Substitui a lista do SharePoint.">
+<meta name="claude:search" content="Módulo Abertura de Litígio do sistema S.E.N.N.A. de prevenção de perdas: lojas e CD abrem um chamado por caminhão (placa, lacre, caminhão organizado, checklist e problemas de falta, sobra, avaria ou pendência fiscal); o NAL valida com prazo, checklists de destino e origem e monitoramento; o Fiscal informa o pedido dos procedentes. itens e fotos), a Prevenção trata status, classificação e parecer, e os chamados entram no painel do NAL. Substitui a lista do SharePoint.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -164,6 +164,21 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 .minhas li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .minhas li .p{font-size:12.5px;color:var(--muted)}
 .par{border-left:4px solid var(--laranja);background:var(--surface-2);border-radius:8px;padding:8px 10px;font-size:13px;margin-top:6px;white-space:pre-wrap}
+.seg button small{display:block;font-weight:600;font-size:12px;color:var(--muted);margin-top:2px}
+.item.it2{grid-template-columns:minmax(0,1.2fr) minmax(0,1.1fr) minmax(0,.6fr) 44px}
+.item.it2 .desc{grid-column:1/-1;padding-top:0}
+.item.it2 input:disabled{opacity:.5}
+.tp{display:inline-block;border-radius:6px;padding:1px 7px;font-size:11.5px;font-weight:800;background:var(--chip);color:var(--muted);margin:1px 0}
+.tp-falta{background:var(--bad-bg);color:var(--bad)}.tp-sobra{background:#E3F3FF;color:#0B6BA8}.tp-avaria{background:var(--warn-bg);color:var(--warn)}.tp-pendenciafiscal{background:#EFE6FF;color:#7A3CCB}
+.etp{font-size:16px;margin:18px 0 8px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.etp small{font-size:12px;color:var(--muted);font-weight:600}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--surface-2)}
+.q>b{display:inline-block;margin-bottom:8px}.q textarea{min-height:54px;margin-top:8px}.q select{margin-top:2px}
+.okno{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.okno button{min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--text);font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.okno button.s[aria-pressed=true]{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}.okno button.n[aria-pressed=true]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+label.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14px;cursor:pointer;min-height:44px}label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--laranja)}
+.fluxo li b{color:var(--laranja)}
+@media(max-width:600px){.item.it2{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 44px}.item.it2>label:first-child{grid-column:1/-1}}
 @media(max-width:600px){.seg3{grid-template-columns:minmax(0,1fr)}.trat{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>/* S.E.N.N.A. no site: data/cadastro.b64.txt vem da base protegida (embutidos) */
@@ -175,8 +190,8 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 <body>
 <header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Abertura de Litígio</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
 <section class="hero"><div class="hero-in">
- <div><h1>Abertura de litígio logístico</h1><p>Falta, sobra ou avaria entre CD e lojas: abra aqui, uma NF por chamado. A Prevenção analisa e o chamado entra direto no NAL, sem passar pelo SharePoint.</p></div>
- <nav class="tabs" aria-label="Telas do módulo"><a href="#novo" id="tabNovo">Abrir litígio</a><a href="#meus" id="tabMeus">Meus chamados</a><a href="#painel" id="tabPainel" hidden>Painel da Prevenção</a></nav>
+ <div><h1>Abertura de litígio logístico</h1><p>Um chamado por caminhão: falta, sobra, avaria e pendência fiscal no mesmo chamado. O NAL valida e, se for procedente, o Fiscal informa o pedido.</p></div>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#novo" id="tabNovo">Abrir chamado</a><a href="#meus" id="tabMeus">Meus chamados</a><a href="#nal" id="tabNal" hidden>Validação NAL</a><a href="#fiscal" id="tabFis" hidden>Pedidos (Fiscal)</a></nav>
 </div></section>
 
 <main>
@@ -192,72 +207,82 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    </div>
    <p class="err" id="eUni" hidden></p>
 
-   <h2 style="margin-top:6px"><span class="n">02</span>Motivo</h2>
-   <div class="seg3" role="group" aria-label="Motivo do litígio">
-    <button type="button" data-m="Falta" aria-pressed="false">Falta<small>veio menos que a NF</small></button>
-    <button type="button" data-m="Sobra" aria-pressed="false">Sobra<small>veio mais que a NF</small></button>
-    <button type="button" data-m="Avaria" aria-pressed="false">Avaria<small>chegou danificado</small></button>
-   </div>
-   <p class="err" id="eMot" hidden></p>
-
-   <h2 style="margin-top:6px"><span class="n">03</span>Nota fiscal e conferência</h2>
+   <h2 style="margin-top:6px"><span class="n">02</span>Caminhão e recebimento</h2>
    <div class="row2">
-    <label class="f">Número da nota fiscal<input id="fNf" inputmode="numeric" autocomplete="off" placeholder="444648"></label>
-    <label class="f">Série da nota fiscal<input id="fSerie" inputmode="numeric" autocomplete="off" placeholder="9"></label>
+    <label class="f">Placa do veículo<input id="fPlaca" autocomplete="off" autocapitalize="characters" placeholder="ABC1D23" maxlength="8"></label>
+    <label class="f">Número do lacre<input id="fLacre" autocomplete="off" autocapitalize="characters" placeholder="L-88992" maxlength="30"></label>
    </div>
-   <p class="err" id="eNf" hidden></p>
+   <p class="err" id="eCam" hidden></p>
+   <p class="legend">O caminhão veio organizado?</p>
+   <div class="seg" role="group" aria-label="O caminhão veio organizado?">
+    <button type="button" data-org="sim" data-t="G" aria-pressed="false">Sim, organizado<small>carga conforme</small></button>
+    <button type="button" data-org="nao" data-t="P" aria-pressed="false">Não, desorganizado<small>carga não conforme</small></button>
+   </div>
+   <label class="f" id="gOrgObs">Condições da carga<small id="orgDica">Descreva o que viu no baú, no lacre ou nos pallets (opcional quando organizado).</small><textarea id="fOrgObs" maxlength="800" style="min-height:64px"></textarea></label>
+   <p class="err" id="eOrg" hidden></p>
    <div class="row2">
     <label class="f">Nº do checklist executado<small>Checklist Fácil do recebimento</small><input id="fChk" inputmode="numeric" autocomplete="off" placeholder="203006513"></label>
-    <label class="f">Nº do packing list com litígio<small>Se houver</small><input id="fPl" inputmode="numeric" autocomplete="off"></label>
+    <label class="f">Nº do packing list<small>Se houver</small><input id="fPl" inputmode="numeric" autocomplete="off"></label>
    </div>
    <p class="err" id="eChk" hidden></p>
-   <label class="f">NF de triangulação<small>Só se houver, no formato número/série</small><input id="fNft" autocomplete="off" placeholder="31638/65"></label>
+   <div class="row2">
+    <label class="f">Notas fiscais da carga<small>Se souber, no formato número/série, separadas por vírgula</small><input id="fNfs" autocomplete="off" placeholder="444648/9, 444650/9" maxlength="200"></label>
+    <label class="f">NF de triangulação<small>Só se houver, número/série</small><input id="fNft" autocomplete="off" placeholder="31638/65" maxlength="30"></label>
+   </div>
 
-   <h2 style="margin-top:6px"><span class="n">04</span>Itens</h2>
-   <p class="sub">Um item por linha: código BSeller e quantidade em litígio. A descrição e o custo vêm do Cadastro de Itens do S.E.N.N.A.</p>
+   <h2 style="margin-top:6px"><span class="n">03</span>Problemas encontrados</h2>
+   <p class="sub">Uma linha por problema. Falta, sobra e avaria: código BSeller e quantidade. Pendência fiscal: número e série da nota.</p>
    <div id="itens"></div>
    <p class="err" id="eItens" hidden></p>
-   <button type="button" class="btn" id="addItem">+ Adicionar outro item</button>
+   <button type="button" class="btn" id="addItem">+ Adicionar problema</button>
    <p class="carga" id="cargaCustos" style="margin:8px 0 0">Carregando o Cadastro de Itens…</p>
    <p class="carga" id="totItens" style="margin:4px 0 0"></p>
 
-   <h2 style="margin-top:22px"><span class="n">05</span>O que aconteceu</h2>
-   <label class="f">Descreva o problema<small>Ex.: caixa lacrada com 2 peças a menos; produto amassado na embalagem; item de outra loja no pallet.</small><textarea id="fDesc" maxlength="1500"></textarea></label>
+   <h2 style="margin-top:22px"><span class="n">04</span>O que aconteceu</h2>
+   <label class="f">Descreva o problema<small>Ex.: caixa lacrada com 2 peças a menos; produto amassado; nota sem entrada no sistema.</small><textarea id="fDesc" maxlength="1500"></textarea></label>
    <p class="err" id="eDesc" hidden></p>
    <div id="gFotos" hidden>
    <p class="legend">Fotos da avaria <span class="carga" style="font-weight:500">(produto e embalagem, até 6)</span></p>
    <div class="fotos" id="fotos"></div>
    <input type="file" id="fotoArq" accept="image/*" multiple hidden>
    <p class="err" id="eFotos" hidden></p></div>
-   <button type="submit" class="btn pri big" id="btnEnviar">Abrir litígio</button>
+   <button type="submit" class="btn pri big" id="btnEnviar">Abrir chamado</button>
    <p class="err" id="eEnvio" hidden style="margin-top:10px"></p>
   </form>
 
   <aside>
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Regras do chamado</h2>
-    <ol class="passos"><li><b>1 NF por chamado.</b> Duas notas com problema? Abra dois chamados.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser classificado como não procedente.</li><li>Na avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser não procedente.</li><li>Litígio abaixo de R$ 50 pode ficar como "Não avaliado".</li></ol></div>
-   <div class="box"><h2>Últimos que você abriu</h2><p class="sub">Acompanhe status e parecer em Meus chamados.</p><ul class="minhas" id="ultimos"></ul></div>
+    <ol class="passos"><li><b>1 chamado por caminhão.</b> Todos os problemas da mesma carga entram no mesmo chamado, uma linha por problema.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser improcedente.</li><li>Pendência fiscal: informe a <b>nota fiscal</b> no lugar do código BSeller.</li><li>Com avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser improcedente.</li></ol></div>
+   <div class="box"><h2>Como o chamado anda</h2>
+    <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o número do pedido.</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
+   <div class="box"><h2>Últimos que você abriu</h2><ul class="minhas" id="ultimos"></ul></div>
   </aside>
  </div>
 </div>
 
 <div id="vMeus" hidden>
- <section class="box"><h2><span class="n">MEUS</span>Chamados que você abriu</h2><p class="sub">Status e parecer da Prevenção atualizam sozinhos.</p><div id="meus"></div></section>
+ <section class="box"><h2><span class="n">MEUS</span>Chamados que você abriu</h2><p class="sub">Status, resultado do NAL e número do pedido atualizam sozinhos.</p><div id="meus"></div></section>
 </div>
 
-<div id="vPainel" hidden>
+<div id="vNal" hidden>
  <div class="ctrl">
   <label>Período<select id="pPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Tudo</option></select></label>
   <label>Unidade<select id="pUni"><option value="">Todas</option></select></label>
-  <label>Motivo<select id="pMot"><option value="">Todos</option></select></label>
-  <label>Status<select id="pSt"><option value="">Todos</option><option value="ab">Em aberto</option><option value="nov">Sem análise ainda</option><option value="fin">Concluídos</option><option value="rej">Rejeitados</option><option value="exc">Excluídos</option></select></label>
-  <label>Buscar<input id="pBusca" placeholder="ID, NF, BSeller ou checklist" autocomplete="off"></label>
+  <label>Tipo<select id="pTipo"><option value="">Todos</option></select></label>
+  <label>Situação<select id="pSt"><option value="">Todas</option><option value="nov">Aguardando NAL</option><option value="ana">Em análise NAL</option><option value="ped">Aguardando pedido (Fiscal)</option><option value="fin">Concluídos com pedido</option><option value="imp">Improcedentes</option><option value="exc">Excluídos</option></select></label>
+  <label>Buscar<input id="pBusca" placeholder="ID, placa, lacre, NF, BSeller, pedido" autocomplete="off"></label>
  </div>
- <p class="carga" id="pNal"></p>
+ <p class="carga" id="pInfo"></p>
  <div class="kpis" id="kpis"></div>
- <section class="box"><h2><span class="n">FILA</span>Em aberto <span class="chip warn" id="nFila">0</span></h2><p class="sub">Mais antigos primeiro. Clique no chamado para tratar: status, classificação, responsável e parecer.</p><div id="fila"></div></section>
- <section class="box"><h2><span class="n">CHAMADOS</span>Todos do filtro <span class="grow" style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel (formato SharePoint)</button></h2><p class="sub">A exportação usa as mesmas colunas da lista do SharePoint, então também pode ser carregada no NAL se precisar.</p><div id="todos"></div></section>
+ <section class="box"><h2><span class="n">FILA</span>Para validar <span class="chip warn" id="nFila">0</span></h2><p class="sub">Mais antigos primeiro. Clique no chamado para responder o questionário de validação.</p><div id="fila"></div></section>
+ <section class="box"><h2><span class="n">CHAMADOS</span>Todos do filtro <span class="grow" style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel</button></h2><p class="sub">A exportação mantém as colunas da lista do SharePoint (o NAL reconhece) e acrescenta placa, lacre, caminhão organizado, questionário e pedido.</p><div id="todos"></div></section>
+</div>
+
+<div id="vFis" hidden>
+ <div class="kpis" id="kpisF"></div>
+ <section class="box"><h2><span class="n">FISCAL</span>Procedentes aguardando pedido <span class="chip warn" id="nFis">0</span></h2><p class="sub">Chamados validados como procedentes pelo NAL. Abra o chamado e informe o número do pedido.</p><div id="filaF"></div></section>
+ <section class="box"><h2><span class="n">FEITOS</span>Pedidos já informados</h2><p class="sub">Clique para corrigir o número, se precisar.</p><div id="feitosF"></div></section>
 </div>
 </main>
 <div class="mdl" id="mdl" hidden><div class="mdl-b" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
@@ -275,31 +300,47 @@ const brl=v=>v==null?'—':'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits
 const fN=v=>(v||0).toLocaleString('pt-BR');
 const pad=n=>String(n).padStart(2,'0');
 const fDH=iso=>{if(!iso)return '—';const d=new Date(iso);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()+' '+pad(d.getHours())+':'+pad(d.getMinutes());};
-const fD=iso=>{if(!iso)return '—';const d=new Date(iso);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();};
 const dias=iso=>Math.max(0,Math.floor((Date.now()-new Date(iso).getTime())/864e5));
+const fDias=v=>v==null?'—':(v<1?Math.round(v*24)+' h':v.toFixed(1).replace('.',',')+' dias');
+const mediana=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:null;};
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200);}
 function lsGet(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function showErr(id,t){const e=$('#'+id);if(!e)return;e.textContent=t||'';e.hidden=!t;}
 
-/* ===== listas do SharePoint (mesmos textos, para o NAL reconhecer) ===== */
+/* ===== listas (mesmos textos do SharePoint, para o NAL reconhecer) ===== */
 const LOJAS=['Franca','Jundiaí','Belo Horizonte','Limeira','Ribeirão Preto','Praia Grande','Sorocaba','Campinas','Araraquara','Jacareí','Presidente Prudente','Mogi das Cruzes','Guarulhos','Marília','Barueri','Embu das Artes','Osasco','Piracicaba','Interlagos'].sort((a,b)=>a.localeCompare(b,'pt-BR'));
 const UNI_ORI=['CD Cajamar',...LOJAS.map(l=>'Loja '+l),'Outlet'];
 const UNI_DES=['CD Cajamar - Recebimento','CD Cajamar - Reversa',...LOJAS.map(l=>'Loja '+l),'Outlet'];
 const isCD=u=>norm(u).startsWith('cd');
-const MOT_PRI=['Falta','Sobra','Avaria'];
-const MOT_OUT=['Status fechamento de gaiola','Status de nota fiscal aceita','Status de Fim de Picking','Sem ETR','Recusa produto extra pesado'];
-const STATUS=['Em análise','Solicitado Imagens','Solicitado Evidência Loja','Aguard. Criação Pedido','Aguard. Fat. CD','Aguard. Fat. Loja','Aguard. Entrada NF CD','Aguard. Entrada NF Loja','Prevenção Corporativa','Concluído','Rejeitado'];
-const CLS=['Em análise','Procedente','Não Procedente','Não Avaliado Valor < R$50'];
-const clsCode=s=>{const n=norm(s);if(n==='procedente')return 'PRO';if(n==='nao procedente')return 'NPR';if(n.startsWith('nao avaliado'))return 'N50';if(n==='em analise')return 'EAN';return '';};
-const stCls=s=>{const n=norm(s);return n==='concluido'?'fin':n==='rejeitado'?'rej':n.startsWith('aguard')||n.startsWith('solicitado')||n.startsWith('prevencao')?'esp':'';};
-const finalizado=s=>{const n=norm(s);return n==='concluido'||n==='rejeitado';};
+const TIPOS=['Falta','Sobra','Avaria','Pendência fiscal'];
+const FISC='Pendência fiscal';
+/* chamados antigos (1 NF por chamado) */
+const STATUS1=['Em análise','Solicitado Imagens','Solicitado Evidência Loja','Aguard. Criação Pedido','Aguard. Fat. CD','Aguard. Fat. Loja','Aguard. Entrada NF CD','Aguard. Entrada NF Loja','Prevenção Corporativa','Concluído','Rejeitado'];
+const CLS1=['Em análise','Procedente','Não Procedente','Não Avaliado Valor < R$50'];
+const fim1=s=>{const n=norm(s);return n==='concluido'||n==='rejeitado';};
+
+/* ===== perfis =====
+   Moderador: tudo. Loja/CD (e demais acessos): abre e acompanha os seus. NAL: valida.
+   Fiscal: só informa o número do pedido dos procedentes. Piloto valida junto com o NAL (retaguarda da Prevenção).
+   Auditor e Leitura veem a fila do NAL sem editar. */
+let PAPEL='';
+const pode={
+  abrir:()=>PAPEL!=='fiscal'&&PAPEL!=='monitoramento',
+  verNal:()=>['nal','piloto','moderador','auditor','leitor'].includes(PAPEL),
+  validar:()=>['nal','piloto','moderador'].includes(PAPEL),
+  fiscal:()=>['fiscal','moderador'].includes(PAPEL),
+  verFis:()=>['fiscal','moderador','nal','piloto'].includes(PAPEL)};
 
 /* ===== estado ===== */
-let DB=null,U=null,AS=null,DL=null,ME=null,EDIT=false,PODE=null,MEU_NOME='';
+let DB=null,U=null,AS=null,DL=null,ME=null,PODE=null,MEU_NOME='';
 const CH=new Map();      /* id -> chamado (lit/<uid>/c/<id>) */
-const ANA=new Map();     /* id -> tratativa da Prevenção (ana/<id>) */
+const ANA=new Map();     /* id -> validação do NAL (ana/<id>): a loja vê */
+const ANM=new Map();     /* id -> parecer do monitoramento registrado pelo NAL (anm/<id>): só NAL/Prevenção */
+const PED=new Map();     /* id -> pedido do Fiscal (ped/<id>) */
+const IMGV=new Map();    /* id do chamado -> status das solicitações de imagens */
 let NOMES={};let CUSTO=null,CADV=null;
-const F={mot:'',itens:[],fotos:[]};let seqItem=0;
+const F={org:'',itens:[],fotos:[]};let seqItem=0;
 const P={pag:0};
 
 /* ===== Cadastro de Itens (mesmo arquivo da Solicitação de Ajustes) ===== */
@@ -318,31 +359,44 @@ const cad=cod=>CUSTO?CUSTO.get(+cod)||null:null;
 $('#fOri').innerHTML='<option value="">Escolha</option>'+UNI_ORI.map(u=>`<option>${esc(u)}</option>`).join('');
 $('#fDes').innerHTML='<option value="">Escolha</option>'+UNI_DES.map(u=>`<option>${esc(u)}</option>`).join('');
 const ult=lsGet('lit.uni',null);if(ult){$('#fOri').value=ult.o||'';$('#fDes').value=ult.d||'';}
-document.querySelector('.seg3').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;F.mot=b.dataset.m;marcaMot();});
-function marcaMot(){document.querySelectorAll('.seg3 [data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===F.mot)));showErr('eMot','');$('#gFotos').hidden=F.mot!=='Avaria';if(F.mot!=='Avaria')showErr('eFotos','');}
-function showErr(id,t){const e=$('#'+id);e.textContent=t||'';e.hidden=!t;}
+document.querySelector('[data-org]').parentElement.addEventListener('click',e=>{const b=e.target.closest('[data-org]');if(!b)return;F.org=b.dataset.org;marcaOrg();});
+function marcaOrg(){document.querySelectorAll('[data-org]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.org===F.org)));showErr('eOrg','');
+  $('#orgDica').textContent=F.org==='nao'?'Obrigatório: conte como a carga chegou (pallets tombados, volumes soltos, lacre, baú).':'Descreva o que viu no baú, no lacre ou nos pallets (opcional quando organizado).';}
+const placaOk=p=>/^[A-Z]{3}-?\d[A-Z0-9]\d{2}$/.test(p);
 
-function novoItem(){const id=++seqItem;F.itens.push({id,cod:'',q:''});desenhaItens();}
-function desenhaItens(){$('#itens').innerHTML=F.itens.map(x=>`<div class="item lt" data-i="${x.id}">
-   <label class="f" style="margin:0">Código BSeller<input data-k="cod" inputmode="numeric" autocomplete="off" value="${esc(x.cod)}" placeholder="2324998"></label>
-   <label class="f" style="margin:0">Qtd.<input data-k="q" inputmode="numeric" autocomplete="off" value="${esc(x.q)}" placeholder="1"></label>
-   <div class="desc" data-desc></div>
-   <button type="button" class="x" data-rm aria-label="Remover item" ${F.itens.length<2?'disabled':''}>×</button></div>`).join('');
-  F.itens.forEach(atualizaItem);totalItens();}
+function novoItem(tipo){const id=++seqItem;F.itens.push({id,tipo:tipo||'',cod:'',q:'',nf:'',serie:''});desenhaItens();}
+function desenhaItens(){$('#itens').innerHTML=F.itens.map(x=>{const fis=x.tipo===FISC;
+  return `<div class="item it2" data-i="${x.id}">
+   <label class="f" style="margin:0">Tipo de problema<select data-k="tipo"><option value="">Escolha</option>${TIPOS.map(t=>`<option ${t===x.tipo?'selected':''}>${esc(t)}</option>`).join('')}</select></label>
+   ${fis?`<label class="f" style="margin:0">Número da nota fiscal<input data-k="nf" inputmode="numeric" autocomplete="off" value="${esc(x.nf)}" placeholder="444648"></label>
+   <label class="f" style="margin:0">Série<input data-k="serie" inputmode="numeric" autocomplete="off" value="${esc(x.serie)}" placeholder="9"></label>`
+   :`<label class="f" style="margin:0">Código BSeller<input data-k="cod" inputmode="numeric" autocomplete="off" value="${esc(x.cod)}" placeholder="2324998" ${x.tipo?'':'disabled'}></label>
+   <label class="f" style="margin:0">Qtd.<input data-k="q" inputmode="numeric" autocomplete="off" value="${esc(x.q)}" placeholder="1" ${x.tipo?'':'disabled'}></label>`}
+   <button type="button" class="x" data-rm aria-label="Remover problema" ${F.itens.length<2?'disabled':''}>×</button>
+   <div class="desc" data-desc></div></div>`;}).join('');
+  F.itens.forEach(atualizaItem);totalItens();fotosVisiveis();}
 function atualizaItem(x){const el=document.querySelector(`[data-i="${x.id}"] [data-desc]`);if(!el)return;
+  if(!x.tipo){el.innerHTML='<span class="val">Escolha o tipo de problema.</span>';return;}
+  if(x.tipo===FISC){el.innerHTML=x.nf?`<span class="val">Pendência fiscal da NF <b style="display:inline">${esc(x.nf)}${x.serie?'/'+esc(x.serie):''}</b>.</span>`:'<span class="val">Informe o número e a série da nota com pendência.</span>';return;}
   const c=String(x.cod).trim();if(!c){el.innerHTML='<span class="val">Digite o código para ver a descrição.</span>';return;}
   if(!/^\d{4,8}$/.test(c)){el.innerHTML='<span class="nf">Código BSeller tem de 4 a 8 números.</span>';return;}
   if(!CUSTO){el.innerHTML='<span class="val">Cadastro carregando…</span>';return;}
   const p=cad(c);if(!p){el.innerHTML='<span class="lim">Código não encontrado no Cadastro de Itens. Confira antes de enviar.</span>';return;}
   const q=parseInt(x.q,10);el.innerHTML=`<b>${esc(p[0])}</b><span class="val">Custo ${brl(p[1])}${q>0?' · total '+brl(p[1]*q):''}</span>`;}
-function totalItens(){let v=0,ok=0;F.itens.forEach(x=>{const p=cad(x.cod),q=parseInt(x.q,10);if(p&&q>0){v+=p[1]*q;ok++;}});
-  $('#totItens').textContent=ok?`Valor estimado do litígio: ${brl(v)} (${ok} item${ok>1?'s':''} com custo).${v<50?' Abaixo de R$ 50: pode ficar como "Não avaliado".':''}`:'';}
-$('#itens').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r)return;const x=F.itens.find(i=>i.id===+r.dataset.i);x[e.target.dataset.k]=e.target.value.replace(/\D/g,'').slice(0,e.target.dataset.k==='q'?4:8);if(e.target.value!==x[e.target.dataset.k])e.target.value=x[e.target.dataset.k];atualizaItem(x);totalItens();});
+function totalItens(){let v=0,ok=0;F.itens.forEach(x=>{if(x.tipo===FISC)return;const p=cad(x.cod),q=parseInt(x.q,10);if(p&&q>0){v+=p[1]*q;ok++;}});
+  const nf=F.itens.filter(x=>x.tipo===FISC&&x.nf).length;
+  $('#totItens').textContent=(ok?`Valor estimado dos itens: ${brl(v)} (${ok} linha${ok>1?'s':''} com custo).`:'')+(nf?` ${nf} pendência${nf>1?'s':''} fiscal${nf>1?'is':''}.`:'');}
+function fotosVisiveis(){const av=F.itens.some(x=>x.tipo==='Avaria');$('#gFotos').hidden=!av;if(!av)showErr('eFotos','');}
+$('#itens').addEventListener('input',e=>{const r=e.target.closest('[data-i]');if(!r||e.target.dataset.k==='tipo')return;const x=F.itens.find(i=>i.id===+r.dataset.i);const k=e.target.dataset.k;
+  const lim={q:4,cod:8,nf:9,serie:3}[k]||9;x[k]=e.target.value.replace(/\D/g,'').slice(0,lim);if(e.target.value!==x[k])e.target.value=x[k];atualizaItem(x);totalItens();});
+$('#itens').addEventListener('change',e=>{if(e.target.dataset.k!=='tipo')return;const r=e.target.closest('[data-i]');const x=F.itens.find(i=>i.id===+r.dataset.i);
+  const era=x.tipo;x.tipo=e.target.value;if((era===FISC)!==(x.tipo===FISC)){x.cod='';x.q='';x.nf='';x.serie='';}desenhaItens();
+  const p=document.querySelector(`[data-i="${x.id}"] input`);if(p&&!p.disabled)p.focus();});
 $('#itens').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const r=b.closest('[data-i]');F.itens=F.itens.filter(i=>i.id!==+r.dataset.i);desenhaItens();});
-$('#addItem').onclick=()=>{novoItem();const l=document.querySelectorAll('#itens [data-k="cod"]');l[l.length-1].focus();};
+$('#addItem').onclick=()=>{const ant=F.itens.length?F.itens[F.itens.length-1].tipo:'';novoItem(ant);const l=document.querySelectorAll('#itens select[data-k="tipo"]');l[l.length-1].focus();};
 
 /* fotos */
-function desenhaFotos(){$('#fotos').innerHTML=F.fotos.map((f,i)=>`<figure><img src="${esc(f.url)}" alt="Foto ${i+1} do litígio"><button type="button" data-fx="${i}" aria-label="Remover foto">×</button></figure>`).join('')+
+function desenhaFotos(){$('#fotos').innerHTML=F.fotos.map((f,i)=>`<figure><img src="${esc(f.url)}" alt="Foto ${i+1} do chamado"><button type="button" data-fx="${i}" aria-label="Remover foto">×</button></figure>`).join('')+
   (F.fotos.length<6?`<button type="button" class="add" id="addFoto" ${AS?'':'disabled title="Envio de fotos indisponível neste acesso"'}>+ Foto</button>`:'');
   const a=$('#addFoto');if(a)a.onclick=()=>$('#fotoArq').click();}
 $('#fotos').addEventListener('click',e=>{const b=e.target.closest('[data-fx]');if(!b)return;F.fotos.splice(+b.dataset.fx,1);desenhaFotos();});
@@ -352,132 +406,275 @@ $('#fotoArq').onchange=async e=>{const fs=[...e.target.files].slice(0,6-F.fotos.
 
 /* envio */
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
-  const o=$('#fOri').value,d=$('#fDes').value,nf=$('#fNf').value.replace(/\D/g,''),serie=$('#fSerie').value.trim(),chk=$('#fChk').value.replace(/\D/g,''),pl=$('#fPl').value.replace(/\D/g,''),nft=$('#fNft').value.trim(),desc=$('#fDesc').value.trim();
+  const o=$('#fOri').value,d=$('#fDes').value,placa=$('#fPlaca').value.toUpperCase().replace(/\s/g,''),lacre=$('#fLacre').value.trim().toUpperCase(),orgObs=$('#fOrgObs').value.trim(),
+    chk=$('#fChk').value.replace(/\D/g,''),pl=$('#fPl').value.replace(/\D/g,''),nfs=$('#fNfs').value.trim(),nft=$('#fNft').value.trim(),desc=$('#fDesc').value.trim();
   let ok=true;const err=(id,t)=>{showErr(id,t);if(t)ok=false;};
   err('eUni',!o||!d?'Escolha a unidade de origem e a de destino.':(isCD(o)&&isCD(d))?'Origem e destino não podem ser os dois do CD.':norm(o)===norm(d)?'Origem e destino precisam ser diferentes.':'');
-  err('eMot',F.mot?'':'Escolha o motivo.');
-  err('eNf',!nf?'Informe o número da nota fiscal.':!serie?'Informe a série da nota fiscal.':!/^\d{1,3}$/.test(serie)?'Série tem até 3 números.':'');
+  err('eCam',!placa?'Informe a placa do caminhão.':!placaOk(placa)?'Placa no formato ABC1D23 ou ABC-1234.':!lacre?'Informe o número do lacre (sem lacre, escreva SEM LACRE).':'');
+  err('eOrg',!F.org?'Responda se o caminhão veio organizado.':F.org==='nao'&&orgObs.length<5?'Caminhão desorganizado: descreva como a carga chegou.':'');
   err('eChk',!chk?'Informe o número do checklist executado.':/^0+$/.test(chk)?'Número de checklist zerado não vale: informe o número do checklist do recebimento.':chk.length<5?'Número do checklist parece incompleto.':'');
-  const its=F.itens.filter(x=>x.cod||x.q);
-  const ruim=its.find(x=>!/^\d{4,8}$/.test(x.cod)||!(parseInt(x.q,10)>0));
-  err('eItens',!its.length?'Informe pelo menos um item.':ruim?'Confira os itens: código de 4 a 8 números e quantidade maior que zero.':'');
+  const its=F.itens.filter(x=>x.tipo||x.cod||x.q||x.nf);
+  const ruim=its.find(x=>!x.tipo||(x.tipo===FISC?!x.nf||x.nf.length<3:(!/^\d{4,8}$/.test(x.cod)||!(parseInt(x.q,10)>0))));
+  err('eItens',!its.length?'Informe pelo menos um problema.':ruim?(!ruim.tipo?'Escolha o tipo de problema em todas as linhas.':ruim.tipo===FISC?'Pendência fiscal: informe o número da nota fiscal.':'Confira as linhas: código de 4 a 8 números e quantidade maior que zero.'):'');
   err('eDesc',desc.length<10?'Descreva o que aconteceu (pelo menos uma frase).':'');
-  if(F.mot==='Avaria'&&!F.fotos.length&&AS)err('eFotos','Na avaria, anexe ao menos uma foto do produto ou da embalagem.');
+  const temAv=its.some(x=>x.tipo==='Avaria');
+  if(temAv&&!F.fotos.length&&AS)err('eFotos','Com avaria, anexe ao menos uma foto do produto ou da embalagem.');
   if(!ok){const p=document.querySelector('.err:not([hidden])');if(p)p.scrollIntoView({block:'center',behavior:'smooth'});return;}
   if(!DB||!ME){showErr('eEnvio','Sem acesso à base compartilhada nesta tela: o chamado não pode ser aberto.');return;}
   const b=$('#btnEnviar');b.disabled=true;b.textContent='Abrindo…';showErr('eEnvio','');
   const id=Math.floor((Date.now()-Date.UTC(2026,0,1))/1000)*10+Math.floor(Math.random()*10);
-  const doc={v:1,id,prot:'LIT-'+id,criadoEm:new Date().toISOString(),uid:ME,orig:o,dest:d,mot:F.mot,nf,serie,chk,pl:pl||'',nft:nft.slice(0,30),
-    itens:its.map(x=>{const p=cad(x.cod);return {cod:+x.cod,q:parseInt(x.q,10),desc:p?p[0]:null,custo:p?p[1]:null};}),desc:desc.slice(0,1500),fotos:F.mot==='Avaria'?F.fotos.map(f=>f.id):[],nome:MEU_NOME||null};
+  const itens=its.map(x=>{if(x.tipo===FISC)return {tipo:FISC,nf:x.nf,serie:x.serie||''};const p=cad(x.cod);return {tipo:x.tipo,cod:+x.cod,q:parseInt(x.q,10),desc:p?p[0]:null,custo:p?p[1]:null};});
+  const tipos=TIPOS.filter(t=>itens.some(x=>x.tipo===t));
+  const doc={v:2,id,prot:'LIT-'+id,criadoEm:new Date().toISOString(),uid:ME,nome:MEU_NOME||null,orig:o,dest:d,placa,lacre,org:F.org,orgObs:orgObs.slice(0,800),chk,pl:pl||'',nfs:nfs.slice(0,200),nft:nft.slice(0,30),
+    tipos,mot:tipos.join(' + '),itens,desc:desc.slice(0,1500),fotos:temAv?F.fotos.map(f=>f.id):[]};
   try{await DB.doc('lit/'+ME).set({ult:doc.criadoEm});await DB.doc('lit/'+ME+'/c/'+id).set(doc);}
-  catch(x){b.disabled=false;b.textContent='Abrir litígio';const c=(x&&x.code)||'';showErr('eEnvio',c==='permission-denied'?'Seu acesso a este módulo é só de leitura. Peça à Prevenção para liberar a abertura de chamados.':'Não foi possível abrir agora ('+(c||'erro')+'). Tente de novo.');return;}
+  catch(x){b.disabled=false;b.textContent='Abrir chamado';const c=(x&&x.code)||'';showErr('eEnvio',c==='permission-denied'?'Seu acesso não permite abrir chamados. Peça à Prevenção para liberar.':'Não foi possível abrir agora ('+(c||'erro')+'). Tente de novo.');return;}
   CH.set(id,{...doc,_uid:ME});lsSet('lit.uni',{o,d});
-  const l=lsGet('lit.ult',[]);l.unshift({p:doc.prot,d:doc.criadoEm,o,de:d,m:F.mot,nf:nf+'/'+serie});lsSet('lit.ult',l.slice(0,20));ultimosRender();
-  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Aberto · ${esc(doc.prot)}</b><br>${esc(F.mot)} · NF ${esc(nf)}/${esc(serie)} · ${esc(o)} → ${esc(d)}. Acompanhe em <a href="#meus">Meus chamados</a>.`;
-  F.mot='';marcaMot();F.itens=[];seqItem=0;novoItem();F.fotos=[];desenhaFotos();['fNf','fSerie','fChk','fPl','fNft','fDesc'].forEach(i=>$('#'+i).value='');
-  b.disabled=false;b.textContent='Abrir litígio';c.scrollIntoView({block:'start',behavior:'smooth'});toast('Litígio aberto: '+doc.prot);render();});
+  const l=lsGet('lit.ult',[]);l.unshift({p:doc.prot,d:doc.criadoEm,pl:placa,m:doc.mot});lsSet('lit.ult',l.slice(0,20));
+  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Aberto · ${esc(doc.prot)}</b><br>Placa ${esc(placa)} · ${esc(doc.mot)} · ${its.length} problema${its.length>1?'s':''} · ${esc(o)} → ${esc(d)}. Acompanhe em <a href="#meus">Meus chamados</a>.`;
+  F.org='';marcaOrg();F.itens=[];seqItem=0;novoItem();F.fotos=[];desenhaFotos();['fPlaca','fLacre','fOrgObs','fChk','fPl','fNfs','fNft','fDesc'].forEach(i=>$('#'+i).value='');
+  b.disabled=false;b.textContent='Abrir chamado';c.scrollIntoView({block:'start',behavior:'smooth'});toast('Chamado aberto: '+doc.prot);render();});
 
-function ultimosRender(){const l=lsGet('lit.ult',[]);$('#ultimos').innerHTML=l.length?l.slice(0,6).map(x=>`<li><div><b>${esc(x.p)}</b><div class="p">${esc(fDH(x.d))} · ${esc(x.m)} · NF ${esc(x.nf)}</div></div></li>`).join(''):'<li class="carga">Nenhum chamado aberto deste aparelho ainda.</li>';}
+function ultimosRender(){const l=lsGet('lit.ult',[]);$('#ultimos').innerHTML=l.length?l.slice(0,6).map(x=>`<li><div><b>${esc(x.p)}</b><div class="p">${esc(fDH(x.d))} · ${x.pl?'placa '+esc(x.pl)+' · ':''}${esc(x.m)}${x.nf?' · NF '+esc(x.nf):''}</div></div></li>`).join(''):'<li class="carga">Nenhum chamado aberto deste aparelho ainda.</li>';}
 
-/* ===== leitura ===== */
+/* ===== situação do chamado ===== */
 const anaDe=id=>ANA.get(String(id))||null;
-const stDe=c=>{const a=anaDe(c.id);return a&&a.st?a.st:'Em análise';};
-const novo=c=>!anaDe(c.id);
+const pedDe=id=>PED.get(String(id))||null;
+const v2=c=>c.v===2;
+const tiposDe=c=>v2(c)?(c.tipos||[]):[c.mot].filter(Boolean);
+/* k: nov (aguardando NAL), ana (em análise NAL), ped (procedente, aguardando pedido), fin (concluído), imp (improcedente), exc */
+function sit(c){const a=anaDe(c.id)||{},p=pedDe(c.id);
+  if(a.excl)return {k:'exc',txt:'Excluído',st:'Rejeitado',cls:''};
+  if(!v2(c)){const st=a.st||'Em análise';const n=norm(st);
+    return {k:!anaDe(c.id)?'nov':n==='concluido'?'fin':n==='rejeitado'?'imp':'ana',txt:anaDe(c.id)?st:'Aguardando análise',st,cls:a.cls||''};}
+  if(a.res==='Improcedente')return {k:'imp',txt:'Improcedente',st:'Concluído',cls:'Não Procedente'};
+  if(a.res==='Procedente')return p&&p.ped?{k:'fin',txt:'Concluído · pedido '+p.ped,st:'Concluído',cls:'Procedente'}:{k:'ped',txt:'Aguardando pedido (Fiscal)',st:'Aguard. Criação Pedido',cls:'Procedente'};
+  const mexeu=anaDe(c.id)&&(a.prazo!=null||a.cdes!=null||a.cori!=null||a.mon||a.par);
+  return {k:mexeu?'ana':'nov',txt:mexeu?'Em análise NAL':'Aguardando NAL',st:'Em análise',cls:mexeu?'Em análise':''};}
+const ST_CSS={nov:'nov',ana:'esp',ped:'esp',fin:'fin',imp:'rej',exc:'rej'};
+const chipSit=c=>{const s=sit(c);return `<span class="st ${ST_CSS[s.k]}">${esc(s.txt)}</span>`;};
+const resDe=c=>{const a=anaDe(c.id)||{};return v2(c)?(a.res&&a.res!=='Em análise'?a.res:''):(a.cls||'');};
+const valor=c=>(c.itens||[]).reduce((s,x)=>s+(x.custo!=null&&x.q?x.custo*x.q:0),0);
+const nfsDe=c=>v2(c)?[c.nfs,...(c.itens||[]).filter(x=>x.tipo===FISC).map(x=>x.nf+(x.serie?'/'+x.serie:''))].filter(Boolean).join(', '):(c.nf+'/'+c.serie);
+const idadeH=c=>{const d=dias(c.criadoEm);return `<span class="idade ${d<=2?'v':d<=5?'a':'r'}">${d} dia${d===1?'':'s'}</span> `;};
+const tipoChips=c=>tiposDe(c).map(t=>`<span class="tp tp-${norm(t).replace(/\W/g,'')}">${esc(t)}</span>`).join(' ');
 async function nomes(ids){ids=ids.filter(i=>i&&!(i in NOMES));if(!U||!ids.length)return;try{const ps=await U.profiles(ids);ids.forEach(i=>NOMES[i]=(ps&&ps[i]&&ps[i].name)||'');}catch(e){}}
 const nomeDe=c=>NOMES[c.uid]||c.nome||'';
-let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{ultimosRender();meusRender();if(EDIT)painel();emitirNAL();});}
+/* imagens do Monitoramento: só o status (o retorno fica com quem abriu a solicitação) */
+const imgTxt=id=>{const L=IMGV.get(String(id))||[];if(!L.length)return '';const ab=L.filter(x=>x.st==='nov'||x.st==='ver');
+  return ab.length?'Pendente análise Monitoramento':'Imagens respondidas: pendente avaliação NAL';};
+const imgChip=c=>{const t=imgTxt(c.id);return t?` <span class="chip ${t.startsWith('Pendente')?'warn':'ok'}" title="Solicitação de imagens">${esc(t)}</span>`:'';};
+
+let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{ultimosRender();meusRender();const h=rotaAtual();if(h==='nal'&&pode.verNal())painel();if(h==='fiscal'&&pode.verFis())fiscal();emitirNAL();});}
 
 function meusRender(){const L=[...CH.values()].filter(c=>c.uid===ME).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
-  $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Motivo</th><th>NF</th><th>Origem → destino</th><th>Itens</th><th>Status</th><th>Parecer da Prevenção</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id);
-    return `<tr><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${esc(c.mot)}</td><td>${esc(c.nf)}/${esc(c.serie)}</td><td>${esc(c.orig)} → ${esc(c.dest)}</td><td>${(c.itens||[]).length}</td>
-     <td><span class="st ${a?stCls(a.st):'nov'}">${esc(a?a.st:'Aguardando análise')}</span>${a&&a.cls?`<div class="cls ${clsCode(a.cls)}">${esc(a.cls)}</div>`:''}</td><td style="max-width:340px;white-space:normal">${a&&(a.mlit||a.obs)?esc(a.mlit||a.obs):'<span class="carga">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>`
+  $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Caminhão</th><th>Problemas</th><th>Origem → destino</th><th>Situação</th><th>Parecer do NAL</th><th>Pedido</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);
+    return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${v2(c)?esc(c.placa)+'<div class="carga">lacre '+esc(c.lacre)+'</div>':'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}<div class="carga">${(c.itens||[]).length} linha${(c.itens||[]).length===1?'':'s'}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
+     <td>${chipSit(c)}</td><td style="max-width:340px;white-space:normal">${(v2(c)?a.par:(a.mlit||a.obs))?esc(v2(c)?a.par:(a.mlit||a.obs)):'<span class="carga">—</span>'}</td><td>${p&&p.ped?'<b>'+esc(p.ped)+'</b>':'<span class="carga">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>`
    :'<p class="vazio">Você ainda não abriu chamados pelo S.E.N.N.A.</p>';}
+$('#meus').addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,'ver');});
 
-/* ===== painel da Prevenção ===== */
-function filtrados(){const per=+$('#pPer').value,uni=$('#pUni').value,mot=$('#pMot').value,st=$('#pSt').value,q=norm($('#pBusca').value);
+/* ===== Validação NAL ===== */
+function filtrados(){const per=+$('#pPer').value,uni=$('#pUni').value,tp=$('#pTipo').value,st=$('#pSt').value,q=norm($('#pBusca').value);
   const lim=per?Date.now()-per*864e5:0;
-  return [...CH.values()].filter(c=>{const a=anaDe(c.id);if(st==='exc')return a&&a.excl;if(a&&a.excl)return false;
-    if(lim&&new Date(c.criadoEm).getTime()<lim)return false;if(uni&&c.orig!==uni&&c.dest!==uni)return false;if(mot&&c.mot!==mot)return false;
-    const s=stDe(c);if(st==='ab'&&finalizado(s))return false;if(st==='nov'&&!novo(c))return false;if(st==='fin'&&norm(s)!=='concluido')return false;if(st==='rej'&&norm(s)!=='rejeitado')return false;
-    if(q&&!(String(c.id).includes(q)||norm(c.nf).includes(q)||norm(c.chk).includes(q)||(c.itens||[]).some(x=>String(x.cod).includes(q))))return false;return true;});}
-const valor=c=>(c.itens||[]).reduce((s,x)=>s+(x.custo!=null?x.custo*x.q:0),0);
-const idadeH=c=>{const d=dias(c.criadoEm);return `<span class="idade ${d<=5?'v':d<=10?'a':'r'}">${d} dia${d===1?'':'s'}</span>`;};
-const duplicada=c=>[...CH.values()].some(x=>x.id!==c.id&&x.nf===c.nf&&x.serie===c.serie&&x.mot===c.mot&&!(anaDe(x.id)||{}).excl);
-function linha(c,fila){const a=anaDe(c.id);return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${esc(nomeDe(c)||'—')}</td><td>${esc(c.orig)} → ${esc(c.dest)}</td><td>${esc(c.mot)}</td><td>${esc(c.nf)}/${esc(c.serie)}${duplicada(c)?' <span class="chip warn" title="Outro chamado com a mesma NF e motivo">NF repetida</span>':''}</td><td class="num">${(c.itens||[]).length} · ${brl(valor(c))}</td>
-  <td>${fila?idadeH(c):''}<span class="st ${a?stCls(a.st):'nov'}">${esc(a?a.st:'Sem análise')}</span>${a&&a.cls?`<div class="cls ${clsCode(a.cls)}">${esc(a.cls)}</div>`:''}</td><td>${esc(a&&a.resp||'')}</td></tr>`;}
+  return [...CH.values()].filter(c=>{const s=sit(c);if(st==='exc')return s.k==='exc';if(s.k==='exc')return false;
+    if(lim&&new Date(c.criadoEm).getTime()<lim)return false;if(uni&&c.orig!==uni&&c.dest!==uni)return false;if(tp&&!tiposDe(c).includes(tp))return false;
+    if(st&&s.k!==st)return false;
+    if(q){const p=pedDe(c.id);const alvo=norm([c.id,c.placa,c.lacre,nfsDe(c),c.chk,p&&p.ped,...(c.itens||[]).map(x=>x.cod)].join(' '));if(!alvo.includes(q))return false;}
+    return true;});}
+const cab='<thead><tr><th>Chamado</th><th>Aberto por</th><th>Origem → destino</th><th>Caminhão</th><th>Problemas</th><th class="num">Itens · valor</th><th>Situação</th></tr></thead>';
+function linha(c,fila){return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${esc(nomeDe(c)||'—')}</td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
+  <td>${v2(c)?esc(c.placa)+(c.org==='nao'?' <span class="chip bad">desorganizado</span>':''):'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}</td><td class="num">${(c.itens||[]).length} · ${brl(valor(c))}</td>
+  <td>${fila?idadeH(c):''}${chipSit(c)}${imgChip(c)}${resDe(c)?`<div class="cls ${resDe(c)==='Procedente'?'PRO':'NPR'}">${esc(resDe(c))}</div>`:''}</td></tr>`;}
 function painel(){
   const unis=[...new Set([...CH.values()].flatMap(c=>[c.orig,c.dest]))].sort();const pu=$('#pUni').value;$('#pUni').innerHTML='<option value="">Todas</option>'+unis.map(u=>`<option ${u===pu?'selected':''}>${esc(u)}</option>`).join('');
-  const pm=$('#pMot').value;$('#pMot').innerHTML='<option value="">Todos</option>'+[...new Set([...MOT_PRI,...[...CH.values()].map(c=>c.mot)])].map(m=>`<option ${m===pm?'selected':''}>${esc(m)}</option>`).join('');
-  const L=filtrados();const ab=L.filter(c=>!finalizado(stDe(c))),nv=L.filter(novo),fin=L.filter(c=>finalizado(stDe(c)));
-  const pro=fin.filter(c=>clsCode((anaDe(c.id)||{}).cls)==='PRO').length,npr=fin.filter(c=>clsCode((anaDe(c.id)||{}).cls)==='NPR').length;
-  const durs=fin.map(c=>{const a=anaDe(c.id);return a&&a.tm?(new Date(a.tm)-new Date(c.criadoEm))/864e5:null;}).filter(x=>x!=null).sort((a,b)=>a-b);
-  const med=durs.length?durs[Math.floor(durs.length/2)]:null;const velho=ab.reduce((m,c)=>Math.max(m,dias(c.criadoEm)),0);
+  const pt=$('#pTipo').value;const ts=[...new Set([...TIPOS,...[...CH.values()].flatMap(tiposDe)])];$('#pTipo').innerHTML='<option value="">Todos</option>'+ts.map(m=>`<option ${m===pt?'selected':''}>${esc(m)}</option>`).join('');
+  const L=filtrados();const S=c=>sit(c).k;
+  const fila=L.filter(c=>['nov','ana'].includes(S(c))),aguardPed=L.filter(c=>S(c)==='ped'),pro=L.filter(c=>['ped','fin'].includes(S(c))).length,imp=L.filter(c=>S(c)==='imp').length;
+  const tVal=L.map(c=>{const a=anaDe(c.id);return a&&a.resEm&&v2(c)?(new Date(a.resEm)-new Date(c.criadoEm))/864e5:null;});
+  const tPed=L.map(c=>{const a=anaDe(c.id),p=pedDe(c.id);return a&&a.resEm&&p&&p.em?(new Date(p.em)-new Date(a.resEm))/864e5:null;});
+  const velho=fila.reduce((m,c)=>Math.max(m,dias(c.criadoEm)),0);
   $('#kpis').innerHTML=`<div class="kpi"><div class="l">Chamados no filtro</div><div class="v">${fN(L.length)}</div><div class="d">${brl(L.reduce((s,c)=>s+valor(c),0))} em itens</div></div>
-   <div class="kpi hot"><div class="l">Em aberto</div><div class="v">${fN(ab.length)}</div><div class="d">${fN(nv.length)} sem nenhuma análise</div></div>
-   <div class="kpi"><div class="l">Mais antigo em aberto</div><div class="v">${ab.length?velho+'d':'—'}</div><div class="d">desde a abertura</div></div>
-   <div class="kpi"><div class="l">Concluídos e rejeitados</div><div class="v">${fN(fin.length)}</div><div class="d">mediana ${med!=null?med.toFixed(1).replace('.',',')+' dias':'—'} até concluir</div></div>
-   <div class="kpi"><div class="l">Procedência</div><div class="v">${pro+npr?Math.round(pro/(pro+npr)*100)+'%':'—'}</div><div class="d">${pro} procedentes · ${npr} não procedentes</div></div>`;
-  ab.sort((a,b)=>a.criadoEm.localeCompare(b.criadoEm));$('#nFila').textContent=ab.length;
-  const cab='<thead><tr><th>Chamado</th><th>Aberto por</th><th>Origem → destino</th><th>Motivo</th><th>NF</th><th class="num">Itens · valor</th><th>Situação</th><th>Responsável</th></tr></thead>';
-  $('#fila').innerHTML=ab.length?`<div class="scroll"><table class="tb">${cab}<tbody>${ab.slice(0,200).map(c=>linha(c,true)).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum chamado em aberto no filtro. 🏁</p>';
+   <div class="kpi hot"><div class="l">Para validar (NAL)</div><div class="v">${fN(fila.length)}</div><div class="d">mais antigo: ${fila.length?velho+' dia'+(velho===1?'':'s'):'—'}</div></div>
+   <div class="kpi"><div class="l">Aguardando pedido (Fiscal)</div><div class="v">${fN(aguardPed.length)}</div><div class="d">procedentes sem pedido</div></div>
+   <div class="kpi"><div class="l">Procedência</div><div class="v">${pro+imp?Math.round(pro/(pro+imp)*100)+'%':'—'}</div><div class="d">${pro} procedentes · ${imp} improcedentes</div></div>
+   <div class="kpi"><div class="l">SLA · validação NAL</div><div class="v">${fDias(mediana(tVal))}</div><div class="d">mediana da abertura ao resultado</div></div>
+   <div class="kpi"><div class="l">SLA · pedido Fiscal</div><div class="v">${fDias(mediana(tPed))}</div><div class="d">mediana do procedente ao pedido</div></div>`;
+  fila.sort((a,b)=>a.criadoEm.localeCompare(b.criadoEm));$('#nFila').textContent=fila.length;
+  $('#fila').innerHTML=fila.length?`<div class="scroll"><table class="tb">${cab}<tbody>${fila.slice(0,200).map(c=>linha(c,true)).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum chamado para validar no filtro. 🏁</p>';
   const T=[...L].sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));const pp=100,np=Math.max(1,Math.ceil(T.length/pp));if(P.pag>=np)P.pag=np-1;
   $('#todos').innerHTML=T.length?`<div class="scroll"><table class="tb">${cab}<tbody>${T.slice(P.pag*pp,(P.pag+1)*pp).map(c=>linha(c,false)).join('')}</tbody></table></div>${np>1?`<div class="pag"><button type="button" class="btn sm" data-pg="-1" ${P.pag?'':'disabled'}>‹ Anterior</button>Página ${P.pag+1} de ${np}<button type="button" class="btn sm" data-pg="1" ${P.pag<np-1?'':'disabled'}>Próxima ›</button></div>`:''}`:'<p class="vazio">Nenhum chamado no filtro.</p>';
-}
-['#pPer','#pUni','#pMot','#pSt'].forEach(s=>$(s).onchange=()=>{P.pag=0;painel();});$('#pBusca').oninput=()=>{P.pag=0;painel();};
+  $('#exp').hidden=!pode.validar();}
+['#pPer','#pUni','#pTipo','#pSt'].forEach(s=>$(s).onchange=()=>{P.pag=0;painel();});$('#pBusca').oninput=()=>{P.pag=0;painel();};
 $('#todos').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');if(b){P.pag+= +b.dataset.pg;painel();}});
-['#fila','#todos'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)tratar(+r.dataset.c);}));
+['#fila','#todos'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,pode.validar()?'nal':'ver');}));
 
-/* tratativa */
+/* ===== Fiscal ===== */
+function fiscal(){const L=[...CH.values()].filter(c=>v2(c));const S=c=>sit(c).k;
+  const fila=L.filter(c=>S(c)==='ped').sort((a,b)=>String((anaDe(a.id)||{}).resEm).localeCompare(String((anaDe(b.id)||{}).resEm)));
+  const feitos=L.filter(c=>S(c)==='fin').sort((a,b)=>String(pedDe(b.id).em).localeCompare(String(pedDe(a.id).em)));
+  const ini=new Date();ini.setDate(1);ini.setHours(0,0,0,0);
+  const mes=feitos.filter(c=>new Date(pedDe(c.id).em)>=ini).length;
+  const espera=c=>{const a=anaDe(c.id);return a&&a.resEm?(Date.now()-new Date(a.resEm))/864e5:0;};
+  const tPed=feitos.map(c=>{const a=anaDe(c.id),p=pedDe(c.id);return a&&a.resEm?(new Date(p.em)-new Date(a.resEm))/864e5:null;});
+  $('#kpisF').innerHTML=`<div class="kpi hot"><div class="l">Aguardando pedido</div><div class="v">${fN(fila.length)}</div><div class="d">${brl(fila.reduce((s,c)=>s+valor(c),0))} em itens</div></div>
+   <div class="kpi"><div class="l">Mais antigo esperando</div><div class="v">${fila.length?fDias(Math.max(...fila.map(espera))):'—'}</div><div class="d">desde a validação do NAL</div></div>
+   <div class="kpi"><div class="l">Pedidos informados no mês</div><div class="v">${fN(mes)}</div><div class="d">${fN(feitos.length)} no total</div></div>
+   <div class="kpi"><div class="l">SLA · pedido</div><div class="v">${fDias(mediana(tPed))}</div><div class="d">mediana do procedente ao pedido</div></div>`;
+  $('#nFis').textContent=fila.length;
+  const cabF='<thead><tr><th>Chamado</th><th>Origem → destino</th><th>Problemas</th><th class="num">Itens · valor</th><th>Validado em</th><th>Pedido</th></tr></thead>';
+  const lin=c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">placa ${esc(c.placa)}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td><td>${tipoChips(c)}</td><td class="num">${(c.itens||[]).length} · ${brl(valor(c))}</td>
+    <td>${esc(fDH(a.resEm))}${p?'':'<div>'+`<span class="idade ${espera(c)<=2?'v':espera(c)<=5?'a':'r'}">${fDias(espera(c))}</span>`+'</div>'}</td><td>${p&&p.ped?'<b>'+esc(p.ped)+'</b><div class="carga">'+esc(fDH(p.em))+'</div>':(pode.fiscal()?'<button type="button" class="btn pri sm">Informar pedido</button>':'<span class="carga">—</span>')}</td></tr>`;};
+  $('#filaF').innerHTML=fila.length?`<div class="scroll"><table class="tb">${cabF}<tbody>${fila.map(lin).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum procedente aguardando pedido. 🏁</p>';
+  $('#feitosF').innerHTML=feitos.length?`<div class="scroll"><table class="tb">${cabF}<tbody>${feitos.slice(0,200).map(lin).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum pedido informado ainda.</p>';}
+['#filaF','#feitosF'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,pode.fiscal()?'fis':'ver');}));
+
+/* ===== janela do chamado ===== */
 function fechar(){$('#mdl').hidden=true;}
 $('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')fechar();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)fechar();});
-function tratar(id){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{};
+function detalhes(c){const its=c.itens||[];
+  return `<div class="det"><div><span>Aberto em</span>${esc(fDH(c.criadoEm))} · ${idadeH(c)}</div><div><span>Aberto por</span>${esc(nomeDe(c)||'—')}</div><div><span>Origem → destino</span>${esc(c.orig)} → ${esc(c.dest)}</div>
+   ${v2(c)?`<div><span>Placa · lacre</span>${esc(c.placa)} · ${esc(c.lacre)}</div><div><span>Caminhão organizado?</span>${c.org==='sim'?'<b style="color:var(--ok)">Sim, conforme</b>':'<b style="color:var(--bad)">Não, desorganizado</b>'}</div>`
+     :`<div><span>Motivo</span>${esc(c.mot)}</div><div><span>Nota fiscal</span>${esc(c.nf)}/${esc(c.serie)}</div>`}
+   <div><span>Checklist</span>${esc(c.chk)}</div><div><span>Packing list</span>${esc(c.pl||'—')}</div>${v2(c)&&c.nfs?`<div><span>NFs da carga</span>${esc(c.nfs)}</div>`:''}${c.nft?`<div><span>NF triangulação</span>${esc(c.nft)}</div>`:''}<div><span>Valor estimado</span>${brl(valor(c))}</div></div>
+   ${v2(c)&&c.orgObs?`<div class="par"><b>Condições da carga:</b> ${esc(c.orgObs)}</div>`:''}
+   <div class="scroll" style="margin-top:10px"><table class="tb"><thead><tr><th>Tipo</th><th>BSeller / NF</th><th>Descrição</th><th class="num">Qtd.</th><th class="num">Custo</th><th class="num">Total</th></tr></thead><tbody>${its.map(x=>x.tipo===FISC
+     ?`<tr><td><span class="tp tp-pendenciafiscal">${FISC}</span></td><td>NF ${esc(x.nf)}${x.serie?'/'+esc(x.serie):''}</td><td class="carga">Nota com pendência fiscal</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>`
+     :`<tr><td>${esc(x.tipo||c.mot)}</td><td>${esc(x.cod)}</td><td>${esc(x.desc||'não encontrado no cadastro')}</td><td class="num">${fN(x.q)}</td><td class="num">${brl(x.custo)}</td><td class="num">${x.custo!=null?brl(x.custo*x.q):'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="carga">Sem itens.</td></tr>'}</tbody></table></div>
+   <div class="par"><b>Relato de quem abriu:</b> ${esc(c.desc)}</div>
+   ${(c.fotos||[]).length?`<div class="fotos" style="margin-top:10px">${c.fotos.map((f,i)=>`<figure><a href="/_blob/${esc(f)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f)}" alt="Evidência ${i+1}"></a></figure>`).join('')}</div>`:''}`;}
+const okno=(k,v,sim,nao)=>`<div class="okno" data-q="${k}"><button type="button" data-v="1" aria-pressed="${v===true}" class="s">${sim}</button><button type="button" data-v="0" aria-pressed="${v===false}" class="n">${nao}</button></div>`;
+function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=pedDe(id);
+  if(modo==='nal'&&!v2(c))return tratarV1(c);
+  $('#mdlT').innerHTML=`${esc(c.prot)} ${chipSit(c)}`;
+  let corpo=detalhes(c);
+  if(modo==='nal'){const m=ANM.get(String(id))||{};const fotosM=[...(m.fotos||[])];
+    corpo+=`<h3 class="etp">Validação NAL <small>questionário do recebimento</small></h3>
+     <div class="q"><b>1. Chamado dentro do prazo?</b>${okno('prazo',a.prazo,'OK (no prazo)','Fora do prazo')}<textarea id="qPrazoObs" placeholder="Observações sobre o prazo de abertura…" maxlength="800">${esc(a.prazoObs||'')}</textarea></div>
+     <div class="q"><b>2. Checklist de destino</b> <span class="carga">recebimento · nº ${esc(c.chk)}</span>${okno('cdes',a.cdes,'OK (válido)','Não OK')}<textarea id="qDesObs" placeholder="Observações do checklist de destino (recebimento)…" maxlength="800">${esc(a.cdesObs||'')}</textarea></div>
+     <div class="q"><b>3. Checklist de origem</b> <span class="carga">expedição e carregamento</span>${okno('cori',a.cori,'OK (válido)','Não OK')}<textarea id="qOriObs" placeholder="Observações do checklist de origem (expedição, carregamento)…" maxlength="800">${esc(a.coriObs||'')}</textarea></div>
+     <div class="q"><b>4. Envio para monitoramento</b>
+      <label class="chk"><input type="checkbox" id="qMon" ${a.mon?'checked':''}> Registrar envio para o monitoramento (auditoria de imagens)</label>
+      <div id="gMon" ${a.mon?'':'hidden'}>
+       <p class="carga" style="margin:6px 0">${imgTxt(id)?'Solicitação de imagens: <b>'+esc(imgTxt(id))+'</b>.':'Nenhuma solicitação de imagens ligada a este chamado ainda.'} <a href="../imagens/#lit-${id}" target="_top">Abrir solicitação de imagens ›</a></p>
+       <label class="f">Nº da solicitação de imagens<input id="qImg" value="${esc(a.img||'')}" placeholder="IMG-…" maxlength="60" autocomplete="off"></label>
+       <label class="f">Retorno e parecer do monitoramento<small>Só o NAL e a Prevenção veem. A loja não vê este campo.</small><textarea id="qMonPar" maxlength="2000" placeholder="Resultado obtido nas câmeras (confirmação de contagem, lacração, carregamento)…">${esc(m.par||'')}</textarea></label>
+       <p class="legend">Imagens e provas da auditoria <span class="carga" style="font-weight:500">(até 6)</span></p><div class="fotos" id="monFotos"></div><input type="file" id="monArq" accept="image/*" multiple hidden>
+      </div></div>
+     <div class="q"><b>5. Resultado</b><select id="qRes"><option value="Em análise">Em análise (aguardar)</option><option value="Procedente">Procedente (reclamação devida)</option><option value="Improcedente">Improcedente (divergência não confirmada)</option></select>
+      <p class="carga" id="qResDica" style="margin:6px 0 0"></p></div>
+     <div class="q"><b>6. Parecer técnico final</b> <span class="carga">a loja vê este texto</span><textarea id="qPar" maxlength="2000" placeholder="Constatações do NAL: checklists, imagens, conferência de lacre…">${esc(a.par||'')}</textarea></div>
+     ${p&&p.ped?`<div class="aviso">Pedido já informado pelo Fiscal: <b>${esc(p.ped)}</b>. Mudar o resultado não apaga o pedido.</div>`:''}
+     ${(a.log||[]).length?`<p class="log">${a.log.slice(-8).map(l=>`${esc(fDH(l.em))} · ${esc(NOMES[l.por]||l.nome||'alguém')}: ${esc(l.t)}`).join('<br>')}</p>`:''}`;
+    $('#mdlC').innerHTML=corpo;
+    const Q={prazo:a.prazo??null,cdes:a.cdes??null,cori:a.cori??null};
+    const tresOk=()=>Q.prazo===true&&Q.cdes===true&&Q.cori===true;
+    const resSel=$('#qRes');resSel.value=a.res||'Em análise';
+    const dica=()=>{resSel.querySelector('[value=Procedente]').disabled=!tresOk();if(!tresOk()&&resSel.value==='Procedente')resSel.value='Em análise';
+      $('#qResDica').textContent=tresOk()?'Os 3 critérios estão OK: pode marcar como procedente.':'Procedente fica liberado quando os 3 critérios estiverem OK: prazo, checklist de destino e checklist de origem.';};
+    $('#mdlC').querySelectorAll('.okno').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=g.dataset.q,v=b.dataset.v==='1';Q[k]=Q[k]===v?null:v;
+      g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(Q[k]===(x.dataset.v==='1'))));dica();}));
+    dica();
+    $('#qMon').onchange=e=>{$('#gMon').hidden=!e.target.checked;};
+    const desFM=()=>{$('#monFotos').innerHTML=fotosM.map((f,i)=>`<figure><a href="/_blob/${esc(f)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f)}" alt="Prova ${i+1}"></a><button type="button" data-mx="${i}" aria-label="Remover imagem">×</button></figure>`).join('')+(fotosM.length<6?`<button type="button" class="add" id="addMon" ${AS?'':'disabled'}>+ Imagem</button>`:'');
+      const b=$('#addMon');if(b)b.onclick=()=>$('#monArq').click();};desFM();
+    $('#monFotos').addEventListener('click',e=>{const b=e.target.closest('[data-mx]');if(!b)return;fotosM.splice(+b.dataset.mx,1);desFM();});
+    $('#monArq').onchange=async e=>{const fs=[...e.target.files].slice(0,6-fotosM.length);e.target.value='';for(const f of fs){try{const r=await AS.upload(await reduzir(f));fotosM.push(r.id);desFM();}catch(x){toast('Uma imagem não subiu.');}}};
+    $('#mdlA').innerHTML=`<button type="button" class="btn ${a.excl?'':'no'}" id="tExc">${a.excl?'Restaurar':'Excluir (teste ou duplicado)'}</button><span style="flex:1"></span><button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">Salvar validação</button>`;
+    $('#mdl').hidden=false;$('#tCan').onclick=fechar;
+    const salvar=async excl=>{const agora=new Date().toISOString();const res=resSel.value;
+      if(res==='Procedente'&&!tresOk()){toast('Procedente só com os 3 critérios OK.');return;}
+      const n={v:2,id,prazo:Q.prazo,prazoObs:$('#qPrazoObs').value.trim(),cdes:Q.cdes,cdesObs:$('#qDesObs').value.trim(),cori:Q.cori,coriObs:$('#qOriObs').value.trim(),
+        mon:$('#qMon').checked,img:$('#qImg').value.trim().slice(0,60),res,par:$('#qPar').value.trim(),resp:MEU_NOME||a.resp||'',tm:agora,por:ME||null};
+      if(res!=='Em análise'&&n.par.length<5){toast('Escreva o parecer técnico final antes de dar o resultado.');$('#qPar').focus();return;}
+      n.resEm=res!=='Em análise'?(a.res===res&&a.resEm?a.resEm:agora):null;
+      if(n.mon&&!a.mon)n.monEm=agora;else n.monEm=a.monEm||null;
+      if(excl!=null)n.excl=excl;else if(a.excl)n.excl=true;
+      const muda=[];const tx=v=>v===true?'OK':v===false?'Não OK':'—';
+      if(n.prazo!==(a.prazo??null))muda.push('prazo '+tx(n.prazo));if(n.cdes!==(a.cdes??null))muda.push('checklist destino '+tx(n.cdes));if(n.cori!==(a.cori??null))muda.push('checklist origem '+tx(n.cori));
+      if(n.mon!==!!a.mon)muda.push(n.mon?'enviado ao monitoramento':'monitoramento desmarcado');if(res!==(a.res||'Em análise'))muda.push('resultado: '+res);if(excl!=null)muda.push(excl?'excluído':'restaurado');
+      n.log=[...(a.log||[]),...(muda.length?[{em:agora,por:ME||null,nome:MEU_NOME||'',t:muda.join(' · ')}]:[])].slice(-40);
+      try{await DB.doc('ana/'+id).set({...a,...n});ANA.set(String(id),{...a,...n});
+        const mp=$('#qMonPar').value.trim();if(n.mon||mp||fotosM.length||ANM.has(String(id))){const m2={id,par:mp,fotos:fotosM,tm:agora,por:ME||null};await DB.doc('anm/'+id).set(m2);ANM.set(String(id),m2);}
+        toast('Validação salva: '+c.prot+(res==='Procedente'?' · segue para o Fiscal':''));fechar();render();}
+      catch(x){toast('Não foi possível salvar ('+((x&&x.code)||'erro')+').');}};
+    $('#tOk').onclick=()=>salvar(null);$('#tExc').onclick=()=>salvar(!a.excl);
+    return;}
+  if(modo==='fis'){
+    const sent=tiposDe(c).map(t=>t==='Falta'?'CD → loja (falta: reenvio)':t===FISC?'acerto fiscal da nota':'loja → CD (sobra/avaria: devolução)');
+    corpo+=`<div class="par"><b>Parecer do NAL (procedente):</b> ${esc(a.par||'—')}</div>
+     <h3 class="etp">Pedido <small>só o número do pedido atrelado ao chamado</small></h3>
+     <p class="carga" style="margin:0 0 8px">Sentido sugerido pelos problemas: ${esc([...new Set(sent)].join(' · '))}.</p>
+     <label class="f">Número do pedido<small>Mais de um pedido? Separe por vírgula.</small><input id="fPed" value="${esc(p&&p.ped||'')}" maxlength="80" autocomplete="off" placeholder="Ex.: 1234567"></label>
+     <label class="f">Observação (opcional)<textarea id="fPedObs" maxlength="500" style="min-height:60px">${esc(p&&p.obs||'')}</textarea></label>
+     ${p&&(p.log||[]).length?`<p class="log">${p.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(l.nome||NOMES[l.por]||'alguém')}: pedido ${esc(l.ped)}`).join('<br>')}</p>`:''}`;
+    $('#mdlC').innerHTML=corpo;
+    $('#mdlA').innerHTML=`<button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">${p&&p.ped?'Corrigir pedido':'Gravar pedido'}</button>`;
+    $('#mdl').hidden=false;$('#tCan').onclick=fechar;
+    $('#tOk').onclick=async()=>{const ped=$('#fPed').value.trim();if(!/\d{3,}/.test(ped)){toast('Informe o número do pedido.');$('#fPed').focus();return;}
+      if((anaDe(id)||{}).res!=='Procedente'){toast('Este chamado não está mais procedente. Fale com o NAL.');return;}
+      const agora=new Date().toISOString();const n={id,ped:ped.slice(0,80),obs:$('#fPedObs').value.trim().slice(0,500),em:p&&p.em||agora,tm:agora,por:ME||null,nome:MEU_NOME||'',log:[...((p&&p.log)||[]),{em:agora,por:ME||null,nome:MEU_NOME||'',ped}].slice(-20)};
+      try{await DB.doc('ped/'+id).set(n);PED.set(String(id),n);toast('Pedido gravado: '+c.prot);fechar();render();}catch(x){toast('Não foi possível gravar ('+((x&&x.code)||'erro')+').');}};
+    return;}
+  /* só leitura (quem abriu, auditor, leitura) */
+  const res=resDe(c);
+  corpo+=`${res?`<div class="par"><b>Resultado do NAL:</b> ${esc(res)}${(v2(c)?a.par:(a.mlit||a.obs))?' · '+esc(v2(c)?a.par:(a.mlit||a.obs)):''}</div>`:''}${p&&p.ped?`<div class="par"><b>Pedido:</b> ${esc(p.ped)} · informado em ${esc(fDH(p.em))}</div>`:''}`;
+  $('#mdlC').innerHTML=corpo;$('#mdlA').innerHTML='<button type="button" class="btn" id="tCan">Fechar</button>';$('#mdl').hidden=false;$('#tCan').onclick=fechar;}
+
+/* chamados antigos (1 NF por chamado): mantém a tratativa de antes */
+function tratarV1(c){const id=c.id,a=anaDe(id)||{};
   const resps=[...new Set([...ANA.values()].map(x=>x.resp).filter(Boolean))].sort();
-  $('#mdlT').innerHTML=`${esc(c.prot)} <span class="st ${a.st?stCls(a.st):'nov'}">${esc(a.st||'Sem análise')}</span>`;
-  $('#mdlC').innerHTML=`<div class="det"><div><span>Aberto em</span>${esc(fDH(c.criadoEm))} · ${idadeH(c)}</div><div><span>Aberto por</span>${esc(nomeDe(c)||'—')}</div><div><span>Origem → destino</span>${esc(c.orig)} → ${esc(c.dest)}</div><div><span>Motivo</span>${esc(c.mot)}</div>
-     <div><span>Nota fiscal</span>${esc(c.nf)}/${esc(c.serie)}${c.nft?' · triang. '+esc(c.nft):''}</div><div><span>Checklist</span>${esc(c.chk)}</div><div><span>Packing list</span>${esc(c.pl||'—')}</div><div><span>Valor estimado</span>${brl(valor(c))}</div></div>
-    ${duplicada(c)?'<div class="aviso">Há outro chamado com a mesma NF e o mesmo motivo. Confira se não é duplicado.</div>':''}
-    <div class="scroll"><table class="tb"><thead><tr><th>BSeller</th><th>Descrição</th><th class="num">Qtd.</th><th class="num">Custo</th><th class="num">Total</th></tr></thead><tbody>${(c.itens||[]).map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.desc||'não encontrado no cadastro')}</td><td class="num">${fN(x.q)}</td><td class="num">${brl(x.custo)}</td><td class="num">${x.custo!=null?brl(x.custo*x.q):'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="carga">Sem itens.</td></tr>'}</tbody></table></div>
-    <div class="par"><b>Relato de quem abriu:</b> ${esc(c.desc)}</div>
-    ${(c.fotos||[]).length?`<div class="fotos" style="margin-top:10px">${c.fotos.map((f,i)=>`<figure><a href="/_blob/${esc(f)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f)}" alt="Evidência ${i+1}"></a></figure>`).join('')}</div>`:''}
-    ${EDIT?`<h3 style="font-size:15px;margin:16px 0 8px">Tratativa da Prevenção</h3><div class="trat">
-     <label class="f">Status<select id="tSt">${STATUS.map(s=>`<option ${s===(a.st||'Em análise')?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
-     <label class="f">Classificação<select id="tCls"><option value="">—</option>${CLS.map(s=>`<option ${s===a.cls?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+  $('#mdlT').innerHTML=`${esc(c.prot)} ${chipSit(c)} <span class="chip">formato antigo</span>`;
+  $('#mdlC').innerHTML=detalhes(c)+`<h3 class="etp">Tratativa <small>chamado aberto antes do formato por caminhão</small></h3><div class="trat">
+     <label class="f">Status<select id="tSt">${STATUS1.map(s=>`<option ${s===(a.st||'Em análise')?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
+     <label class="f">Classificação<select id="tCls"><option value="">—</option>${CLS1.map(s=>`<option ${s===a.cls?'selected':''}>${esc(s)}</option>`).join('')}</select></label>
      <label class="f">Responsável pelo chamado<input id="tResp" list="dlResp" value="${esc(a.resp||MEU_NOME||'')}" autocomplete="off"><datalist id="dlResp">${resps.map(r=>`<option value="${esc(r)}">`).join('')}</datalist></label>
-     <label class="f">Chamado de imagens (monitoramento)<input id="tImg" value="${esc(a.img||'')}" placeholder="Número 247813" autocomplete="off"></label></div>
+     <label class="f">Chamado de imagens (monitoramento)<input id="tImg" value="${esc(a.img||'')}" autocomplete="off"></label></div>
      <label class="f">Motivo do litígio (parecer que a loja vê)<textarea id="tMlit" maxlength="1500">${esc(a.mlit||'')}</textarea></label>
-     <label class="f">Observações<small>Análise detalhada (imagens, faturamento, conferência)</small><textarea id="tObs" maxlength="3000">${esc(a.obs||'')}</textarea></label>
-     <label class="f">Comentários<small>A loja também vê</small><textarea id="tCom" maxlength="1500" style="min-height:60px">${esc(a.com||'')}</textarea></label>
-     ${(a.log||[]).length?`<p class="log">${a.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(NOMES[l.por]||'alguém')}: ${esc(l.st||'')}${l.cls?' / '+esc(l.cls):''}${l.excl!=null?(l.excl?' · excluído':' · restaurado'):''}`).join('<br>')}</p>`:''}`
-    :`${a.mlit||a.obs?`<div class="par"><b>Parecer:</b> ${esc(a.mlit||a.obs)}</div>`:''}`}`;
-  $('#mdlA').innerHTML=EDIT?`<button type="button" class="btn ${a.excl?'':'no'}" id="tExc">${a.excl?'Restaurar':'Excluir (teste ou duplicado)'}</button><span style="flex:1"></span><button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">Salvar tratativa</button>`:'<button type="button" class="btn" id="tCan">Fechar</button>';
+     <label class="f">Observações<textarea id="tObs" maxlength="3000">${esc(a.obs||'')}</textarea></label>
+     <label class="f">Comentários<small>A loja também vê</small><textarea id="tCom" maxlength="1500" style="min-height:60px">${esc(a.com||'')}</textarea></label>`;
+  $('#mdlA').innerHTML=`<button type="button" class="btn ${a.excl?'':'no'}" id="tExc">${a.excl?'Restaurar':'Excluir (teste ou duplicado)'}</button><span style="flex:1"></span><button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">Salvar tratativa</button>`;
   $('#mdl').hidden=false;$('#tCan').onclick=fechar;
-  if(!EDIT)return;
-  const salvar=async(extra)=>{const n={st:$('#tSt').value,cls:$('#tCls').value,resp:$('#tResp').value.trim().slice(0,80),img:$('#tImg').value.trim().slice(0,60),mlit:$('#tMlit').value.trim(),obs:$('#tObs').value.trim(),com:$('#tCom').value.trim(),...extra};
-    if(finalizado(n.st)&&!n.cls){toast('Para concluir ou rejeitar, escolha a classificação.');return;}
-    const novoA={...a,...n,id,tm:new Date().toISOString(),por:ME||null,log:[...(a.log||[]),{em:new Date().toISOString(),por:ME||null,st:n.st,cls:n.cls,...(extra&&'excl' in extra?{excl:extra.excl}:{})}].slice(-30)};
+  const salvar=async extra=>{const n={st:$('#tSt').value,cls:$('#tCls').value,resp:$('#tResp').value.trim().slice(0,80),img:$('#tImg').value.trim().slice(0,60),mlit:$('#tMlit').value.trim(),obs:$('#tObs').value.trim(),com:$('#tCom').value.trim(),...extra};
+    if(fim1(n.st)&&!n.cls){toast('Para concluir ou rejeitar, escolha a classificação.');return;}
+    const novoA={...a,...n,id,tm:new Date().toISOString(),por:ME||null,log:[...(a.log||[]),{em:new Date().toISOString(),por:ME||null,nome:MEU_NOME||'',t:n.st+(n.cls?' / '+n.cls:'')+(extra&&'excl' in extra?(extra.excl?' · excluído':' · restaurado'):'')}].slice(-30)};
     try{await DB.doc('ana/'+id).set(novoA);ANA.set(String(id),novoA);toast('Tratativa salva: '+c.prot);fechar();render();}catch(x){toast('Não foi possível salvar ('+((x&&x.code)||'erro')+').');}};
   $('#tOk').onclick=()=>salvar();$('#tExc').onclick=()=>salvar({excl:!a.excl});}
 
-/* exportação no formato da lista do SharePoint */
+/* ===== exportação (colunas da lista do SharePoint + as novas) ===== */
 $('#exp').onclick=async()=>{const L=filtrados();if(!L.length){toast('Nada para exportar no filtro.');return;}if(!window.XLSX){toast('A biblioteca do Excel não carregou.');return;}
-  const rows=L.map(c=>{const r=paraNAL(c,anaDe(c.id),nomeDe(c));const dt=t=>t==null?'':new Date(t).toISOString().slice(0,16).replace('T',' ').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2/$1');
-    return {'Unidade de origem':r.orig,'Unidade de destino':r.dest,'Qual o número do checklist executado?':r.chk,'Qual o número do packing list com litígio?':r.pl,'Motivo':r.mot,'Numero da Nota Fiscal':r.nf,'Série da Nota Fiscal':r.serie,'Código BSeller + Quantidade':r.itx,'Criado':dt(r.t),'Criado por':r.por,'ID':r.id,'Status':r.st,'Observações:':r.obs,'Responsável pelo Chamado':r.resp,'Comentários':r.com,'Classificação Chamado':r.cls,'Chamado Imagens':r.img,'Motivo do Litigio':r.mlit,'N° NF Triangulação':r.nft,'Modificado':dt(r.tm)};});
+  const tx=v=>v===true?'OK':v===false?'Não OK':'';
+  const rows=L.map(c=>{const r=paraNAL(c,anaDe(c.id),nomeDe(c),pedDe(c.id));const a=anaDe(c.id)||{},p=pedDe(c.id)||{};const dt=t=>t==null?'':new Date(t).toISOString().slice(0,16).replace('T',' ').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2/$1');
+    return {'Unidade de origem':r.orig,'Unidade de destino':r.dest,'Qual o número do checklist executado?':r.chk,'Qual o número do packing list com litígio?':r.pl,'Motivo':r.mot,'Numero da Nota Fiscal':r.nf,'Série da Nota Fiscal':r.serie,'Código BSeller + Quantidade':r.itx,'Criado':dt(r.t),'Criado por':r.por,'ID':r.id,'Status':r.st,'Observações:':r.obs,'Responsável pelo Chamado':r.resp,'Comentários':r.com,'Classificação Chamado':r.cls,'Chamado Imagens':r.img,'Motivo do Litigio':r.mlit,'N° NF Triangulação':r.nft,'Modificado':dt(r.tm),
+      'Placa':c.placa||'','Lacre':c.lacre||'','Caminhão organizado':v2(c)?(c.org==='sim'?'Sim':'Não'):'','Condições da carga':c.orgObs||'','Dentro do prazo':tx(a.prazo),'Checklist destino':tx(a.cdes),'Checklist origem':tx(a.cori),'Enviado ao monitoramento':a.mon?'Sim':'',
+      'Situação S.E.N.N.A.':sit(c).txt,'Resultado em':a.resEm?fDH(a.resEm):'','Nº do pedido':p.ped||'','Pedido informado em':p.em?fDH(p.em):'','Valor estimado (R$)':Math.round(valor(c)*100)/100};});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Litigios');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nome='SENNA_Litigios_'+new Date().toISOString().slice(0,10)+'.xlsx';
   if(DL){try{await DL.save({filename:nome,data:blob});}catch(x){if(!x||x.code!=='declined')toast('Não foi possível exportar.');}}else toast('Download indisponível nesta tela.');};
 
 /* ===== integração com o NAL =====
    paraNAL converte um chamado para a linha que o NAL lê da lista do SharePoint (mesmos campos).
+   Chamado por caminhão: Motivo = tipos juntos ("Falta + Avaria"); itens "BSeller : qtd" (o NAL lê) e as notas da pendência fiscal em linhas "NF ...".
    Datas no NAL são "hora local gravada como UTC", igual ao CSV do SharePoint. */
-function paraNAL(c,a,nome){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
+function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
   const t=lu(c.criadoEm);a=a||{};
-  return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
+  if(c.v!==2)return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
     itx:(c.itens||[]).map(x=>x.cod+' : '+x.q).join('\n'),por:nome||'',st:a.st||'Em análise',obs:a.obs||'',resp:a.resp||'',
-    com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};}
+    com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};
+  const its=c.itens||[],fis=its.filter(x=>x.tipo==='Pendência fiscal');
+  const nfs=[...String(c.nfs||'').split(/[,;\s]+/).filter(Boolean),...fis.map(x=>x.nf+(x.serie?'/'+x.serie:''))];
+  const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?['Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
+  const tx=v=>v===true?'OK':v===false?'Não OK':'—';
+  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',p&&p.ped?'Pedido: '+p.ped:''].filter(Boolean).join('\n');
+  return {id:c.id,t,tm:lu([a.tm,p&&p.tm].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
+    nf:nfs.map(x=>x.split('/')[0]).join(', '),serie:nfs.map(x=>x.split('/')[1]||'').filter(Boolean).join(', '),
+    itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),
+    por:nome||'',st:s[0],obs,resp:a.resp||'',com:`Placa ${c.placa} · lacre ${c.lacre} · caminhão ${c.org==='sim'?'organizado':'desorganizado'}${c.orgObs?' ('+c.orgObs+')':''}\nRelato: ${c.desc||''}`,
+    cls:s[1],img:a.img||'',mlit:a.par||'',nft:c.nft||'',ori:'S'};}
 let EMB=null,EMB_NAL=false,EMB_T=null,PRONTO=false;
 function emitirNAL(){if(!EMB_NAL||!PRONTO||!EMB||typeof EMB.emit!=='function')return;clearTimeout(EMB_T);
-  EMB_T=setTimeout(()=>{const rows=[...CH.values()].filter(c=>!(anaDe(c.id)||{}).excl).map(c=>paraNAL(c,anaDe(c.id),nomeDe(c)));
+  EMB_T=setTimeout(()=>{const rows=[...CH.values()].filter(c=>!(anaDe(c.id)||{}).excl).map(c=>paraNAL(c,anaDe(c.id),nomeDe(c),pedDe(c.id)));
     try{EMB.emit({senna:'litigios',quando:Date.now(),rows});}catch(e){}},1500);}
 async function ligarEmbed(){try{EMB=window.claude?await window.claude.use('embed'):null;}catch(e){EMB=null;}if(!EMB)return;
   const quer=i=>!!(i&&typeof i==='object'&&i.senna==='nal');
@@ -485,30 +682,40 @@ async function ligarEmbed(){try{EMB=window.claude?await window.claude.use('embed
   try{EMB.onInput&&EMB.onInput(i=>{if(quer(i)){EMB_NAL=true;emitirNAL();}});}catch(e){}}
 
 /* ===== telas ===== */
-function rota(){let h=location.hash.slice(1);if(h==='painel'&&!EDIT)h='novo';if(!['novo','meus','painel'].includes(h))h='novo';
-  $('#vNovo').hidden=h!=='novo';$('#vMeus').hidden=h!=='meus';$('#vPainel').hidden=h!=='painel';
-  [['novo','#tabNovo'],['meus','#tabMeus'],['painel','#tabPainel']].forEach(([k,s])=>{const a=$(s);if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
-  if(h==='painel')painel();}
+function rotaAtual(){let h=location.hash.slice(1);
+  const ok={novo:pode.abrir(),meus:true,nal:pode.verNal(),fiscal:pode.verFis()};
+  if(!ok[h])h=PAPEL==='fiscal'?'fiscal':PAPEL==='nal'?'nal':'novo';if(!ok[h])h='meus';return h;}
+function rota(){const h=rotaAtual();
+  $('#vNovo').hidden=h!=='novo';$('#vMeus').hidden=h!=='meus';$('#vNal').hidden=h!=='nal';$('#vFis').hidden=h!=='fiscal';
+  $('#tabNovo').hidden=!pode.abrir();$('#tabNal').hidden=!pode.verNal();$('#tabFis').hidden=!pode.verFis();
+  [['novo','#tabNovo'],['meus','#tabMeus'],['nal','#tabNal'],['fiscal','#tabFis']].forEach(([k,s])=>{const a=$(s);if(k===h)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+  if(h==='nal')painel();if(h==='fiscal')fiscal();}
 window.addEventListener('hashchange',rota);
 
 /* ===== início ===== */
 async function iniciar(){
-  novoItem();desenhaFotos();ultimosRender();rota();
+  novoItem();desenhaFotos();ultimosRender();
   const use=n=>window.claude&&window.claude.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
   U=await use('user');DB=await use('db');AS=await use('assets');DL=await use('downloads');desenhaFotos();
+  try{if(window.SENNA&&SENNA.pronto)await SENNA.pronto;const pf=window.SENNA&&SENNA.perfil&&SENNA.perfil();PAPEL=pf&&pf.papel||'';}catch(e){}
   if(U){try{const me=await U.me();ME=me&&me.id||null;MEU_NOME=me&&me.name||'';$('#quem').textContent='Abrindo como '+(MEU_NOME||'usuário identificado')+'. Seu nome fica registrado no chamado.';}catch(e){}
-    try{EDIT=!!(await U.canEdit());}catch(e){EDIT=false;}try{PODE=await U.can('data.write');}catch(e){PODE=null;}}
+    if(!PAPEL){try{PAPEL=(await U.canEdit())?'moderador':'loja';}catch(e){PAPEL='loja';}}
+    try{PODE=await U.can('data.write');}catch(e){PODE=null;}}
   else $('#quem').textContent='Não foi possível identificar o usuário nesta tela.';
   if(PODE===false){const a=$('#acessoAviso');a.hidden=false;a.textContent='Seu acesso a este módulo é só de leitura, então a abertura não vai passar. Peça à Prevenção para liberar.';}
-  $('#tabPainel').hidden=!EDIT;if(EDIT)$('#quem').textContent+=' Perfil: Prevenção (análise dos chamados).';
   rota();
-  if(!DB){$('#pNal').textContent='Base compartilhada indisponível nesta tela.';return;}
+  if(!DB){$('#pInfo').textContent='Base compartilhada indisponível nesta tela.';return;}
   const erro=()=>{};
   DB.collection('ana').onSnapshot(s=>{ANA.clear();s.docs.forEach(d=>{if(d.exists)ANA.set(d.id,d.data());});const ids=[...new Set([...ANA.values()].flatMap(a=>(a.log||[]).map(l=>l.por)))];nomes(ids).then(render);render();},erro);
+  DB.collection('ped').onSnapshot(s=>{PED.clear();s.docs.forEach(d=>{if(d.exists)PED.set(d.id,d.data());});render();},erro);
+  if(pode.validar())DB.collection('anm').onSnapshot(s=>{ANM.clear();s.docs.forEach(d=>{if(d.exists)ANM.set(d.id,d.data());});},erro);
+  /* status das solicitações de imagens ligadas ao chamado (só o status; o retorno é de quem abriu) */
+  if(pode.verNal()&&window.SENNA&&typeof SENNA.fs==='function'&&SENNA.base&&SENNA.base()){try{const fs=SENNA.fs(),base=SENNA.base();
+    fs.onSnapshot(fs.collection(base,'modulos/imagens/st'),q=>{IMGV.clear();q.docs.forEach(d=>{const x=d.data();if(!x||!x.lit)return;const k=String(x.lit);if(!IMGV.has(k))IMGV.set(k,[]);IMGV.get(k).push({prot:x.prot||'',st:x.st||'nov'});});render();},()=>{});}catch(e){}}
   const SUBS=new Set();
   const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('lit/'+uid+'/c').onSnapshot(s=>{for(const [k,c] of [...CH])if(c._uid===uid)CH.delete(k);s.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id)CH.set(x.id,{...x,_uid:uid});}});nomes([uid]).then(render);PRONTO=true;render();},erro);};
-  if(EDIT){DB.collection('lit').onSnapshot(s=>{s.docs.forEach(d=>assina(d.id));if(!s.docs.length){PRONTO=true;render();}},erro);
-    $('#pNal').textContent='Cada chamado aberto aqui entra no NAL com o status e a classificação desta tratativa, na próxima vez que alguém da Prevenção abrir o NAL.';}
+  if(pode.verNal()||pode.verFis()){DB.collection('lit').onSnapshot(s=>{s.docs.forEach(d=>assina(d.id));if(!s.docs.length){PRONTO=true;render();}},erro);
+    $('#pInfo').textContent='Cada chamado entra no NAL com o resultado desta validação e o número do pedido do Fiscal.';}
   else if(ME)assina(ME);
   ligarEmbed();
 }

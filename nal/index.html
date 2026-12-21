@@ -1265,15 +1265,27 @@ function limpaLit(r){if(!r||typeof r.id!=='number'||!isFinite(r.id)||typeof r.t!
   CAMPOS_LIT.forEach(k=>{o[k]=r[k]==null?'':String(r[k]).slice(0,4000);});return o;}
 function setForm(rows,info){const L=(rows||[]).map(limpaLit).filter(Boolean).slice(0,50000);const mudou=JSON.stringify(L)!==JSON.stringify(FORM_ROWS);
   FORM_INFO=info;if(!mudou)return false;FORM_ROWS=L;if(R){rebuild();refresh();}return true;}
-function paraNAL(c,a,nome){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
+/* mesmo conversor do módulo Abertura de Litígio (chamados antigos de 1 NF e os novos, 1 por caminhão) */
+function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
   const t=lu(c.criadoEm);a=a||{};
-  return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
+  if(c.v!==2)return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
     itx:(c.itens||[]).map(x=>x.cod+' : '+x.q).join('\n'),por:nome||'',st:a.st||'Em análise',obs:a.obs||'',resp:a.resp||'',
-    com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};}
+    com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};
+  const its=c.itens||[],fis=its.filter(x=>x.tipo==='Pendência fiscal');
+  const nfs=[...String(c.nfs||'').split(/[,;\s]+/).filter(Boolean),...fis.map(x=>x.nf+(x.serie?'/'+x.serie:''))];
+  const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?['Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
+  const tx=v=>v===true?'OK':v===false?'Não OK':'—';
+  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',p&&p.ped?'Pedido: '+p.ped:''].filter(Boolean).join('\n');
+  return {id:c.id,t,tm:lu([a.tm,p&&p.tm].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
+    nf:nfs.map(x=>x.split('/')[0]).join(', '),serie:nfs.map(x=>x.split('/')[1]||'').filter(Boolean).join(', '),
+    itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),
+    por:nome||'',st:s[0],obs,resp:a.resp||'',com:`Placa ${c.placa} · lacre ${c.lacre} · caminhão ${c.org==='sim'?'organizado':'desorganizado'}${c.orgObs?' ('+c.orgObs+')':''}\nRelato: ${c.desc||''}`,
+    cls:s[1],img:a.img||'',mlit:a.par||'',nft:c.nft||'',ori:'S'};}
 async function ligarForm(){
   if(window.SENNA&&typeof SENNA.fs==='function'){
-    try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),NM=new Map(),subs=new Set();
-      const upd=()=>setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'')),{quando:Date.now(),origem:'ao vivo'});
+    try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),PD=new Map(),NM=new Map(),subs=new Set();
+      const upd=()=>setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'',PD.get(String(c.id)))),{quando:Date.now(),origem:'ao vivo'});
+      fs.onSnapshot(fs.collection(base,'modulos/litigio/ped'),q=>{PD.clear();q.docs.forEach(d=>PD.set(d.id,d.data()));upd();},()=>{});
       fs.onSnapshot(fs.collection(base,'modulos/imagens/st'),q=>{IMGV.clear();q.docs.forEach(d=>{const x=d.data();if(!x||!x.lit)return;const k=String(x.lit);
         if(!IMGV.has(k))IMGV.set(k,[]);IMGV.get(k).push({prot:x.prot||'',st:x.st||'nov',ab:x.criadoEm||null,ret:x.retEm||null});});if(R)refresh();},()=>{});
       fs.onSnapshot(fs.collection(base,'modulos/litigio/ana'),q=>{AN.clear();q.docs.forEach(d=>AN.set(d.id,d.data()));upd();},()=>{});

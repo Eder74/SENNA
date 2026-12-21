@@ -11,7 +11,8 @@ service cloud.firestore {
     function papel(lista) { return aprovado() && eu().papel in lista; }
     // Lojas: só envia e acompanha os próprios pedidos (Solicitação de Ajustes, Litígio e Solicitação de Imagens).
     // Monitoramento: só enxerga a Solicitação de Imagens (fila, verificação e retorno); não lê os outros módulos.
-    function naoLoja() { return aprovado() && eu().papel != 'loja' && eu().papel != 'monitoramento'; }
+    // NAL: valida os litígios e consulta o NAL e o status da Solicitação de Imagens. Fiscal: só informa o pedido dos litígios procedentes.
+    function naoLoja() { return aprovado() && !(eu().papel in ['loja', 'monitoramento', 'nal', 'fiscal']); }
     function monitor() { return papel(['monitoramento', 'moderador']); }
 
     // Cadastro de usuários: cada pessoa só cria o próprio pedido, sempre como pendente/leitura.
@@ -26,8 +27,12 @@ service cloud.firestore {
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
     match /modulos/{modulo}/{resto=**} {
-      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo']);
-      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo']);
+      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo', 'litigio']);
+      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo', 'litigio']);
+    }
+    // Perfil NAL consulta o módulo NAL (só leitura).
+    match /modulos/nal/{resto=**} {
+      allow read: if papel(['nal']);
     }
     // Agenda: todos (menos Lojas) veem a programação; Auditor, Piloto e Moderador preenchem.
     // Pessoa cadastrada só o Moderador edita ou remove. Gastos: quem preenche lança, só o Moderador lê, corrige e exclui.
@@ -73,19 +78,33 @@ service cloud.firestore {
       allow create, update: if aprovado() && request.auth.uid == uid;
     }
 
-    // Abertura de Litígio: qualquer acesso aprovado (inclusive Lojas) abre chamados em lit/<seu id>/c e acompanha os seus.
-    // A tratativa (ana) só piloto e moderador gravam; todos os aprovados leem para ver status e parecer.
+    // Abertura de Litígio (1 chamado por caminhão): qualquer acesso aprovado (Lojas, CD) abre em lit/<seu id>/c e acompanha os seus.
+    // ana/<id>: validação do NAL (prazo, checklists, resultado, parecer final): NAL, Piloto e Moderador gravam; todos os aprovados leem.
+    // anm/<id>: parecer do monitoramento registrado pelo NAL: só NAL, Piloto e Moderador (a loja não vê).
+    // ped/<id>: número do pedido: só Fiscal e Moderador gravam, e só se a validação estiver Procedente.
+    function litVe() { return naoLoja() || papel(['nal', 'fiscal']); }
+    function litValida() { return papel(['nal', 'piloto', 'moderador']); }
     match /modulos/litigio/lit/{uid} {
-      allow read: if naoLoja() || (aprovado() && request.auth.uid == uid);
+      allow read: if litVe() || (aprovado() && request.auth.uid == uid);
       allow write: if aprovado() && request.auth.uid == uid;
     }
     match /modulos/litigio/lit/{uid}/c/{id} {
-      allow read: if naoLoja() || (aprovado() && request.auth.uid == uid);
-      allow create: if aprovado() && request.auth.uid == uid;
+      allow read: if litVe() || (aprovado() && request.auth.uid == uid);
+      allow create: if aprovado() && request.auth.uid == uid && request.resource.data.uid == uid;
       allow update, delete: if papel(['piloto', 'moderador']);
     }
     match /modulos/litigio/ana/{id} {
       allow read: if aprovado();
+      allow write: if litValida();
+    }
+    match /modulos/litigio/anm/{id} {
+      allow read, write: if litValida();
+    }
+    match /modulos/litigio/ped/{id} {
+      allow read: if aprovado();
+      allow create, update: if papel(['fiscal', 'moderador'])
+        && get(/databases/$(database)/documents/modulos/litigio/ana/$(id)).data.res == 'Procedente';
+      allow delete: if papel(['moderador']);
     }
     match /modulos/litigio/_blobs/{id} {
       allow read: if aprovado();
@@ -109,7 +128,7 @@ service cloud.firestore {
       allow write: if monitor();
     }
     match /modulos/imagens/st/{id} {
-      allow read: if naoLoja() || monitor() || (aprovado() && resource.data.uid == request.auth.uid);
+      allow read: if naoLoja() || monitor() || papel(['nal']) || (aprovado() && resource.data.uid == request.auth.uid);
       allow create: if aprovado() && request.resource.data.uid == request.auth.uid && request.resource.data.st == 'nov';
       allow update: if monitor();
       allow delete: if papel(['moderador']);

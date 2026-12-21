@@ -90,12 +90,14 @@
     document.getElementById('sx-sim').onclick=()=>{ls(LEMBRAR_K,String(Date.now()+D30));ss(SESS_K,null);ok();};
     document.getElementById('sx-nao').onclick=async()=>{try{await authMod.setPersistence(auth,authMod.browserSessionPersistence);}catch(e){}ls(LEMBRAR_K,null);ss(SESS_K,'1');ok();};
     document.getElementById('sx-sim').focus();});}
-  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento'}[p]||p);
+  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal'}[p]||p);
   /* Auditor: faz checklists e só lê os demais módulos.
      Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
   const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo';
   const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
   const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
+  /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens); Fiscal só informa o pedido dos litígios procedentes */
+  const MODS_PAPEL={loja:['solicitacao','litigio','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio']};
   function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
     b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
@@ -114,7 +116,7 @@
     const sh=document.createElement('div');sh.id='sx-sheet';sh.hidden=true;
     document.body.append(d,sh);
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
-      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!soLoja()||['solicitacao','litigio','imagens','bo'].includes(m[0]))&&(!soMon()||['imagens','bo'].includes(m[0]))&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
+      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!MODS_PAPEL[PERFIL.papel]||MODS_PAPEL[PERFIL.papel].includes(m[0]))&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
           <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
@@ -242,6 +244,8 @@
         if(antes==='aprovado')return;
         if(d.papel==='loja'&&!['solicitacao','litigio','imagens','bo'].includes(MOD)){location.replace(RAIZ+'solicitacao/');return;}
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
+        if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
+        if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
         document.getElementById('sx-ov').hidden=true;barra();trocarBlobs(document);pronto();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
