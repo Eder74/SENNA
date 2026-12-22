@@ -69,7 +69,7 @@
   let LG_QUER=false;
   function largada(on){LG_QUER=on;try{if(window.SENNA_LARGADA){on?SENNA_LARGADA.mostrar(''):SENNA_LARGADA.esconder();}}catch(e){}}
   /* tela de largada e acessórios de evento (gorro de Natal etc.): carregados junto com a camada de acesso */
-  [['senna-eventos.js'],['senna-largada.js',()=>{if(LG_QUER)largada(true);}]].forEach(([f,cb])=>{const s=document.createElement('script');s.src=RAIZ+'assets/'+f;s.async=false;
+  [['senna-cursor.js'],['senna-eventos.js'],['senna-largada.js',()=>{if(LG_QUER)largada(true);}]].forEach(([f,cb])=>{const s=document.createElement('script');s.src=RAIZ+'assets/'+f;s.async=false;
     if(cb)s.onload=cb;(document.head||document.documentElement).appendChild(s);});
   const msg=(t,c)=>{const m=document.getElementById('sx-msg');if(m){m.textContent=t;m.className=c||'';}};
   const erroTxt=e=>({'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.',

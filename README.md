@@ -149,3 +149,6 @@ Como funciona:
 - Registro com o mesmo Código não duplica. Unidade que não começa com "CD" é guardada, mas fica fora dos indicadores.
 - Documento de motorista (CPF, RG, CNH) não é gravado.
 - Sem meta gravada, a luz compara com a média dos 3 meses anteriores ao período. A meta é definida em **Importar dados**.
+- O Pit Wall é um painel único (controles, telemetria, matriz de risco, volumes e equipe), sem velocímetros nem luzes de partida; esses continuam nos 7 módulos.
+- Pistas da Central = quantidade de módulos (calculada sozinha). Corredores = unidades.
+- Cursor de chave: `assets/senna-cursor.js`. Desligar num aparelho: abrir qualquer página com `?cursor=normal`.
