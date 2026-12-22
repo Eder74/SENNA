@@ -384,13 +384,13 @@ document.addEventListener('click',e=>{if(e.target.matches('.modal-bg[data-fecha]
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaModal();});
 
 /* ================= estado ================= */
-const S={mod:'presencial',cfgMod:'presencial',relMod:'',novoMod:null,novaLoja:null,modeloV:null,db:null,user:null,assets:null,dl:null,me:null,podeEditar:false,podeEscrever:true,
+const S={cfgMod:'presencial',relMod:'',novoMod:null,novaLoja:null,modeloV:null,db:null,user:null,assets:null,dl:null,me:null,podeEditar:false,podeEscrever:true,
   modelo:null,lojas:null,avals:[],pend:[],briefings:[],loaded:{modelo:false,lojas:false,avals:false,pend:false,brief:false},
   view:'painel',curId:null,curLoja:null,filtroReg:'',ordem:'atencao',erroConexao:false,nomes:{}};
 const NOME_CHECKLIST='PP - Checklist de Prevenção';
 /* ================= dois modelos: presencial e virtual =================
    Cada avaliação guarda a modalidade. Registros antigos não têm o campo: vale o nome do checklist (com "virtual" = virtual; senão, presencial).
-   Nota, tendência, reincidência e foco comparam sempre checklists do mesmo modelo, porque os itens e os pesos são diferentes.
+   Painel, loja e Pit Stop usam a última visita, seja qual for o modelo. Reincidência, foco e variação no relatório comparam só visitas do mesmo modelo, porque os itens são diferentes.
    Presencial: config/modelo. Virtual: config/modelo-virtual; enquanto ninguém editar, vale o modelo de fábrica abaixo. */
 const MODELO_VIRTUAL={"nome":"Vistoria Virtual - Prevenção LDM","versao":1,"criterioPeso":"Impacto no controle de estoque de mercadorias da loja","fonte":"Checklist Fácil · checklist 970899 (avaliação #226074603, 04/11/2026)","areas":[{"id":"6340185","nome":"Recebimento","itens":[{"id":"42353492","texto":"Notas fiscais da loja estão controladas e dentro do prazo de escrituração?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353499","texto":"Recebimento é realizado em área monitorada e o local está organizado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353504","texto":"Checklist de recebimento foi realizado e está disponível para verificação?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353512","texto":"Fotos registradas durante o recebimento estão legíveis e com detalhes suficientes?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353532","texto":"Tratamento de litígio está em acordo com as orientações vigentes?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353572","texto":"Há registros de motorista descarregando caminhão de Retira sem acompanhamento?","peso":5,"obrigatorio":true,"ativo":true}]},{"id":"6340182","nome":"Exposição e Armazenagem","itens":[{"id":"42353041","texto":"Porta da Doca permanece fechada durante a operação?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42851292","texto":"Itens de alto valor estão em mobiliário de vidro trancado (câmera showroom)","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353052","texto":"A loja apresenta aspecto organizado — falta de produto na prateleira é facilmente notável para identificar furto?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353105","texto":"Armazenagem/Exposição em acordo com orientações de altura, localização e volume?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353197","texto":"Há registros de colaboradores subindo em estruturas ou transpaleteiras de forma inadequada?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340184","nome":"Operação de Caixa / PDV / Retira","itens":[{"id":"42353246","texto":"Caixa está habilitado sem operador? (câmera PDV)","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353249","texto":"Inexistência de sacolas sobre o caixa ou balcão de checkout?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353255","texto":"Operações de cancelamento e desconto estão dentro dos limites e autorizadas por responsável?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353351","texto":"Sangrias seguem padrão com visibilidade para câmera?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353353","texto":"Retira - Fita de identificação está presente e corretamente aplicada nos produtos? Os itens estão sendo verificados e testados na presença do cliente?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353357","texto":"Imagens mostram todos os itens sendo efetivamente escaneados — sem indícios de 'passagem em branco'?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353368","texto":"Gavetas do caixa permanecem fechadas quando não em uso? Sangrias seguem padrão com visibilidade para câmera?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340181","nome":"Devoluções e Transferências","itens":[{"id":"42347131","texto":"Checklist de devolução foi realizado e documentos estão disponíveis para verificação remota?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42347250","texto":"Checklist de devolução contém fotos e informações corretas e legíveis?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42347666","texto":"Transferências e devoluções estão sendo acompanhadas pelo Líder Multicanal?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42347101","texto":"Trocas realizadas pela liderança da loja dentro do padrão?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42347556","texto":"Local de avarias está identificado, sinalizado e organizado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42347603","texto":"Estoque WA controlado? Sem acúmulo sistêmico de reversa não tratada?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42348118","texto":"Inexistência de excesso de pallets aguardando devolução ao CD Cajamar?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340183","nome":"Inventário Rotativo / Acuracidade","itens":[{"id":"42353208","texto":"Liderança da loja está realizando o inventário rotativo?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353221","texto":"Inventário Rotativo está sendo realizado diariamente conforme calendário?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353244","texto":"Contagem de acurácia física bate com sistema?","peso":5,"obrigatorio":true,"ativo":true}]},{"id":"6340180","nome":"Controle de Estoque","itens":[{"id":"42345501","texto":"Acesso de vendedor ao estoque está sendo controlado/monitorado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345423","texto":"Há corredores com itens sem abastecimento (buracos)?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345308","texto":"Ajustes de estoque são solicitados somente pela liderança autorizada?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341781","texto":"Inexistência de solicitações de ajustes de estoques incorretos ou sem justificativa?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42345209","texto":"Estoques MC e/ou LT estão controlados e sendo tratados? Sem uso de outros estoques fora do padrão?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345156","texto":"Inexistência de utilização de restrições de estoque fora do padrão estabelecido?","peso":3,"obrigatorio":true,"ativo":true}]},{"id":"6340179","nome":"Controle Gerencial","itens":[{"id":"42341726","texto":"Antenas EAS em funcionamento e com testes diarios?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341623","texto":"Inexistência de empréstimos de crachás e senhas?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341527","texto":"Produtos testados a NF está sendo carimbada? De acordo com a Politica de troca","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341627","texto":"Portas de estoque, tesouraria e salas de gerência permanecem fechadas — sem acesso de não autorizados?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341707","texto":"Abertura e fechamento da loja ocorreram dentro da grade horária prevista, com entrada de Colaboradores conforme padrão estabelecido? (log de acesso)","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341643","texto":"Ativação e desativação de abertura e fechamento está sendo realizada diariamente?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42358582","texto":"O processo de retirada de lixo/caixas vazias é inspecionado pela liderança? Local organizado?","peso":3,"obrigatorio":true,"ativo":true}]},{"id":"6340178","nome":"Clima de Controle","itens":[{"id":"42340417","texto":"A equipe de loja está presente e visível na entrada, abordando clientes?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341413","texto":"A conduta dos colaboradores está dentro dos padrões (sem comportamentos suspeitos, descaso com clientes ou produtos)","peso":1,"obrigatorio":true,"ativo":true},{"id":"42340782","texto":"Armários de colaboradores estão devidamente fechados/trancados?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340190","nome":"Infraestrutura (CFTV e Alarme)","itens":[{"id":"42355508","texto":"Inexistência de corredores ou áreas de alto valor fora do campo de visão das câmeras?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42355517","texto":"Sem evidências de câmeras inoperantes, com lentes sujas, desfocadas ou ângulo alterado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42355521","texto":"Cobertura de alarme em pleno funcionamento — sem zonas inativas?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340186","nome":"Sinistros","itens":[{"id":"42353958","texto":"Contato dos responsáveis da loja está atualizado com a empresa de alarme (senha e contrasenha)?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353961","texto":"Procedimentos pós-sinistro (B.O., contagens, chamado, imagens, jurídico) seguem as orientações?","peso":1,"obrigatorio":true,"ativo":true}]}]};
 const MODNOME={presencial:'Presencial',virtual:'Virtual'};
@@ -398,6 +398,8 @@ const modOf=a=>MODNOME[a?.modalidade]?a.modalidade:(norm(a?.checklist).includes(
 const modPend=p=>MODNOME[p.modalidade]?p.modalidade:modOf(S.avals.find(a=>a.id===p.avaliacao));
 const ehVirt=a=>modOf(a)==='virtual';
 const modeloDe=m=>m==='virtual'?(S.modeloV||MODELO_VIRTUAL):S.modelo;
+/* itens dos dois modelos num índice só (os códigos não se repetem entre eles) */
+const idxItens=()=>Object.fromEntries(itensAtivos(modeloDe('virtual')).concat(itensAtivos(S.modelo)).map(i=>[i.id,i]));
 const chipMod=m=>`<span class="chip mod-${m}">${MODNOME[m]}</span>`;
 const segMod=(acao,atual)=>`<div class="seg no-print" role="group" aria-label="Modelo de checklist">${Object.keys(MODNOME).map(m=>`<button type="button" data-acao="${acao}" data-m="${m}" aria-pressed="${m===atual}">${MODNOME[m]}</button>`).join('')}</div>`;
 
@@ -481,9 +483,30 @@ async function init(){
   db.doc('config/modelo').onSnapshot(s=>{S.modelo=s.exists?s.data():null;pronto('modelo');renderBase();},erro);
   db.doc('config/modelo-virtual').onSnapshot(s=>{S.modeloV=s.exists?s.data():null;renderBase();},()=>{});
   db.doc('config/lojas').onSnapshot(s=>{S.lojas=s.exists?(s.data().lojas||[]):[];pronto('lojas');renderBase();},erro);
-  db.collection('avaliacoes').onSnapshot(s=>{const srv=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(editando){const loc=S.avals.find(a=>a.id===editando&&a.status==='rascunho');const sv=srv.find(a=>a.id===editando);if(loc&&(S._salvando||fila.ativo||!sv||sv.status==='rascunho')){const i=srv.findIndex(a=>a.id===editando);if(i>=0)srv[i]=loc;else srv.push(loc);}}S.avals=srv;pronto('avals');resolverNomes(S.avals.map(a=>a.autor).concat(S.avals.flatMap(a=>(a.historico||[]).map(h=>h.por))));renderBase();},erro);
+  db.collection('avaliacoes').onSnapshot(s=>{S._avCache=!!(s.metadata&&s.metadata.fromCache);pitstopAgendar();const srv=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(editando){const loc=S.avals.find(a=>a.id===editando&&a.status==='rascunho');const sv=srv.find(a=>a.id===editando);if(loc&&(S._salvando||fila.ativo||!sv||sv.status==='rascunho')){const i=srv.findIndex(a=>a.id===editando);if(i>=0)srv[i]=loc;else srv.push(loc);}}S.avals=srv;pronto('avals');resolverNomes(S.avals.map(a=>a.autor).concat(S.avals.flatMap(a=>(a.historico||[]).map(h=>h.por))));renderBase();},erro);
   db.collection('briefings').onSnapshot(s=>{S.briefings=s.docs.map(d=>({id:d.id,...d.data()}));pronto('brief');renderBase();},()=>{pronto('brief');});
   db.collection('pendencias').onSnapshot(s=>{S.pend=s.docs.map(d=>({id:d.id,...d.data()}));pronto('pend');resolverNomes(S.pend.map(p=>p.resolvidaPor));renderBase();},erro);
+}
+/* ================= resumo para o S.E.N.N.A. - Pit Stop =================
+   Notas das visitas concluídas de cada loja, da mais nova para a mais antiga, com o modelo de cada uma.
+   O Pit Stop usa a primeira do ano: a última visita, presencial ou virtual. Fica em pitstop/resumo e é regravado quando algo muda. */
+let PS_T=null,PS_ULT=null;
+const diaLocal=iso=>{const d=new Date(iso);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+function pitstopResumo(){
+  const L={};let ate='';
+  for(const a of S.avals.filter(a=>a.status==='concluida'&&a.fim&&a.loja!=null&&notaDe(a)!=null).sort((x,y)=>y.fim.localeCompare(x.fim)||String(x.id).localeCompare(String(y.id)))){
+    const data=diaLocal(a.fim);if(data>ate)ate=data;
+    (L[a.loja]=L[a.loja]||[]).push({data,nota:notaDe(a),fonte:a.origem==='checklistfacil'?'Checklist Fácil':a.origem==='documento'?(a.fonte||'Documento'):'SENNA',modelo:MODNOME[modOf(a)]});}
+  return ate?{dadosAte:ate,lojas:L}:null;
+}
+function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,2500);}
+async function pitstopGravar(){
+  if(!S.db||!S.podeEscrever||!S.loaded.avals||S._avCache)return;   /* só com a base completa vinda do servidor */
+  const r=pitstopResumo();if(!r)return;const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
+  try{const ref=S.db.doc('pitstop/resumo');
+    if(PS_ULT===null){const s=await ref.get();if(s.exists&&s.data().corpo===corpo){PS_ULT=corpo;return;}}
+    await ref.set({v:1,modulo:'checklists',geradoEm:new Date().toISOString(),corpo});PS_ULT=corpo;
+  }catch(e){console.warn('Resumo para o Pit Stop não gravado:',(e&&e.code)||e);}
 }
 function lerHash(){const h=(location.hash||'').slice(1);const ok=['painel','avaliar','pendencias','relatorios','relatorio','loja','importar','configurar'];S.view=ok.includes(h)?h:'painel';if(S.view==='relatorio'&&!S.curId)S.view='relatorios';if(S.view==='loja'&&!S.curLoja)S.view='painel';}
 function ir(v){if(location.hash.slice(1)===v){S.view=v;render();}else location.hash=v;window.scrollTo(0,0);}
@@ -517,12 +540,11 @@ function render(){
 function resumoLojas(){
   const out=[];
   for(const l of S.lojas){
-    const todas=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(a.fim||'').localeCompare(b.fim||''));
-    const avs=todas.filter(a=>modOf(a)===S.mod),outra=todas.filter(a=>modOf(a)!==S.mod).pop()||null;
+    const avs=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(a.fim||'').localeCompare(b.fim||''));   /* vale a última visita, presencial ou virtual */
     const ult=avs[avs.length-1]||null; const nota=ult?notaDe(ult):null;
-    const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida'&&modPend(p)===S.mod);
+    const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida');
     const venc=pend.filter(p=>statusPend(p)==='vencida').length;
-    out.push({l,avs,outra,ult,nota,f:ult?faixaDe(ult):null,dias:ult?dias(ult.fim):null,pend:pend.length,venc,hist:avs.slice(-6).map(notaDe)});
+    out.push({l,avs,ult,nota,f:ult?faixaDe(ult):null,dias:ult?dias(ult.fim):null,pend:pend.length,venc,hist:avs.slice(-6).map(notaDe)});
   }
   return out;
 }
@@ -539,22 +561,21 @@ function vPainel(){
   const semN=r=>r.nota==null?1:0;const ord={atencao:(a,b)=>(semN(a)-semN(b))||(b.venc-a.venc)||((a.nota??0)-(b.nota??0)),tempo:(a,b)=>((b.dias??9999)-(a.dias??9999)),nota:(a,b)=>(semN(a)-semN(b))||((a.nota??0)-(b.nota??0)),nome:(a,b)=>a.l.nome.localeCompare(b.l.nome)}[S.ordem];
   lista.sort(ord);
   const mes=new Date().toISOString().slice(0,7);
-  const visMes=S.avals.filter(a=>a.status==='concluida'&&(a.fim||'').slice(0,7)===mes&&a.tipo!=='resumo'&&modOf(a)===S.mod).length;
+  const vMes=S.avals.filter(a=>a.status==='concluida'&&(a.fim||'').slice(0,7)===mes&&a.tipo!=='resumo'),visMes=vMes.length,virMes=vMes.filter(ehVirt).length;
   const comNota=rs.filter(r=>r.nota!=null); const media=comNota.length?comNota.reduce((s,r)=>s+r.nota,0)/comNota.length:null;
-  const abaixoC=comNota.filter(r=>r.nota<80).length; const vencidas=S.pend.filter(p=>statusPend(p)==='vencida'&&modPend(p)===S.mod).length;const vt=S.mod==='virtual';
+  const abaixoC=comNota.filter(r=>r.nota<80).length; const vencidas=S.pend.filter(p=>statusPend(p)==='vencida').length;
   const rasc=S.avals.filter(a=>a.status==='rascunho');
   // itens que mais reprovam na rede (90 dias)
   const lim=addDias(new Date().toISOString(),-90); const cont={};
-  for(const a of S.avals){if(a.status!=='concluida'||a.tipo==='resumo'||modOf(a)!==S.mod||(a.fim||'')<lim)continue;for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N'){cont[id]=cont[id]||new Set();cont[id].add(a.loja);}}
-  const itensIdx=Object.fromEntries(itensAtivos(modeloDe(S.mod)).map(i=>[i.id,i]));
+  for(const a of S.avals){if(a.status!=='concluida'||a.tipo==='resumo'||(a.fim||'')<lim)continue;for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N'){cont[id]=cont[id]||new Set();cont[id].add(a.loja);}}
+  const itensIdx=idxItens();
   const top=Object.entries(cont).map(([id,set])=>({id,n:set.size,it:itensIdx[id]})).filter(x=>x.it&&x.n>=2).sort((a,b)=>b.n-a.n).slice(0,5);
   return `
   <div class="row" style="margin-bottom:4px"><h1>Painel das lojas</h1><span class="spacer"></span><a class="btn no-print" href="#importar">Importar dados</a><a class="btn pri no-print" href="#avaliar">Iniciar checklist</a></div>
-  <p class="sub">Última nota, tempo desde ${vt?'a última vistoria virtual':'a última visita'} e pendências abertas de cada loja. Os dois modelos têm itens e pesos diferentes, por isso as notas não se misturam.</p>
-  <div style="margin-bottom:16px">${segMod('ver-mod',S.mod)}</div>
+  <p class="sub">Nota da última visita de cada loja, presencial ou virtual, tempo desde a visita e pendências abertas. A etiqueta mostra o modelo usado.</p>
   <div class="grid kpis">
-    <div class="card kpi"><div class="n">${visMes}</div><div class="l">${vt?'Vistorias virtuais':'Visitas'} concluídas neste mês</div></div>
-    <div class="card kpi"><div class="n">${media==null?'—':nf.format(media)}</div><div class="l">Nota média da rede (última ${vt?'vistoria virtual':'visita'} de cada loja)</div></div>
+    <div class="card kpi"><div class="n">${visMes}</div><div class="l">Visitas concluídas neste mês${visMes?` · ${visMes-virMes} presenciais e ${virMes} virtuais`:''}</div></div>
+    <div class="card kpi"><div class="n">${media==null?'—':nf.format(media)}</div><div class="l">Nota média da rede (última visita de cada loja)</div></div>
     <div class="card kpi"><div class="n">${abaixoC}</div><div class="l">Lojas abaixo de 80 (faixa C ou pior)</div></div>
     <div class="card kpi"><div class="n" style="color:${vencidas?'var(--bad)':'inherit'}">${vencidas}</div><div class="l">Pendências com prazo vencido</div></div>
   </div>
@@ -569,9 +590,9 @@ function vPainel(){
       <div class="topo">${selo(r.f,'selo-card')}<div style="min-width:0"><div class="nome">${esc(r.l.nome)}</div><div class="mini">${esc(r.l.regiao||'Região não informada')} · filial ${r.l.codigo}</div><div class="nota" style="color:${corNota(r.nota)};margin-top:8px">${r.nota==null?'—':nf.format(r.nota)+'<span style="font-size:15px">%</span>'}</div></div></div>
       ${spark(r.hist)}
       <div class="row" style="gap:6px">
-        <span class="chip ${r.dias==null?'':r.dias>120?'bad':r.dias>60?'warn':'ok'}">${r.dias==null?(vt?'Sem vistoria virtual':'Sem visita registrada'):(vt?'Vistoria ':'Visita ')+(r.dias<=0?'hoje':r.dias===1?'ontem':'há '+r.dias+' dias')}</span>
+        ${r.ult?chipMod(modOf(r.ult)):''}<span class="chip ${r.dias==null?'':r.dias>120?'bad':r.dias>60?'warn':'ok'}">${r.dias==null?'Sem visita registrada':'Visita '+(r.dias<=0?'hoje':r.dias===1?'ontem':'há '+r.dias+' dias')}</span>
         ${r.ult?.resultado?.parcial?'<span class="chip bad">Última visita parcial</span>':''}${r.pend?`<span class="chip ${r.venc?'bad':'warn'}">${r.pend} pendência${r.pend>1?'s':''}${r.venc?' · '+r.venc+' vencida'+(r.venc>1?'s':''):''}</span>`:''}
-      </div>${r.outra?`<div class="mini" style="margin-top:8px">${MODNOME[modOf(r.outra)]}: ${pct(notaDe(r.outra))} em ${dataBR(r.outra.fim)}</div>`:''}
+      </div>
     </button>`).join('')||'<p class="vazio">Nenhuma loja cadastrada.</p>'}</div>`;
 }
 const lojaNome=c=>(S.lojas.find(l=>l.codigo===c)?.nome)||('Filial '+c);
@@ -579,18 +600,17 @@ const lojaNome=c=>(S.lojas.find(l=>l.codigo===c)?.nome)||('Filial '+c);
 /* ---------- LOJA ---------- */
 function vLoja(){
   const l=S.lojas.find(x=>x.codigo===S.curLoja); if(!l)return '<p class="vazio">Loja não encontrada.</p>';
-  const todas=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(b.fim||'').localeCompare(a.fim||'')),avs=todas.filter(a=>modOf(a)===S.mod);
+  const todas=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(b.fim||'').localeCompare(a.fim||'')),avs=todas;
   const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida').sort((a,b)=>a.prazo.localeCompare(b.prazo));
   const cont={};for(const a of avs)if(a.tipo!=='resumo')for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N')cont[id]=(cont[id]||0)+1;
-  const idx=Object.fromEntries(itensAtivos(modeloDe(S.mod)).map(i=>[i.id,i]));
+  const idx=idxItens();
   const rec=Object.entries(cont).filter(([id,n])=>n>1&&idx[id]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const completas=avs.filter(a=>a.tipo!=='resumo').length;
   return `<div class="row"><a class="btn ghost peq no-print" href="#painel">← Painel</a></div>
   <div class="row" style="margin:6px 0 4px">${selo(avs[0]?faixaDe(avs[0]):null,'selo-card')}<div><h1 style="margin:0">${esc(l.nome)}</h1><div class="mini">${esc(l.regiao||'')} · filial ${l.codigo}</div></div><span class="spacer"></span><button class="btn pri no-print" data-acao="nova-loja" data-loja="${l.codigo}">Novo checklist nesta loja</button></div>
-  <div style="margin-top:12px">${segMod('ver-mod',S.mod)}</div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px">
-    <div class="card"><h2>Evolução da nota · ${MODNOME[S.mod]}</h2>${grafHist(avs.slice().reverse())}</div>
-    <div class="card"><h2>Reprovações recorrentes · ${MODNOME[S.mod]}</h2>${rec.length?rec.map(([id,n])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="chip bad">${n}×</span><span>${esc(idx[id].texto)}</span></div>`).join(''):`<p class="mini">${completas<2?'Precisa de ao menos duas visitas com detalhe por item para identificar recorrência.':'Nenhum item reprovou em mais de uma visita.'}</p>`}</div>
+    <div class="card"><h2>Evolução da nota</h2>${grafHist(avs.slice().reverse())}</div>
+    <div class="card"><h2>Reprovações recorrentes</h2>${rec.length?rec.map(([id,n])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="chip bad">${n}×</span><span>${esc(idx[id].texto)}</span></div>`).join(''):`<p class="mini">${completas<2?'Precisa de ao menos duas visitas com detalhe por item para identificar recorrência.':'Nenhum item reprovou em mais de uma visita.'}</p>`}</div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Pendências abertas (${pend.length})</h2>${pend.length?tabPend(pend,false):'<p class="mini">Nenhuma pendência aberta.</p>'}</div>
   <div class="card" style="margin-top:14px"><h2>Checklists realizados</h2><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Modelo</th><th>Nota</th><th>Faixa</th><th>Autor</th><th>Origem</th><th></th></tr></thead><tbody>
@@ -599,13 +619,13 @@ function vLoja(){
 }
 function origemTxt(a){return a.origem==='checklistfacil'?'Checklist Fácil':a.origem==='documento'?esc(a.fonte||'Documento'):'SENNA';}
 function grafHist(avs){
-  const v=avs.map(a=>({n:notaDe(a),d:a.fim})).filter(x=>x.n!=null); if(!v.length)return '<p class="mini">Sem visitas.</p>';
-  const W=560,H=230,L=34,R=26,T=22,B=30,min=40,PAD=26;
+  const v=avs.map(a=>({n:notaDe(a),d:a.fim,m:modOf(a)})).filter(x=>x.n!=null); if(!v.length)return '<p class="mini">Sem visitas.</p>';
+  const W=560,H=242,L=34,R=26,T=22,B=42,min=40,PAD=26;
   const x=i=>L+PAD+(v.length===1?(W-L-R-2*PAD)/2:i*(W-L-R-2*PAD)/(v.length-1)); const y=n=>T+(100-n)/(100-min)*(H-T-B);
   const bands=[[95,100,'A'],[80,95,'B'],[65,80,'C'],[45,65,'D'],[40,45,'E']].map(([a,b,f],i)=>`<rect x="${L}" y="${y(b)}" width="${W-L-R}" height="${y(a)-y(b)}" fill="${i%2?'var(--surface-2)':'transparent'}"/><text x="${W-R+14}" y="${(y(a)+y(b))/2+4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--soft)">${f}</text>`).join('');
   const grid=[40,45,65,80,95,100].map(n=>`<line x1="${L}" x2="${W-R}" y1="${y(n)}" y2="${y(n)}" stroke="var(--line)"/><text x="${L-6}" y="${y(n)+4}" text-anchor="end" font-size="11" fill="var(--soft)">${n}</text>`).join('');
   const d=v.map((p,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(Math.max(min,p.n)).toFixed(1)).join(' ');
-  return `<div class="tabela-wrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px" role="img" aria-label="Evolução das notas">${bands}${grid}<path d="${d}" fill="none" stroke="var(--linha)" stroke-width="2.5"/>${v.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Math.max(min,p.n))}" r="5" fill="${corNota(p.n)}"/><text x="${x(i)}" y="${y(Math.max(min,p.n))-10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${nf1.format(p.n)}</text><text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${new Date(p.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</text>`).join('')}</svg></div>`;
+  return `<div class="tabela-wrap"><svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:320px" role="img" aria-label="Evolução das notas">${bands}${grid}<path d="${d}" fill="none" stroke="var(--linha)" stroke-width="2.5"/>${v.map((p,i)=>`<circle cx="${x(i)}" cy="${y(Math.max(min,p.n))}" r="5" fill="${corNota(p.n)}"/><text x="${x(i)}" y="${y(Math.max(min,p.n))-10}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)">${nf1.format(p.n)}</text><text x="${x(i)}" y="${H-23}" text-anchor="middle" font-size="10.5" fill="var(--soft)">${new Date(p.d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'})}</text><text x="${x(i)}" y="${H-9}" text-anchor="middle" font-size="10" font-weight="700" fill="${p.m==='virtual'?'#1595B8':'var(--soft)'}">${MODNOME[p.m]}</text>`).join('')}</svg></div>`;
 }
 
 /* ---------- AVALIAR ---------- */
@@ -897,7 +917,6 @@ document.addEventListener('click',async e=>{
   else if(a==='nova-loja'){S.novaLoja=+b.dataset.loja;S.novoMod=null;editando=null;ir('avaliar');}
   else if(a==='iniciar'){iniciar(+$('#selLoja').value||null,S.novoMod);}
   else if(a==='esc-mod'){S.novaLoja=+$('#selLoja').value||null;S.novoMod=b.dataset.m;render();}
-  else if(a==='ver-mod'){S.mod=b.dataset.m;render();}
   else if(a==='cfg-mod'){if(rascModelo&&b.dataset.m!==S.cfgMod){toast('Salve ou cancele a edição antes de trocar de modelo.');return;}S.cfgMod=b.dataset.m;render();}
   else if(a==='ciencia'){const av=S.avals.find(x=>x.id===b.dataset.id);const c=av?.ciencia||{};modal(`<h2>Registrar ciência da loja</h2><p class="mini">Quem recebeu o relatório da vistoria virtual. A nota e as respostas não mudam.</p><label class="f" for="ciNome">Nome</label><input type="text" id="ciNome" value="${esc(c.nome||'')}" autofocus><label class="f" for="ciCargo" style="margin-top:10px">Cargo</label><input type="text" id="ciCargo" value="${esc(c.cargo||'Gerente')}"><label class="f" for="ciObs" style="margin-top:10px">Como foi dada a ciência (opcional)</label><input type="text" id="ciObs" value="${esc(c.obs||'')}" placeholder="Ex.: reunião pelo Teams, e-mail"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-acao="fecha-modal">Cancelar</button><button class="btn pri" data-acao="ciencia-ok" data-id="${av.id}">Registrar</button></div>`);}
   else if(a==='ciencia-ok'){const nome=($('#ciNome').value||'').trim();if(nome.length<3){toast('Informe o nome de quem recebeu o relatório.');return;}

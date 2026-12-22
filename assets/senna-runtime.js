@@ -175,9 +175,9 @@
   function COL(p){const ref=fs.collection(DBF,caminho(p));
     return Object.assign(Q(ref),{doc:id=>D(id?fs.doc(ref,id):fs.doc(ref)),add:async d=>{const r=await fs.addDoc(ref,d);aoGravar(r.path);return {id:r.id};}});}
   /* Pit Stop: a coleção "resumo" junta, ao vivo, o resumo que cada módulo grava em pitstop/resumo.
-     Módulos que não geram resumo próprio (I.O. e Checklists) usam a cópia guardada em modulos/pitstop/resumo. */
+     Módulos que não geram resumo próprio (I.O.) usam a cópia guardada em modulos/pitstop/resumo. */
   /* [id do resumo no Pit Stop, pasta do módulo que o grava] */
-  const RESUMO_VIVO=[['ajustes','ajustes'],['rotativo','rotativo'],['nal','nal'],['nfs','nfs'],['solicitacoes','solicitacao']];
+  const RESUMO_VIVO=[['ajustes','ajustes'],['rotativo','rotativo'],['nal','nal'],['nfs','nfs'],['solicitacoes','solicitacao'],['checklists','checklists']];
   function resumoPitStop(){const base={},vivo={};
     const docs=()=>{const ids=new Set([...Object.keys(base),...Object.keys(vivo)]);
       return {docs:[...ids].sort().map(id=>{const d=vivo[id]||base[id];return {id,exists:true,data:()=>d,metadata:{fromCache:false}};}),empty:!ids.size,size:ids.size,metadata:{fromCache:false}};};
