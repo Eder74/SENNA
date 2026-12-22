@@ -126,10 +126,13 @@ table.heat td{padding:7px 4px;text-align:center;border-radius:4px;font-variant-n
 .upload{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--hover);border:1px dashed var(--ldm-orange);border-radius:8px;padding:13px 16px;}
 .upload .t{font-weight:bold;color:var(--title);font-size:13px;}
 .upload input[type=file]{display:none;}
+.impact>div>div{border:0!important;background:none!important;box-shadow:none!important;padding:0!important;border-radius:0!important}
+#resBI p{font-size:13px;line-height:1.5}
+.bi-top{display:flex;gap:10px 14px;flex-wrap:wrap;margin-top:14px}.bi-top label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;font-weight:bold;color:var(--title)}.bi-top select{min-height:38px}
 .drop.over{outline:3px solid var(--ldm-orange);}
 .res-ok{color:var(--green);font-weight:bold;} .res-err{color:var(--red);font-weight:bold;} .res-warn{color:var(--amber);font-weight:bold;}
 .impact{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0;}
-.impact div{border:1px solid var(--line);border-left:4px solid var(--ldm-orange);border-radius:8px;padding:9px 12px;background:var(--surface-2);}
+.impact>div{border:1px solid var(--line);border-left:4px solid var(--ldm-orange);border-radius:8px;padding:9px 12px;background:var(--surface-2);}
 .impact .k{font-size:10.5px;color:var(--muted);font-weight:bold;} .impact .v{font-size:18px;font-weight:bold;color:var(--title);margin-top:3px;font-variant-numeric:tabular-nums;}
 .tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:10.5px;font-weight:bold;}
 .tag.err{background:#FDE2E2;color:#991B1B;} .tag.warn{background:#FEF3C7;color:#92400E;} .tag.ok{background:#DCFCE7;color:#166534;}
@@ -453,19 +456,31 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       </div>
     </div>
 
-    <div class="section-title">Adicionar vendas mensais</div>
+    <div class="section-title">Vendas do mês</div>
     <div class="panel">
+      <div class="upload drop" id="dropBI">
+        <span style="font-size:22px;" aria-hidden="true">💰</span>
+        <div style="flex:1;min-width:260px;">
+          <div class="t">Envie o arquivo cru do BI: Canal × Dia</div>
+          <div class="note">O S.E.N.N.A. separa as lojas, soma os dias e identifica o mês, que você pode trocar antes de gravar. Venda paga e venda líquida vêm em arquivos separados: dá para enviar os dois juntos ou um de cada vez.</div>
+        </div>
+        <button class="btn" id="btnBI">Selecionar arquivo</button>
+        <input type="file" id="fileBI" accept=".xlsx,.xls,.xlsb,.csv" multiple>
+      </div>
+      <div id="resBI"></div>
+      <details style="margin-top:14px"><summary class="note" style="cursor:pointer">Enviar no formato antigo (planilha com Venda Líquida e Venda Paga)</summary>
       <div class="upload drop" id="dropVendas">
         <span style="font-size:22px;" aria-hidden="true">💰</span>
         <div style="flex:1;min-width:260px;">
           <div class="t">Venda líquida e venda paga por loja e mês</div>
-          <div class="note">Colunas: <code>Num Loja</code>, <code>Ano</code>, <code>Mês</code> (1 a 12 ou Jan a Dez), <code>Venda Líquida</code>, <code>Venda Paga</code>. Cada loja e mês do arquivo substitui o valor anterior.</div>
+          <div class="note">Colunas: <code>Num Loja</code>, <code>Ano</code>, <code>Mês</code> (1 a 12 ou Jan a Dez), <code>Venda Líquida</code>, <code>Venda Paga</code>. Cada loja e mês do arquivo substitui o valor anterior; célula vazia mantém o valor atual.</div>
         </div>
         <button class="btn ghost small" id="modeloVendas">Baixar modelo</button>
         <button class="btn" id="btnVendas">Selecionar arquivo</button>
         <input type="file" id="fileVendas" accept=".xlsx,.xls,.xlsb,.csv">
       </div>
       <div id="resVendas"></div>
+      </details>
     </div>
 
     <div class="section-title">Meta</div>
@@ -604,7 +619,7 @@ function rebuild(){
   for(const c of ord){
     const body=CARGA_CACHE.get(c.id);
     if(c.tipo==='produtos')continue;
-    if(c.tipo==='vendas'){for(const r of body.rows)VENDAS.set(r[0]+'|'+(r[1]*12+r[2]-1),{vl:r[3],vp:r[4]});continue;}
+    if(c.tipo==='vendas'){for(const r of body.rows){const k=r[0]+'|'+(r[1]*12+r[2]-1),o=VENDAS.get(k)||{};VENDAS.set(k,{vl:r[3]??o.vl??null,vp:r[4]??o.vp??null});}continue;}   /* null = medida que não veio no arquivo: mantém a anterior */
     if(c.tipo==='base'){for(const s of SEGS)s.alive.fill(0);}
     else{const lojas=new Set(c.lojas);
     for(const s of SEGS){for(let k=0;k<s.n;k++){if(s.alive[k]&&s.d[k]>=c.ini&&s.d[k]<=c.fim&&lojas.has(s.l[k]))s.alive[k]=0;}}}
@@ -1019,7 +1034,7 @@ function validarVendas(aoa){
     const g=k=>row[h.map[k]];const loja=parseNum(g('loja'));if(!LOJA_MAP.has(loja))errs.push('Loja inválida');
     const ano=parseNum(g('ano'));if(!Number.isInteger(ano)||ano<2024||ano>2100)errs.push('Ano inválido');
     let mes=parseNum(g('mes'));if(!Number.isInteger(mes)){const i=MESES.findIndex(m=>norm(m)===norm(String(g('mes')).slice(0,3)));mes=i>=0?i+1:NaN;}if(!(mes>=1&&mes<=12))errs.push('Mês inválido');
-    const vl=parseNum(g('vl')),vp=parseNum(g('vp'));if(!isFinite(vl)||vl<0)errs.push('Venda Líquida inválida');if(!isFinite(vp)||vp<0)errs.push('Venda Paga inválida');
+    const nv=x=>x==null||String(x).trim()===''?null:parseNum(x);const vl=nv(g('vl')),vp=nv(g('vp'));if(vl!==null&&(!isFinite(vl)||vl<0))errs.push('Venda Líquida inválida');if(vp!==null&&(!isFinite(vp)||vp<0))errs.push('Venda Paga inválida');if(vl===null&&vp===null)errs.push('Venda Líquida e Venda Paga vazias');
     const key=loja+'|'+ano+'|'+mes;if(!errs.length&&seen.has(key))errs.push('Loja e mês repetidos no arquivo');
     if(errs.length){nErr++;issues.push({lin,nivel:'Erro',msg:errs.join('; ')});continue;}seen.add(key);ok.push([loja,ano,mes,vl,vp]);}
   return {ok,issues,nErr,nWarn:0};
@@ -1044,6 +1059,109 @@ function validarProdutos(aoa){
     if(warns.length){nWarn++;if(issues.length<2000)issues.push({lin,nivel:'Aviso',msg:warns.join('; ')});}}
   return {body:out,ok:out.cod,issues,nErr,nWarn,nDup,temAbc:!!out.abc};
 }
+/* ---------------- vendas: arquivo cru do BI ----------------
+   A exportação do BI vem com os canais nas linhas e os dias nas colunas (linha "Dia" e linha "Canal"), e os filtros usados
+   escritos na última linha (NM_MES, ID_ANO, Valores). Aqui ela vira [filial, ano, mês, venda líquida, venda paga].
+   Cada arquivo traz uma medida; a que não veio fica null e o valor que já estava no S.E.N.N.A. é mantido. */
+const MES_NOME=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DEST={vp:'Venda paga',vl:'Venda líquida'};
+let BI={arqs:[],ano:null,mes:null,ok:false};
+const diasNoMes=(a,m)=>new Date(a,m,0).getDate();
+const destinoMedida=t=>{const n=norm(t);return n.includes('liquid')?'vl':n.includes('captad')||n.includes('pago')||n.includes('paga')?'vp':'';};
+function lerBI(aoa,nome){
+  const hc=aoa.findIndex(r=>r&&norm(r[0])==='canal');
+  if(hc<0)return {fatal:'não achei a linha “Canal”. Exporte a visão por Canal e Dia, como no arquivo de captação.'};
+  const med=aoa[hc],dia=hc>0&&norm(aoa[hc-1][0])==='dia'?aoa[hc-1]:null;
+  const txt=aoa.map(r=>r&&typeof r[0]==='string'?r[0]:'').filter(t=>/filtros aplicados/i.test(t)).join('\n');
+  const pega=re=>{const m=txt.match(re);return m?m[1].trim():'';};
+  const fMes=pega(/NM_MES é ([^\n]+)/i),fAno=pega(/ID_ANO é ([^\n]+)/i),fVal=pega(/Valores é ([^\n]+)/i);
+  if(/ ou |,/.test(fMes)||/ ou |,/.test(fAno))return {fatal:`o arquivo junta mais de um período (${fMes} ${fAno}). Exporte um mês por vez.`};
+  const mes=MES_NOME.findIndex(m=>norm(m)===norm(fMes))+1||null,ano=/^\d{4}$/.test(fAno)?+fAno:null;
+  /* agrupa as colunas pela medida; "Total" é a conferência */
+  const G=new Map();
+  for(let c=1;c<med.length;c++){const t=String(med[c]??'').trim();if(!t)continue;const g=G.get(t)||G.set(t,{nome:t,dias:[],tot:-1}).get(t);
+    const d=dia?dia[c]:null;if(dia&&parseNum(d)>=1&&parseNum(d)<=31)g.dias.push([c,parseNum(d)]);else if(!dia||norm(d)==='total')g.tot=c;}
+  if(!G.size)return {fatal:'não achei colunas de valor.'};
+  const medidas=[...G.values()].map(g=>{
+    const nomeM=G.size===1&&fVal&&!destinoMedida(g.nome)?fVal:g.nome;const M={nome:nomeM,dest:destinoMedida(nomeM),lojas:new Map(),fora:[],desc:[],erros:[],ate:0};
+    for(let r=hc+1;r<aoa.length;r++){const row=aoa[r];if(!row||row[0]==null)continue;const canal=String(row[0]).trim();if(!canal||/filtros aplicados/i.test(canal)||norm(canal)==='total')continue;
+      let soma=0,ruim=false;for(const [c,d] of g.dias){const x=row[c];if(x==null||x==='')continue;const v=parseNum(x);if(!isFinite(v)){ruim=true;continue;}soma+=v;}
+      const tot=g.tot>=0?parseNum(row[g.tot]):NaN;const v=g.dias.length?soma:tot;
+      const ehLoja=/^loja\b/i.test(canal);
+      if(!ehLoja){M.fora.push([canal,isFinite(v)?v:0]);continue;}
+      const n=norm(canal.replace(/^loja\s*/i,''));const l=LOJAS.find(x=>n===norm(x.nome))||LOJAS.find(x=>n.startsWith(norm(x.nome)));
+      if(!l){M.desc.push(canal);continue;}
+      if(ruim||!isFinite(v)||v<0){M.erros.push(`${canal}: valor inválido`);continue;}
+      if(g.dias.length&&isFinite(tot)&&Math.abs(tot-soma)>1)M.erros.push(`${canal}: a soma dos dias (${fRc(soma)}) não bate com o Total do arquivo (${fRc(tot)})`);
+      if(M.lojas.has(l.num)){M.erros.push(`${canal}: loja repetida no arquivo`);continue;}
+      for(const [c,d] of g.dias)if(parseNum(row[c])>0&&d>M.ate)M.ate=d;
+      M.lojas.set(l.num,Math.round(v*100)/100);}
+    return M;}).filter(M=>M.lojas.size||M.desc.length);
+  if(!medidas.length)return {fatal:'não achei nenhuma linha que comece com “Loja”.'};
+  return {nome,mes,ano,medidas};}
+async function receberBI(files){
+  const erros=[];
+  for(const f of files){try{const a=lerBI(await lerPlanilha(f),f.name);if(a.fatal){erros.push(`<b>${esc(f.name)}</b>: ${esc(a.fatal)}`);continue;}
+      const novos=new Set(a.medidas.map(m=>m.dest).filter(Boolean));
+      BI.arqs=BI.arqs.filter(x=>x.nome!==a.nome);BI.arqs.forEach(x=>x.medidas.forEach(m=>{if(novos.has(m.dest))m.dest='';}));   /* o arquivo mais novo vale para a mesma venda */
+      BI.arqs.push(a);if(a.mes)BI.mes=a.mes;if(a.ano)BI.ano=a.ano;
+    }catch(e){console.error(e);erros.push(`<b>${esc(f.name)}</b>: não consegui ler. Confira se é .xlsx e se não está protegido por senha.`);}}
+  BI.ok=false;renderBI(erros);}
+/* média diária da venda da rede nos 3 meses completos anteriores e no mesmo mês do ano passado, para achar valor fora da curva */
+function referenciaBI(dest,lojas,mk,ate){const nd=k=>diasNoMes(Math.floor(k/12),k%12+1);
+  const mesTot=k=>{let t=0,n=0;for(const l of lojas){const r=VENDAS.get(l+'|'+k);if(r&&r[dest]>0){t+=r[dest];n++;}}return n>=lojas.length*.8?t:null;};
+  const ant=[];for(let k=mk-1;k>=mk-3;k--){const t=mesTot(k);if(t!=null)ant.push(t/nd(k));}
+  const aa=mesTot(mk-12);return {tri:ant.length?ant.reduce((a,b)=>a+b,0)/ant.length*ate:null,aa:aa!=null?aa/nd(mk-12)*ate:null};}
+function calcBI(){
+  const mk=BI.ano*12+BI.mes-1,nd=diasNoMes(BI.ano,BI.mes),usa={};BI.arqs.forEach(a=>a.medidas.forEach(m=>{if(m.dest&&!usa[m.dest])usa[m.dest]=Object.assign({arq:a.nome},m);}));
+  const bloq=[],conf=[],info=[];const hj=new Date();
+  if(!Object.keys(usa).length)bloq.push('Escolha em “Esse valor é” se o arquivo traz a venda paga ou a venda líquida.');
+  if(mk>hj.getFullYear()*12+hj.getMonth())bloq.push('O mês escolhido ainda não começou.');
+  BI.arqs.forEach(a=>{if(a.mes&&a.ano&&(a.mes!==BI.mes||a.ano!==BI.ano))conf.push(`O arquivo ${a.nome} foi exportado de ${MES_NOME[a.mes-1]}/${a.ano}, mas você escolheu ${MES_NOME[BI.mes-1]}/${BI.ano}.`);
+    if(!a.mes||!a.ano)conf.push(`O arquivo ${a.nome} não informa o mês. Confira se é mesmo de ${MES_NOME[BI.mes-1]}/${BI.ano}.`);
+    a.medidas.forEach(m=>{m.erros.forEach(e=>bloq.push(e+'.'));m.desc.forEach(d=>bloq.push(`“${d}” não existe no cadastro de lojas do S.E.N.N.A.`));});});
+  for(const d in usa){const m=usa[d],ate=m.ate||nd,tot=[...m.lojas.values()].reduce((a,b)=>a+b,0),R=referenciaBI(d,[...m.lojas.keys()],mk,ate);m.tot=tot;m.dia=ate;
+    if(ate>nd)bloq.push(`O arquivo tem venda no dia ${ate}, que não existe em ${MES_NOME[BI.mes-1]}/${BI.ano}.`);
+    if(ate<nd)info.push(`${DEST[d]}: há venda até o dia ${ate} de ${nd}. Se o mês não acabou, reenvie depois para completar.`);
+    const falta=LOJAS.filter(l=>l.num!==CD_NUM&&!m.lojas.has(l.num));if(falta.length)conf.push(`${DEST[d]}: sem linha no arquivo para ${falta.map(l=>l.nome).join(', ')}. Essas lojas ficam com o valor atual.`);
+    const v=R.tri?tot/R.tri-1:null;if(v!=null&&Math.abs(v)>=.4)conf.push(`${DEST[d]} de ${fRc(tot)} está ${Math.round(Math.abs(v)*100)}% ${v>0?'acima':'abaixo'} da média dos últimos 3 meses (${fRc(R.tri)} no mesmo número de dias)${R.aa?`; no mesmo mês do ano passado foi ${fRc(R.aa)}`:''}. Confira se a medida “${m.nome}” é mesmo a ${DEST[d].toLowerCase()}.`);}
+  for(const d of ['vp','vl'])if(!usa[d]&&Object.keys(usa).length)info.push(`${DEST[d]} não veio: fica o valor que já está no S.E.N.N.A.`);
+  return {mk,usa,bloq,conf,info};}
+function renderBI(erros){
+  const box=$('#resBI');let h=(erros||[]).map(e=>`<p class="res-err" style="margin-top:12px">${e}</p>`).join('');
+  if(!BI.arqs.length){box.innerHTML=h;return;}
+  const hj=new Date();if(!BI.ano)BI.ano=hj.getFullYear();if(!BI.mes)BI.mes=hj.getMonth()+1;
+  const C=calcBI();const sel=(id,o,v)=>`<select id="${id}">${o.map(([k,t])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+  h+=`<div class="bi-top"><label>Mês de referência${sel('biMes',MES_NOME.map((m,i)=>[i+1,m]),BI.mes)}</label><label>Ano${sel('biAno',[0,1,2].map(i=>[hj.getFullYear()-i,hj.getFullYear()-i]),BI.ano)}</label>`+
+    BI.arqs.map((a,i)=>a.medidas.map((m,j)=>`<label title="${esc(a.nome)}">${esc(a.nome.slice(0,34))} · “${esc(m.nome)}” é${sel('biD_'+i+'_'+j,[['','Não usar'],['vp','Venda paga'],['vl','Venda líquida']],m.dest)}</label>`).join('')).join('')+'</div>';
+  const cols=['vp','vl'].filter(d=>C.usa[d]);
+  if(cols.length){
+    h+=`<div class="impact">${cols.map(d=>`<div><div class="k">${DEST[d]} · ${MES_NOME[BI.mes-1]}/${BI.ano}</div><div class="v">${fRc(C.usa[d].tot)}</div><div class="note">${C.usa[d].lojas.size} lojas · até o dia ${C.usa[d].dia}</div></div>`).join('')}<div><div class="k">Canais que não são loja</div><div class="v">${C.usa[cols[0]].fora.length}</div><div class="note">ficam de fora: ${esc(C.usa[cols[0]].fora.map(x=>x[0]).join(', '))}</div></div></div>`;
+    const at=(l,d)=>{const r=VENDAS.get(l+'|'+C.mk);return r&&r[d]!=null?r[d]:null;},R$=v=>v==null?'—':nf2.format(v);
+    const ls=LOJAS.filter(l=>cols.some(d=>C.usa[d].lojas.has(l.num)));
+    h+=`<div class="scroll" style="max-height:340px"><table class="tb"><thead><tr><th class="n">Filial</th><th>Loja</th>${cols.map(d=>`<th class="n">${DEST[d]}: hoje no S.E.N.N.A.</th><th class="n">${DEST[d]}: do arquivo</th>`).join('')}</tr></thead><tbody>${ls.map(l=>`<tr><td class="n">${l.num}</td><td>${esc(l.nome)}</td>${cols.map(d=>`<td class="n">${R$(at(l.num,d))}</td><td class="n"><b>${R$(C.usa[d].lojas.get(l.num))}</b></td>`).join('')}</tr>`).join('')}
+      <tr><td></td><td><b>Total</b></td>${cols.map(d=>`<td class="n"><b>${R$(ls.reduce((t,l)=>t+(at(l.num,d)||0),0))}</b></td><td class="n"><b>${R$(C.usa[d].tot)}</b></td>`).join('')}</tr></tbody></table></div>`;}
+  h+=C.bloq.map(x=>`<p class="res-err" style="margin:10px 0 0">✕ ${esc(x)}</p>`).join('')+C.conf.map(x=>`<p class="res-warn" style="margin:10px 0 0">⚠ ${esc(x)}</p>`).join('')+C.info.map(x=>`<p class="note" style="margin:8px 0 0">${esc(x)}</p>`).join('');
+  if(C.conf.length&&!C.bloq.length)h+=`<label class="note" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="biOk" ${BI.ok?'checked':''}> Conferi os avisos acima e quero gravar assim mesmo.</label>`;
+  const pode=!C.bloq.length&&(!C.conf.length||BI.ok);
+  h+=`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn green" id="biGravar" ${DB&&pode?'':'disabled'}>Gravar ${MES_NOME[BI.mes-1].toLowerCase()}/${BI.ano} no S.E.N.N.A.</button><button class="btn ghost small" id="biBaixar" ${cols.length&&!C.bloq.length?'':'disabled'}>Baixar no formato do S.E.N.N.A.</button><button class="btn ghost small" id="biCancelar">Cancelar</button></div>`;
+  box.innerHTML=h;
+  $('#biMes').onchange=e=>{BI.mes=+e.target.value;BI.ok=false;renderBI();};$('#biAno').onchange=e=>{BI.ano=+e.target.value;BI.ok=false;renderBI();};
+  BI.arqs.forEach((a,i)=>a.medidas.forEach((m,j)=>{$('#biD_'+i+'_'+j).onchange=e=>{const d=e.target.value;if(d)BI.arqs.forEach(x=>x.medidas.forEach(y=>{if(y.dest===d)y.dest='';}));m.dest=d;BI.ok=false;renderBI();};}));
+  if($('#biOk'))$('#biOk').onchange=e=>{BI.ok=e.target.checked;renderBI();};
+  $('#biCancelar').onclick=()=>{BI={arqs:[],ano:null,mes:null,ok:false};renderBI();};
+  $('#biBaixar').onclick=()=>salvarXlsx(`Vendas_SENNA_${BI.ano}-${String(BI.mes).padStart(2,'0')}.xlsx`,[['Vendas',[['Num Loja','Ano','Mês','Venda Líquida','Venda Paga'],...linhasBI(C)]]]);
+  $('#biGravar').onclick=()=>gravarBI(C);}
+const linhasBI=C=>LOJAS.filter(l=>['vp','vl'].some(d=>C.usa[d]&&C.usa[d].lojas.has(l.num))).map(l=>[l.num,BI.ano,BI.mes,...['vl','vp'].map(d=>C.usa[d]&&C.usa[d].lojas.has(l.num)?C.usa[d].lojas.get(l.num):null)]);
+async function gravarBI(C){
+  if(!DB)return;const b=$('#biGravar');b.disabled=true;b.textContent='Gravando…';
+  try{const rows=linhasBI(C),id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);const z=await gzipB64({rows});
+    await DB.doc(`cargas/${id}/partes/p0`).set({z});
+    const usa=['vp','vl'].filter(d=>C.usa[d]);const ref=MES_NOME[BI.mes-1].slice(0,3)+'/'+BI.ano;
+    await DB.doc('cargas/'+id).set({tipo:'vendas',origem:'bi',linhas:rows.length,partes:1,ref,medidas:usa.map(d=>DEST[d]+' até o dia '+C.usa[d].dia).join(' · '),arquivo:[...new Set(usa.map(d=>C.usa[d].arq))].join(' + '),criadoEm:new Date().toISOString(),criadoPor:ME||null});
+    BI={arqs:[],ano:null,mes:null,ok:false};$('#resBI').innerHTML=`<p class="res-ok" style="margin-top:12px">Vendas de ${ref} gravadas para ${rows.length} lojas (${usa.map(d=>DEST[d].toLowerCase()).join(' e ')}). Para desfazer, exclua a carga no histórico.</p>`;toast('Vendas gravadas.');
+  }catch(e){console.error(e);b.disabled=false;b.textContent='Tentar gravar de novo';toast('Não foi possível gravar ('+(e&&e.code||'erro')+').',7000);}}
+
 let PEND={lanc:null,vendas:null,base:null,produtos:null};
 function impactoLanc(v){
   let ini=Infinity,fim=-Infinity;for(const r of v.ok){if(r.d<ini)ini=r.d;if(r.d>fim)fim=r.d;}const lojas=[...new Set(v.ok.map(r=>r.loja))].sort((a,b)=>a-b);const ls=new Set(lojas);
@@ -1149,7 +1267,7 @@ function pitstopResumo(){
     for(const pk of chaves(mk)){const c=cel(l,pk);if(ganho){c.g+=v;if(!ex)c.gP+=v;}else{c.p+=v;if(par)c.par+=v;}}
   }
   for(const [key,r] of VENDAS){const i=key.indexOf('|'),l=+key.slice(0,i),mk=+key.slice(i+1);if(mk<mkMin||!ok.has(l))continue;
-    for(const pk of chaves(mk)){const c=cel(l,pk);c.vp=(c.vp||0)+(r.vp||0);c.vl=(c.vl||0)+(r.vl||0);}}
+    for(const pk of chaves(mk)){const c=cel(l,pk);if(r.vp!=null)c.vp=(c.vp||0)+r.vp;if(r.vl!=null)c.vl=(c.vl||0)+r.vl;}}
   const r2=x=>x==null?null:Math.round(x*100)/100;
   for(const l in L)for(const pk in L[l]){const c=L[l][pk];c.p=r2(c.p);c.g=r2(c.g);c.gP=r2(c.gP);c.par=r2(c.par);c.vp=r2(c.vp);c.vl=r2(c.vl);}
   return {dadosAte:dayToDate(DATA_MAX).toISOString().slice(0,10),periodos:[...P].sort(),lojas:L};
@@ -1215,7 +1333,7 @@ async function renderDados(){
   const ord=[...CARGAS].sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
   $('#tbCargas').innerHTML='<thead><tr><th>Gravada em</th><th>Por</th><th>Arquivo</th><th>Tipo</th><th>Período</th><th class="n">Lojas</th><th class="n">Linhas</th><th class="n">Substituiu</th><th class="n">NET antes → depois</th><th></th></tr></thead><tbody>'+
     (ord.length?ord.map(c=>`<tr><td>${new Date(c.criadoEm).toLocaleString('pt-BR')}</td><td>${esc(NOMES.get(c.criadoPor)||'—')}</td><td>${esc(c.arquivo)}</td><td>${c.tipo==='vendas'?'Vendas':c.tipo==='produtos'?'Base de produtos':c.tipo==='base'?'<b>Base completa</b>':'Lançamentos'}</td>
-      <td>${c.tipo==='lanc'||c.tipo==='base'?fD(c.ini)+' a '+fD(c.fim):'—'}</td><td class="n">${c.lojas?c.lojas.length:'—'}</td><td class="n">${fN(c.linhas)}</td><td class="n">${c.tipo==='lanc'||c.tipo==='base'?fN(c.substituiu):'—'}</td>
+      <td>${c.tipo==='lanc'||c.tipo==='base'?fD(c.ini)+' a '+fD(c.fim):c.ref?esc(c.ref)+(c.medidas?`<div class="note">${esc(c.medidas)}</div>`:''):'—'}</td><td class="n">${c.lojas?c.lojas.length:'—'}</td><td class="n">${fN(c.linhas)}</td><td class="n">${c.tipo==='lanc'||c.tipo==='base'?fN(c.substituiu):'—'}</td>
       <td class="n">${c.tipo==='lanc'||c.tipo==='base'?fRc(c.netAntes)+' → '+fRc(c.netDepois):'—'}</td><td>${DB?`<button class="btn ghost small" data-del="${esc(c.id)}">Excluir</button>`:''}</td></tr>`).join(''):'<tr><td colspan="10">Nenhuma carga ainda. O painel mostra a base inicial (02/01/2024 a 29/10/2026).</td></tr>')+'</tbody>';
   $('#cargasNota').textContent=DB?'As cargas valem para todos que abrem este painel. Excluir uma carga devolve o período aos dados que existiam antes dela.':'Nesta visualização a base compartilhada não está disponível: dá para conferir arquivos, mas não gravar.';
 }
@@ -1259,6 +1377,8 @@ function bind(){
     $(b).onclick=()=>$(f).click(); $(f).onchange=e=>{if(e.target.files[0])processarArquivo(e.target.files[0],t);e.target.value='';};
     const dz=$(d);dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
     dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const fl=e.dataTransfer.files[0];if(fl)processarArquivo(fl,t);});});
+  $('#btnBI').onclick=()=>$('#fileBI').click();$('#fileBI').onchange=e=>{const f=[...e.target.files];e.target.value='';if(f.length)receberBI(f);};
+  {const dz=$('#dropBI');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});dz.addEventListener('dragleave',()=>dz.classList.remove('over'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=[...e.dataTransfer.files];if(f.length)receberBI(f);});}
   $('#modeloLanc').onclick=modeloLanc; $('#modeloProd').onclick=modeloProd; $('#modeloVendas').onclick=modeloVendas;
   $('#page-dados').addEventListener('click',e=>{const a=e.target.closest('[data-act]');if(a){const [act,t]=a.dataset.act.split('-');
       if(act==='gravar')gravar(t);if(act==='cancelar'){PEND[t]=null;resBox(t).innerHTML='';}
