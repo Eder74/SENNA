@@ -168,16 +168,19 @@
     where:(f,op,v)=>Q(fs.query(ref,fs.where(f,op,v))),orderBy:(f,d)=>Q(fs.query(ref,fs.orderBy(f,d||'asc'))),limit:n=>Q(fs.query(ref,fs.limit(n))),
     get:async()=>wQ(await fs.getDocs(ref)),
     onSnapshot:(ok,er)=>fs.onSnapshot(ref,q=>ok(wQ(q)),er||(()=>{}))};}
+  /* atualização diária (senna-sync.js): avisa quando o módulo leu ou gravou o próprio resumo do Pit Stop */
+  const ehResumo=p=>/\/pitstop\/resumo$/.test(p)&&MOD!=='pitstop';
+  const marca=(p,k)=>{if(ehResumo(p)){const r=window.__sennaResumo||(window.__sennaResumo={});r[k]=Date.now();}};
   function D(ref){return {id:ref.id,
-    get:async()=>wDoc(await fs.getDoc(ref)),set:async(d,o)=>{const r=await fs.setDoc(ref,d,o||{});aoGravar(ref.path);return r;},
+    get:async()=>{const s=wDoc(await fs.getDoc(ref));marca(ref.path,'lido');return s;},set:async(d,o)=>{marca(ref.path,'gravando');const r=await fs.setDoc(ref,d,o||{});marca(ref.path,'gravado');aoGravar(ref.path);return r;},
     update:async d=>{const r=await fs.updateDoc(ref,d);aoGravar(ref.path);return r;},delete:async()=>{const r=await fs.deleteDoc(ref);aoGravar(ref.path);return r;},
     onSnapshot:(ok,er)=>fs.onSnapshot(ref,s=>ok(wDoc(s)),er||(()=>{}))};}
   function COL(p){const ref=fs.collection(DBF,caminho(p));
     return Object.assign(Q(ref),{doc:id=>D(id?fs.doc(ref,id):fs.doc(ref)),add:async d=>{const r=await fs.addDoc(ref,d);aoGravar(r.path);return {id:r.id};}});}
   /* Pit Stop: a coleção "resumo" junta, ao vivo, o resumo que cada módulo grava em pitstop/resumo.
-     Módulos que não geram resumo próprio (I.O.) usam a cópia guardada em modulos/pitstop/resumo. */
+     Enquanto um módulo ainda não gravou o dele, vale a cópia antiga guardada em modulos/pitstop/resumo. */
   /* [id do resumo no Pit Stop, pasta do módulo que o grava] */
-  const RESUMO_VIVO=[['ajustes','ajustes'],['rotativo','rotativo'],['nal','nal'],['nfs','nfs'],['solicitacoes','solicitacao'],['checklists','checklists']];
+  const RESUMO_VIVO=[['ajustes','ajustes'],['rotativo','rotativo'],['nal','nal'],['nfs','nfs'],['solicitacoes','solicitacao'],['checklists','checklists'],['io','io']];
   function resumoPitStop(){const base={},vivo={};
     const docs=()=>{const ids=new Set([...Object.keys(base),...Object.keys(vivo)]);
       return {docs:[...ids].sort().map(id=>{const d=vivo[id]||base[id];return {id,exists:true,data:()=>d,metadata:{fromCache:false}};}),empty:!ids.size,size:ids.size,metadata:{fromCache:false}};};

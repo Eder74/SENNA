@@ -231,11 +231,12 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 <link rel="stylesheet" href="../assets/senna-tema.css">
 <script src="../assets/senna-tema.js"></script>
+<script src="../assets/senna-sync.js"></script>
 </head>
 <body>
 <header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Pit Stop</span><a class="volta" href="../central/" target="_blank" rel="noopener">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
 <section class="hero"><div class="hero-in">
-  <div><h1>Pit Stop da loja</h1><p>A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com os números que cada módulo do S.E.N.N.A. calcula.</p><span class="rasc" id="heroChip" role="status">● Carregando os dados dos módulos…</span></div>
+  <div><h1>Pit Stop da loja</h1><p>A parada técnica de cada loja: processos, estoque, transferências e rotativo num só painel, com os números que cada módulo do S.E.N.N.A. calcula.</p><span class="rasc" id="heroChip" role="status">● Carregando os dados dos módulos…</span> <button type="button" class="btn" id="heroAtu" style="margin-left:8px;display:none">Atualizar agora</button></div>
   <div class="ctrl"><label>Loja<select id="selLoja"></select></label><label>Período<select id="selPer"></select></label><button id="btnPdf" class="btnpdf" type="button">Gerar PDF</button></div>
 </div></section>
 <main id="app"></main>
@@ -482,8 +483,17 @@ const comLuz=(c,t)=>`<span style="display:inline-flex;gap:8px;align-items:center
 const ir=(id,t)=>`<p style="margin:12px 0 0"><a class="btn" href="${LINKS[id]}" target="_blank" rel="noopener">${t} →</a></p>`;
 function fontes(){
   return `<div class="fontes" aria-label="Origem dos dados">${Object.keys(MODS).map(id=>{const R=RES[id];return `<a class="fonte ${R?'':'falta'}" href="${LINKS[id]}" target="_blank" rel="noopener"><b>${esc(MODS[id].nome)}</b>${R?`dados até ${fD(R.c.dadosAte)}`:ST.estado==='carregando'?'carregando…':'aguardando sincronização'}</a>`;}).join('')}</div>`;}
-function chipHero(){const el=$('#heroChip');const ss=Object.values(RES).map(r=>r.sincronizadoEm).filter(Boolean).sort();
-  el.textContent=ST.estado==='carregando'?'● Carregando os dados dos módulos…':ST.estado==='semdb'?'● Base compartilhada indisponível nesta visualização':ST.estado==='erro'?'● Não foi possível ler a base compartilhada'+(ST.cod?' ('+ST.cod+')':''):ss.length?'● Dados dos módulos · última sincronização em '+fDH(ss[ss.length-1]):'● Aguardando a primeira sincronização dos módulos';}
+/* o aviso do topo fala da última atualização (diária, senna-sync.js) e do dado mais antigo; a data de cada base está nos cartões abaixo */
+function chipHero(){const el=$('#heroChip');const bt=$('#heroAtu');const Y=window.SENNA_SYNC,E=Y&&window.SENNA&&SENNA.perfil()?Y.estado():null;
+  if(bt){bt.style.display=E&&E.pode?'':'none';bt.disabled=!!(E&&E.rodando);bt.textContent=E&&E.rodando?'Atualizando…':'Atualizar agora';}
+  if(ST.estado==='carregando'){el.textContent='● Carregando os dados dos módulos…';return;}
+  if(ST.estado==='semdb'){el.textContent='● Base compartilhada indisponível nesta visualização';return;}
+  if(ST.estado==='erro'){el.textContent='● Não foi possível ler a base compartilhada'+(ST.cod?' ('+ST.cod+')':'');return;}
+  if(E&&E.rodando&&E.prog){el.textContent=`● Atualizando ${E.prog.i} de ${E.prog.n}: ${E.prog.nome}. Mantenha esta página aberta.`;return;}
+  const velho=Object.keys(RES).filter(id=>RES[id].c.dadosAte&&id!=='io'&&id!=='checklists').sort((a,b)=>RES[a].c.dadosAte.localeCompare(RES[b].c.dadosAte))[0];
+  const em=E&&E.doc&&E.doc.em;
+  el.textContent=(em?'● Resumos atualizados em '+fDH(em):'● Resumos ainda sem atualização diária')+(velho?` · base mais antiga: ${MODS[velho].nome}, ${fD(RES[velho].c.dadosAte)}`:'')+(E&&E.falhas.length?` · sem dados ou sem resposta: ${E.falhas.join(', ')}`:'');}
+if(window.SENNA_SYNC)SENNA_SYNC.ouvir(chipHero);
 function render(){
   const pers=periodos();if(!S.per||!pers.includes(S.per)){const a=String(new Date().getFullYear());S.per=pers.includes(a)?a:pers[0];}
   const sp=$('#selPer');sp.innerHTML=pers.map(p=>`<option value="${p}">${esc(perNome(p))}</option>`).join('');sp.value=S.per;
@@ -517,7 +527,7 @@ function render(){
   <section class="box grid-larg" aria-labelledby="pd"><h2 id="pd"><span class="n">PÓDIO</span>Melhores performances · ${esc(perNome(pk))}</h2><p class="sub">Ranking pela pontuação S.E.N.N.A.: ${PILARES.map(P=>P.nome+' '+P.peso).join(', ')}.</p>${podio(rank)}${classificacao(rank)}${metodologia()}</section>
   ${semLit.length?`<section class="atn grid-larg" aria-labelledby="sl"><h2 id="sl">Atenção · ${semLit.length} loja${semLit.length===1?'':'s'} sem litígio aberto em ${esc(perTxt(pk))}</h2><p style="margin:0 0 8px">${semLit.map(x=>`<button class="chip warn" data-ir="${x.num}" type="button">${esc(x.nome)}</button>`).join(' ')}</p><p style="margin:0">${esc(TXT_SEM_LIT)} Essas lojas ficam sem pontos no pilar Litígios.</p></section>`:''}
   <section class="box grid-larg" aria-labelledby="gl"><h2 id="gl"><span class="n">BOX</span>Fila do box · ${esc(perNome(pk))}</h2><p class="sub">Todas as lojas no mesmo período, das que mais precisam de parada para as que menos precisam. Clique no cabeçalho para mudar a ordem e na linha para abrir o Pit Stop da loja.</p>${grid(rank)}</section>
-  <p class="sub" style="margin-top:14px">Cada bloco mostra o resumo calculado pelo próprio módulo. Para atualizar, carregue os dados nos módulos e peça a sincronização ao S.E.N.N.A.</p>`;
+  <p class="sub" style="margin-top:14px">Cada bloco mostra o resumo calculado pelo próprio módulo. Os resumos são refeitos uma vez por dia, na primeira abertura da Central ou do Pit Stop por um Piloto ou Moderador. A data dos dados só avança quando a base é carregada no módulo.</p>`;
 }
 function grid(rank){const MN=metasNal();
   const rows=rank.map(x=>{const d=x.d;return {l:x.l,d,nome:x.l.nome,netp:d.aj?d.aj.np:null,net:d.aj?d.aj.net:null,par:d.aj?(d.aj.par?-d.aj.par:0):null,acur:d.io?d.io.ac:null,nota:d.ck?d.ck.nota:null,rot:d.rot?d.rot.qtd:null,nf:d.nf?d.nf.pct:null,ice:ICE_PK[x.l.num]?ICE_PK[x.l.num].v:null,lit:d.lit?(d.lit.asr??(d.lit.semAbertura?-1:null)):null};});
@@ -543,6 +553,7 @@ async function ligar(){
     RES=R;ST.estado='ok';render();
   },e=>{clearTimeout(t);ST.estado='erro';ST.cod=(e&&e.code)||'';render();});
 }
+$('#heroAtu').onclick=()=>SENNA_SYNC.rodar(true);
 render();ligar();
 })();
 </script>

@@ -1010,14 +1010,14 @@ function statusDb(c,t){$('#hdDb').className='pill '+c;$('#hdDbTxt').textContent=
 function erroGrava(e){toast(e&&e.code==='quota_exceeded'?'O espaço da base acabou. Exclua inventários ou rascunhos antigos.':'Não foi possível gravar ('+(e&&e.code||'erro')+'). Confira se você tem permissão de edição.');}
 
 /* ================= estado ================= */
-let INV=[];let INV_LIDO=false;        /* inventários gravados (meta + payload) */
+let INV=[];let INV_LIDO=false,INV_FALHA=false;        /* inventários gravados (meta + payload) */
 let ATUAL=null;    /* id do inventário aberto na página da loja */
 let RASC=null;     /* {id, meta, base} da madrugada */
 let ARQ={div:null,aud:null,est:null,sig:null,mov:null,dep:null,estf:null};
 
 async function carregarInventarios(){
   const metas=await ST.list('inventarios');const out=[];
-  for(const m of metas){try{const p=await ST.getPayload('inventarios/'+m.id,m.partes||1);out.push({...m,...p});}catch(e){console.warn('inventário ilegível',m.id,e);}}
+  for(const m of metas){try{const p=await ST.getPayload('inventarios/'+m.id,m.partes||1);out.push({...m,...p});}catch(e){INV_FALHA=true;console.warn('inventário ilegível',m.id,e);}}
   INV=out.sort((a,b)=>(b.data||'').localeCompare(a.data||''));
   $('#hdN').textContent=INV.length;
 }
@@ -1028,11 +1028,30 @@ async function gravarInventario(rec){
   const meta={id,loja:rec.loja,num:rec.num,dist:rec.dist,data:rec.data,ano:rec.ano,status:rec.status,origem:rec.origem,arquivos:rec.arquivos||{},tot:rec.tot,modelo:rec.modelo||'A',horas:rec.horas||null,forn:rec.forn!==undefined?rec.forn:((ant&&ant.forn)||null),partes:n,por:ME||null,atualizadoEm:new Date().toISOString(),criadoEm:(ant&&ant.criadoEm)||new Date().toISOString()};
   await ST.set('inventarios/'+id,meta);
   if(ant&&(ant.partes||1)>n)await ST.delPayload('inventarios/'+id,n,ant.partes);
-  const full={...meta,...payload};INV=INV.filter(r=>r.id!==id).concat(full).sort((a,b)=>(b.data||'').localeCompare(a.data||''));$('#hdN').textContent=INV.length;
+  const full={...meta,...payload};INV=INV.filter(r=>r.id!==id).concat(full).sort((a,b)=>(b.data||'').localeCompare(a.data||''));$('#hdN').textContent=INV.length;pitstopAgendar();
   return full;
 }
-async function excluirInventario(id){const r=INV.find(x=>x.id===id);if(!r)return;await ST.del('inventarios/'+id);await ST.delPayload('inventarios/'+id,0,r.partes||1);INV=INV.filter(x=>x.id!==id);$('#hdN').textContent=INV.length;}
+async function excluirInventario(id){const r=INV.find(x=>x.id===id);if(!r)return;await ST.del('inventarios/'+id);await ST.delPayload('inventarios/'+id,0,r.partes||1);INV=INV.filter(x=>x.id!==id);$('#hdN').textContent=INV.length;pitstopAgendar();}
 
+
+/* ---- resumo para o S.E.N.N.A. - Pit Stop ----
+   Último I.O. de cada loja em cada ano: data, status e acuracidade após a crítica (quantidade e SKU). Fica em pitstop/resumo
+   e é regravado ao abrir o módulo e quando um inventário é gravado ou excluído. */
+let PS_T=null,PS_ULT=null;
+function pitstopResumo(){
+  const L={};let ate='';
+  for(const r of INV){   /* INV vem do mais recente para o mais antigo */
+    const T=r.tot||{};if(!r.data||r.num==null||T.acQPos==null)continue;const a=r.data.slice(0,4),o=L[r.num]||(L[r.num]={});if(o[a])continue;
+    const r6=x=>x==null?null:Math.round(x*1e6)/1e6;if(r.data>ate)ate=r.data;
+    o[a]={data:r.data,status:r.status,acQ:r6(T.acQPos),acSku:r6(T.acSkuPos),sis:T.sis||0};}
+  return ate?{dadosAte:ate,lojas:L}:null;}
+function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
+async function pitstopGravar(){
+  try{if(!SDB||!EDITOR||!INV_LIDO||INV_FALHA)return;const r=pitstopResumo();if(!r)return;const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
+    const ref=SDB.doc('pitstop/resumo');
+    if(PS_ULT===null){const s=await ref.get();if(s.exists&&s.data().corpo===corpo){PS_ULT=corpo;return;}}
+    await ref.set({v:1,modulo:'io',geradoEm:new Date().toISOString(),corpo});PS_ULT=corpo;
+  }catch(e){console.warn('Resumo para o Pit Stop não gravado:',(e&&e.code)||e);}}
 
 /* ---- S.E.N.N.A. - Reunião de Indicadores ----
    Quando esta página roda embutida pela Reunião de Indicadores (claude.ai), manda o resumo deste módulo para os slides.
@@ -1606,8 +1625,8 @@ function xlsDown(nome,abas){if(!window.XLSX){toast('Leitor de Excel não carrego
   const hd=$('#hdDb');hd.insertAdjacentHTML('afterend',`<span class="pill" style="margin-left:6px;background:${EDITOR?'rgba(254,80,0,.9)':'rgba(255,255,255,.12)'}">${EDITOR?'Modo piloto · você processa e grava':'Modo visualização'}</span>`);
   statusDb(SDB?'ok':'warn',SDB?'Base compartilhada':'Base local (só este navegador)');
   const t=setTimeout(()=>{statusDb('warn','Base sem resposta');},10000);
-  try{await carregarInventarios();}catch(e){console.error(e);statusDb('off','Erro ao ler a base');}
-  INV_LIDO=true;
+  let ioOk=true;try{await carregarInventarios();}catch(e){ioOk=false;console.error(e);statusDb('off','Erro ao ler a base');}
+  INV_LIDO=true;if(ioOk)pitstopAgendar();
   await carregarResumoRot();
   clearTimeout(t);$('#loading').hidden=true;setHdrH();
   ir(location.hash.slice(1)||'rede');
