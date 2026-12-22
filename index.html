@@ -104,6 +104,7 @@ a{color:inherit}
  <section class="cena">
   <div class="quadro" id="quadro">
    <picture><source srcset="assets/oficina-sm.webp 836w, assets/oficina.webp 1672w" sizes="(max-width:900px) 100vw, 75vw" type="image/webp"><img src="assets/oficina.jpg" width="1672" height="941" alt="Garagem de corrida da Loja do Mecânico com um carro de Fórmula 1 laranja, uma tela de monitoramento do VIGIA na parede e uma bancada com prateleiras de ferramentas" id="foto"></picture>
+   <div id="arvore" aria-hidden="true"></div>
    <svg viewBox="0 0 1672 941" preserveAspectRatio="none" id="mapa" aria-hidden="false">
     <defs><mask id="recorte"><rect width="1672" height="941" fill="#fff"/><polygon id="furo" points="" fill="#000"/></mask></defs>
     <rect class="sombra" width="1672" height="941" mask="url(#recorte)"/>
@@ -113,7 +114,7 @@ a{color:inherit}
    <div class="etq" id="etq" role="presentation"></div>
   </div>
  </section>
- <p class="intro">Toque onde quer trabalhar hoje.</p>
+ <p class="intro"><span>Toque onde quer trabalhar hoje.</span></p>
  <div class="cards" id="cards"></div>
 </main>
 </div>
@@ -147,8 +148,18 @@ html.cel .veu{display:block;position:fixed;inset:0;background:rgba(5,6,8,.6);z-i
 html.cel .veu.on{opacity:1;pointer-events:auto}
 html.cel .topo{padding:10px 14px}html.cel .topo p{display:none}
 @media (max-width:900px){.cena{display:none}.cards{display:grid;padding:14px 14px 24px;gap:14px}.topo{position:sticky;top:0;z-index:10}
-  .palco{min-height:0}.intro{display:block}}
-html.cel .cena{display:none}html.cel .cards{display:grid;padding:14px 14px 24px;gap:14px}html.cel .palco{min-height:0}html.cel .intro{display:block}
+  .palco{min-height:0}.intro{display:block}.intro.natal{display:flex}}
+html.cel .cena{display:none}html.cel .cards{display:grid;padding:14px 14px 24px;gap:14px}html.cel .palco{min-height:0}html.cel .intro{display:block}html.cel .intro.natal{display:flex}
+/* árvore de Natal: aparece só na janela do evento (assets/senna-eventos.js, 01/12 a 06/01) e não atrapalha o clique na bancada */
+#arvore{position:absolute;inset:0;pointer-events:none;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+#arvore .av{position:absolute;left:83.4%;top:54.4%;width:16.15%}
+.av{position:relative;display:block}.quadro .av img,.av img{display:block;width:100%;height:auto;transition:none}
+.quadro .av svg,.av svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.av circle{fill:#FFE9B0;opacity:0;animation:pisca 2.8s ease-in-out infinite}
+.av circle:nth-child(3n+1){animation-delay:-.9s;fill:#FFC27A}.av circle:nth-child(3n+2){animation-delay:-1.9s;fill:#FFF6DC}.av circle.es{fill:#FFD54A;animation-duration:3.6s}
+@keyframes pisca{0%,100%{opacity:0}50%{opacity:.95}}
+.intro .av{width:58px;flex:none;margin:-6px 0 -4px}
+@media (prefers-reduced-motion:reduce){.av circle{opacity:.6}}
 .intro{display:none;margin:14px 14px 0;font-size:14px;color:var(--tx2)}
 </style>
 
@@ -163,35 +174,37 @@ const DEST=[
  {k:'vigia',nome:'VIGIA',desc:'Central de monitoramento: alarmes, patrimônio de câmeras, ocorrências e chamados.',href:'https://eder74.github.io/VIGIA/#inicio',alvo:'tela',
   pts:[[88,137],[467,152],[464,385],[85,378]],pin:[276,262],
   ic:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.5"/>',sub:[],bp:'1% 20%',bs:'320%'},
- {k:'estoque',nome:'Controle de Estoque CD',desc:'CD Cajamar: acuracidade, andamento dos inventários e Perdas & Quebras.',href:'https://brunobizetto.github.io/controle-estoque-cd/',alvo:'bancada',
+ {k:'estoque',nome:'Controle de Estoque CD',desc:'CD Cajamar: acuracidade, andamento dos inventários e Perdas & Quebras.',href:'https://estoque-cajamar.github.io/',nova:true,alvo:'bancada',
   pts:[[935,300],[940,290],[1330,190],[1672,165],[1672,735],[1405,735],[1400,690],[940,632]],pin:[1300,470],
   ic:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>',sub:[],bp:'100% 47%',bs:'220%'}];
 const $=s=>document.querySelector(s),NS='http://www.w3.org/2000/svg';
 const pts=d=>d.pts.map(p=>p.join(',')).join(' ');
 const svgIc=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.ic}</svg>`;
 const externo=h=>/^https?:/.test(h);
+/* só o Controle de Estoque CD abre em nova aba; S.E.N.N.A. e VIGIA continuam na mesma */
+const alvoAba=d=>d.nova?' target="_blank" rel="noopener"':'',chama=d=>d.nova?'Abrir ↗':(externo(d.href)?'Abrir':'Entrar')+' →',aba=d=>d.nova?' (abre em nova aba)':'';
 /* menu lateral e cartões do celular */
-$('#menu').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>${d.sub.length?`<div class="sub">${d.sub.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</div>`:''}`).join('');
-$('#cards').innerHTML=DEST.map(d=>`<a class="tile" href="${d.href}" data-k="${d.k}" style="background-position:${d.bp};background-size:${d.bs} auto"><span class="pin-m" aria-hidden="true"></span>
-  <span class="tx"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span><em>${externo(d.href)?'Abrir':'Entrar'} →</em></span></a>`).join('');
+$('#menu').innerHTML=DEST.map(d=>`<a class="it" href="${d.href}" data-k="${d.k}"${alvoAba(d)}><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span></a>${d.sub.length?`<div class="sub">${d.sub.map(([t,h])=>`<a href="${h}">${t}</a>`).join('')}</div>`:''}`).join('');
+$('#cards').innerHTML=DEST.map(d=>`<a class="tile" href="${d.href}" data-k="${d.k}"${alvoAba(d)} style="background-position:${d.bp};background-size:${d.bs} auto"><span class="pin-m" aria-hidden="true"></span>
+  <span class="tx"><span class="ic">${svgIc(d)}</span><span><b>${d.nome}</b><span>${d.desc}</span></span><em>${chama(d)}</em></span></a>`).join('');
 /* celular com "Site para computador" ligado: a página chega com ~980px e fica miúda; aqui ela volta ao tamanho do aparelho */
 try{if(matchMedia('(pointer:coarse)').matches&&screen.width<700&&innerWidth>screen.width*1.3){const m=document.querySelector('meta[name=viewport]');m.setAttribute('content','width='+screen.width+', initial-scale=1, viewport-fit=cover');document.documentElement.classList.add('cel');
   /* se o navegador ignorar a troca, amplia a página na proporção da tela */
   setTimeout(()=>{if(innerWidth>screen.width*1.3)document.documentElement.style.zoom=(innerWidth/screen.width).toFixed(3);},120);}}catch(e){}
 if(matchMedia('(pointer:coarse) and (orientation:portrait)').matches)document.documentElement.classList.add('cel');
 /* áreas clicáveis na imagem */
-$('#hss').innerHTML=DEST.map(d=>`<a class="hs" href="${d.href}" data-k="${d.k}" aria-label="${d.nome}: ${d.desc}"><polygon points="${pts(d)}"/></a>`).join('');
+$('#hss').innerHTML=DEST.map(d=>`<a class="hs" href="${d.href}" data-k="${d.k}"${alvoAba(d)} aria-label="${d.nome}: ${d.desc}${aba(d)}"><polygon points="${pts(d)}"/></a>`).join('');
 $('#pins').innerHTML=DEST.map(d=>`<g class="pin"><circle class="o" cx="${d.pin[0]}" cy="${d.pin[1]}" r="14"/><circle class="p" cx="${d.pin[0]}" cy="${d.pin[1]}" r="9"/></g>`).join('');
 $('#rots').innerHTML=DEST.map(d=>`<span class="rot" style="left:${d.pin[0]/16.72}%;top:calc(${d.pin[1]/9.41}% + 16px)">${d.nome}</span>`).join('');
-const Q=$('#quadro'),E=$('#etq'),F=$('#furo'),IMG=$('#foto');let atual=null;
+const Q=$('#quadro'),E=$('#etq'),F=$('#furo'),IMG=$('#foto'),ARV=$('#arvore');let atual=null;
 function foca(k){const d=DEST.find(x=>x.k===k);atual=k;
   document.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',el.dataset.k===k));
-  if(!d){Q.classList.remove('foco');E.classList.remove('on');IMG.style.transform='';return;}
+  if(!d){Q.classList.remove('foco');E.classList.remove('on');[IMG,ARV].forEach(x=>x.style.transform='');return;}
   F.setAttribute('points',pts(d));Q.classList.add('foco');
   const xs=d.pts.map(p=>p[0]),ys=d.pts.map(p=>p[1]);const cx=(Math.min(...xs)+Math.max(...xs))/2,top=Math.min(...ys);
-  E.innerHTML=`<b>${d.nome}</b><span>${d.desc}</span><em>${externo(d.href)?'Abrir':'Entrar'} →</em>`;
+  E.innerHTML=`<b>${d.nome}</b><span>${d.desc}</span><em>${chama(d)}</em>`;
   E.style.left=Math.min(84,Math.max(16,cx/16.72))+'%';E.style.top=Math.max(26,top/9.41)+'%';E.classList.add('on');
-  IMG.style.transformOrigin=`${cx/16.72}% ${(top+ (Math.max(...ys)-top)/2)/9.41}%`;IMG.style.transform='scale(1.025)';}
+  ARV.style.transformOrigin=IMG.style.transformOrigin=`${cx/16.72}% ${(top+ (Math.max(...ys)-top)/2)/9.41}%`;ARV.style.transform=IMG.style.transform='scale(1.025)';}
 document.querySelectorAll('.hs,.it').forEach(el=>{
   el.addEventListener('mouseenter',()=>foca(el.dataset.k));el.addEventListener('focus',()=>foca(el.dataset.k));
   el.addEventListener('mouseleave',()=>foca(null));el.addEventListener('blur',()=>foca(null));});
@@ -202,6 +215,12 @@ const side=$('#side'),veu=$('#veu'),bt=$('#abre');
 const menu=on=>{side.classList.toggle('aberto',on);veu.classList.toggle('on',on);bt.setAttribute('aria-expanded',String(on));if(on)side.querySelector('a').focus();};
 bt.onclick=()=>menu(!side.classList.contains('aberto'));veu.onclick=()=>menu(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')menu(false);});
+
+/* árvore de Natal no canto da oficina; no celular, ao lado do texto de abertura */
+document.addEventListener('DOMContentLoaded',()=>{let ev=null;try{ev=window.SENNA_EVENTOS&&SENNA_EVENTOS.atual();}catch(e){}if(!ev||ev.id!=='natal')return;
+  const luz='75,255;147,74;137,206;140,290;215,238;154,345;130,277;225,264;101,356;100,283;271,393;74,280;163,115;211,278;103,378;147,218;164,185;211,213;70,306;210,327;97,341;126,325;177,172;162,165;129,382;184,328;178,197;137,97;144,305;113,307;202,356;167,84;183,356;169,306;199,377;76,371;129,186;54,315;179,124;196,243;65,292;190,165;227,310;190,269;208,294;254,399;134,396;113,225;69,398;170,218;132,237;224,250;80,239;80,294'.split(';').map(p=>p.split(','));
+  const av=`<span class="av"><img src="assets/eventos/natal-arvore.webp" width="600" height="940" alt=""><svg viewBox="0 0 300 470" aria-hidden="true"><g style="filter:drop-shadow(0 0 3px #FFB84D)">${luz.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.6"/>`).join('')}<circle class="es" cx="150" cy="40" r="7"/></g></svg></span>`;
+  $('#arvore').innerHTML=av;const it=$('.intro');it.style.cssText='align-items:center;justify-content:space-between;gap:12px';it.classList.add('natal');it.insertAdjacentHTML('beforeend',av);});
 
 /* ===== app instalável (Android: o Chrome gera o APK do app; iPhone: Adicionar à Tela de Início) ===== */
 let instalar=null;const bi=$('#inst');

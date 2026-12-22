@@ -1,6 +1,6 @@
 /* S.E.N.N.A. · tela de largada (substitui a tela azul de "carregando")
    Fundo preto com o carrinho dando a volta na pista em velocidade 2x (uma volta = 3,25 s).
-   - Ao clicar num módulo, na Oficina, no VIGIA ou no Controle de Estoque CD: a tela aparece, a página de destino é
+   - Ao clicar num módulo, na Oficina ou no VIGIA: a tela aparece, a página de destino é
      baixada em segundo plano e, no fim da volta em que ela já estiver pronta, o navegador muda de página.
      Se ainda não estiver pronta, o carrinho continua em loop.
    - Na abertura de cada módulo, a mesma tela fica em loop até o login e os dados estarem prontos (senna-runtime.js).
@@ -62,7 +62,7 @@
   function esconder(){quer=false;if(!el||el.hidden)return;el.classList.remove('on');cancelAnimationFrame(raf);destino=null;pronto=false;setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},200);}
   function ir(){const u=destino;destino=null;cancelAnimationFrame(raf);try{location.assign(u);}catch(e){location.href=u;}}
   /* navegação com largada: baixa a página em segundo plano e só troca no fim de uma volta em que ela já estiver pronta */
-  const NOMES={'eder74.github.io/vigia':'VIGIA','brunobizetto.github.io':'Controle de Estoque CD'};
+  const NOMES={'eder74.github.io/vigia':'VIGIA'};
   function nomeDe(u){const s=(u.host+u.pathname).toLowerCase();for(const k in NOMES)if(s.indexOf(k)===0)return NOMES[k];
     const m=u.pathname.match(/\/([a-z]+)\/?$/i);const MAP={central:'S.E.N.N.A.',ajustes:'Resultados',rotativo:'Inventários Rotativos',io:'Inventário Oficial',nal:'NAL',nfs:'NFs Pendentes',
       checklists:'Checklists',pitstop:'Pit Stop',cadastro:'Cadastro de Itens',solicitacao:'Solicitação de Ajustes',estoque:'Estoque',agenda:'Agenda',litigio:'Abertura de Litígio',
@@ -72,8 +72,8 @@
     destino=u.href;pronto=false;mostrar('Entrando na pista · <b>'+nomeDe(u).replace(/[<>&]/g,'')+'</b>');
     const mesma=u.origin===location.origin;const lim=setTimeout(()=>{pronto=true;},12000);   /* sem resposta em 12 s: vai assim mesmo */
     fetch(u.href,mesma?{credentials:'same-origin',cache:'no-cache'}:{mode:'no-cors',cache:'no-cache'}).then(()=>{},()=>{}).then(()=>{clearTimeout(lim);pronto=true;});}
-  /* links que ganham a largada: páginas do próprio site, VIGIA e Controle de Estoque CD */
-  const EXTERNOS=['eder74.github.io','brunobizetto.github.io'];
+  /* links que ganham a largada: páginas do próprio site e VIGIA. O Controle de Estoque CD abre em nova aba, sem largada */
+  const EXTERNOS=['eder74.github.io'];
   function vale(a,e){if(!a||e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||a.hasAttribute('download'))return null;
     const h=a.getAttribute('href');if(!h||h[0]==='#'||/^(javascript|mailto|tel|data|blob):/i.test(h))return null;
     let u;try{u=new URL(h,location.href);}catch(x){return null;}

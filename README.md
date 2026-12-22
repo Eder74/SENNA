@@ -152,3 +152,4 @@ Como funciona:
 - O Pit Wall é um painel único (controles, telemetria, matriz de risco, volumes e equipe), sem velocímetros nem luzes de partida; esses continuam nos 7 módulos.
 - Pistas da Central = quantidade de módulos (calculada sozinha). Corredores = unidades.
 - Cursor de chave: `assets/senna-cursor.js`. Desligar num aparelho: abrir qualquer página com `?cursor=normal`.
+- Controle de Estoque CD: endereço novo `https://estoque-cajamar.github.io/`, na Oficina (abre em nova aba) e na leitura do NET do CD em Resultados.

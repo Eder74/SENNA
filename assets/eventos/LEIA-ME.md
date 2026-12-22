@@ -5,7 +5,7 @@ A regra fica em `assets/senna-eventos.js`.
 
 | Evento | Janela | Acessório | Arquivos |
 |---|---|---|---|
-| Natal | 01/12 a 06/01 | Gorro de Natal | `natal-gorro.svg`, `natal-gorro-mini.svg`, `natal-capacete.svg` |
+| Natal | 01/12 a 06/01 | Gorro de Natal; árvore no canto da Oficina (`natal-arvore.webp`) | `natal-gorro.svg`, `natal-gorro-mini.svg`, `natal-capacete.svg` |
 
 Testar um evento fora da data: abra qualquer página com `?evento=natal`. Desligar: `?evento=nenhum`.
 A escolha fica guardada naquele aparelho até ser trocada.
