@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>S.E.N.N.A. - Agenda</title>
-<meta name="claude:search" content="Módulo Agenda do sistema S.E.N.N.A. de prevenção de perdas: programação visual das visitas do time às lojas e ao CD, rotinas por ação (RD, RV, auditoria, demanda, treinamento), folgas com regras (banco de horas, aniversário, férias, Dia do Comerciário) e resumo de gastos por pessoa e mês para o moderador. Painel azul e laranja.">
+<meta name="claude:search" content="Módulo Agenda do sistema S.E.N.N.A. de prevenção de perdas: programação visual das visitas do time às lojas e ao CD, rotinas por ação (RD, RV, auditoria, demanda, treinamento), folgas com regras (banco de horas, aniversário, férias, Dia do Comerciário, Benefício LDM, DSR) e resumo de gastos por pessoa e mês para o moderador. Painel azul e laranja.">
 <style>
 :root{
   --ldm-orange:#FE5000;--ldm-blue:#001A72;
@@ -182,6 +182,11 @@ td.clk{cursor:pointer}
 .trt{margin-top:8px}.trt td,.trt th{padding:6px 8px}
 .cel.esc{border-color:#64748B}
 .leg{display:flex;gap:8px 14px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--muted);margin:10px 2px 0}
+.legd{margin:10px 2px 0}.legd summary{cursor:pointer;font-size:12.5px;color:var(--muted);width:max-content;padding:4px 0}
+.pvis{position:relative}.pvis .cx{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:270px;max-width:86vw;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.pvis .ls{max-height:290px;overflow:auto;margin:8px 0}.pvis .ls div{display:flex;align-items:center;gap:8px}.pvis .ls label{flex:1;display:flex;align-items:center;gap:9px;min-height:38px;font-size:14px;cursor:pointer}.pvis .ls input{width:18px;height:18px;margin:0;accent-color:#FE5000}
+.pvis .so{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:12.5px;cursor:pointer;min-height:36px;padding:0 6px}
+@media(max-width:640px){.pvis .cx{right:auto;left:0}}
 .leg span{display:inline-flex;align-items:center;gap:6px}
 .leg i{display:inline-block;width:16px;height:16px;border-radius:4px;background:var(--c)}
 .leg i.ho{background:transparent;border:2px solid #0F766E}
@@ -208,7 +213,7 @@ td.clk{cursor:pointer}
 .opc{display:flex;gap:8px;flex-wrap:wrap}
 .opc button{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:22px;padding:8px 14px;font-size:13.5px;font-weight:bold;cursor:pointer;min-height:40px;display:inline-flex;align-items:center;gap:6px}
 .opc button i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-.opc button[aria-pressed="true"]{background:var(--ldm-blue);color:#fff;border-color:var(--ldm-blue)}
+.opc button[aria-pressed="true"]{background:var(--ldm-blue);color:#fff;border-color:var(--ldm-blue);outline:2px solid #FE5000;outline-offset:-1px}
 .opc button:disabled{opacity:.45;cursor:not-allowed}
 .aviso{font-size:13px;border-radius:8px;padding:8px 10px;background:#FEF3C7;color:#92400E}
 .aviso.err{background:#FDE2E2;color:#991B1B}
@@ -271,7 +276,7 @@ td.clk{cursor:pointer}
         <button class="chip" type="button" data-modo="cal" aria-pressed="false">Calendário</button>
       </div>
       <span class="grow"></span>
-      <label class="note" style="display:flex;align-items:center;gap:6px">Pessoa <select id="fPes"><option value="">Todo o time</option></select></label>
+      <div class="pvis" id="pvis"><button class="btn ghost" type="button" id="pvB" aria-expanded="false" aria-controls="pvC">Pessoas: todas ▾</button><div class="cx" id="pvC" hidden><p class="note" style="margin:0">Desmarque quem você não quer ver. A escolha vale só para você, neste aparelho.</p><div class="ls" id="pvL"></div><button class="btn ghost small" type="button" id="pvT">Marcar todas</button></div></div>
       <button class="btn ghost" id="btnImp" type="button" hidden>Importar planilha</button>
       <button class="btn" id="btnNovo" type="button" hidden>+ Programar dia</button>
     </div>
@@ -279,7 +284,7 @@ td.clk{cursor:pointer}
     <div class="hoje-strip" id="hoje"></div>
     <div class="section-title" id="tVis">Escala do mês <span class="grow"></span><span class="note" id="vDica"></span></div>
     <div id="vista"></div>
-    <div class="leg" id="leg"></div>
+    <details class="legd" id="legD"><summary>Ver legenda das cores e siglas</summary><div class="leg" id="leg"></div></details>
     <div class="section-title">Resumo do mês por pessoa</div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbRes"></table></div>
       <p class="note" style="margin:10px 0 0">Visitas = lojas visitadas em rotina (escritório, CD e home office não contam; mais de uma loja no dia conta cada uma). Dias úteis sem programação contam de segunda a sexta, sem os feriados nacionais.</p></div>
@@ -411,7 +416,7 @@ function kmEst(a,b,pid){const ca=cidadeDo(a,pid),cb=cidadeDo(b,pid);if(!ca||!cb|
 const nomePonto=(f,pid)=>f===CASA?'Casa'+(ENDS.get(pid)&&ENDS.get(pid).cidade?' ('+ENDS.get(pid).cidade+')':''):localNome(f);
 const ACOES=[{k:'RD',nome:'RD',ab:'RD',c:'#001A72'},{k:'RV',nome:'RV',ab:'RV',c:'#2563EB'},{k:'AUD',nome:'Auditoria',ab:'AUD',c:'#FE5000'},{k:'DEM',nome:'Demanda GRL/Dir.',ab:'DEM',c:'#7C3AED'},{k:'TRE',nome:'Treinamento',ab:'TRE',c:'#16A34A'},{k:'OUT',nome:'Outros',ab:'OUT',c:'#475569'}];
 const ACAO=Object.fromEntries(ACOES.map(a=>[a.k,a]));
-const FOLGAS=[{k:'BH',nome:'Banco de horas',ab:'BH',c:'#CBD5E1'},{k:'FERD',nome:'Feriado',ab:'FRD',c:'#DDD6FE'},{k:'ANIV',nome:'Aniversário',ab:'🎂',c:'#FDE68A'},{k:'FER',nome:'Férias',ab:'FÉR',c:'#BAE6FD'},{k:'COM',nome:'Dia do Comerciário',ab:'DC',c:'#FBCFE8'}];
+const FOLGAS=[{k:'BH',nome:'Banco de horas',ab:'BH',c:'#CBD5E1'},{k:'FERD',nome:'Feriado',ab:'FRD',c:'#DDD6FE'},{k:'ANIV',nome:'Aniversário',ab:'🎂',c:'#FDE68A'},{k:'FER',nome:'Férias',ab:'FÉR',c:'#BAE6FD'},{k:'COM',nome:'Dia do Comerciário',ab:'DC',c:'#FBCFE8'},{k:'BEN',nome:'Benefício LDM',ab:'LDM',c:'#FDBA74'},{k:'DSR',nome:'DSR',ab:'DSR',c:'#A7F3D0'}];
 const FOLGA=Object.fromEntries(FOLGAS.map(f=>[f.k,f]));
 /* ---- Feriados ----
    Nacionais: Lei 662/1949, Lei 6.802/1980 (12/10), Lei 14.759/2023 (20/11) e Sexta-feira Santa. Carnaval e Corpus Christi nacionais são ponto facultativo.
@@ -542,20 +547,32 @@ let RT=0;
 function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{
   if(V.pag==='agenda')renderAgenda();else if(V.pag==='equipe')renderEquipe();else if(V.pag==='gastos')renderGastos();else if(V.pag==='visitas')renderVisitas();});}
 
+/* pessoas visíveis: cada um escolhe quem quer ver; guarda só quem foi desmarcado, então gente nova já entra aparecendo */
+let OCULTOS=new Set();try{const x=JSON.parse(localStorage.getItem('senna_agenda_ocultos')||'[]');if(Array.isArray(x))OCULTOS=new Set(x);}catch(e){}
+const visiveis=()=>ativos().filter(p=>!OCULTOS.has(p.id));
+function guardaOcultos(){try{localStorage.setItem('senna_agenda_ocultos',JSON.stringify([...OCULTOS]));}catch(e){}render();}
+function abrePessoas(s){$('#pvC').hidden=!s;$('#pvB').setAttribute('aria-expanded',String(s));}
+function desenhaPessoas(ps,L){
+  $('#pvis').hidden=!ps.length;$('#pvB').textContent='Pessoas: '+(L.length===ps.length?'todas':L.length===1?L[0].nome:L.length+' de '+ps.length)+' ▾';$('#pvT').disabled=L.length===ps.length;
+  const k=ps.map(p=>p.id+p.nome).join('|');if($('#pvL').dataset.k!==k){$('#pvL').dataset.k=k;   /* só remonta se o time mudou, para não perder o foco */
+    $('#pvL').innerHTML=ps.map(p=>`<div><label><input type="checkbox" data-v="${esc(p.id)}">${esc(p.nome)}</label><button class="so" type="button" data-so="${esc(p.id)}" aria-label="Ver só ${esc(p.nome)}">ver só</button></div>`).join('');}
+  $('#pvL').querySelectorAll('[data-v]').forEach(c=>{c.checked=!OCULTOS.has(c.dataset.v);});}
+
 function renderAgenda(){
   assinarDias(V.ano);
   $('#mNome').textContent=MESES[V.mes]+' '+V.ano;$('#hdMes').textContent=MESES[V.mes]+' '+V.ano;
   document.querySelectorAll('#vModo [data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===V.modo)));
   const ps=ativos();
-  $('#fPes').innerHTML='<option value="">Todo o time</option>'+ps.map(p=>`<option value="${esc(p.id)}">${esc(p.nome)}</option>`).join('');
-  if(V.pes&&!ps.some(p=>p.id===V.pes))V.pes='';$('#fPes').value=V.pes;
+  const L=visiveis(),oc=ps.filter(p=>OCULTOS.has(p.id));V.pes=oc.length&&L.length===1?L[0].id:'';desenhaPessoas(ps,L);
   $('#btnNovo').hidden=!PODE||!ps.length;$('#btnImp').hidden=!PODE||!ps.length;
-  renderHoje(ps);
-  const L=V.pes?ps.filter(p=>p.id===V.pes):ps;
+  renderHoje(L);
   $('#vista').classList.toggle('pode',PODE);
   if(!ps.length){$('#vista').innerHTML=`<div class="panel note">${PODE?'Nenhuma pessoa cadastrada ainda. Comece em <a href="#equipe">Equipe</a>: cadastre o time e volte aqui para programar os dias.':'Nenhuma pessoa cadastrada na agenda ainda.'}</div>`;$('#tbRes').innerHTML='';$('#leg').innerHTML='';$('#hdRes').textContent='time não cadastrado';return;}
+  $('#legD').hidden=!L.length;
+  if(!L.length){$('#vista').innerHTML='<div class="panel note">Ninguém marcado. Abra “Pessoas” e marque quem você quer ver.</div>';$('#tbRes').innerHTML='';$('#hdRes').textContent='ninguém marcado';return;}
   if(V.modo==='escala')renderEscala(L);else renderCal(L);
   renderLegenda();renderResumo(L);
+  if(oc.length){$('#vista').insertAdjacentHTML('beforeend',`<p class="note" style="margin:8px 2px 0">Fora da sua visualização: ${esc(oc.map(p=>p.nome).join(', '))}. Os totais desta tela contam só as pessoas marcadas.</p>`);$('#hdRes').textContent+=' (só pessoas marcadas)';}
 }
 
 function renderHoje(ps){
@@ -613,17 +630,22 @@ function renderResumo(L){
     const fol=k=>rs.filter(r=>r.tipo==='folga'&&r.folga===k).length;
     const sem=ds.filter(iso=>!fds(iso)&&!ferNac(iso)&&!reg(p.id,iso)).length;
     const ac={};rot.forEach(r=>paradasDe(r).forEach(x=>{if(ehLocal(x.fil)&&x.acao)ac[x.acao]=(ac[x.acao]||0)+1;}));const km=rot.reduce((s,r)=>s+(r.km||0),0);
-    return {p,km,loja:loja.length,lojas:new Set(loja.map(r=>+r.fil)).size,cd:cd.length,ho:ho.length,bh:fol('BH'),an:fol('ANIV'),fe:fol('FER'),dc:fol('COM'),sem,ac};});
+    return {p,km,loja:loja.length,lojas:new Set(loja.map(r=>+r.fil)).size,cd:cd.length,ho:ho.length,bh:fol('BH'),an:fol('ANIV'),fe:fol('FER'),dc:fol('COM'),be:fol('BEN'),ds:fol('DSR'),sem,ac};});
   const tot=rows.reduce((s,r)=>s+r.loja+r.cd,0);$('#hdRes').textContent=`${tot} visita(s) programada(s) no mês`;
-  $('#tbRes').innerHTML=`<thead><tr><th>Pessoa</th><th class="n">Visitas em loja</th><th class="n">Lojas diferentes</th><th class="n">CD</th><th class="n">Escritório / home office</th><th class="n">Km</th><th>Ações</th><th class="n">Banco de horas</th><th class="n">Aniversário</th><th class="n">Férias</th><th class="n">Comerciário</th><th class="n">Dias úteis sem programação</th></tr></thead><tbody>`+
-    rows.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.loja}</td><td class="n">${r.lojas}</td><td class="n">${r.cd}</td><td class="n">${r.ho}</td><td class="n">${r.km?fN(r.km):''}</td><td>${Object.keys(r.ac).length?ACOES.filter(a=>r.ac[a.k]).map(a=>`<span class="flag inf" style="border-color:${a.c}">${esc(a.ab)} ${r.ac[a.k]}</span>`).join(' '):'<span class="note">—</span>'}</td><td class="n">${r.bh||''}</td><td class="n">${r.an||''}</td><td class="n">${r.fe||''}</td><td class="n">${r.dc||''}</td><td class="n">${r.sem?`<span class="flag warn">${r.sem}</span>`:'<span class="flag ok">0</span>'}</td></tr>`).join('')+'</tbody>';
+  $('#tbRes').innerHTML=`<thead><tr><th>Pessoa</th><th class="n">Visitas em loja</th><th class="n">Lojas diferentes</th><th class="n">CD</th><th class="n">Escritório / home office</th><th class="n">Km</th><th>Ações</th><th class="n">Banco de horas</th><th class="n">Aniversário</th><th class="n">Férias</th><th class="n">Comerciário</th><th class="n">Benefício LDM</th><th class="n">DSR</th><th class="n">Dias úteis sem programação</th></tr></thead><tbody>`+
+    rows.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.loja}</td><td class="n">${r.lojas}</td><td class="n">${r.cd}</td><td class="n">${r.ho}</td><td class="n">${r.km?fN(r.km):''}</td><td>${Object.keys(r.ac).length?ACOES.filter(a=>r.ac[a.k]).map(a=>`<span class="flag inf" style="border-color:${a.c}">${esc(a.ab)} ${r.ac[a.k]}</span>`).join(' '):'<span class="note">—</span>'}</td><td class="n">${r.bh||''}</td><td class="n">${r.an||''}</td><td class="n">${r.fe||''}</td><td class="n">${r.dc||''}</td><td class="n">${r.be||''}</td><td class="n">${r.ds||''}</td><td class="n">${r.sem?`<span class="flag warn">${r.sem}</span>`:'<span class="flag ok">0</span>'}</td></tr>`).join('')+'</tbody>';
 }
 
 $('#mAnt').onclick=()=>{V.mes--;if(V.mes<0){V.mes=11;V.ano--;}render();};
 $('#mProx').onclick=()=>{V.mes++;if(V.mes>11){V.mes=0;V.ano++;}render();};
 $('#mHoje').onclick=()=>{V.ano=hj.getFullYear();V.mes=hj.getMonth();render();};
 $('#vModo').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;V.modo=b.dataset.modo;render();});
-$('#fPes').onchange=e=>{V.pes=e.target.value;render();};
+$('#pvB').onclick=()=>abrePessoas($('#pvC').hidden);
+$('#pvT').onclick=()=>{OCULTOS.clear();guardaOcultos();};
+$('#pvL').addEventListener('change',e=>{const id=e.target.dataset.v;if(!id)return;if(e.target.checked)OCULTOS.delete(id);else OCULTOS.add(id);guardaOcultos();});
+$('#pvL').addEventListener('click',e=>{const b=e.target.closest('[data-so]');if(!b)return;OCULTOS=new Set(ativos().map(p=>p.id).filter(id=>id!==b.dataset.so));guardaOcultos();});
+document.addEventListener('click',e=>{if(!$('#pvC').hidden&&!e.composedPath().includes($('#pvis')))abrePessoas(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#pvC').hidden){abrePessoas(false);$('#pvB').focus();}});
 /* ================= importação em massa (retroativo) ================= */
 const IMP_COLS=['Data','Pessoa','Tipo','Folga','Origem','Loja 1','Ação 1','Loja 2','Ação 2','Loja 3','Ação 3','Volta para origem','Km do dia','Obs'];
 let IMP=null;
@@ -633,7 +655,7 @@ function achaLocal(v){const t=String(v??'').trim();if(!t)return null;const n=nor
   const num=n.match(/^(\d{1,3})\b/);if(num&&LOJAS.some(l=>l.num===+num[1]))return String(+num[1]);
   const l=LOJAS.find(l=>norm(l.nome)===n||norm(l.ab)===n)||LOJAS.find(l=>n.startsWith(norm(l.nome)));return l?String(l.num):undefined;}
 const achaAcao=v=>{const n=norm(v);if(!n)return null;const a=ACOES.find(a=>norm(a.k)===n||norm(a.nome)===n||norm(a.nome).startsWith(n)||(n.startsWith('dem')&&a.k==='DEM')||(n.startsWith('outr')&&a.k==='OUT')||(n.startsWith('aud')&&a.k==='AUD')||(n.startsWith('trein')&&a.k==='TRE'));return a?a.k:undefined;};
-const achaFolga=v=>{const n=norm(v);if(!n)return null;const f=FOLGAS.find(f=>norm(f.k)===n||norm(f.nome)===n||(n.startsWith('banco')&&f.k==='BH')||(n.startsWith('aniv')&&f.k==='ANIV')||(n.startsWith('ferias')&&f.k==='FER')||(n.startsWith('feriado')&&f.k==='FERD')||(n.includes('comerci')&&f.k==='COM'));return f?f.k:undefined;};
+const achaFolga=v=>{const n=norm(v);if(!n)return null;const f=FOLGAS.find(f=>norm(f.k)===n||norm(f.nome)===n||(n.startsWith('banco')&&f.k==='BH')||(n.startsWith('aniv')&&f.k==='ANIV')||(n.startsWith('ferias')&&f.k==='FER')||(n.startsWith('feriado')&&f.k==='FERD')||(n.includes('comerci')&&f.k==='COM')||(n.startsWith('benef')&&f.k==='BEN')||((n.startsWith('dsr')||n.startsWith('descanso'))&&f.k==='DSR'));return f?f.k:undefined;};
 function lerData(v){if(v==null||v==='')return null;
   if(v instanceof Date&&!isNaN(v))return isoD(v.getFullYear(),v.getMonth(),v.getDate());
   if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*864e5));return isoD(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate());}
@@ -656,7 +678,7 @@ async function modeloImp(){if(!window.XLSX){toast('A biblioteca do Excel não ca
     ['Tipo Rotina: preencha Loja 1 (e Loja 2 e 3 se visitou mais de uma no dia) com a Ação de cada loja. Escritório Barueri e Home office vão sozinhos na Loja 1, sem ação.'],
     ['Origem: obrigatória quando há loja no dia (Casa, Escritório Barueri ou a loja/CD de onde saiu). Volta para origem: Sim ou Não (vazio = Sim).'],
     ['Km do dia: opcional. Se preencher, vale o total informado. Se deixar vazio, o S.E.N.N.A. usa as distâncias salvas e, sem elas, a estimativa.'],
-    ['Ação Outros: explique na coluna Obs.'],['Tipo Folga: preencha a coluna Folga (Banco de horas, Feriado, Aniversário, Férias, Dia do Comerciário).'],
+    ['Ação Outros: explique na coluna Obs.'],['Tipo Folga: preencha a coluna Folga (Banco de horas, Feriado, Aniversário, Férias, Dia do Comerciário, Benefício LDM, DSR).'],
     ['As mesmas regras da tela valem: aniversário 1 vez no ano e no mês do aniversário; Dia do Comerciário até 2 por ano.'],
     ['Gastos não entram por aqui: lance no dia, pela agenda.']];
   const wb=XLSX.utils.book_new();const ws=XLSX.utils.aoa_to_sheet(rows);ws['!cols']=IMP_COLS.map(c=>({wch:Math.max(12,c.length+2)}));
@@ -755,7 +777,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#cf').hidden
 
 /* detalhe para quem só visualiza (ou dia do calendário sem pessoa) */
 function detalheDia(iso,pid){
-  const L=ativos().filter(p=>!pid||p.id===pid);
+  const L=pid?ativos().filter(p=>p.id===pid):visiveis();
   const linhas=L.map(p=>{const r=reg(p.id,iso),v=visual(r);return `<tr><td><b>${esc(p.nome)}</b>${p.nasc===iso.slice(5)?' 🎂':''}</td><td>${v?`<span class="flag inf" style="border-left:6px solid ${v.cls==='ho'?'#0F766E':v.c}">${esc(r.tipo==='folga'?'Folga':'Rotina')}</span> ${esc(v.txt)}`:'<span class="note">Sem programação</span>'}</td><td class="wrap">${r&&r.obs?esc(r.obs):''}</td>${PODE?`<td><button class="btn ghost small" type="button" data-ed="${esc(p.id)}">${r?'Abrir':'Programar'}</button></td>`:''}</tr>`;}).join('');
   const F=ferDe(iso);
   abrirModal(fDw(iso)+' · '+iso.slice(0,4),pid?'':'Programação do time no dia',`${F.length?`<div class="aviso" style="margin-bottom:10px">${F.map(f=>esc(ferTxt(f))).join('<br>')}</div>`:''}<div class="scroll"><table class="tb"><tbody>${linhas||'<tr><td class="note">Ninguém cadastrado.</td></tr>'}</tbody></table></div>`);
@@ -805,7 +827,7 @@ function desenhaForm(){
     </div>
     <label style="flex-direction:row;align-items:center;gap:8px;font-weight:normal;color:var(--text)" id="lbUteis" ${FM.fim?'':'hidden'}><input type="checkbox" id="fUteis" ${FM.uteis?'checked':''}> Só dias úteis (segunda a sexta)</label>
     <div class="tipo">
-      <button type="button" data-tipo="folga" aria-pressed="${FM.tipo==='folga'}">🌴 Marcar Folga<span>Banco de horas, aniversário, férias, comerciário</span></button>
+      <button type="button" data-tipo="folga" aria-pressed="${FM.tipo==='folga'}">🌴 Marcar Folga<span>Banco de horas, aniversário, férias, comerciário, benefício LDM, DSR</span></button>
       <button type="button" data-tipo="rotina" aria-pressed="${FM.tipo==='rotina'}">🏁 Marcar Rotina<span>Visita a lojas, CD, escritório ou home office</span></button>
     </div>
     <div id="secFolga" ${FM.tipo==='folga'?'':'hidden'}>
@@ -832,7 +854,7 @@ function ligaForm(){
   $('#fUteis').onchange=e=>{FM.uteis=e.target.checked;validaForm();};
   document.querySelectorAll('.tipo [data-tipo]').forEach(b=>b.onclick=()=>{FM.tipo=b.dataset.tipo;document.querySelectorAll('.tipo [data-tipo]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
     if(FM.tipo==='folga'&&!FM.fim)FM.uteis=false;desenhaForm();});
-  $('#opFolga').onclick=e=>{const b=e.target.closest('[data-folga]');if(!b||b.disabled)return;FM.folga=b.dataset.folga;if(FM.folga==='FER'){FM.uteis=false;$('#fUteis').checked=false;}$('#opFolga').querySelectorAll('[data-folga]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));validaForm();};
+  $('#opFolga').onclick=e=>{const b=e.target.closest('[data-folga]');if(!b||b.disabled)return;FM.folga=b.dataset.folga;if(FM.folga==='FER'||FM.folga==='DSR'){FM.uteis=false;$('#fUteis').checked=false;}$('#opFolga').querySelectorAll('[data-folga]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));validaForm();};
   const sr=$('#secRotina');
   sr.onchange=e=>{const t=e.target;
     if(t.dataset.fil!=null){const i=+t.dataset.fil;FM.par[i].fil=t.value;if(!ehLocal(t.value)){FM.par[i].acao='';FM.par=FM.par.slice(0,1);}FM.km={};desenhaForm();}
@@ -971,7 +993,7 @@ async function renderEquipe(){
       <div class="note">${p.nasc?`🎂 ${p.nasc.slice(3)}/${p.nasc.slice(0,2)} · folga de aniversário em ${MESES[+p.nasc.slice(0,2)-1]}`:'<span class="flag warn">sem data de nascimento</span>'}</div>
       <div class="u"><span>Aniversário</span><b>${an.length?'usado em '+fDc(an[0].dia):'disponível'}</b>
         <span>Comerciário</span><b>${dc.length} de ${LIM_COM}${dc.length?' ('+dc.map(r=>fDc(r.dia)).join(', ')+')':''}</b>
-        <span>Férias</span><b>${f('FER').length} dia(s)</b><span>Banco de horas</span><b>${f('BH').length} dia(s)</b>
+        <span>Férias</span><b>${f('FER').length} dia(s)</b><span>Banco de horas</span><b>${f('BH').length} dia(s)</b><span>Benefício LDM</span><b>${f('BEN').length} dia(s)</b><span>DSR</span><b>${f('DSR').length} dia(s)</b>
         <span>Visitas a lojas no ano</span><b>${vis}</b>${PODE?`<span>Residência</span><b>${en&&en.cidade?esc(en.cidade):'<span class="flag warn">sem endereço</span>'}</b>`:''}</div></div>`;}).join(''):'<div class="panel note">Ninguém cadastrado ainda.</div>';
   const off=PESSOAS.filter(p=>p.ativo===false);
   $('#eqOff').innerHTML=MOD&&off.length?`<div class="section-title">Removidos da agenda <span class="grow"></span><span class="note">o histórico e os gastos continuam guardados</span></div><div class="pessoas">${off.map(p=>`<div class="ps off"><div class="t"><b>${esc(p.nome)}</b><button class="btn ghost small" type="button" data-pa="${esc(p.id)}">Reativar</button></div></div>`).join('')}</div>`:'';
