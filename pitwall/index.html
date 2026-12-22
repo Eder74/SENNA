@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/senna-runtime.js" data-modulo="pitwall"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S.E.N.N.A. - Pit Wall</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+<link rel="stylesheet" href="../assets/senna-cd.css">
+<link rel="stylesheet" href="../assets/senna-cd-slides.css">
+<script src="../assets/senna-volta.js"></script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
+</head>
+<body>
+<header id="hdr">
+  <div class="brand"><div class="brand-mark" id="ico" aria-hidden="true"></div><div><h1>S.E.N.N.A. - Pit Wall</h1><p id="sub">Controle Físico do CD · resumo dos 7 controles na mureta dos boxes</p></div></div>
+  <div class="hd-status"><a href="../central/" target="_top">← S.E.N.N.A. - Central</a><span>Dados até <b id="ate">—</b></span><span class="pill" id="pill"><span class="dot"></span><span>Carregando…</span></span></div>
+</header>
+<nav class="navrail" id="nav" aria-label="Seções">
+  <button type="button" data-page="painel" data-tip="Painel" aria-label="Painel" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16.5" r="1.2"/></svg></button>
+  <button type="button" data-page="matriz" data-tip="Matriz de risco" aria-label="Matriz de risco"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.5v3.5M16.5 19.8v.2"/></svg></button>
+  <button type="button" data-page="volumes" data-tip="Volumes e perdas" aria-label="Volumes e perdas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7"/><path d="M3 20h18"/></svg></button>
+  <button type="button" data-page="apresentacao" data-tip="Apresentação" aria-label="Apresentação"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8"/><path d="M10 7.5v5l4-2.5z"/></svg></button>
+  <button type="button" data-page="dados" data-tip="Importar dados" aria-label="Importar dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M4 15v4.5h16V15"/></svg></button>
+</nav>
+<main><div class="filtros" id="filtros" hidden></div><div id="mod"></div></main>
+<div id="show" hidden><div id="showS"></div><div class="zona ant" id="shZA" aria-hidden="true"></div><div class="zona prox" id="shZP" aria-hidden="true"></div><span class="cont" id="shCont"></span><div class="ctl"><button type="button" id="shAnt" aria-label="Slide anterior">‹</button><button type="button" id="shProx" aria-label="Próximo slide">›</button><button type="button" id="shSai" aria-label="Sair da apresentação">✕</button></div></div>
+<footer style="text-align:center;padding:16px;font-size:12px">Loja do Mecânico · Prevenção de Perdas · Uso interno · Confidencial</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/senna-cd.js"></script>
+<script src="../assets/senna-cd-tela.js"></script>
+<script src="../assets/senna-cd-pitwall.js"></script>
+</body>
+</html>

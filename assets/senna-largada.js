@@ -37,7 +37,7 @@
     #sx-largada .lg-txt{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#A9AFBB;font-weight:700;text-align:center;min-height:18px;padding:0 16px}
     #sx-largada .lg-txt b{color:#FE5000}
     #sx-largada .lg-fx{position:absolute;inset:auto 0 0;height:8px;background:repeating-linear-gradient(-45deg,#FE5000 0 12px,#0E1014 12px 24px);opacity:.9}`;
-  let el=null,raf=0,t0=0,pronto=false,destino=null,nVolta=0,calmo=false;
+  let el=null,raf=0,t0=0,pronto=false,destino=null,nVolta=0,calmo=false,quer=false;
   try{calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function montar(){if(el)return el;const st=document.createElement('style');st.textContent=css;(document.head||document.documentElement).appendChild(st);
     el=document.createElement('div');el.id='sx-largada';el.hidden=true;el.setAttribute('role','status');el.setAttribute('aria-live','polite');
@@ -56,16 +56,17 @@
     const c=pos(dist(calmo?0:u)*L);const esq=Math.cos(c[2]*Math.PI/180)<=0;
     el.querySelector('.lg-pos').setAttribute('transform','translate('+c[0].toFixed(3)+' '+c[1].toFixed(3)+') rotate('+(esq?c[2]-180:c[2]).toFixed(2)+')'+(esq?'':' scale(-1 1)'));
     raf=requestAnimationFrame(quadro);}
-  function mostrar(txt){montar();el.querySelector('.lg-txt').innerHTML=txt||'';if(el.hidden){el.hidden=false;t0=0;nVolta=0;
-      requestAnimationFrame(()=>el.classList.add('on'));cancelAnimationFrame(raf);raf=requestAnimationFrame(quadro);}}
-  function esconder(){if(!el||el.hidden)return;el.classList.remove('on');cancelAnimationFrame(raf);destino=null;pronto=false;setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},200);}
+  function mostrar(txt){quer=true;montar();el.querySelector('.lg-txt').innerHTML=txt||'';if(el.hidden){el.hidden=false;t0=0;nVolta=0;
+      requestAnimationFrame(()=>{if(quer)el.classList.add('on');});   /* se já mandaram esconder, não acende de novo */
+      cancelAnimationFrame(raf);raf=requestAnimationFrame(quadro);}}
+  function esconder(){quer=false;if(!el||el.hidden)return;el.classList.remove('on');cancelAnimationFrame(raf);destino=null;pronto=false;setTimeout(()=>{if(!el.classList.contains('on'))el.hidden=true;},200);}
   function ir(){const u=destino;destino=null;cancelAnimationFrame(raf);try{location.assign(u);}catch(e){location.href=u;}}
   /* navegação com largada: baixa a página em segundo plano e só troca no fim de uma volta em que ela já estiver pronta */
   const NOMES={'eder74.github.io/vigia':'VIGIA','brunobizetto.github.io':'Controle de Estoque CD'};
   function nomeDe(u){const s=(u.host+u.pathname).toLowerCase();for(const k in NOMES)if(s.indexOf(k)===0)return NOMES[k];
     const m=u.pathname.match(/\/([a-z]+)\/?$/i);const MAP={central:'S.E.N.N.A.',ajustes:'Resultados',rotativo:'Inventários Rotativos',io:'Inventário Oficial',nal:'NAL',nfs:'NFs Pendentes',
       checklists:'Checklists',pitstop:'Pit Stop',cadastro:'Cadastro de Itens',solicitacao:'Solicitação de Ajustes',estoque:'Estoque',agenda:'Agenda',litigio:'Abertura de Litígio',
-      reuniao:'Reunião de Indicadores',bo:'B.O. Online',imagens:'Solicitação de Imagens',moderacao:'Usuários',importar:'Importar dados'};
+      reuniao:'Reunião de Indicadores',bo:'B.O. Online',imagens:'Solicitação de Imagens',pitwall:'Pit Wall',cdnc:'Apontamento de NC',cdemb:'Controle de Embalagem',cdrec:'Auditoria de Recebimento',cdcofre:'Controle do Cofre',cdpack:'3ª Via Packlist',cdpaf:'PAF',cdtransf:'Auditoria de Transferência',moderacao:'Usuários',importar:'Importar dados'};
     return m&&MAP[m[1]]?MAP[m[1]]:(m&&m[1]?m[1]:'Oficina LDM');}
   function navegar(url){let u;try{u=new URL(url,location.href);}catch(e){location.href=url;return;}
     destino=u.href;pronto=false;mostrar('Entrando na pista · <b>'+nomeDe(u).replace(/[<>&]/g,'')+'</b>');

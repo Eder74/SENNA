@@ -34,7 +34,16 @@
     ['litigio','Abertura de Litígio','M3 7h13v10H3zM16 10h3l2 3v4h-5M9 10v3'],
     ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4'],
     ['bo','B.O. Online','M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12h6M9 15h4'],
-    ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z']];
+    ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+    /* Box de Controle (Controle Físico do CD): fora das listas de Lojas, Monitoramento, NAL e Fiscal (modsDoPerfil) */
+    ['pitwall','Pit Wall','M2.5 5h19v9h-19zM7 14v6M17 14v6M4.5 20h5M14.5 20h5M5.5 11l3-3 2.5 2 3-3.5 4 3'],
+    ['cdnc','Apontamento de NC','M12 3l9.5 17h-19zM12 10v4M12 17v.2'],
+    ['cdemb','Controle de Embalagem','M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9'],
+    ['cdrec','Auditoria de Recebimento','M4 20V4h16v16zM12 8v7M8.5 12l3.5 3.5 3.5-3.5'],
+    ['cdcofre','Controle do Cofre','M3 4h18v15H3zM12 15a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 19v2M18 19v2'],
+    ['cdpack','3ª Via Packlist','M8 3h9l3 3v11H8zM8 7H5v14h11v-4M11.5 8h5M11.5 12h5'],
+    ['cdpaf','PAF · Posto Fiscal','M4 21V9h7v12M3 9l4.5-5L12 9M11 13h10M15 13v3M19 13v3M3 21h18'],
+    ['cdtransf','Auditoria de Transferência','M2 7h12v9H2zM14 10h4l3 3v3h-7M5 11.5h5M8.5 10l1.8 1.5L8.5 13']];
 
   /* ---------- tela de acesso ---------- */
   const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#0E1014;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}

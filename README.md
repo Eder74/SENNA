@@ -78,6 +78,8 @@ as cargas, a meta, o resumo do Pit Stop e o status da Central.
 | `pitstop/` | Pit Stop (lê ao vivo o resumo que cada módulo grava) |
 | `cadastro/` | Cadastro de Itens (ao gravar uma versão, NAL, Rotativo, Ajustes, I.O. e Solicitação passam a usá-la) |
 | `solicitacao/` | Solicitação de Ajustes (lojas enviam; a Prevenção analisa com aviso de NF pendente e de estoque em restrição) |
+| `pitwall/` | Pit Wall: resumo do Controle Físico do CD, matriz de risco, volumes e perdas, apresentação e carga única das 7 atividades |
+| `cdnc/` `cdemb/` `cdrec/` `cdcofre/` `cdpack/` `cdpaf/` `cdtransf/` | Box de Controle: Apontamento de NC, Embalagem, Recebimento, Cofre, 3ª Via Packlist, PAF e Transferência |
 | `estoque/` | Estoque (posição diária SIGEQ150 por tipo de depósito, alertas e de-para das últimas 30 posições) |
 
 ## App no celular e no tablet
@@ -131,3 +133,19 @@ Passos:
 
 Depois disso, toda carga nova publica a cópia das lojas sozinha (aviso no canto inferior esquerdo; não feche a página
 enquanto ele estiver aberto). Estoque e Pit Stop ficam inteiros para a loja: consulta de itens da LDM inteira e pódio da rede.
+
+## Atualização de 22/12/2026 · Box de Controle (Controle Físico do CD)
+
+O que mudou: oito módulos novos (sete atividades e o Pit Wall) no **Box de Controle** da Central e a regra de procedência do litígio
+(no prazo, destino com checklist e origem sem checklist = procedente para quem abriu).
+
+1. Substitua os arquivos da pasta no repositório e publique (`git add .`, `git commit`, `git push`).
+2. **`firestore.rules` não mudou**: os módulos novos já ficam fechados para Lojas, NAL, Fiscal e Monitoramento pela regra geral.
+3. Como Piloto ou Moderador, abra **Pit Wall › Importar dados** e suba o consolidado do Controle Físico (.xlsx) uma vez,
+   em **Substituir a base completa**. Cada aba vai para o módulo dela. Depois, use **Adicionar dados** no Pit Wall ou no módulo.
+
+Como funciona:
+- As contas ficam em `assets/senna-cd.js`, usado pelos módulos e pelo Pit Wall: o mesmo número aparece nos dois lugares.
+- Registro com o mesmo Código não duplica. Unidade que não começa com "CD" é guardada, mas fica fora dos indicadores.
+- Documento de motorista (CPF, RG, CNH) não é gravado.
+- Sem meta gravada, a luz compara com a média dos 3 meses anteriores ao período. A meta é definida em **Importar dados**.

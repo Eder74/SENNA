@@ -253,7 +253,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <aside>
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Regras do chamado</h2>
-    <ol class="passos"><li><b>1 chamado por caminhão.</b> Todos os problemas da mesma carga entram no mesmo chamado, uma linha por problema.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser improcedente.</li><li>Pendência fiscal: informe a <b>nota fiscal</b> no lugar do código BSeller.</li><li>Com avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser improcedente.</li></ol></div>
+    <ol class="passos"><li><b>1 chamado por caminhão.</b> Todos os problemas da mesma carga entram no mesmo chamado, uma linha por problema.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser improcedente. Se você tiver o checklist e a origem não, o chamado é procedente para você.</li><li>Pendência fiscal: informe a <b>nota fiscal</b> no lugar do código BSeller.</li><li>Com avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser improcedente.</li></ol></div>
    <div class="box"><h2>Como o chamado anda</h2>
     <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o número do pedido.</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
    <div class="box"><h2>Últimos que você abriu</h2><ul class="minhas" id="ultimos"></ul></div>
@@ -571,11 +571,20 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
     const Q={prazo:a.prazo??null,cdes:a.cdes??null,cori:a.cori??null};
     const tresOk=()=>Q.prazo===true&&Q.cdes===true&&Q.cori===true;
     const resSel=$('#qRes');resSel.value=a.res||'Em análise';
-    const dica=()=>{resSel.querySelector('[value=Procedente]').disabled=!tresOk();if(!tresOk()&&resSel.value==='Procedente')resSel.value='Em análise';
-      $('#qResDica').textContent=tresOk()?'Os 3 critérios estão OK: pode marcar como procedente.':'Procedente fica liberado quando os 3 critérios estiverem OK: prazo, checklist de destino e checklist de origem.';};
+    /* Regra de 22/12/2026: no prazo, quem recebeu tem checklist válido e quem enviou não tem → procedente para quem abriu o chamado. */
+    const semOrigem=()=>Q.prazo===true&&Q.cdes===true&&Q.cori===false;
+    const podeProc=()=>tresOk()||semOrigem();
+    const jaImp=a.res==='Improcedente'&&semOrigem();   /* decidido antes da regra: não muda sozinho */
+    const PAR_ORI='Procedente: o destino apresentou checklist de recebimento válido e a origem não apresentou checklist de expedição e carregamento.';
+    const dica=ini=>{const so=semOrigem(),par=$('#qPar');resSel.querySelector('[value=Procedente]').disabled=!podeProc();resSel.querySelector('[value=Improcedente]').disabled=so&&!(ini&&jaImp);
+      if(so){if(!(ini&&(a.res==='Procedente'||jaImp))){resSel.value='Procedente';if(!par.value.trim())par.value=PAR_ORI;}}
+      else{if(!podeProc()&&resSel.value==='Procedente')resSel.value='Em análise';if(par.value===PAR_ORI)par.value='';}
+      $('#qResDica').textContent=ini&&jaImp?'Atenção: este chamado foi fechado como improcedente, mas pela regra atual é procedente (destino com checklist e origem sem). Para corrigir, mude o resultado para Procedente e salve.'
+        :so?'Marcado como procedente: quem recebeu tem checklist e a origem não tem. Improcedente fica bloqueado.'
+        :tresOk()?'Os 3 critérios estão OK: pode marcar como procedente.':'Procedente fica liberado com o chamado no prazo e o checklist de destino OK. Se a origem não tiver checklist, o chamado é procedente para quem abriu.';};
     $('#mdlC').querySelectorAll('.okno').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=g.dataset.q,v=b.dataset.v==='1';Q[k]=Q[k]===v?null:v;
       g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(Q[k]===(x.dataset.v==='1'))));dica();}));
-    dica();
+    dica(true);
     $('#qMon').onchange=e=>{$('#gMon').hidden=!e.target.checked;};
     const desFM=()=>{$('#monFotos').innerHTML=fotosM.map((f,i)=>`<figure><a href="/_blob/${esc(f)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f)}" alt="Prova ${i+1}"></a><button type="button" data-mx="${i}" aria-label="Remover imagem">×</button></figure>`).join('')+(fotosM.length<6?`<button type="button" class="add" id="addMon" ${AS?'':'disabled'}>+ Imagem</button>`:'');
       const b=$('#addMon');if(b)b.onclick=()=>$('#monArq').click();};desFM();
@@ -584,7 +593,8 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
     $('#mdlA').innerHTML=`<button type="button" class="btn ${a.excl?'':'no'}" id="tExc">${a.excl?'Restaurar':'Excluir (teste ou duplicado)'}</button><span style="flex:1"></span><button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">Salvar validação</button>`;
     $('#mdl').hidden=false;$('#tCan').onclick=fechar;
     const salvar=async excl=>{const agora=new Date().toISOString();const res=resSel.value;
-      if(res==='Procedente'&&!tresOk()){toast('Procedente só com os 3 critérios OK.');return;}
+      if(res==='Procedente'&&!podeProc()){toast('Procedente só com o chamado no prazo e o checklist de destino OK.');return;}
+      if(res==='Improcedente'&&semOrigem()&&!jaImp){toast('Destino com checklist e origem sem: o chamado é procedente para quem abriu.');return;}
       const n={v:2,id,prazo:Q.prazo,prazoObs:$('#qPrazoObs').value.trim(),cdes:Q.cdes,cdesObs:$('#qDesObs').value.trim(),cori:Q.cori,coriObs:$('#qOriObs').value.trim(),
         mon:$('#qMon').checked,img:$('#qImg').value.trim().slice(0,60),res,par:$('#qPar').value.trim(),resp:MEU_NOME||a.resp||'',tm:agora,por:ME||null};
       if(res!=='Em análise'&&n.par.length<5){toast('Escreva o parecer técnico final antes de dar o resultado.');$('#qPar').focus();return;}
