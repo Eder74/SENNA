@@ -1131,15 +1131,16 @@ function renderNRM(){const box=$('#nrForm');if(!box)return;
 
 /* ---------------- ITENS SEM ENTRADA ----------------
    Vale a exportação por item mais recente (com a coluna Id Item): itens de NF com Situação NR "Sem NR".
-   Dias sem entrada = hoje − emissão da NF. Não entra no cálculo de atraso, que só usa NF com entrada e ETR. */
+   NF sem ETR fica fora da aba. Dias sem entrada = hoje − emissão da NF. Não entra no cálculo de atraso, que só usa NF com entrada e ETR. */
 let pdPag=0;
 function pendAtual(){return CARGAS.filter(c=>Array.isArray(c.pend)).sort((a,b)=>(a.quando||0)-(b.quando||0)).pop()||null;}
 function renderPend(){
   const c=pendAtual();
-  if(!c){$('#pdK').innerHTML='';$('#tbPend').innerHTML='';$('#pdPager').innerHTML='';$('#pdNota').innerHTML='Nenhuma exportação por item carregada ainda. Em Atualizar dados, envie a exportação com a coluna <code>Id Item</code>: os itens de NF com Situação NR "Sem NR" aparecem aqui.';return;}
+  if(!c){$('#pdK').innerHTML='';$('#tbPend').innerHTML='';$('#pdPager').innerHTML='';$('#pdNota').innerHTML='Nenhuma exportação por item carregada ainda. Em Atualizar dados, envie a exportação com a coluna <code>Id Item</code>: os itens de NF com ETR emitida e Situação NR "Sem NR" aparecem aqui.';return;}
   const hoje=dkey(agora());
-  const comNR=nrmChaves();const tirados=c.pend.filter(p=>comNR.has(chaveNF(p.nf,p.o,p.d)));
-  const all=c.pend.filter(p=>!comNR.has(chaveNF(p.nf,p.o,p.d))).map(p=>{const ko=fkey(p.o),kd=fkey(p.d);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);return {...p,ko,kd,dSem:Math.max(0,hoje-dkey(p.em))};});
+  const comNR=nrmChaves();const comEtr=c.pend.filter(p=>p.etr!=null),semE=c.pend.filter(p=>p.etr==null&&!comNR.has(chaveNF(p.nf,p.o,p.d)));   /* NF sem ETR não é considerada nesta aba (22/12/2026) */
+  const tirados=comEtr.filter(p=>comNR.has(chaveNF(p.nf,p.o,p.d)));
+  const all=comEtr.filter(p=>!comNR.has(chaveNF(p.nf,p.o,p.d))).map(p=>{const ko=fkey(p.o),kd=fkey(p.d);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);return {...p,ko,kd,dSem:Math.max(0,hoje-dkey(p.em))};});
   const ks=[...new Set(all.flatMap(r=>[r.ko,r.kd]))].map(k=>[k,nomeK(k)]).sort((a,b)=>a[1].localeCompare(b[1]));
   const sel=$('#pdFil'),atual=sel.value;sel.innerHTML='<option value="">Todas as filiais</option>'+ks.map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join('');if(ks.some(x=>x[0]===atual))sel.value=atual;
   const q=norm($('#pdBusca').value),fil=sel.value;
@@ -1157,6 +1158,7 @@ function renderPend(){
   $('#pdPager').innerHTML=`<button class="btn ghost small" id="pdPrev" ${pdPag?'':'disabled'}>Anterior</button><span>Página ${pdPag+1} de ${pages} · ${fN(rows.length)} itens</span><button class="btn ghost small" id="pdNext" ${pdPag<pages-1?'':'disabled'}>Próxima</button>`;
   $('#pdPrev').onclick=()=>{pdPag--;renderPend();};$('#pdNext').onclick=()=>{pdPag++;renderPend();};
   $('#pdNota').innerHTML=`Exportação ${esc(c.nome)}, carregada em ${fDH(c.quando)}. Vale sempre a exportação por item mais recente: a NF sai daqui quando a exportação seguinte já trouxer a entrada (NR). Em vermelho, itens com mais de ${METAS.lim} dias sem entrada (${fN(velhos)} no filtro). Estes itens não entram no cálculo de atraso, que usa só NF com entrada e ETR.`;
+  if(semE.length&&!epMinhaLoja())$('#pdNota').innerHTML+=` <b>Só NF com ETR emitida:</b> ${fN(semE.length)} item(ns) de ${fN(new Set(semE.map(p=>chaveNF(p.nf,p.o,p.d))).size)} NF(s) sem ETR não são considerados aqui.`;
   if(tirados.length)$('#pdNota').innerHTML+=` <b>${fN(tirados.length)} item(ns) de ${fN(new Set(tirados.map(p=>chaveNF(p.nf,p.o,p.d))).size)} NF(s) saíram da lista por NR incluída à mão.</b>`;
   $('#tbPend').querySelectorAll('[data-nrp]').forEach(b=>b.onclick=e=>{e.stopPropagation();const p=PEND_VIS.get(b.dataset.nrp);if(p)abrirNR(p);});
   $('#expPend').onclick=()=>exportXlsx('NFs_itens_sem_entrada',cols.filter(c=>c.k!=='acao'),sortedRows('#tbPend',cols,rows,{k:'dSem',d:-1}));
