@@ -53,7 +53,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .vitrine{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;}
 .vitrine .capacete{width:min(360px,100%);height:auto;filter:drop-shadow(0 18px 30px rgba(0,0,0,.55)) drop-shadow(0 0 40px rgba(254,80,0,.18));}
 .vitrine .elev{width:min(380px,100%);height:14px;border-radius:4px;background:repeating-linear-gradient(-45deg,#F5B700 0 10px,#111 10px 20px);box-shadow:0 10px 24px rgba(0,0,0,.5);}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;}
 .stat{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:12px 14px;backdrop-filter:blur(2px);}
 .stat b{font-family:var(--slab);font-size:26px;display:block;line-height:1.1;color:#fff;} .stat span{font-size:11.5px;color:var(--on-g-muted);}
 main{max-width:1240px;margin:0 auto;padding:30px 28px 120px;}
@@ -102,7 +102,7 @@ a.mod.destaque:hover{transform:translateY(-3px) scale(1.005);}
 @media (max-width:620px){.mod.destaque{flex-direction:column;align-items:flex-start;}.mod.destaque h3{font-size:20px;}}
 footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border-top:1px solid var(--line);}
 @media (max-width:980px){.grid{grid-template-columns:repeat(2,1fr);} .hero-in{grid-template-columns:1fr;} .vitrine .capacete{width:min(260px,70%);}}
-@media (max-width:620px){.grid{grid-template-columns:1fr;} .hero h1{font-size:38px;} .bar,.hero-in,main{padding-left:16px;padding-right:16px;} .stats{grid-template-columns:repeat(3,1fr);} .brand small{display:none}}
+@media (max-width:620px){.grid{grid-template-columns:1fr;} .hero h1{font-size:38px;} .bar,.hero-in,main{padding-left:16px;padding-right:16px;} .brand small{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none !important;}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -111,6 +111,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
 <link rel="stylesheet" href="../assets/senna-tema.css">
 <script src="../assets/senna-tema.js"></script>
 <script src="../assets/senna-sync.js" defer></script>
+<script src="../assets/senna-natal.js" defer></script>
 </head>
 <body>
 <div class="top">
@@ -175,9 +176,9 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
 </svg>
         <div class="elev" aria-hidden="true"></div>
         <div class="stats">
-          <div class="stat"><b id="sAtivos">—</b><span>módulos em produção</span></div>
-          <div class="stat"><b id="sBreve">—</b><span>módulos a caminho</span></div>
-          <div class="stat"><b>21</b><span>filiais: 20 lojas e o CD</span></div>
+          <div class="stat"><b>12</b><span>pistas</span></div>
+          <div class="stat"><b>21</b><span>corredores</span></div>
+          <div class="stat" id="natal" hidden></div>
         </div>
       </div>
     </div>
@@ -244,8 +245,6 @@ document.getElementById('grid').innerHTML=
     return `<section class="box-sec" id="${b.id}"><div class="boxh"><span class="tag">BOX</span>${esc(b.t.replace(/^Box /,''))}</div><p class="boxsub">${esc(b.s)}</p><div class="grid${ms.length===4?' g4':''}">${ms.map(card).join('')}</div></section>`;}).join('')+
   (()=>{const usados=new Set(['pitstop',...BOXES.flatMap(b=>b.mods)]);const resto=MODULOS.filter(m=>!usados.has(pasta(m)));
     return resto.length?`<section class="box-sec" id="boxOutros"><div class="boxh"><span class="tag">BOX</span>Outros</div><div class="grid">${resto.map(card).join('')}</div></section>`:'';})();
-document.getElementById('sAtivos').textContent=MODULOS.filter(m=>m.link&&m.status!=='rasc').length;
-document.getElementById('sBreve').textContent=MODULOS.filter(m=>!m.link||m.status==='rasc').length;
 const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDateString('pt-BR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase())}</b>${d.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'})}`;
 </script>
 

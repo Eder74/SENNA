@@ -5,7 +5,7 @@
    Controle em modulos/pitstop/config/sync: {mods:{<módulo>:{em,ok}}, em, por}. Se a pessoa sair no meio, continua de onde parou. */
 (function(){
   'use strict';
-  const MODS=[['ajustes','Resultados'],['rotativo','Inventários Rotativos'],['nal','NAL'],['nfs','NFs Pendentes'],['io','Inventário Oficial'],['checklists','Checklists'],['solicitacao','Solicitação de Ajustes']];
+  const MODS=[['ajustes','Resultados'],['rotativo','Inventários Rotativos'],['nal','NAL'],['nfs','NFs Pendentes'],['io','Inventário Oficial'],['checklists','Checklists']];
   if(window.self!==window.top)return;   /* nunca roda dentro de um módulo escondido */
   const LIMITE=90000,ESTAVEL=3500;
   const dia=x=>{const d=new Date(x);return isNaN(d)?'':d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
