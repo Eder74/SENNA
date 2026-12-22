@@ -1067,7 +1067,11 @@ const MES_NOME=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','A
 const DEST={vp:'Venda paga',vl:'Venda líquida'};
 let BI={arqs:[],ano:null,mes:null,ok:false};
 const diasNoMes=(a,m)=>new Date(a,m,0).getDate();
-const destinoMedida=t=>{const n=norm(t);return n.includes('liquid')?'vl':n.includes('captad')||n.includes('pago')||n.includes('paga')?'vp':'';};
+const destinoMedida=t=>{const n=norm(t);return n.includes('liquid')||n.includes('faturamento')?'vl':n.includes('captad')||n.includes('pago')||n.includes('paga')?'vp':'';};
+/* cada relatório do BI nomeia a loja de um jeito: "Loja Ribeirão Preto II" (captação), "LOJA RP 2" (faturamento) */
+const APELIDO={bh:9,rp:12};
+function lojaDoCanal(canal){const n=norm(canal.replace(/^loja\s*/i,'').replace(/\s+(\d+|I{1,3})\s*$/i,''));
+  return LOJAS.find(x=>x.num===APELIDO[n])||LOJAS.find(x=>n===norm(x.nome))||null;}
 function lerBI(aoa,nome){
   const hc=aoa.findIndex(r=>r&&norm(r[0])==='canal');
   if(hc<0)return {fatal:'não achei a linha “Canal”. Exporte a visão por Canal e Dia, como no arquivo de captação.'};
@@ -1089,7 +1093,7 @@ function lerBI(aoa,nome){
       const tot=g.tot>=0?parseNum(row[g.tot]):NaN;const v=g.dias.length?soma:tot;
       const ehLoja=/^loja\b/i.test(canal);
       if(!ehLoja){M.fora.push([canal,isFinite(v)?v:0]);continue;}
-      const n=norm(canal.replace(/^loja\s*/i,''));const l=LOJAS.find(x=>n===norm(x.nome))||LOJAS.find(x=>n.startsWith(norm(x.nome)));
+      const l=lojaDoCanal(canal);
       if(!l){M.desc.push(canal);continue;}
       if(ruim||!isFinite(v)||v<0){M.erros.push(`${canal}: valor inválido`);continue;}
       if(g.dias.length&&isFinite(tot)&&Math.abs(tot-soma)>1)M.erros.push(`${canal}: a soma dos dias (${fRc(soma)}) não bate com o Total do arquivo (${fRc(tot)})`);
@@ -1125,6 +1129,7 @@ function calcBI(){
     if(ate<nd)info.push(`${DEST[d]}: há venda até o dia ${ate} de ${nd}. Se o mês não acabou, reenvie depois para completar.`);
     const falta=LOJAS.filter(l=>l.num!==CD_NUM&&!m.lojas.has(l.num));if(falta.length)conf.push(`${DEST[d]}: sem linha no arquivo para ${falta.map(l=>l.nome).join(', ')}. Essas lojas ficam com o valor atual.`);
     const v=R.tri?tot/R.tri-1:null;if(v!=null&&Math.abs(v)>=.4)conf.push(`${DEST[d]} de ${fRc(tot)} está ${Math.round(Math.abs(v)*100)}% ${v>0?'acima':'abaixo'} da média dos últimos 3 meses (${fRc(R.tri)} no mesmo número de dias)${R.aa?`; no mesmo mês do ano passado foi ${fRc(R.aa)}`:''}. Confira se a medida “${m.nome}” é mesmo a ${DEST[d].toLowerCase()}.`);}
+  if(usa.vp&&usa.vl&&usa.vl.tot>0){const r=usa.vp.tot/usa.vl.tot;if(r>1.5||r<.85)conf.push(`A venda paga (${fRc(usa.vp.tot)}) ${r>1?'é '+Math.round((r-1)*100)+'% maior':'é '+Math.round((1-r)*100)+'% menor'} que a venda líquida (${fRc(usa.vl.tot)}). As duas costumam andar próximas: confira se os arquivos e as medidas estão certos.`);}
   for(const d of ['vp','vl'])if(!usa[d]&&Object.keys(usa).length)info.push(`${DEST[d]} não veio: fica o valor que já está no S.E.N.N.A.`);
   return {mk,usa,bloq,conf,info};}
 function renderBI(erros){
