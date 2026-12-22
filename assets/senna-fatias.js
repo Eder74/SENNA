@@ -50,7 +50,9 @@
     nfsPayload(p,f){const c=p.cols,D=p.dic||{};const nome=(k,i)=>c[k]&&c[k][i]!=null?(D[k]?D[k][c[k][i]]:c[k][i]):null;
       const mask=[];for(let i=0;i<p.n;i++)mask.push(filialDe(nome('o',i))===f||filialDe(nome('d',i))===f);
       return Object.assign({},p,{cols:colunas(c,mask),n:mask.filter(Boolean).length});},
-    nfsCarga(meta,body,f){const b=Object.assign({},body,{rows:(body.rows||[]).filter(r=>C.nfsLinha(r,f))});return {meta,body:b};},
+    nfsCarga(meta,body,f){const so=l=>Array.isArray(l)?l.filter(r=>C.nfsLinha(r,f)):null;
+      /* pend = itens sem entrada; sn = NFs sem NR (visão Entrada em até 3 dias): também só da filial */
+      const b=Object.assign({},body,{rows:so(body.rows)||[],pend:so(body.pend),sn:so(body.sn)});return {meta:Object.assign({},meta,{nRows:b.rows.length,nPend:b.pend?b.pend.length:null}),body:b};},
     /* I.O.: resumo do rotativo por loja/mês e calendário por filial */
     ioAcur(d,f){return Object.assign({},d,{L:(d.L||[]).filter(x=>+x.l===f)});},
     ioCal(d,f){return Object.assign({},d,{itens:(d.itens||[]).filter(x=>+x.filial===f)});}

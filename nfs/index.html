@@ -318,6 +318,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <nav class="navrail" id="nav" aria-label="Seções">
   <button data-page="painel" data-tip="Painel NFs" aria-label="Painel NFs" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg></button>
+  <button data-page="prazo" data-tip="Entrada em até 3 dias" aria-label="Entrada em até 3 dias">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></button>
   <button data-page="mensal" data-tip="Filial x mês" aria-label="Filial x mês">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/></svg></button>
   <button data-page="rotas" data-tip="Rotas" aria-label="Rotas">
@@ -365,6 +367,38 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         <div class="note">Verde: entrada no mesmo dia. Amarelo: dentro do limite. Vermelho: em atraso.</div></div>
       <div class="panel"><h4>Por tipo de operação</h4><div class="scroll"><table class="tb" id="tbTop"></table></div></div>
     </div>
+  </section>
+
+  <section id="page-prazo" hidden>
+    <div class="filters">
+      <label>Filial de destino<select id="epLoja"></select></label>
+      <label>Mês da data-base<select id="epMes"></select></label>
+      <label>Origem<select id="epO"></select></label>
+      <label>Tipo de operação<select id="epTop"></select></label>
+      <label>Status (lista de NFs)<select id="epSt"><option value="">Todos</option><option value="np">No prazo</option><option value="fp">Fora do prazo</option><option value="atr">Em atraso</option><option value="pp">Pendente no prazo</option><option value="vh">Vence hoje</option><option value="sb">Sem data-base</option><option value="se">Sem data de entrada</option><option value="inc">Data inconsistente</option></select></label>
+      <label>Data de referência<input type="date" id="epRef"></label>
+      <button class="btn ghost small" id="epLimpar">Limpar filtros</button>
+    </div>
+    <div class="insights" id="epAvisos" style="margin-top:14px;" hidden></div>
+    <div class="upload" id="epVence" style="margin-top:14px;border-style:solid;"></div>
+    <div class="kpis" id="epKpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));"></div>
+
+    <div class="section-title">Entrada em até 3 dias por filial <span class="grow"></span><button class="btn small" id="epExpLoja">Exportar Excel</button></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="epTb"></table></div>
+      <div class="note" style="margin-top:8px;">% no prazo = NFs com entrada em até 3 dias ÷ (NFs com data de entrada + NFs em atraso). Pendentes ainda no prazo, sem data-base e sem data de entrada aparecem no total de NFs, mas ficam fora do % e da média. Dias corridos: com entrada, da ETR até a emissão da NR; pendente, da data mais nova entre ETR e emissão da NR até hoje. Esta visão não usa a janela de 15 dias da meta.</div></div>
+
+    <div class="grid2" style="margin-top:14px;">
+      <div class="panel"><h4>Dias até a entrada (com entrada e em atraso)</h4><div class="chart sm"><canvas id="epFx"></canvas></div></div>
+      <div class="panel"><h4>Evolução mensal do % no prazo</h4><div class="chart sm"><canvas id="epEv"></canvas></div><div class="note" id="epEvNota"></div></div>
+    </div>
+
+    <div class="section-title" id="epLista">Detalhe por NF <span class="grow"></span>
+      <input type="text" id="epBusca" placeholder="NF, Id NR ou filial" style="width:220px;">
+      <button class="btn small" id="epExpNF">Exportar Excel</button></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="epTbNF"></table></div><div class="pager" id="epPager"></div></div>
+
+    <div id="epConf"><div class="section-title">Conferência da base</div>
+    <div class="panel"><div class="note" id="epConfT" style="margin-bottom:8px;"></div><div class="scroll"><table class="tb" id="epTbConf"></table></div></div></div>
   </section>
 
   <section id="page-mensal" hidden>
@@ -644,7 +678,7 @@ function aoaToRecs(aoa){
   for(let i=0;i<Math.min(8,aoa.length);i++){
     const h=(aoa[i]||[]).map(x=>COLMAP[norm(x)]||null);
     if(OBRIG.every(k=>h.includes(k))){
-      const out=[],pend=[];let ign=0;const temItem=h.includes('it');
+      const out=[],pend=[],sn=new Map();let ign=0,lin=0;const temItem=h.includes('it');
       for(const r of aoa.slice(i+1)){
         const o={};h.forEach((k,j)=>{if(k){const v=r[j];o[k]=v==null?null:(typeof v==='string'?v.trim():v);}});
         o.id=parseInt(String(o.id??'').replace(/\D/g,''),10);
@@ -652,7 +686,12 @@ function aoaToRecs(aoa){
         /* item de NF ainda sem entrada (Situação NR "Sem NR"): vai para a consulta de itens sem entrada */
         if(temItem&&o.nr==null&&o.em!=null&&o.o&&o.d&&norm(o.sit)!=='cancelada'){const it=parseInt(String(o.it??'').replace(/\D/g,''),10);
           if(isFinite(it))pend.push({it,nf:o.nf==null?'':String(o.nf),o:String(o.o),d:String(o.d),em:o.em,etr:o.etr==null?null:dkey(o.etr)*DAY,q:num(o.q),v:num(o.v),ch:o.ch==null?'':String(o.ch),sit:o.sit==null?'':String(o.sit)});}
-        if(!isFinite(o.id)||o.em==null||o.nr==null||!o.o||!o.d){ign++;continue;}
+        if(o.o&&o.d&&o.nf!=null)lin++;
+        if(!isFinite(o.id)||o.em==null||o.nr==null||!o.o||!o.d){ign++;
+          /* NF sem NR: não entra na meta, mas conta como pendente na visão Entrada em até 3 dias (1 registro por NF) */
+          if(o.o&&o.d&&o.nf!=null){const c={nf:String(o.nf),o:String(o.o),d:String(o.d),top:o.top==null?null:String(o.top),em:o.em,nr:o.nr==null?null:dkey(o.nr)*DAY,etr:o.etr==null?null:dkey(o.etr)*DAY,sit:o.sit==null?'Sem NR':String(o.sit),q:num(o.q)||0,v:num(o.v)||0,ch:o.ch==null?'':String(o.ch)};
+            const k=epChave(c)+'|'+norm(c.sit),a=sn.get(k);if(!a)sn.set(k,c);else{a.q+=c.q;a.v=Math.round((a.v+c.v)*100)/100;a.etr=maxN(a.etr,c.etr);a.nr=maxN(a.nr,c.nr);}}
+          continue;}
         o.nr=dkey(o.nr)*DAY;if(o.etr!=null)o.etr=dkey(o.etr)*DAY;
         o.q=num(o.q);o.v=num(o.v);o.cfop=o.cfop==null?null:String(o.cfop).replace(/\.0+$/,'');
         ['nf','o','d','top','nat','lg','sit','u','ch'].forEach(k=>{if(o[k]!=null)o[k]=String(o[k]);});
@@ -660,7 +699,7 @@ function aoaToRecs(aoa){
       }
       /* exportação por item (uma linha por Id Item): junta os itens de cada NF, somando peças e valor */
       const ag=new Map();for(const o of out){const a=ag.get(o.id);if(!a)ag.set(o.id,{...o});else{a.q=(a.q||0)+(o.q||0);a.v=Math.round(((a.v||0)+(o.v||0))*100)/100;}}
-      const res=[...ag.values()];res.ignoradas=ign;res.itens=out.length;res.pend=temItem?pend:null;return res;
+      const res=[...ag.values()];res.ignoradas=ign;res.itens=out.length;res.pend=temItem?pend:null;res.sn=[...sn.values()];res.linhas=lin;return res;
     }
   }
   return null;
@@ -669,7 +708,7 @@ async function lerArquivo(f){
   const buf=await f.arrayBuffer();
   if(/\.csv$|\.txt$/i.test(f.name))return aoaToRecs(parseCSV(decodeTexto(buf)));
   const wb=XLSX.read(buf,{type:'array',cellDates:false,dense:true});
-  for(const n of wb.SheetNames){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:false});const r=aoaToRecs(aoa);if(r&&r.length)return r;}
+  for(const n of wb.SheetNames){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:null,blankrows:false});const r=aoaToRecs(aoa);if(r&&(r.length||r.sn.length))return r;}
   return null;
 }
 function baseEmbutida(p){
@@ -697,6 +736,7 @@ const nomeK=k=>fkNome(k,UNOME.get(k));
 /* ---------------- base e cargas ---------------- */
 let RAW=[];
 function rebuild(){
+  EPB=null;   /* a visão Entrada em até 3 dias remonta a base dela */
   CARGAS.sort((a,b)=>((a.quando||0)-(b.quando||0))||String(a.key).localeCompare(String(b.key),undefined,{numeric:true}));
   let iS=-1;CARGAS.forEach((c,i)=>{if(c.modo==='substituir'&&(c.rows||[]).length)iS=i;});
   const m=new Map();if(iS<0)BASE.forEach(r=>m.set(r.id,r));
@@ -817,7 +857,7 @@ const COLS_NF=[
   {k:'nr',t:'Entrada (NR)',f:r=>fD(r.dia),x:r=>fD(r.dia),sv:r=>r.dia},
   {k:'base',t:'Base do cálculo',f:r=>r.base==='ETR'?'ETR':'<span class="tag warn">'+esc(r.base)+'</span>',x:r=>r.base},
   {k:'dias',t:'Dias',n:1,tip:'Dias até a entrada, arredondados; negativo vira 0',f:r=>`<b class="${r.atr?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
-  {k:'st',t:'Status',f:r=>r.atr?'<span class="tag err">Em atraso</span>':r.semEtr?'<span class="tag warn">Sem ETR</span>':'<span class="tag ok">Entrada OK</span>',x:r=>r.atr?'Em atraso':r.semEtr?'Sem ETR':'Entrada OK',sv:r=>r.atr?2:r.semEtr?1:0},
+  {k:'st',t:'Situação na meta',f:r=>r.atr?'<span class="tag err">Em atraso</span>':r.semEtr?'<span class="tag warn">Sem ETR</span>':'<span class="tag ok">Entrada OK</span>',x:r=>r.atr?'Em atraso':r.semEtr?'Sem ETR':'Entrada OK',sv:r=>r.atr?2:r.semEtr?1:0},
   {k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},
   {k:'v',t:'Valor (R$)',n:1,f:r=>r.v==null?'—':nf2.format(r.v),x:r=>r.v},
   {k:'top',t:'Tipo de operação'},
@@ -1124,6 +1164,152 @@ function renderPend(){
 $('#pdBusca').addEventListener('input',()=>{pdPag=0;renderPend();});
 $('#pdFil').addEventListener('change',()=>{pdPag=0;renderPend();});
 
+/* ---------------- ENTRADA EM ATÉ 3 DIAS ----------------
+   Visão própria, separada da meta de % em atraso (que segue com a regra e a janela de 15 dias dela).
+   1 registro = 1 NF, pela chave "Origem-Nota-Serie-Destino". NR Aberta = Entrada OK; o resto (Lógica, Sem NR) = Pendente; Cancelada fora.
+   Definido em 22/12/2026: a Data Emissão NR é a data de entrada da NF (loja ou CD). Dias corridos, sem hora:
+   com entrada = Data Emissão NR − Data ETR; pendente = data de referência (hoje) − a mais nova entre ETR e emissão da NR.
+   NF sem data-base (com entrada e sem ETR, ou pendente sem ETR e sem NR) fica fora do %. */
+const EP_LIM=3;
+const EP={loja:'',mes:'',o:'',top:'',st:'',ref:null};
+let EPB=null,EP_TEM_ENT=false,epPag=0;
+const EP_ST={np:['No prazo','ok'],fp:['Fora do prazo','err'],atr:['Em atraso','err'],pp:['Pendente no prazo','warn'],sb:['Sem data-base','warn'],se:['Sem data de entrada','warn']};
+const epRef=()=>EP.ref??dkey(agora());
+const epMinhaLoja=()=>{try{const f=window.SENNA&&SENNA.filial&&SENNA.filial();return f?'F'+f:null;}catch(e){return null;}};
+const maxN=(a,b)=>a==null?b??null:b==null?a:Math.max(a,b);
+const epChave=r=>r.ch?String(r.ch).trim().toLowerCase():chaveNF(r.nf,r.o,r.d);
+/* junta as linhas de uma mesma carga por NF: soma valor e peças; só é Entrada OK se todas as NRs vivas forem Abertas */
+function epAgrupa(linhas){
+  const g=new Map();
+  for(const r of linhas){const s=norm(r.sit),canc=s==='cancelada',k=epChave(r),c=g.get(k);
+    if(canc&&c)continue;
+    const n={k,nf:r.nf,o:r.o,d:r.d,top:r.top,etr:r.etr==null?null:dkey(r.etr),nr:r.nr==null?null:dkey(r.nr),v:r.v||0,q:r.q||0,idnr:typeof r.id==='number'&&isFinite(r.id)?r.id:null,ab:s==='aberta',canc};
+    if(!c||c.canc){g.set(k,n);continue;}
+    c.v+=n.v;c.q+=n.q;c.etr=maxN(c.etr,n.etr);c.nr=maxN(c.nr,n.nr);c.ab=c.ab&&n.ab;if(c.idnr==null)c.idnr=n.idnr;if(!c.top)c.top=n.top;}
+  return g;
+}
+/* linhas sem NR de uma carga; cargas antigas não têm a lista por NF, então vale a de itens sem entrada */
+const epSemNR=c=>Array.isArray(c.sn)?c.sn:(Array.isArray(c.pend)?c.pend.map(p=>({...p,sit:p.sit||'Sem NR'})):[]);
+function epBase(){
+  if(EPB)return EPB;
+  let iS=-1;CARGAS.forEach((c,i)=>{if(c.modo==='substituir'&&(c.rows||[]).length)iS=i;});
+  const m=new Map(),poe=ls=>epAgrupa(ls).forEach((r,k)=>m.set(k,r));   /* a carga mais nova substitui a NF inteira */
+  if(iS<0)poe(BASE);
+  CARGAS.forEach((c,i)=>{if(i>=iS)poe((c.rows||[]).concat(epSemNR(c)));});
+  if(NRM.length){const ix=new Map();m.forEach((r,k)=>ix.set(chaveNF(r.nf,r.o,r.d),k));
+    NRM.forEach(n=>{const r=m.get(ix.get(chaveNF(n.nf,n.o,n.d))),ent=dkey(n.nr);
+      if(r){if(r.canc)return;if(r.ab)return;r.ab=true;r.ent=ent;r.etr=maxN(r.etr,n.etr==null?null:dkey(n.etr));r.manual=true;}
+      else m.set('m:'+n.id,{k:'m:'+n.id,nf:n.nf,o:n.o,d:n.d,top:null,etr:n.etr==null?null:dkey(n.etr),nr:null,ent,v:n.v||0,q:n.q||0,idnr:n.idnr||null,ab:true,canc:false,manual:true});});}
+  const fk=new Map(),chv=x=>{let k=fk.get(x);if(!k){k=fkey(x);fk.set(x,k);if(!UNOME.has(k))UNOME.set(k,x);}return k;};
+  const minha=epMinhaLoja();EPB=[];
+  m.forEach(r=>{r.ko=chv(r.o);r.kd=chv(r.d);if(minha&&r.kd!==minha)return;if(!r.manual)r.ent=r.ab?r.nr:null;r.base=r.ab?r.etr:maxN(r.etr,r.nr);EPB.push(r);});
+  EP_TEM_ENT=EPB.some(r=>r.ent!=null);
+  return EPB;
+}
+function epClassifica(r,ref){
+  r.inc=false;r.dias=null;r.vh=false;
+  if(r.canc){r.st=null;return r;}
+  if(r.base==null){r.st='sb';return r;}
+  if(r.ab){if(r.ent==null){r.st='se';return r;}const d=r.ent-r.base;r.inc=d<0;r.dias=Math.max(0,d);r.st=r.dias<=EP_LIM?'np':'fp';return r;}
+  r.dias=Math.max(0,ref-r.base);r.vh=ref-r.base===EP_LIM;r.st=r.dias<=EP_LIM?'pp':'atr';return r;
+}
+function epAgg(rows){
+  const a={n:0,np:0,fp:0,atr:0,pp:0,sb:0,se:0,inc:0,vh:0,vNp:0,vRuim:0,vSb:0,vSe:0,vVh:0,soma:0,fx:[0,0,0,0,0,0]};
+  rows.forEach(r=>{a.n++;a[r.st]++;if(r.inc)a.inc++;if(r.vh){a.vh++;a.vVh+=r.v;}
+    if(r.st==='sb')a.vSb+=r.v;else if(r.st==='se')a.vSe+=r.v;else if(r.st==='np')a.vNp+=r.v;
+    if(r.st==='fp'||r.st==='atr')a.vRuim+=r.v;
+    if(r.st==='np'||r.st==='fp'||r.st==='atr'){a.soma+=r.dias;a.fx[r.dias<=3?r.dias:r.dias<=7?4:5]++;}});
+  a.den=a.np+a.fp+a.atr;a.pct=EP_TEM_ENT&&a.den?a.np/a.den:null;a.med=EP_TEM_ENT&&a.den?a.soma/a.den:null;
+  return a;
+}
+const EP_COLS=[
+  {k:'nf',t:'NF/Série',f:r=>esc(r.nf)},
+  {k:'o',t:'Origem',f:r=>esc(nomeK(r.ko)),x:r=>nomeK(r.ko),sv:r=>nomeK(r.ko)},
+  {k:'d',t:'Destino',f:r=>esc(nomeK(r.kd)),x:r=>nomeK(r.kd),sv:r=>nomeK(r.kd)},
+  {k:'etr',t:'ETR',f:r=>r.etr==null?'—':fD(r.etr),x:r=>r.etr==null?'':fD(r.etr)},
+  {k:'nr',t:'Emissão NR',f:r=>r.nr==null?'—':fD(r.nr),x:r=>r.nr==null?'':fD(r.nr)},
+  {k:'base',t:'Data-base',tip:'Com entrada: ETR. Pendente: a mais nova entre ETR e emissão da NR',f:r=>r.base==null?'—':fD(r.base),x:r=>r.base==null?'':fD(r.base)},
+  {k:'ent',t:'Entrada (NR)',tip:'Data Emissão NR das NFs com Entrada OK',f:r=>r.ent==null?'—':fD(r.ent)+(r.manual?' <span class="tag warn">à mão</span>':''),x:r=>r.ent==null?'':fD(r.ent)},
+  {k:'dias',t:'Dias',n:1,f:r=>r.dias==null?'—':`<b class="${r.dias>EP_LIM?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
+  {k:'st',t:'Status',f:r=>`<span class="tag ${EP_ST[r.st][1]}">${EP_ST[r.st][0]}</span>`+(r.vh?' <span class="tag warn">Vence hoje</span>':'')+(r.inc?' <span class="tag err">Data inconsistente</span>':''),x:r=>EP_ST[r.st][0]+(r.vh?' · Vence hoje':'')+(r.inc?' · Data inconsistente':''),sv:r=>EP_ST[r.st][0]},
+  {k:'v',t:'Valor (R$)',n:1,f:r=>nf2.format(r.v),x:r=>Math.round(r.v*100)/100}];
+function epOpcoes(sel,ops,atual,todos){$(sel).innerHTML=`<option value="">${todos}</option>`+ops.map(([v,t])=>`<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  const ok=ops.some(([v])=>String(v)===String(atual));$(sel).value=ok?atual:'';return ok?String(atual):'';}
+function renderPrazo(){
+  const ref=epRef(),todas=epBase();todas.forEach(r=>epClassifica(r,ref));
+  const V=todas.filter(r=>!r.canc),minha=epMinhaLoja();
+  const porNome=ks=>[...ks].map(k=>[k,nomeK(k)]).sort((a,b)=>a[1].localeCompare(b[1]));
+  if(minha)EP.loja=minha;
+  EP.loja=epOpcoes('#epLoja',porNome(new Set(V.map(r=>r.kd).concat(minha?[minha]:[]))),EP.loja,'Todas');$('#epLoja').disabled=!!minha;
+  EP.o=epOpcoes('#epO',porNome(new Set(V.map(r=>r.ko))),EP.o,'Todas');
+  EP.top=epOpcoes('#epTop',topBy(V,r=>r.top,30).map(([t])=>[t,t]),EP.top,'Todos');
+  EP.mes=epOpcoes('#epMes',[...new Set(V.filter(r=>r.base!=null).map(r=>mkOf(r.base)))].sort((a,b)=>b-a).map(m=>[m,mkLabel(m)]),EP.mes,'Todos');
+  $('#epSt').value=EP.st;$('#epRef').value=isoD(ref);$('#epRef').max=isoD(dkey(agora()));
+  /* sem mês: serve à evolução mensal e ao contador "sem data-base" (NF sem data-base não tem mês) */
+  const S=V.filter(r=>(!EP.loja||r.kd===EP.loja)&&(!EP.o||r.ko===EP.o)&&(!EP.top||r.top===EP.top));
+  const rows=EP.mes===''?S:S.filter(r=>r.base!=null&&mkOf(r.base)===+EP.mes);
+  const a=epAgg(rows),sb=S.filter(r=>r.st==='sb');
+  /* avisos */
+  const sbA=sb.filter(r=>r.ab).length,av=[],ult=CARGAS.length?dkey(Math.max(...CARGAS.map(c=>c.quando||0))):null;
+  if(sbA)av.push(['','NFs com entrada fora do %',`<b>${fN(sbA)}</b> NFs têm entrada, mas não têm ETR. Sem a data de saída não dá para contar os dias.`]);
+  if(ult==null||ref-ult>1)av.push(['','Base antiga',`Última carga: <b>${ult==null?'10/11/2026 (base embutida)':fD(ult)}</b>. As pendentes contam dias até ${fD(ref)}; parte delas pode já ter entrado. Atualize a base antes de cobrar as lojas.`]);
+  $('#epAvisos').innerHTML=av.map(([c,t,x])=>`<div class="insight ${c}"><h5>${t}</h5>${x}</div>`).join('');$('#epAvisos').hidden=!av.length;
+  /* vence hoje */
+  const vh=rows.filter(r=>r.vh),hoje=ref===dkey(agora());
+  $('#epVence').innerHTML=`<div style="flex:1;min-width:220px;"><div class="t">${hoje?'Vence hoje':'Venciam em '+fD(ref)}: ${fN(vh.length)} NF${vh.length===1?'':'s'} pendente${vh.length===1?'':'s'}${vh.length?' · '+fRc(a.vVh):''}</div><div class="note">${vh.length?'Completam 3 dias '+(hoje?'hoje':'nessa data')+' e viram atraso no dia seguinte. '+(EP.loja?'':'Mais NFs: '+topBy(vh,r=>r.kd,4).map(([k,n])=>esc(nomeK(k))+' ('+fN(n)+')').join(', ')+'.'):'Nenhuma NF pendente completa 3 dias nesta data.'}</div></div>${vh.length?'<button class="btn small" id="epVer">Ver NFs</button>':''}`;
+  const irLista=st=>{EP.st=st;epPag=0;renderPrazo();$('#epLista').scrollIntoView({behavior:'smooth',block:'start'});};
+  if($('#epVer'))$('#epVer').onclick=()=>irLista('vh');
+  /* cartões */
+  const k=(t,v,cls,s,st)=>`<div class="kpi"${st?` data-ir="${st}" role="button" tabindex="0" style="cursor:pointer" title="Ver as NFs"`:''}><div class="k">${t}</div><div class="v ${cls}">${v}</div><div class="s">${s}</div></div>`;
+  $('#epKpis').innerHTML=k('% no prazo',fP(a.pct),'',a.pct==null?'nenhuma NF para calcular':`${fN(a.np)} de ${fN(a.den)} NFs`)+
+    k('NFs no prazo',fN(a.np),'pos','entrada em até 3 dias','np')+
+    k('NFs fora do prazo',fN(a.fp),a.fp?'neg':'','entrada com 4 dias ou mais','fp')+
+    k('NFs em atraso',fN(a.atr),a.atr?'neg':'',`pendentes com 4 dias ou mais<br>${fN(a.pp)} pendentes ainda no prazo`,'atr')+
+    k('Valor fora do prazo + em atraso',fRc(a.vRuim),a.vRuim?'neg':'',`${fN(a.fp+a.atr)} NFs`)+
+    k('Sem data-base',fN(sb.length),sb.length?'warn':'',`${fN(sb.length-sbA)} pendentes e ${fN(sbA)} com entrada sem ETR<br>${fRc(sb.reduce((t,r)=>t+r.v,0))}${EP.mes!==''?'<br>não depende do mês':''}`,'sb')+
+    k('Sem data de entrada',fN(a.se),a.se?'warn':'','Entrada OK, fora do percentual','se');
+  $('#epKpis').querySelectorAll('[data-ir]').forEach(el=>{el.onclick=()=>irLista(el.dataset.ir);el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();irLista(el.dataset.ir);}};});
+  /* tabela por loja */
+  const g=new Map();rows.forEach(r=>{if(!g.has(r.kd))g.set(r.kd,[]);g.get(r.kd).push(r);});
+  const L=[...g.entries()].map(([kd,rs])=>{const x=epAgg(rs);x.k=kd;x.nome=nomeK(kd);return x;});
+  const cols=[{k:'nome',t:'Filial (destino)',f:r=>`<b>${esc(r.nome)}</b>`},{k:'n',t:'NFs',n:1,f:r=>fN(r.n)},{k:'np',t:'No prazo',n:1,f:r=>fN(r.np)},{k:'fp',t:'Fora do prazo',n:1,f:r=>fN(r.fp)},{k:'atr',t:'Em atraso',n:1,f:r=>fN(r.atr),cl:r=>r.atr?'bad':''},
+    {k:'pct',t:'% no prazo',n:1,f:r=>fP(r.pct)},{k:'med',t:'Média de dias',n:1,f:r=>r.med==null?'—':nf1.format(r.med)},{k:'vRuim',t:'Valor fora do prazo + em atraso',n:1,f:r=>fR(r.vRuim),x:r=>Math.round(r.vRuim*100)/100}];
+  const ord={k:EP_TEM_ENT?'pct':'atr',d:EP_TEM_ENT?1:-1};
+  table('#epTb',cols,L,{sort:ord,click:minha?null:l=>{EP.loja=l.k;epPag=0;renderPrazo();},vazio:'Nenhuma NF no filtro.',
+    total:{nome:'<b>Total</b>',n:fN(a.n),np:fN(a.np),fp:fN(a.fp),atr:fN(a.atr),pct:fP(a.pct),med:a.med==null?'—':nf1.format(a.med),vRuim:fR(a.vRuim)}});
+  $('#epExpLoja').onclick=()=>exportXlsx('NFs_entrada_3_dias_por_loja',cols,sortedRows('#epTb',cols,L,ord));
+  /* faixas e evolução */
+  mkChart('epFx',{type:'bar',data:{labels:['Mesmo dia','1 dia','2 dias','3 dias','4 a 7','Mais de 7'],datasets:[{label:'NFs',data:a.fx,backgroundColor:a.fx.map((_,i)=>i<4?'#16A34A':'#C00000')}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fN(c.raw)+' NFs ('+fP(a.den?c.raw/a.den:null)+')'}}},scales:{y:{ticks:{precision:0,callback:v=>fN(v)}}}}});
+  const pm=new Map();S.forEach(r=>{if(r.base==null)return;const m=mkOf(r.base);if(!pm.has(m))pm.set(m,[]);pm.get(m).push(r);});
+  const ms=[...pm.keys()].sort((x,y)=>x-y),E=ms.map(m=>epAgg(pm.get(m)));
+  mkChart('epEv',{type:'line',data:{labels:ms.map(mkShort),datasets:[{label:'% no prazo',data:E.map(x=>x.pct),borderColor:'#FE5000',backgroundColor:'#FE5000',tension:.25,pointRadius:4,spanGaps:true}]},
+    options:{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fP(c.raw)+' ('+fN(E[c.dataIndex].np)+' de '+fN(E[c.dataIndex].den)+' NFs)'}}},scales:{y:{min:0,max:1,ticks:{callback:v=>fP(v,0)}}}}});
+  $('#epEvNota').textContent='Mês da data-base. Não muda com o filtro de mês.';
+  epLista(rows,sb);
+  /* conferência: base inteira, sem filtros */
+  $('#epConf').hidden=!!minha;
+  if(!minha){const c=epAgg(V),ab=V.filter(r=>r.ab).length;
+    $('#epConfT').textContent='Base inteira, sem filtros · data de referência '+fD(ref);
+    table('#epTbConf',[{k:0,t:'Verificação'},{k:1,t:'NFs',n:1}],[['NFs únicas na base',todas.length],['Entrada OK',ab],['Pendentes',V.length-ab],['Cancelada',todas.length-V.length],['Pendentes no prazo',c.pp],['Em atraso',c.atr],['Pendentes sem data-base',V.filter(r=>r.st==='sb'&&!r.ab).length],['Vence hoje',c.vh],['Entrada OK sem ETR (sem data-base)',V.filter(r=>r.st==='sb'&&r.ab).length],['Entrada OK sem data de entrada',c.se],['Data inconsistente',c.inc]].map(x=>[x[0],fN(x[1])]));}
+}
+function epLista(rows,sb){
+  const q=norm($('#epBusca').value),st=EP.st;
+  const base=st==='sb'?sb:st==='vh'?rows.filter(r=>r.vh):st==='inc'?rows.filter(r=>r.inc):st?rows.filter(r=>r.st===st):rows;
+  const L=q?base.filter(r=>norm(r.nf).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q)||String(r.idnr||'').includes(q)):base;
+  const per=50,pages=Math.max(1,Math.ceil(L.length/per)),def={k:'dias',d:-1};epPag=Math.min(epPag,pages-1);
+  table('#epTbNF',EP_COLS,L,{sort:def,offset:epPag*per,limit:per,onSort:()=>{epPag=0;},vazio:'Nenhuma NF com esses filtros.'});
+  $('#epPager').innerHTML=`<button class="btn ghost small" id="epPrev" ${epPag?'':'disabled'}>Anterior</button><span>Página ${epPag+1} de ${pages} · ${fN(L.length)} NFs</span><button class="btn ghost small" id="epNext" ${epPag<pages-1?'':'disabled'}>Próxima</button>`;
+  $('#epPrev').onclick=()=>{epPag--;epLista(rows,sb);};$('#epNext').onclick=()=>{epPag++;epLista(rows,sb);};
+  $('#epExpNF').onclick=()=>exportXlsx('NFs_entrada_3_dias',EP_COLS,sortedRows('#epTbNF',EP_COLS,L,def));
+  let tm;$('#epBusca').oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>{epPag=0;epLista(rows,sb);},250);};
+}
+function bindPrazo(){
+  [['#epLoja','loja'],['#epMes','mes'],['#epO','o'],['#epTop','top'],['#epSt','st']].forEach(([s,c])=>{$(s).onchange=e=>{EP[c]=e.target.value;epPag=0;renderPrazo();};});
+  $('#epRef').onchange=e=>{const d=fromIso(e.target.value);EP.ref=d==null||d>=dkey(agora())?null:d;epPag=0;renderPrazo();};
+  $('#epLimpar').onclick=()=>{Object.assign(EP,{loja:'',mes:'',o:'',top:'',st:'',ref:null});$('#epBusca').value='';epPag=0;renderPrazo();};
+}
+
 /* ---------------- DADOS ---------------- */
 function renderDados(){
   renderNRM();
@@ -1167,19 +1353,24 @@ function bindDados(){
 }
 const SEM_COLUNAS='não encontrei as colunas da exportação de NFs (Id NR, Filial Origem, Filial Destino, Data Emissão Nota e Data Emissão NR). Confira se é a exportação certa.';
 const agora=()=>Date.now()-new Date().getTimezoneOffset()*60000;
+/* resumo do arquivo para a visão Entrada em até 3 dias: NFs únicas e aviso de exportação cortada */
+function epMsgCarga(nome,rows){const g=epAgrupa([...rows].concat(rows.sn));
+  return `<p class="res-ok">${esc(nome)}: ${fN(g.size)} NFs únicas no arquivo.</p>`+
+    (rows.linhas>=149990?'<p class="res-err">O arquivo tem '+fN(rows.linhas)+' linhas, no limite de 150 mil da exportação. Ele pode estar cortado: exporte em partes.</p>':'');}
 async function handleFiles(files){
   if(!files.length)return;
   const res=$('#resUp');res.innerHTML='<p class="note">Lendo '+files.length+' arquivo(s)…</p>';const msgs=[];
   for(const f of files){
     try{const rows=await lerArquivo(f);
-      if(!rows||!rows.length){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}
+      if(!rows||!(rows.length||rows.sn.length)){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}
       const ids=new Map(RAW.map(r=>[r.id,r]));const nov=rows.filter(r=>!ids.has(r.id)).length;
       const mud=rows.filter(r=>{const o=ids.get(r.id);return o&&(o.nr!==r.nr||o.etr!==r.etr||o.sit!==r.sit);}).length;
       const novN=new Set();rows.forEach(r=>[r.o,r.d].forEach(n=>{if(filialNum(n)==null)novN.add(n);}));
-      const c={nome:f.name,quando:agora(),modo:'adicionar',rows:[...rows],pend:rows.pend};
+      const c={nome:f.name,quando:agora(),modo:'adicionar',rows:[...rows],pend:rows.pend,sn:rows.sn};
       try{c.key=await idbAdd(c);}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: lido, mas não gravado na base compartilhada.</p>`);continue;}
       if(!CARGAS.some(x=>x.key===c.key))CARGAS.push(c);
-      msgs.push(`<p class="res-ok">${esc(f.name)}: ${fN(rows.length)} NFs lidas, ${fN(nov)} novas e ${fN(mud)} com entrada, ETR ou situação atualizada.${rows.pend?' '+fN(rows.pend.length)+' itens em NF sem entrada foram para a consulta Itens sem entrada.':''}${rows.itens>rows.length?' '+fN(rows.itens)+' linhas de item somadas por NF.':''}${rows.ignoradas?' '+fN(rows.ignoradas)+' linha(s) sem Id NR ou sem datas foram ignoradas (ex.: NFs ainda sem entrada e rodapé de filtros).':''}</p>`+
+      msgs.push(epMsgCarga(f.name,rows));
+      msgs.push(`<p class="res-ok">${esc(f.name)}: ${fN(rows.length)} NFs com NR lidas, ${fN(nov)} novas e ${fN(mud)} com entrada, ETR ou situação atualizada.${rows.pend?' '+fN(rows.pend.length)+' itens em NF sem entrada foram para a consulta Itens sem entrada.':''}${rows.itens>rows.length?' '+fN(rows.itens)+' linhas de item somadas por NF.':''}${rows.ignoradas?' '+fN(rows.ignoradas)+' linha(s) sem Id NR ou sem datas foram ignoradas da meta (NFs ainda sem NR contam na visão Entrada em até 3 dias; o rodapé de filtros não conta).':''}</p>`+
         (novN.size?`<p class="res-warn">Unidades fora do cadastro de lojas: ${[...novN].map(esc).join(', ')}. Elas entram com o próprio nome; confira no de-para de filiais.</p>`:''));
     }catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}
   }
@@ -1188,14 +1379,15 @@ async function handleFiles(files){
 async function handleBase(files){
   if(!files.length)return;
   const res=$('#resBase');res.innerHTML='<p class="note">Lendo '+files.length+' arquivo(s)…</p>';
-  const m=new Map();const msgs=[];let pendB=null;
-  for(const f of files){try{const rows=await lerArquivo(f);if(!rows||!rows.length){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}rows.forEach(r=>m.set(r.id,r));if(rows.pend)pendB=(pendB||[]).concat(rows.pend);}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}}
+  const m=new Map(),snB=new Map();const msgs=[];let pendB=null;
+  for(const f of files){try{const rows=await lerArquivo(f);if(!rows||!rows.length){msgs.push(`<p class="res-err">${esc(f.name)}: ${SEM_COLUNAS}</p>`);continue;}msgs.push(epMsgCarga(f.name,rows));rows.forEach(r=>m.set(r.id,r));rows.sn.forEach(r=>snB.set(epChave(r)+'|'+norm(r.sit),r));if(rows.pend)pendB=(pendB||[]).concat(rows.pend);}catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}}
+  if(files.length>1){const com=new Set([...m.values()].map(epChave));snB.forEach((r,k)=>{if(com.has(epChave(r)))snB.delete(k);});}   /* NF pendente num arquivo e com NR em outro: vale a que tem NR */
   if(!m.size){res.innerHTML=msgs.join('')||'<p class="res-err">Nenhuma NF reconhecida. A base atual foi mantida.</p>';return;}
-  if(!await pergunta('Substituir a base por '+fN(m.size)+' NFs (hoje: '+fN(RAW.length)+')?\n\nO que existe hoje deixa de valer. Dá para desfazer excluindo a carga no histórico.')){res.innerHTML='<p class="res-warn">Substituição cancelada. A base atual foi mantida.</p>';return;}
-  const c={nome:files.map(f=>f.name).join(' + '),quando:agora(),modo:'substituir',rows:[...m.values()],pend:pendB};
+  if(!await pergunta('Substituir a base por '+fN(m.size)+' NFs com NR e '+fN(snB.size)+' sem NR (hoje, com NR: '+fN(RAW.length)+')?\n\nO que existe hoje deixa de valer. Dá para desfazer excluindo a carga no histórico.')){res.innerHTML='<p class="res-warn">Substituição cancelada. A base atual foi mantida.</p>';return;}
+  const c={nome:files.map(f=>f.name).join(' + '),quando:agora(),modo:'substituir',rows:[...m.values()],pend:pendB,sn:[...snB.values()]};
   try{c.key=await idbAdd(c);}catch(e){res.innerHTML='<p class="res-err">Arquivos lidos, mas a substituição não foi gravada na base compartilhada. A base atual foi mantida.</p>';return;}
   if(!CARGAS.some(x=>x.key===c.key))CARGAS.push(c);
-  msgs.push(`<p class="res-ok">Base substituída: ${fN(m.size)} NFs.</p>`);res.innerHTML=msgs.join('');afterData('Base substituída.');
+  msgs.push(`<p class="res-ok">Base substituída: ${fN(m.size)} NFs com NR e ${fN(snB.size)} sem NR.</p>`);res.innerHTML=msgs.join('');afterData('Base substituída.');
 }
 function afterData(msg){rebuild();setupFilters();refresh();pitstopAgendar();if(msg)toast(msg);}
 
@@ -1277,7 +1469,7 @@ async function idbAll(){if(!SDB)return locAll();return await primeiro;}
 async function idbAdd(c){
   if(!SDB)return locAdd(c);
   const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  const body={rows:c.rows,pend:Array.isArray(c.pend)?c.pend:null};const z=await gzipB64(body);const TAM=200000;const partes=Math.ceil(z.length/TAM);
+  const body={rows:c.rows,pend:Array.isArray(c.pend)?c.pend:null,sn:Array.isArray(c.sn)?c.sn:null};const z=await gzipB64(body);const TAM=200000;const partes=Math.ceil(z.length/TAM);
   try{for(let p=0;p<partes;p++)await SDB.doc(`cargas/${id}/partes/p${p}`).set({z:z.slice(p*TAM,(p+1)*TAM)});
     SCACHE.set(id,body);c.por=ME;
     await SDB.doc('cargas/'+id).set({nome:c.nome,quando:c.quando,modo:c.modo||'adicionar',nRows:c.rows.length,nPend:Array.isArray(c.pend)?c.pend.length:null,partes,por:ME||null,criadoEm:new Date().toISOString()});
@@ -1289,13 +1481,13 @@ async function idbClear(){if(!SDB)return locClear();for(const c of [...CARGAS])a
 function salvarMetas(){lsSet('ldm_nfs_metas',METAS);if(SDB)SDB.doc('config/metas').set({...METAS}).catch(()=>toast('Metas aplicadas só nesta tela: sem permissão para gravar.'));}
 
 /* ---------------- navegação ---------------- */
-const PAGES=['painel','mensal','rotas','nfs','pend','dados'];
-const RENDER={painel:renderPainel,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
+const PAGES=['painel','prazo','mensal','rotas','nfs','pend','dados'];
+const RENDER={painel:renderPainel,prazo:renderPrazo,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
 function irPara(p){
   if(!PAGES.includes(p))p='painel';pagina=p;
   PAGES.forEach(x=>{const s=$('#page-'+x);if(s)s.hidden=x!==p;});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
-  $('#filtros').style.display=p==='dados'||p==='pend'?'none':'';
+  $('#filtros').style.display=p==='dados'||p==='pend'||p==='prazo'?'none':'';
   if(R)RENDER[p]();
   window.scrollTo(0,0);
 }
@@ -1319,7 +1511,7 @@ async function init(){
   ligarEmbed();
   if(!SDB){const t=$('#txtOndeCargas');if(t)t.textContent='Nesta visualização as cargas ficam só neste navegador.';}
   CARGAS=await idbAll();
-  rebuild();setupFilters();bindFilters();bindDados();
+  rebuild();setupFilters();bindFilters();bindPrazo();bindDados();
   recalc();$('#loading').remove();irPara(location.hash.slice(1)||'painel');pitstopAgendar();
 }
 init();
