@@ -218,8 +218,18 @@ main{padding-bottom:calc(110px + var(--sx-dock-h,0px))!important}
   main{padding:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.seg{display:inline-flex;border:1px solid var(--line-2,var(--line));border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--text);font:inherit;font-weight:700;font-size:14px;padding:10px 18px;min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:#FE5000;color:#fff}
+.seg button:focus-visible,.esc-mod button:focus-visible{outline:2px solid #FE5000;outline-offset:-2px}
+.chip.mod-virtual{background:#0B6E8A !important;color:#fff !important;border-color:#0B6E8A !important}
+.esc-mod{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:6px 0 16px}
+.esc-mod button{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;font:inherit;color:var(--text);background:transparent;border:2px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer}
+.esc-mod button b{display:block;font-size:17px;margin-bottom:4px}
+.esc-mod button[aria-checked=true]{border-color:#FE5000;box-shadow:0 0 0 1px #FE5000 inset}
 </style>
-<meta name="claude:search" content="Módulo Checklists do sistema S.E.N.N.A. de prevenção de perdas: checklists de visita às lojas com notas por área e painel de indicadores. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
+<meta name="claude:search" content="Módulo Checklists do sistema S.E.N.N.A. de prevenção de perdas: checklists presenciais e virtuais das lojas com notas por área e painel de indicadores. Visual laranja e azul com tema de Fórmula 1 e botão animado de carro para voltar à Central.">
 <style id="senna-volta-css">
 :where(a.senna-volta){display:inline-flex}
 a.senna-volta.senna-volta{align-items:center;gap:8px;background:#0E1014;color:#fff;border:1px solid rgba(254,80,0,.55);box-shadow:0 0 14px rgba(254,80,0,.18);border-radius:10px;padding:3px 14px 3px 6px;min-height:44px;font:600 13px/1.1 inherit;font-family:inherit;text-decoration:none;white-space:nowrap;overflow:hidden;flex-direction:row;cursor:pointer;transition:background .2s}
@@ -326,7 +336,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     <nav class="tabs" aria-label="Seções">
       <a href="../central/" target="_blank" rel="noopener" style="border:1px solid rgba(255,255,255,.35)">← S.E.N.N.A. - Central</a>
       <a href="#painel" data-v="painel">Painel</a>
-      <a href="#avaliar" data-v="avaliar">Nova visita</a>
+      <a href="#avaliar" data-v="avaliar">Novo checklist</a>
       <a href="#pendencias" data-v="pendencias">Pendências</a>
       <a href="#relatorios" data-v="relatorios">Relatórios</a>
       <a href="#importar" data-v="importar">Importar dados</a>
@@ -374,10 +384,22 @@ document.addEventListener('click',e=>{if(e.target.matches('.modal-bg[data-fecha]
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaModal();});
 
 /* ================= estado ================= */
-const S={db:null,user:null,assets:null,dl:null,me:null,podeEditar:false,podeEscrever:true,
+const S={mod:'presencial',cfgMod:'presencial',relMod:'',novoMod:null,novaLoja:null,modeloV:null,db:null,user:null,assets:null,dl:null,me:null,podeEditar:false,podeEscrever:true,
   modelo:null,lojas:null,avals:[],pend:[],briefings:[],loaded:{modelo:false,lojas:false,avals:false,pend:false,brief:false},
   view:'painel',curId:null,curLoja:null,filtroReg:'',ordem:'atencao',erroConexao:false,nomes:{}};
 const NOME_CHECKLIST='PP - Checklist de Prevenção';
+/* ================= dois modelos: presencial e virtual =================
+   Cada avaliação guarda a modalidade. Registros antigos não têm o campo: vale o nome do checklist (com "virtual" = virtual; senão, presencial).
+   Nota, tendência, reincidência e foco comparam sempre checklists do mesmo modelo, porque os itens e os pesos são diferentes.
+   Presencial: config/modelo. Virtual: config/modelo-virtual; enquanto ninguém editar, vale o modelo de fábrica abaixo. */
+const MODELO_VIRTUAL={"nome":"Vistoria Virtual - Prevenção LDM","versao":1,"criterioPeso":"Impacto no controle de estoque de mercadorias da loja","fonte":"Checklist Fácil · checklist 970899 (avaliação #226074603, 04/11/2026)","areas":[{"id":"6340185","nome":"Recebimento","itens":[{"id":"42353492","texto":"Notas fiscais da loja estão controladas e dentro do prazo de escrituração?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353499","texto":"Recebimento é realizado em área monitorada e o local está organizado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353504","texto":"Checklist de recebimento foi realizado e está disponível para verificação?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353512","texto":"Fotos registradas durante o recebimento estão legíveis e com detalhes suficientes?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353532","texto":"Tratamento de litígio está em acordo com as orientações vigentes?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353572","texto":"Há registros de motorista descarregando caminhão de Retira sem acompanhamento?","peso":5,"obrigatorio":true,"ativo":true}]},{"id":"6340182","nome":"Exposição e Armazenagem","itens":[{"id":"42353041","texto":"Porta da Doca permanece fechada durante a operação?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42851292","texto":"Itens de alto valor estão em mobiliário de vidro trancado (câmera showroom)","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353052","texto":"A loja apresenta aspecto organizado — falta de produto na prateleira é facilmente notável para identificar furto?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353105","texto":"Armazenagem/Exposição em acordo com orientações de altura, localização e volume?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353197","texto":"Há registros de colaboradores subindo em estruturas ou transpaleteiras de forma inadequada?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340184","nome":"Operação de Caixa / PDV / Retira","itens":[{"id":"42353246","texto":"Caixa está habilitado sem operador? (câmera PDV)","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353249","texto":"Inexistência de sacolas sobre o caixa ou balcão de checkout?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353255","texto":"Operações de cancelamento e desconto estão dentro dos limites e autorizadas por responsável?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353351","texto":"Sangrias seguem padrão com visibilidade para câmera?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42353353","texto":"Retira - Fita de identificação está presente e corretamente aplicada nos produtos? Os itens estão sendo verificados e testados na presença do cliente?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353357","texto":"Imagens mostram todos os itens sendo efetivamente escaneados — sem indícios de 'passagem em branco'?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353368","texto":"Gavetas do caixa permanecem fechadas quando não em uso? Sangrias seguem padrão com visibilidade para câmera?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340181","nome":"Devoluções e Transferências","itens":[{"id":"42347131","texto":"Checklist de devolução foi realizado e documentos estão disponíveis para verificação remota?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42347250","texto":"Checklist de devolução contém fotos e informações corretas e legíveis?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42347666","texto":"Transferências e devoluções estão sendo acompanhadas pelo Líder Multicanal?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42347101","texto":"Trocas realizadas pela liderança da loja dentro do padrão?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42347556","texto":"Local de avarias está identificado, sinalizado e organizado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42347603","texto":"Estoque WA controlado? Sem acúmulo sistêmico de reversa não tratada?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42348118","texto":"Inexistência de excesso de pallets aguardando devolução ao CD Cajamar?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340183","nome":"Inventário Rotativo / Acuracidade","itens":[{"id":"42353208","texto":"Liderança da loja está realizando o inventário rotativo?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42353221","texto":"Inventário Rotativo está sendo realizado diariamente conforme calendário?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353244","texto":"Contagem de acurácia física bate com sistema?","peso":5,"obrigatorio":true,"ativo":true}]},{"id":"6340180","nome":"Controle de Estoque","itens":[{"id":"42345501","texto":"Acesso de vendedor ao estoque está sendo controlado/monitorado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345423","texto":"Há corredores com itens sem abastecimento (buracos)?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345308","texto":"Ajustes de estoque são solicitados somente pela liderança autorizada?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341781","texto":"Inexistência de solicitações de ajustes de estoques incorretos ou sem justificativa?","peso":5,"obrigatorio":true,"ativo":true},{"id":"42345209","texto":"Estoques MC e/ou LT estão controlados e sendo tratados? Sem uso de outros estoques fora do padrão?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42345156","texto":"Inexistência de utilização de restrições de estoque fora do padrão estabelecido?","peso":3,"obrigatorio":true,"ativo":true}]},{"id":"6340179","nome":"Controle Gerencial","itens":[{"id":"42341726","texto":"Antenas EAS em funcionamento e com testes diarios?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341623","texto":"Inexistência de empréstimos de crachás e senhas?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341527","texto":"Produtos testados a NF está sendo carimbada? De acordo com a Politica de troca","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341627","texto":"Portas de estoque, tesouraria e salas de gerência permanecem fechadas — sem acesso de não autorizados?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341707","texto":"Abertura e fechamento da loja ocorreram dentro da grade horária prevista, com entrada de Colaboradores conforme padrão estabelecido? (log de acesso)","peso":1,"obrigatorio":true,"ativo":true},{"id":"42341643","texto":"Ativação e desativação de abertura e fechamento está sendo realizada diariamente?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42358582","texto":"O processo de retirada de lixo/caixas vazias é inspecionado pela liderança? Local organizado?","peso":3,"obrigatorio":true,"ativo":true}]},{"id":"6340178","nome":"Clima de Controle","itens":[{"id":"42340417","texto":"A equipe de loja está presente e visível na entrada, abordando clientes?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42341413","texto":"A conduta dos colaboradores está dentro dos padrões (sem comportamentos suspeitos, descaso com clientes ou produtos)","peso":1,"obrigatorio":true,"ativo":true},{"id":"42340782","texto":"Armários de colaboradores estão devidamente fechados/trancados?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340190","nome":"Infraestrutura (CFTV e Alarme)","itens":[{"id":"42355508","texto":"Inexistência de corredores ou áreas de alto valor fora do campo de visão das câmeras?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42355517","texto":"Sem evidências de câmeras inoperantes, com lentes sujas, desfocadas ou ângulo alterado?","peso":1,"obrigatorio":true,"ativo":true},{"id":"42355521","texto":"Cobertura de alarme em pleno funcionamento — sem zonas inativas?","peso":1,"obrigatorio":true,"ativo":true}]},{"id":"6340186","nome":"Sinistros","itens":[{"id":"42353958","texto":"Contato dos responsáveis da loja está atualizado com a empresa de alarme (senha e contrasenha)?","peso":3,"obrigatorio":true,"ativo":true},{"id":"42353961","texto":"Procedimentos pós-sinistro (B.O., contagens, chamado, imagens, jurídico) seguem as orientações?","peso":1,"obrigatorio":true,"ativo":true}]}]};
+const MODNOME={presencial:'Presencial',virtual:'Virtual'};
+const modOf=a=>MODNOME[a?.modalidade]?a.modalidade:(norm(a?.checklist).includes('virtual')?'virtual':'presencial');
+const modPend=p=>MODNOME[p.modalidade]?p.modalidade:modOf(S.avals.find(a=>a.id===p.avaliacao));
+const ehVirt=a=>modOf(a)==='virtual';
+const modeloDe=m=>m==='virtual'?(S.modeloV||MODELO_VIRTUAL):S.modelo;
+const chipMod=m=>`<span class="chip mod-${m}">${MODNOME[m]}</span>`;
+const segMod=(acao,atual)=>`<div class="seg no-print" role="group" aria-label="Modelo de checklist">${Object.keys(MODNOME).map(m=>`<button type="button" data-acao="${acao}" data-m="${m}" aria-pressed="${m===atual}">${MODNOME[m]}</button>`).join('')}</div>`;
 
 /* ================= nomes de pessoas ================= */
 async function resolverNomes(ids){
@@ -391,7 +413,7 @@ const nomeDe=a=>a?.autorTexto||(a?.autor?(S.nomes[a.autor]||'Equipe de Prevenç�
 function itensAtivos(modelo){const out=[];for(const ar of (modelo?.areas||[]))for(const it of ar.itens)if(it.ativo!==false)out.push({...it,area:ar.nome,areaId:ar.id});return out;}
 function anteriorDe(av){
   const ref=av.inicio||av.criadoEm;
-  return S.avals.filter(x=>x.id!==av.id&&x.loja===av.loja&&x.status==='concluida'&&(x.fim||'')<(ref||'9'))
+  return S.avals.filter(x=>x.id!==av.id&&x.loja===av.loja&&modOf(x)===modOf(av)&&x.status==='concluida'&&(x.fim||'')<(ref||'9'))
     .sort((a,b)=>(b.fim||'').localeCompare(a.fim||''))[0]||null;
 }
 const LIMITE_PARCIAL=40; // % do peso não verificado a partir do qual a visita é parcial
@@ -419,7 +441,7 @@ function calcular(av,anterior){
   return res;
 }
 /* modelo híbrido: foco · padrão · confirmação rápida */
-function historicoDe(av){return S.avals.filter(x=>x.loja===av.loja&&x.status==='concluida'&&x.tipo!=='resumo'&&x.id!==av.id&&(x.fim||'')<(av.inicio||'9')).sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));}
+function historicoDe(av){return S.avals.filter(x=>x.loja===av.loja&&modOf(x)===modOf(av)&&x.status==='concluida'&&x.tipo!=='resumo'&&x.id!==av.id&&(x.fim||'')<(av.inicio||'9')).sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));}
 function classificar(av){
   const hist=historicoDe(av); const antR=hist[0]?.respostas||{}; const ult2=hist.slice(0,2);
   const bf={};for(const f of (av.briefing?.foco||[]))bf[f.itemId]=f.motivo;
@@ -457,6 +479,7 @@ async function init(){
   const pronto=k=>{S.loaded[k]=true;if(Object.values(S.loaded).every(Boolean)){clearTimeout(timer);if(S.erroConexao&&S.erroConexao.startsWith('Ainda'))S.erroConexao=false;}};
   const erro=e=>{if(e.code==='revoked')S.erroConexao='O acesso a esta página mudou.';else S.erroConexao='Não foi possível ler os dados ('+e.code+').';render();};
   db.doc('config/modelo').onSnapshot(s=>{S.modelo=s.exists?s.data():null;pronto('modelo');renderBase();},erro);
+  db.doc('config/modelo-virtual').onSnapshot(s=>{S.modeloV=s.exists?s.data():null;renderBase();},()=>{});
   db.doc('config/lojas').onSnapshot(s=>{S.lojas=s.exists?(s.data().lojas||[]):[];pronto('lojas');renderBase();},erro);
   db.collection('avaliacoes').onSnapshot(s=>{const srv=s.docs.map(d=>({id:d.id,...JSON.parse(JSON.stringify(d.data()))}));if(editando){const loc=S.avals.find(a=>a.id===editando&&a.status==='rascunho');const sv=srv.find(a=>a.id===editando);if(loc&&(S._salvando||fila.ativo||!sv||sv.status==='rascunho')){const i=srv.findIndex(a=>a.id===editando);if(i>=0)srv[i]=loc;else srv.push(loc);}}S.avals=srv;pronto('avals');resolverNomes(S.avals.map(a=>a.autor).concat(S.avals.flatMap(a=>(a.historico||[]).map(h=>h.por))));renderBase();},erro);
   db.collection('briefings').onSnapshot(s=>{S.briefings=s.docs.map(d=>({id:d.id,...d.data()}));pronto('brief');renderBase();},()=>{pronto('brief');});
@@ -494,11 +517,12 @@ function render(){
 function resumoLojas(){
   const out=[];
   for(const l of S.lojas){
-    const avs=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(a.fim||'').localeCompare(b.fim||''));
+    const todas=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(a.fim||'').localeCompare(b.fim||''));
+    const avs=todas.filter(a=>modOf(a)===S.mod),outra=todas.filter(a=>modOf(a)!==S.mod).pop()||null;
     const ult=avs[avs.length-1]||null; const nota=ult?notaDe(ult):null;
-    const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida');
+    const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida'&&modPend(p)===S.mod);
     const venc=pend.filter(p=>statusPend(p)==='vencida').length;
-    out.push({l,avs,ult,nota,f:ult?faixaDe(ult):null,dias:ult?dias(ult.fim):null,pend:pend.length,venc,hist:avs.slice(-6).map(notaDe)});
+    out.push({l,avs,outra,ult,nota,f:ult?faixaDe(ult):null,dias:ult?dias(ult.fim):null,pend:pend.length,venc,hist:avs.slice(-6).map(notaDe)});
   }
   return out;
 }
@@ -515,25 +539,26 @@ function vPainel(){
   const semN=r=>r.nota==null?1:0;const ord={atencao:(a,b)=>(semN(a)-semN(b))||(b.venc-a.venc)||((a.nota??0)-(b.nota??0)),tempo:(a,b)=>((b.dias??9999)-(a.dias??9999)),nota:(a,b)=>(semN(a)-semN(b))||((a.nota??0)-(b.nota??0)),nome:(a,b)=>a.l.nome.localeCompare(b.l.nome)}[S.ordem];
   lista.sort(ord);
   const mes=new Date().toISOString().slice(0,7);
-  const visMes=S.avals.filter(a=>a.status==='concluida'&&(a.fim||'').slice(0,7)===mes&&a.tipo!=='resumo').length;
+  const visMes=S.avals.filter(a=>a.status==='concluida'&&(a.fim||'').slice(0,7)===mes&&a.tipo!=='resumo'&&modOf(a)===S.mod).length;
   const comNota=rs.filter(r=>r.nota!=null); const media=comNota.length?comNota.reduce((s,r)=>s+r.nota,0)/comNota.length:null;
-  const abaixoC=comNota.filter(r=>r.nota<80).length; const vencidas=S.pend.filter(p=>statusPend(p)==='vencida').length;
+  const abaixoC=comNota.filter(r=>r.nota<80).length; const vencidas=S.pend.filter(p=>statusPend(p)==='vencida'&&modPend(p)===S.mod).length;const vt=S.mod==='virtual';
   const rasc=S.avals.filter(a=>a.status==='rascunho');
   // itens que mais reprovam na rede (90 dias)
   const lim=addDias(new Date().toISOString(),-90); const cont={};
-  for(const a of S.avals){if(a.status!=='concluida'||a.tipo==='resumo'||(a.fim||'')<lim)continue;for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N'){cont[id]=cont[id]||new Set();cont[id].add(a.loja);}}
-  const itensIdx=Object.fromEntries(itensAtivos(S.modelo).map(i=>[i.id,i]));
+  for(const a of S.avals){if(a.status!=='concluida'||a.tipo==='resumo'||modOf(a)!==S.mod||(a.fim||'')<lim)continue;for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N'){cont[id]=cont[id]||new Set();cont[id].add(a.loja);}}
+  const itensIdx=Object.fromEntries(itensAtivos(modeloDe(S.mod)).map(i=>[i.id,i]));
   const top=Object.entries(cont).map(([id,set])=>({id,n:set.size,it:itensIdx[id]})).filter(x=>x.it&&x.n>=2).sort((a,b)=>b.n-a.n).slice(0,5);
   return `
-  <div class="row" style="margin-bottom:4px"><h1>Painel das lojas</h1><span class="spacer"></span><a class="btn no-print" href="#importar">Importar dados</a><a class="btn pri no-print" href="#avaliar">Iniciar visita</a></div>
-  <p class="sub">Última nota de checklist, tempo desde a visita e pendências abertas de cada loja.</p>
+  <div class="row" style="margin-bottom:4px"><h1>Painel das lojas</h1><span class="spacer"></span><a class="btn no-print" href="#importar">Importar dados</a><a class="btn pri no-print" href="#avaliar">Iniciar checklist</a></div>
+  <p class="sub">Última nota, tempo desde ${vt?'a última vistoria virtual':'a última visita'} e pendências abertas de cada loja. Os dois modelos têm itens e pesos diferentes, por isso as notas não se misturam.</p>
+  <div style="margin-bottom:16px">${segMod('ver-mod',S.mod)}</div>
   <div class="grid kpis">
-    <div class="card kpi"><div class="n">${visMes}</div><div class="l">Visitas concluídas neste mês</div></div>
-    <div class="card kpi"><div class="n">${media==null?'—':nf.format(media)}</div><div class="l">Nota média da rede (última visita de cada loja)</div></div>
+    <div class="card kpi"><div class="n">${visMes}</div><div class="l">${vt?'Vistorias virtuais':'Visitas'} concluídas neste mês</div></div>
+    <div class="card kpi"><div class="n">${media==null?'—':nf.format(media)}</div><div class="l">Nota média da rede (última ${vt?'vistoria virtual':'visita'} de cada loja)</div></div>
     <div class="card kpi"><div class="n">${abaixoC}</div><div class="l">Lojas abaixo de 80 (faixa C ou pior)</div></div>
     <div class="card kpi"><div class="n" style="color:${vencidas?'var(--bad)':'inherit'}">${vencidas}</div><div class="l">Pendências com prazo vencido</div></div>
   </div>
-  ${rasc.length?`<div class="card" style="margin-bottom:18px"><h2>Visitas em andamento</h2>${rasc.map(a=>`<div class="row" style="padding:6px 0"><b>${esc(lojaNome(a.loja))}</b><span class="mini">iniciada em ${horaBR(a.inicio)} por ${esc(nomeDe(a))} · ${calcular(a,null).respondidos} de ${calcular(a,null).total} itens</span><span class="spacer"></span><button class="btn peq" data-acao="continuar" data-id="${a.id}">Continuar</button></div>`).join('')}</div>`:''}
+  ${rasc.length?`<div class="card" style="margin-bottom:18px"><h2>Checklists em andamento</h2>${rasc.map(a=>`<div class="row" style="padding:6px 0"><b>${esc(lojaNome(a.loja))}</b>${chipMod(modOf(a))}<span class="mini">iniciado em ${horaBR(a.inicio)} por ${esc(nomeDe(a))} · ${calcular(a,null).respondidos} de ${calcular(a,null).total} itens</span><span class="spacer"></span><button class="btn peq" data-acao="continuar" data-id="${a.id}">Continuar</button></div>`).join('')}</div>`:''}
   ${top.length?`<div class="card" style="margin-bottom:18px"><h2>Itens que mais reprovam na rede</h2><p class="mini" style="margin-top:-6px">Últimos 90 dias · número de lojas com o item em “Não”. Recorrência em várias lojas costuma indicar problema de processo ou de treinamento, não de uma loja só.</p>${top.map(t=>`<div class="row" style="padding:7px 0;border-bottom:1px solid var(--line)"><span class="chip ${t.n>=3?'bad':'warn'}">${t.n} ${t.n>1?'lojas':'loja'}</span><span>${esc(t.it.texto)}</span><span class="mini">${esc(t.it.area)} · peso ${t.it.peso}</span></div>`).join('')}</div>`:''}
   <div class="row no-print" style="margin-bottom:12px">
     <select id="fReg" style="max-width:220px" aria-label="Região"><option value="">Todas as regiões</option>${regs.map(r=>`<option ${S.filtroReg===r?'selected':''}>${esc(r)}</option>`).join('')}</select>
@@ -544,9 +569,9 @@ function vPainel(){
       <div class="topo">${selo(r.f,'selo-card')}<div style="min-width:0"><div class="nome">${esc(r.l.nome)}</div><div class="mini">${esc(r.l.regiao||'Região não informada')} · filial ${r.l.codigo}</div><div class="nota" style="color:${corNota(r.nota)};margin-top:8px">${r.nota==null?'—':nf.format(r.nota)+'<span style="font-size:15px">%</span>'}</div></div></div>
       ${spark(r.hist)}
       <div class="row" style="gap:6px">
-        <span class="chip ${r.dias==null?'':r.dias>120?'bad':r.dias>60?'warn':'ok'}">${r.dias==null?'Sem visita registrada':r.dias<=0?'Visita hoje':r.dias===1?'Visita ontem':'Visita há '+r.dias+' dias'}</span>
+        <span class="chip ${r.dias==null?'':r.dias>120?'bad':r.dias>60?'warn':'ok'}">${r.dias==null?(vt?'Sem vistoria virtual':'Sem visita registrada'):(vt?'Vistoria ':'Visita ')+(r.dias<=0?'hoje':r.dias===1?'ontem':'há '+r.dias+' dias')}</span>
         ${r.ult?.resultado?.parcial?'<span class="chip bad">Última visita parcial</span>':''}${r.pend?`<span class="chip ${r.venc?'bad':'warn'}">${r.pend} pendência${r.pend>1?'s':''}${r.venc?' · '+r.venc+' vencida'+(r.venc>1?'s':''):''}</span>`:''}
-      </div>
+      </div>${r.outra?`<div class="mini" style="margin-top:8px">${MODNOME[modOf(r.outra)]}: ${pct(notaDe(r.outra))} em ${dataBR(r.outra.fim)}</div>`:''}
     </button>`).join('')||'<p class="vazio">Nenhuma loja cadastrada.</p>'}</div>`;
 }
 const lojaNome=c=>(S.lojas.find(l=>l.codigo===c)?.nome)||('Filial '+c);
@@ -554,21 +579,22 @@ const lojaNome=c=>(S.lojas.find(l=>l.codigo===c)?.nome)||('Filial '+c);
 /* ---------- LOJA ---------- */
 function vLoja(){
   const l=S.lojas.find(x=>x.codigo===S.curLoja); if(!l)return '<p class="vazio">Loja não encontrada.</p>';
-  const avs=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
+  const todas=S.avals.filter(a=>a.loja===l.codigo&&a.status==='concluida').sort((a,b)=>(b.fim||'').localeCompare(a.fim||'')),avs=todas.filter(a=>modOf(a)===S.mod);
   const pend=S.pend.filter(p=>p.loja===l.codigo&&p.status!=='resolvida').sort((a,b)=>a.prazo.localeCompare(b.prazo));
   const cont={};for(const a of avs)if(a.tipo!=='resumo')for(const [id,r] of Object.entries(a.respostas||{}))if(r.r==='N')cont[id]=(cont[id]||0)+1;
-  const idx=Object.fromEntries(itensAtivos(S.modelo).map(i=>[i.id,i]));
+  const idx=Object.fromEntries(itensAtivos(modeloDe(S.mod)).map(i=>[i.id,i]));
   const rec=Object.entries(cont).filter(([id,n])=>n>1&&idx[id]).sort((a,b)=>b[1]-a[1]).slice(0,6);
   const completas=avs.filter(a=>a.tipo!=='resumo').length;
   return `<div class="row"><a class="btn ghost peq no-print" href="#painel">← Painel</a></div>
-  <div class="row" style="margin:6px 0 4px">${selo(avs[0]?faixaDe(avs[0]):null,'selo-card')}<div><h1 style="margin:0">${esc(l.nome)}</h1><div class="mini">${esc(l.regiao||'')} · filial ${l.codigo}</div></div><span class="spacer"></span><button class="btn pri no-print" data-acao="nova-loja" data-loja="${l.codigo}">Nova visita nesta loja</button></div>
+  <div class="row" style="margin:6px 0 4px">${selo(avs[0]?faixaDe(avs[0]):null,'selo-card')}<div><h1 style="margin:0">${esc(l.nome)}</h1><div class="mini">${esc(l.regiao||'')} · filial ${l.codigo}</div></div><span class="spacer"></span><button class="btn pri no-print" data-acao="nova-loja" data-loja="${l.codigo}">Novo checklist nesta loja</button></div>
+  <div style="margin-top:12px">${segMod('ver-mod',S.mod)}</div>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px">
-    <div class="card"><h2>Evolução da nota</h2>${grafHist(avs.slice().reverse())}</div>
-    <div class="card"><h2>Reprovações recorrentes</h2>${rec.length?rec.map(([id,n])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="chip bad">${n}×</span><span>${esc(idx[id].texto)}</span></div>`).join(''):`<p class="mini">${completas<2?'Precisa de ao menos duas visitas com detalhe por item para identificar recorrência.':'Nenhum item reprovou em mais de uma visita.'}</p>`}</div>
+    <div class="card"><h2>Evolução da nota · ${MODNOME[S.mod]}</h2>${grafHist(avs.slice().reverse())}</div>
+    <div class="card"><h2>Reprovações recorrentes · ${MODNOME[S.mod]}</h2>${rec.length?rec.map(([id,n])=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="chip bad">${n}×</span><span>${esc(idx[id].texto)}</span></div>`).join(''):`<p class="mini">${completas<2?'Precisa de ao menos duas visitas com detalhe por item para identificar recorrência.':'Nenhum item reprovou em mais de uma visita.'}</p>`}</div>
   </div>
   <div class="card" style="margin-top:14px"><h2>Pendências abertas (${pend.length})</h2>${pend.length?tabPend(pend,false):'<p class="mini">Nenhuma pendência aberta.</p>'}</div>
-  <div class="card" style="margin-top:14px"><h2>Visitas</h2><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Nota</th><th>Faixa</th><th>Autor</th><th>Origem</th><th></th></tr></thead><tbody>
-  ${avs.map(a=>`<tr><td>${dataBR(a.fim)}</td><td><b>${pct(notaDe(a))}</b>${a.resultado?.parcial?' <span class="chip bad">parcial</span>':''}</td><td>${faixaDe(a)||'—'}</td><td>${esc(nomeDe(a))}</td><td>${origemTxt(a)}</td><td>${a.tipo==='resumo'?'<span class="mini">sem detalhe</span>':`<button class="btn peq" data-acao="abrir" data-id="${a.id}">Relatório</button>`}</td></tr>`).join('')||'<tr><td colspan="6" class="vazio">Nenhuma visita registrada.</td></tr>'}
+  <div class="card" style="margin-top:14px"><h2>Checklists realizados</h2><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Modelo</th><th>Nota</th><th>Faixa</th><th>Autor</th><th>Origem</th><th></th></tr></thead><tbody>
+  ${todas.map(a=>`<tr><td>${dataBR(a.fim)}</td><td>${chipMod(modOf(a))}</td><td><b>${pct(notaDe(a))}</b>${a.resultado?.parcial?' <span class="chip bad">parcial</span>':''}</td><td>${faixaDe(a)||'—'}</td><td>${esc(nomeDe(a))}</td><td>${origemTxt(a)}</td><td>${a.tipo==='resumo'?'<span class="mini">sem detalhe</span>':`<button class="btn peq" data-acao="abrir" data-id="${a.id}">Relatório</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhum checklist registrado.</td></tr>'}
   </tbody></table></div></div>`;
 }
 function origemTxt(a){return a.origem==='checklistfacil'?'Checklist Fácil':a.origem==='documento'?esc(a.fonte||'Documento'):'SENNA';}
@@ -588,16 +614,20 @@ function vAvaliar(){
   if(!av){editando=null;
     if(!S.podeEscrever)return `<div class="aviso">Seu acesso a esta página é só de leitura. Peça ao responsável para te adicionar como colaborador.</div>`;
     const rasc=S.avals.filter(a=>a.status==='rascunho');
-    return `<h1>Nova visita</h1><p class="sub">Escolha a loja. O início da visita, o autor e a localização ficam registrados automaticamente. Se houver briefing do “Senna, o pai tá on” para a loja, ele entra sozinho.</p>
-    ${rasc.length?`<div class="aviso info">Há ${rasc.length} visita${rasc.length>1?'s':''} em andamento: ${rasc.map(a=>`<button class="btn peq" data-acao="continuar" data-id="${a.id}">${esc(lojaNome(a.loja))}</button>`).join(' ')}</div>`:''}
-    <div class="card" style="max-width:560px"><label class="f" for="selLoja">Loja</label><select id="selLoja"><option value="">Selecione…</option>${S.lojas.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(l=>`<option value="${l.codigo}">${esc(l.nome)} · filial ${l.codigo}${briefingValido(l.codigo)?' · briefing disponível':''}</option>`).join('')}</select>
-    <p class="mini" style="margin-top:10px">Modelo: ${esc(S.modelo.nome||NOME_CHECKLIST)} · versão ${S.modelo.versao} · ${itensAtivos(S.modelo).length} itens</p>
-    <button class="btn pri" data-acao="iniciar" style="margin-top:8px">Iniciar visita</button></div>`;
+    const m=S.novoMod,mo=m?modeloDe(m):null;
+    const op=(k,d)=>`<button type="button" role="radio" aria-checked="${m===k}" data-acao="esc-mod" data-m="${k}"><b>${MODNOME[k]}</b><span class="mini">${d}</span><span class="mini" style="display:block;margin-top:6px">${itensAtivos(modeloDe(k)).length} itens · versão ${modeloDe(k).versao}</span></button>`;
+    return `<h1>Novo checklist</h1><p class="sub">Escolha o modelo e a loja. O início e o autor ficam registrados automaticamente.</p>
+    ${rasc.length?`<div class="aviso info">Há ${rasc.length} checklist${rasc.length>1?'s':''} em andamento: ${rasc.map(a=>`<button class="btn peq" data-acao="continuar" data-id="${a.id}">${esc(lojaNome(a.loja))} · ${MODNOME[modOf(a)]}</button>`).join(' ')}</div>`:''}
+    <div class="card" style="max-width:640px"><span class="f" id="lbMod" style="display:block;font-weight:700;margin-bottom:2px">Qual modelo será realizado?</span>
+    <div class="esc-mod" role="radiogroup" aria-labelledby="lbMod">${op('presencial','Visita na loja, com localização e assinatura do responsável no fim.')}${op('virtual','À distância, por câmeras, documentos e sistema. A ciência da loja é registrada depois, no relatório.')}</div>
+    <label class="f" for="selLoja">Loja</label><select id="selLoja"><option value="">Selecione…</option>${S.lojas.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(l=>`<option value="${l.codigo}" ${S.novaLoja===l.codigo?'selected':''}>${esc(l.nome)} · filial ${l.codigo}${m==='presencial'&&briefingValido(l.codigo)?' · briefing disponível':''}</option>`).join('')}</select>
+    <p class="mini" style="margin-top:10px">${mo?`${esc(mo.nome||NOME_CHECKLIST)} · versão ${mo.versao} · ${itensAtivos(mo).length} itens${m==='presencial'?'. Se houver briefing do “Senna, o pai tá on” para a loja, ele entra sozinho.':''}`:'Escolha Presencial ou Virtual para continuar.'}</p>
+    <button class="btn pri" data-acao="iniciar" style="margin-top:8px" ${m?'':'disabled'}>Iniciar ${m==='virtual'?'vistoria virtual':m?'visita':'checklist'}</button></div>`;
   }
-  const ant=anteriorDe(av); const res=calcular(av,ant); const cls=classificar(av);
-  const antTxt=ant?`Visita anterior: ${dataBR(ant.fim)} · ${pct(notaDe(ant))}${ant.tipo==='resumo'?' · sem detalhe por item, reincidência não verificável':''}`:'Primeira visita registrada nesta loja · sem reincidência a verificar';
-  let html=`<div class="row"><h1 style="margin:0">${esc(lojaNome(av.loja))}</h1><span class="spacer"></span><button class="btn peq" data-acao="ocorrencia">Registrar ocorrência</button><button class="btn ghost peq" data-acao="descartar" data-id="${av.id}">Descartar visita</button></div>
-  <p class="sub">Iniciada em ${horaBR(av.inicio)} · ${esc(nomeDe(av))} · ${antTxt}</p>`;
+  const ant=anteriorDe(av); const res=calcular(av,ant); const cls=classificar(av);const vt=ehVirt(av);
+  const antTxt=ant?`${vt?'Vistoria virtual':'Visita'} anterior: ${dataBR(ant.fim)} · ${pct(notaDe(ant))}${ant.tipo==='resumo'?' · sem detalhe por item, reincidência não verificável':''}`:`Primeira ${vt?'vistoria virtual registrada':'visita registrada'} nesta loja · sem reincidência a verificar`;
+  let html=`<div class="row"><h1 style="margin:0">${esc(lojaNome(av.loja))}</h1>${chipMod(modOf(av))}<span class="spacer"></span><button class="btn peq" data-acao="ocorrencia">Registrar ocorrência</button><button class="btn ghost peq" data-acao="descartar" data-id="${av.id}">Descartar</button></div>
+  <p class="sub">Iniciada em ${horaBR(av.inicio)} · ${esc(nomeDe(av))} · ${antTxt}</p>${vt?'<div class="aviso info">“Sim” sempre quer dizer <b>conforme</b> e soma pontos, mesmo nas perguntas escritas ao contrário, como “Caixa está habilitado sem operador?”. Se encontrou o problema, marque “Não”.</div>':''}`;
   const antR=(ant&&ant.tipo!=='resumo')?ant.respostas||{}:{};
   const todos=itensAtivos(av.modelo); const foco=todos.filter(i=>cls[i.id].grupo==='foco'); const nRap=todos.filter(i=>cls[i.id].grupo==='rapida').length;
   if(av.briefing)html+=`<div class="card brief"><div class="row"><span class="chip foco">Briefing S.E.N.N.A.</span>${av.briefing.nivel?`<span class="chip ${av.briefing.nivel==='Risco'?'bad':av.briefing.nivel==='Atenção'?'warn':'ok'}">Nível ${esc(av.briefing.nivel)}</span>`:''}<span class="mini">gerado em ${dataBR(av.briefing.criadoEm)}</span></div>${av.briefing.resumo?`<p style="margin:8px 0 0">${esc(av.briefing.resumo)}</p>`:''}</div>`;
@@ -627,11 +657,12 @@ function vAvaliar(){
     if(rap.length)html+=`<div class="rapida"><div class="row" style="padding:12px 16px 4px"><b>Confirmação rápida (${rap.length})</b><span class="mini">aprovados nas duas últimas visitas, sem alerta · um olhar de confirmação</span><span class="spacer"></span>${rapPend?`<button class="btn peq azul" data-acao="bloco-sim" data-area="${area.id}">Confirmar ${rapPend} pendente${rapPend>1?'s':''} como Sim</button>`:''}</div>${rap.map(it=>itemHTML(it,true)).join('')}</div>`;
     html+='</details>';
   }
-  html+=`<div class="card" style="margin-top:6px"><h2>Ciência do responsável da loja</h2><p class="mini" style="margin-top:-6px">Assinatura de quem acompanhou a visita, colhida ao final da conversa.</p>
+  if(vt)html+=`<div class="card" style="margin-top:6px"><h2>Ciência da loja</h2><p class="mini" style="margin:0">Na vistoria virtual não há assinatura na tela. Depois de apresentar o relatório ao gestor, abra o relatório e use “Registrar ciência”.</p></div>`;
+  else html+=`<div class="card" style="margin-top:6px"><h2>Ciência do responsável da loja</h2><p class="mini" style="margin-top:-6px">Assinatura de quem acompanhou a visita, colhida ao final da conversa.</p>
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))"><div><label class="f" for="assNome">Nome</label><input type="text" id="assNome" value="${esc(av.assinatura?.nome||'')}" placeholder="Nome do gerente"></div><div><label class="f" for="assCargo">Cargo</label><input type="text" id="assCargo" value="${esc(av.assinatura?.cargo||'Gerente')}"></div></div>
   ${av.assinatura?.img?`<div style="margin-top:12px"><img class="ass-img" src="/_blob/${esc(av.assinatura.img)}" alt="Assinatura"><div><button class="btn peq" data-acao="refazer-ass" style="margin-top:8px">Refazer assinatura</button></div></div>`:S.assets?`<div style="margin-top:12px"><canvas class="ass" id="assCanvas" aria-label="Área de assinatura"></canvas><div class="row" style="margin-top:8px"><button class="btn peq" data-acao="limpar-ass">Limpar</button><button class="btn peq azul" data-acao="salvar-ass">Salvar assinatura</button></div></div>`:'<p class="mini">Assinatura digital indisponível nesta visualização; registre o nome do responsável.</p>'}
   </div>`;
-  $('#barra').innerHTML=`<div class="barra-fim"><div class="in"><div><div class="mini">${res.respondidos} de ${res.total} itens</div><div class="prog" style="width:160px"><i style="width:${res.total?res.respondidos/res.total*100:0}%"></i></div></div><div><div class="mini">Nota parcial${res.parcial?' · visita parcial':''}</div><div class="np" style="color:${corNota(res.nota)}">${res.nota==null?'—':nf.format(res.nota)}</div></div>${res.faixa?selo(res.faixa,'selo-mini'):''}<span class="spacer"></span><span class="mini" id="salvo">${S._salvando?'Salvando…':'Salvo'}</span><button class="btn pri" data-acao="concluir">Concluir visita</button></div></div>`;
+  $('#barra').innerHTML=`<div class="barra-fim"><div class="in"><div><div class="mini">${res.respondidos} de ${res.total} itens</div><div class="prog" style="width:160px"><i style="width:${res.total?res.respondidos/res.total*100:0}%"></i></div></div><div><div class="mini">Nota até aqui${res.parcial?' · parcial':''}</div><div class="np" style="color:${corNota(res.nota)}">${res.nota==null?'—':nf.format(res.nota)}</div></div>${res.faixa?selo(res.faixa,'selo-mini'):''}<span class="spacer"></span><span class="mini" id="salvo">${S._salvando?'Salvando…':'Salvo'}</span><button class="btn pri" data-acao="concluir">Concluir ${vt?'vistoria':'visita'}</button></div></div>`;
   return html;
 }
 /* ===== ocorrências e triagem ===== */
@@ -700,14 +731,16 @@ async function descarregar(){if(fila.ativo||!fila.pend)return;fila.ativo=true;co
 function avAtual(){return S.avals.find(a=>a.id===editando);}
 function mutar(fn){const av=avAtual();if(!av)return;const c=JSON.parse(JSON.stringify(av));fn(c);const i=S.avals.findIndex(a=>a.id===c.id);S.avals[i]=c;agendarSalvar(c);render();}
 function geo(){return new Promise(res=>{if(!navigator.geolocation)return res(null);const t=setTimeout(()=>res(null),6000);navigator.geolocation.getCurrentPosition(p=>{clearTimeout(t);res({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),prec:Math.round(p.coords.accuracy)});},()=>{clearTimeout(t);res(null);},{enableHighAccuracy:true,timeout:5500,maximumAge:60000});});}
-async function iniciar(loja){
+async function iniciar(loja,mod){
+  if(!MODNOME[mod]){toast('Escolha o modelo: Presencial ou Virtual.');return;}
   if(!loja){toast('Escolha a loja.');return;}
-  const ja=S.avals.find(a=>a.status==='rascunho'&&a.loja===loja); if(ja){editando=ja.id;ir('avaliar');return;}
+  const ja=S.avals.find(a=>a.status==='rascunho'&&a.loja===loja&&modOf(a)===mod); if(ja){editando=ja.id;ir('avaliar');return;}
+  const M=modeloDe(mod);
   const id='v-'+uid(); const agora=new Date().toISOString();
-  const av={id,loja,status:'rascunho',tipo:'completa',origem:'senna',checklist:S.modelo.nome||NOME_CHECKLIST,modeloVersao:S.modelo.versao,modelo:{areas:S.modelo.areas},autor:S.me?.id||null,inicio:agora,criadoEm:agora,respostas:{},assinatura:{nome:'',cargo:'Gerente'},coords:{inicio:null,fim:null},historico:[],ocorrencias:[]};
-  {const b=briefingValido(loja);if(b){const {id:_b,...bb}=b;av.briefing=JSON.parse(JSON.stringify(bb));}}
-  S.avals.push(av);editando=id;agendarSalvar(av);ir('avaliar');
-  geo().then(g=>{if(!g)return;const a=S.avals.find(x=>x.id===id);if(!a)return;a.coords=a.coords||{};a.coords.inicio=g;agendarSalvar(a);});
+  const av={id,loja,modalidade:mod,status:'rascunho',tipo:'completa',origem:'senna',checklist:M.nome||NOME_CHECKLIST,modeloVersao:M.versao,modelo:{areas:M.areas},autor:S.me?.id||null,inicio:agora,criadoEm:agora,respostas:{},assinatura:mod==='virtual'?null:{nome:'',cargo:'Gerente'},coords:{inicio:null,fim:null},historico:[],ocorrencias:[]};
+  if(mod==='presencial'){const b=briefingValido(loja);if(b){const {id:_b,...bb}=b;av.briefing=JSON.parse(JSON.stringify(bb));}}
+  S.avals.push(av);editando=id;S.novoMod=null;S.novaLoja=null;agendarSalvar(av);ir('avaliar');
+  if(mod==='presencial')geo().then(g=>{if(!g)return;const a=S.avals.find(x=>x.id===id);if(!a)return;a.coords=a.coords||{};a.coords.inicio=g;agendarSalvar(a);});
 }
 async function comprimir(file){
   const bmp=await createImageBitmap(file); const m=1600; const k=Math.min(1,m/Math.max(bmp.width,bmp.height));
@@ -735,19 +768,20 @@ async function concluir(){
   const bloq=[];
   if(faltam.length)bloq.push(`${faltam.length} ${faltam.length>1?'itens sem resposta':'item sem resposta'}`);
   if(semCom.length)bloq.push(`${semCom.length} ${semCom.length>1?'itens “Não” ou “Não verificado” sem comentário':'item “Não” ou “Não verificado” sem comentário'}`);
-  if(!nomeAss)bloq.push('nome do responsável da loja');
-  if(S.assets&&!av.assinatura?.img)bloq.push('assinatura do responsável');
+  const vt=ehVirt(av);
+  if(!vt&&!nomeAss)bloq.push('nome do responsável da loja');
+  if(!vt&&S.assets&&!av.assinatura?.img)bloq.push('assinatura do responsável');
   if(bloq.length){modal(`<h2>Falta pouco para concluir</h2><p>Para concluir, complete: ${bloq.join(', ')}.</p>${faltam.length||semCom.length?`<p class="mini">Primeiro pendente: ${esc((faltam[0]||semCom[0]).texto)}</p>`:''}<div class="row" style="justify-content:flex-end"><button class="btn pri" data-acao="ir-pendente" data-id="${(faltam[0]||semCom[0])?.id||''}" autofocus>Ir para o item</button></div>`);return;}
-  modal(`<h2>Concluir a visita em ${esc(lojaNome(av.loja))}?</h2>
+  modal(`<h2>Concluir a ${vt?'vistoria virtual':'visita'} em ${esc(lojaNome(av.loja))}?</h2>
   <div class="row" style="margin:10px 0 14px">${selo(res.faixa,'selo-mini')}<div><div class="nota">${res.nota==null?'—':nf.format(res.nota)+'%'}</div><div class="mini">Faixa ${res.faixa||'—'} · ${res.naoConformes} não conformidade${res.naoConformes===1?'':'s'}${res.reincidentes.length?' · '+res.reincidentes.length+' reincidente'+(res.reincidentes.length>1?'s':''):''}${res.naoVerificados?' · '+res.naoVerificados+' não verificado'+(res.naoVerificados>1?'s':''):''}</div></div></div>
   ${res.parcial?`<div class="aviso erro">${nf1.format(res.pctNV)}% do peso ficou como “Não verificado” (limite ${LIMITE_PARCIAL}%). A visita será registrada como <b>parcial</b> e sinalizada no relatório, no painel e na comparação entre visitas.</div>`:''}
   ${semFoto.length?`<div class="aviso">${semFoto.length} ${semFoto.length>1?'itens “Não” estão sem foto':'item “Não” está sem foto'}. A foto é a evidência em caso de questionamento.</div>`:''}
-  <p class="mini">Depois de concluída, a visita fica travada e recebe um código de integridade. Cada “Não” e cada ocorrência viram pendência com prazo de 7 dias. Itens “Não verificado” voltam como foco obrigatório na próxima visita.</p>
+  <p class="mini">Depois de concluída, ela fica travada e recebe um código de integridade. Cada “Não” e cada ocorrência viram pendência com prazo de 7 dias. Itens “Não verificado” voltam como foco obrigatório na próxima ${vt?'vistoria virtual':'visita'}.</p>
   <div class="row" style="justify-content:flex-end"><button class="btn" data-acao="fecha-modal">Voltar</button><button class="btn pri" data-acao="confirmar-conclusao" autofocus>Concluir</button></div>`);
 }
 async function confirmarConclusao(){
   const av=avAtual(); if(!av)return; fechaModal(); toast('Concluindo…');
-  const g=await geo(); const fim=new Date().toISOString(); const ant=anteriorDe(av); const res=calcular(av,ant); const cls=classificar(av);
+  const g=ehVirt(av)?null:await geo(); const fim=new Date().toISOString(); const ant=anteriorDe(av); const res=calcular(av,ant); const cls=classificar(av);
   const c=JSON.parse(JSON.stringify(av)); c.status='concluida'; c.fim=fim; c.coords=c.coords||{}; c.coords.fim=g; c.anteriorId=ant?.id||null; c.resultado=res;
   c.grupos=Object.fromEntries(Object.entries(cls).map(([k,v])=>[k,v.grupo]));
   c.integridade=await sha(baseHash(c,res.nota));
@@ -755,20 +789,21 @@ async function confirmarConclusao(){
     const {id,...body}=c; await S.db.doc('avaliacoes/'+id).set(body); {const i=S.avals.findIndex(x=>x.id===id); if(i>=0)S.avals[i]=c;}
     const idx=Object.fromEntries(itensAtivos(c.modelo).map(i=>[i.id,i]));
     for(const [itemId,r] of Object.entries(c.respostas)){ if(r.r!=='N')continue; const it=idx[itemId]; if(!it)continue; if(S.pend.some(p=>p.id===id+'__'+itemId&&p.status==='resolvida'))continue;
-      await S.db.doc('pendencias/'+id+'__'+itemId).set({avaliacao:id,loja:c.loja,itemId,texto:it.texto,area:it.area,peso:Number(it.peso)||0,reincidente:res.reincidentes.includes(itemId),comentario:r.com||'',fotos:r.fotos||[],criadaEm:fim,prazo:addDias(fim,7),status:'aberta'});}
+      await S.db.doc('pendencias/'+id+'__'+itemId).set({avaliacao:id,modalidade:modOf(c),loja:c.loja,itemId,texto:it.texto,area:it.area,peso:Number(it.peso)||0,reincidente:res.reincidentes.includes(itemId),comentario:r.com||'',fotos:r.fotos||[],criadaEm:fim,prazo:addDias(fim,7),status:'aberta'});}
     for(const oc of (c.ocorrencias||[])){const pid=id+'__oc-'+oc.id; if(S.pend.some(p=>p.id===pid&&p.status==='resolvida'))continue;
-      await S.db.doc('pendencias/'+pid).set({avaliacao:id,loja:c.loja,tipo:'ocorrencia',texto:'Ocorrência: '+oc.descricao,area:oc.area,peso:0,reincidente:false,comentario:[oc.diagnostico&&('Diagnóstico: '+oc.diagnostico),oc.proximo&&('Próximo passo: '+oc.proximo)].filter(Boolean).join(' · '),fotos:[],criadaEm:fim,prazo:addDias(fim,7),status:'aberta'});}
-    S._salvando=false; S.curId=id; editando=null; ir('relatorio'); setTimeout(verificarHash,300); toast('Visita concluída');
+      await S.db.doc('pendencias/'+pid).set({avaliacao:id,modalidade:modOf(c),loja:c.loja,tipo:'ocorrencia',texto:'Ocorrência: '+oc.descricao,area:oc.area,peso:0,reincidente:false,comentario:[oc.diagnostico&&('Diagnóstico: '+oc.diagnostico),oc.proximo&&('Próximo passo: '+oc.proximo)].filter(Boolean).join(' · '),fotos:[],criadaEm:fim,prazo:addDias(fim,7),status:'aberta'});}
+    S._salvando=false; S.curId=id; editando=null; ir('relatorio'); setTimeout(verificarHash,300); toast(ehVirt(c)?'Vistoria virtual concluída':'Visita concluída');
   }catch(e){toast(e.code==='invalid_argument'?'Sem permissão para concluir.':'Não foi possível concluir agora. Tente de novo.');}
 }
 
 /* ---------- RELATÓRIOS ---------- */
 function vRelatorios(){
-  const avs=S.avals.filter(a=>a.status==='concluida').sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
+  const avs=S.avals.filter(a=>a.status==='concluida'&&(!S.relMod||modOf(a)===S.relMod)).sort((a,b)=>(b.fim||'').localeCompare(a.fim||''));
   return `<div class="row"><h1>Relatórios</h1><span class="spacer"></span>${S.dl?`<button class="btn no-print" data-acao="exportar">Exportar base (.csv)</button>`:''}<a class="btn no-print" href="#importar">Importar dados</a></div>
-  <p class="sub">Todas as visitas concluídas. A exportação segue as colunas da base do Checklist Fácil, para o Pit Stop continuar funcionando.</p>
-  <div class="card"><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Loja</th><th>Nota</th><th>Faixa</th><th>Autor</th><th>Origem</th><th></th></tr></thead><tbody>
-  ${avs.map(a=>`<tr><td>${dataBR(a.fim)}</td><td>${esc(lojaNome(a.loja))}</td><td><b>${pct(notaDe(a))}</b>${a.resultado?.parcial?' <span class="chip bad">parcial</span>':''}</td><td>${faixaDe(a)||'—'}</td><td>${esc(nomeDe(a))}</td><td>${origemTxt(a)}</td><td>${a.tipo==='resumo'?'<span class="mini">sem detalhe</span>':`<button class="btn peq" data-acao="abrir" data-id="${a.id}">Abrir</button>`}</td></tr>`).join('')||'<tr><td colspan="7" class="vazio">Nenhuma visita concluída.</td></tr>'}
+  <p class="sub">Todos os checklists concluídos, presenciais e virtuais. A exportação segue as colunas da base do Checklist Fácil, para o Pit Stop continuar funcionando.</p>
+  <div class="row no-print" style="margin-bottom:12px"><select id="fRelMod" style="max-width:240px" aria-label="Modelo"><option value="">Todos os modelos</option>${Object.keys(MODNOME).map(m=>`<option value="${m}" ${S.relMod===m?'selected':''}>${MODNOME[m]}</option>`).join('')}</select><span class="mini">${avs.length} checklist${avs.length===1?'':'s'}</span></div>
+  <div class="card"><div class="tabela-wrap"><table><thead><tr><th>Data</th><th>Loja</th><th>Modelo</th><th>Nota</th><th>Faixa</th><th>Autor</th><th>Origem</th><th></th></tr></thead><tbody>
+  ${avs.map(a=>`<tr><td>${dataBR(a.fim)}</td><td>${esc(lojaNome(a.loja))}</td><td>${chipMod(modOf(a))}</td><td><b>${pct(notaDe(a))}</b>${a.resultado?.parcial?' <span class="chip bad">parcial</span>':''}</td><td>${faixaDe(a)||'—'}</td><td>${esc(nomeDe(a))}</td><td>${origemTxt(a)}</td><td>${a.tipo==='resumo'?'<span class="mini">sem detalhe</span>':`<button class="btn peq" data-acao="abrir" data-id="${a.id}">Abrir</button>`}</td></tr>`).join('')||'<tr><td colspan="8" class="vazio">Nenhum checklist concluído.</td></tr>'}
   </tbody></table></div></div>`;
 }
 function vRelatorio(){
@@ -780,10 +815,11 @@ function vRelatorio(){
   const idx=Object.fromEntries(itensAtivos(av.modelo).map(i=>[i.id,i]));
   const naos=Object.entries(av.respostas||{}).filter(([id,r])=>r.r==='N'&&idx[id]).map(([id,r])=>({it:idx[id],r,reinc:res.reincidentes.includes(id),pe:(Number(idx[id].peso)||0)*(res.reincidentes.includes(id)?1.5:1)})).sort((a,b)=>b.pe-a.pe);
   const prazo=addDias(av.fim,7); const fotosTot=Object.values(av.respostas||{}).reduce((s,r)=>s+(r.fotos||[]).length,0)+(av.fotosExternas||0);
+  const vt=ehVirt(av);
   const varNota=ant&&notaDe(ant)!=null?nota-notaDe(ant):null;
   return `<div class="row no-print"><a class="btn ghost peq" href="#relatorios">← Relatórios</a><span class="spacer"></span><button class="btn" data-acao="email">Texto para e-mail</button><button class="btn" data-acao="imprimir">Imprimir</button>${S.podeEditar&&av.origem==='senna'?`<button class="btn ghost" data-acao="reabrir" data-id="${av.id}">Corrigir</button>`:''}</div>
   <div class="card" style="margin-top:10px"><div class="rel-head">${selo(f,'selo-grande')}<div>
-    <div class="mini">${esc(av.checklist||NOME_CHECKLIST)} · versão ${av.modeloVersao??'—'}</div>
+    <div class="mini">${chipMod(modOf(av))} ${esc(av.checklist||NOME_CHECKLIST)} · versão ${av.modeloVersao??'—'}</div>
     <h1 style="margin:2px 0">${esc(lojaNome(av.loja))}</h1>
     <div class="row" style="gap:14px;align-items:baseline"><span class="nota-g" style="color:${corNota(nota)}">${nota==null?'—':nf.format(nota)}</span><span style="font-weight:700">Faixa ${f} · ${FAIXA_TXT[f]}</span>${f!==faixa(nota)?'<span class="chip bad">Faixa limitada a B · ocorrência grave</span>':''}${res.parcial?`<span class="chip bad">Visita parcial · ${nf1.format(res.pctNV)}% do peso não verificado</span>`:''}${varNota!=null?`<span class="var ${varNota>0.005?'up':varNota<-0.005?'down':'eq'}">${varNota>0?'+':''}${nf.format(varNota)} p.p. vs. ${dataBR(ant.fim)}</span>`:''}</div>
     <p class="mini" style="margin-top:8px">Concluída em ${horaBR(av.fim)} · início ${horaBR(av.inicio)} · ${esc(nomeDe(av))} · ${origemTxt(av)}${av.coords?.fim?` · localização registrada (±${av.coords.fim.prec} m)`:''}</p>
@@ -800,14 +836,14 @@ function vRelatorio(){
   </div><p class="mini" style="margin-top:12px">Pontos: ${nf.format(res.pontos)} de ${nf.format(res.max)} · nota = pesos com “Sim” ÷ pesos avaliados (itens “Não se aplica” e “Não verificado” saem da conta; acima de ${LIMITE_PARCIAL}% do peso não verificado a visita é parcial) · reincidência aumenta o peso do item em 50%. Variação em pontos percentuais contra a visita anterior com detalhe.</p></div>
   <div class="card" style="margin-top:14px"><h2>Pontos de atenção (${naos.length})</h2>
   ${naos.length?naos.map(n=>`<div class="ponto"><div><b>${esc(n.it.texto)}</b><div class="mini">${esc(n.it.area)} · peso ${n.it.peso}${n.reinc?' × 1,5':''}</div></div><div>${n.reinc?'<span class="chip bad">Reincidente</span>':''}${Number(n.it.peso)===0?'<span class="chip">Informativo</span>':''}</div>${n.r.com?`<div class="com">${esc(n.r.com)}</div>`:''}${(n.r.fotos||[]).length?`<div class="fotos">${n.r.fotos.map(fid=>`<a class="foto" href="/_blob/${esc(fid)}" target="_blank" rel="noopener"><img src="/_blob/${esc(fid)}" alt="Evidência" loading="lazy"></a>`).join('')}</div>`:''}</div>`).join(''):'<p class="mini">Nenhuma não conformidade.</p>'}
-  ${av.fotosExternas?`<p class="mini">${av.fotosExternas} foto(s) desta visita estão no Checklist Fácil (avaliação #${esc(av.codigoOrigem||'')}).</p>`:''}</div>
+  ${av.fotosExternas?`<p class="mini">${av.fotosExternas} foto(s) deste checklist estão no Checklist Fácil (avaliação #${esc(av.codigoOrigem||'')}).</p>`:''}</div>
   ${(av.ocorrencias||[]).length?`<div class="card" style="margin-top:14px"><h2>Ocorrências (${av.ocorrencias.length})</h2>${av.ocorrencias.map(o=>`<div class="ponto"><div><b>${esc(o.descricao)}</b><div class="mini">${esc(o.area)} · ${horaBR(o.em)}</div></div><div><span class="chip bad">${o.grave?'Ocorrência grave':'Ocorrência'}</span></div>${o.diagnostico?`<div class="com"><b>Diagnóstico:</b> ${esc(o.diagnostico)}</div>`:''}${o.proximo?`<div class="com"><b>Próximo passo:</b> ${esc(o.proximo)}</div>`:''}</div>`).join('')}</div>`:''}
   ${(()=>{const nv=Object.entries(av.respostas||{}).filter(([id,r])=>r.r==='NV'&&idx[id]);return nv.length?`<div class="card" style="margin-top:14px"><h2>Não verificados (${nv.length})</h2><p class="mini" style="margin-top:-6px">Saíram da nota e voltam como foco obrigatório na próxima visita.</p>${nv.map(([id,r])=>`<div class="ponto"><div><b>${esc(idx[id].texto)}</b><div class="mini">${esc(idx[id].area)} · peso ${idx[id].peso}</div></div><div></div>${r.com?`<div class="com">${esc(r.com)}</div>`:''}</div>`).join('')}</div>`:'';})()}
-  <div class="card" style="margin-top:14px"><h2>Ciência da loja</h2>${av.assinatura?.img?`<img class="ass-img" src="/_blob/${esc(av.assinatura.img)}" alt="Assinatura do responsável">`:''}<p style="margin-top:8px"><b>${esc(av.assinatura?.nome||'—')}</b>${av.assinatura?.cargo?' · '+esc(av.assinatura.cargo):''}</p>
+  <div class="card" style="margin-top:14px"><h2>Ciência da loja</h2>${vt?(av.ciencia?`<p style="margin-top:8px"><b>${esc(av.ciencia.nome)}</b>${av.ciencia.cargo?' · '+esc(av.ciencia.cargo):''}<br><span class="mini">Registrada em ${horaBR(av.ciencia.em)}${av.ciencia.obs?' · '+esc(av.ciencia.obs):''}</span></p>`:'<p class="mini">Ainda não registrada.</p>')+(S.podeEscrever?`<button class="btn peq no-print" data-acao="ciencia" data-id="${av.id}">${av.ciencia?'Alterar ciência':'Registrar ciência'}</button>`:'')+(av.comentarioFinal?`<p class="mini" style="margin-top:8px">Comentário final: ${esc(av.comentarioFinal)}</p>`:''):`${av.assinatura?.img?`<img class="ass-img" src="/_blob/${esc(av.assinatura.img)}" alt="Assinatura do responsável">`:''}<p style="margin-top:8px"><b>${esc(av.assinatura?.nome||'—')}</b>${av.assinatura?.cargo?' · '+esc(av.assinatura.cargo):''}</p>`}
   ${av.integridade?`<p class="mini">Código de integridade: <span class="hash" id="hash">${av.integridade.slice(0,16)}</span> <span id="hashOk"></span></p>`:''}
   ${(av.historico||[]).length?`<div class="aviso info">${av.historico.map(h=>`${h.acao==='reaberta'?'Reaberta para correção':'Alteração'} em ${horaBR(h.em)} por ${esc(S.nomes[h.por]||'Equipe de Prevenção')} · motivo: ${esc(h.motivo)}`).join('<br>')}</div>`:''}</div>`;
 }
-function baseHash(a,nota){const o={loja:a.loja,inicio:a.inicio,fim:a.fim,autor:a.autor,respostas:a.respostas,assinatura:a.assinatura||null,modeloVersao:a.modeloVersao,nota};if(a.ocorrencias&&a.ocorrencias.length)o.ocorrencias=a.ocorrencias;return o;}
+function baseHash(a,nota){const o={loja:a.loja,inicio:a.inicio,fim:a.fim,autor:a.autor,respostas:a.respostas,assinatura:a.assinatura||null,modeloVersao:a.modeloVersao,nota};if(a.ocorrencias&&a.ocorrencias.length)o.ocorrencias=a.ocorrencias;if(a.modalidade)o.modalidade=a.modalidade;return o;}
 async function verificarHash(){const av=S.avals.find(a=>a.id===S.curId);const el=$('#hashOk');if(!av||!el||!av.integridade)return;
   const h=await sha(baseHash(av,av.resultado?.nota));
   el.innerHTML=h===av.integridade?'<span class="chip ok">Conferido · sem alteração</span>':'<span class="chip bad">Divergente · registro alterado após a conclusão</span>';}
@@ -815,8 +851,8 @@ function textoEmail(av){
   const ant=av.anteriorId?S.avals.find(a=>a.id===av.anteriorId):anteriorDe(av); const res=av.origem==='checklistfacil'&&av.resultado?av.resultado:calcular(av,ant); const nota=notaDe(av)??res.nota;
   const idx=Object.fromEntries(itensAtivos(av.modelo).map(i=>[i.id,i]));
   const naos=Object.entries(av.respostas||{}).filter(([id,r])=>r.r==='N'&&idx[id]).map(([id,r])=>({it:idx[id],r,reinc:res.reincidentes.includes(id),pe:(Number(idx[id].peso)||0)*(res.reincidentes.includes(id)?1.5:1)})).sort((a,b)=>b.pe-a.pe);
-  const nomeG=(av.assinatura?.nome||'').trim().split(' ')[0]||'gestor(a)';
-  const L=[`Bom dia, ${nomeG}`,'',`Sua loja recebeu a visita do time de Prevenção de Perdas no dia ${dataBR(av.fim)}.`,'Com base na visita, foi elaborado um relatório com as oportunidades de melhoria a serem realizadas em loja.','',`A nota final da loja ficou em ${faixaDe(av)}, com ${nf.format(nota)}%${(av.ocorrencias||[]).some(o=>o.grave)&&faixa(nota)==='A'?' (faixa limitada a B em razão de ocorrência grave registrada na visita)':''}.`,'',naos.length?`Dos pontos verificados, a loja teve ${naos.length} ${naos.length===1?'ponto':'pontos'} em desconformidade. Abaixo, os mais sensíveis para a operação:`:'Nenhum dos pontos verificados ficou em desconformidade.'];
+  const vt=ehVirt(av);const nomeG=(av.ciencia?.nome||av.assinatura?.nome||'').trim().split(' ')[0]||'gestor(a)';
+  const L=[`Bom dia, ${nomeG}`,'',vt?`Sua loja passou por uma vistoria virtual do time de Prevenção de Perdas no dia ${dataBR(av.fim)}.`:`Sua loja recebeu a visita do time de Prevenção de Perdas no dia ${dataBR(av.fim)}.`,(vt?'Com base na vistoria':'Com base na visita')+', foi elaborado um relatório com as oportunidades de melhoria a serem realizadas em loja.','',`A nota final da loja ficou em ${faixaDe(av)}, com ${nf.format(nota)}%${(av.ocorrencias||[]).some(o=>o.grave)&&faixa(nota)==='A'?' (faixa limitada a B em razão de ocorrência grave registrada na visita)':''}.`,'',naos.length?`Dos pontos verificados, a loja teve ${naos.length} ${naos.length===1?'ponto':'pontos'} em desconformidade. Abaixo, os mais sensíveis para a operação:`:'Nenhum dos pontos verificados ficou em desconformidade.'];
   naos.slice(0,5).forEach(n=>L.push(`• ${n.it.texto}${n.reinc?' (reincidente)':''}${n.r.com?' — '+n.r.com:''}`));
   if(naos.length>5)L.push(`• e mais ${naos.length-5} ${naos.length-5===1?'ponto':'pontos'}, detalhados no relatório.`);
   if(res.naoVerificados)L.push('',`Nesta visita, ${res.naoVerificados} ${res.naoVerificados===1?'ponto não pôde ser verificado':'pontos não puderam ser verificados'}${res.parcial?' (visita parcial)':''}; ${res.naoVerificados===1?'ele será prioridade':'eles serão prioridade'} na próxima visita.`);
@@ -828,13 +864,13 @@ function textoEmail(av){
 
 /* ---------- PENDÊNCIAS ---------- */
 function tabPend(lista,comLoja=true){
-  return `<div class="tabela-wrap"><table><thead><tr><th></th>${comLoja?'<th>Loja</th>':''}<th>Ponto</th><th>Prazo</th><th></th></tr></thead><tbody>${lista.map(p=>{const st=statusPend(p);return `<tr><td><span class="luz ${st==='vencida'?'vermelha':st==='aberta'?'amarela':'verde'}" aria-label="${st}"></span></td>${comLoja?`<td>${esc(lojaNome(p.loja))}</td>`:''}<td><b>${esc(p.texto)}</b>${p.reincidente?' <span class="chip bad">Reincidente</span>':''}<div class="mini">${esc(p.area)}${p.comentario?' · '+esc(p.comentario):''}</div>${p.status==='resolvida'?`<div class="mini" style="color:var(--ok)">Resolvida em ${dataBR(p.resolvidaEm)} por ${esc(S.nomes[p.resolvidaPor]||'Equipe de Prevenção')}${p.nota?' · '+esc(p.nota):''}</div>`:''}</td><td>${dataBR(p.prazo)}${st==='vencida'?`<div class="mini" style="color:var(--bad)">${dias(p.prazo)} dia${dias(p.prazo)===1?'':'s'} de atraso</div>`:''}</td><td>${p.status!=='resolvida'&&S.podeEscrever?`<button class="btn peq" data-acao="resolver" data-id="${p.id}">Resolver</button>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;
+  return `<div class="tabela-wrap"><table><thead><tr><th></th>${comLoja?'<th>Loja</th>':''}<th>Ponto</th><th>Prazo</th><th></th></tr></thead><tbody>${lista.map(p=>{const st=statusPend(p);return `<tr><td><span class="luz ${st==='vencida'?'vermelha':st==='aberta'?'amarela':'verde'}" aria-label="${st}"></span></td>${comLoja?`<td>${esc(lojaNome(p.loja))}</td>`:''}<td><b>${esc(p.texto)}</b>${p.reincidente?' <span class="chip bad">Reincidente</span>':''} ${modPend(p)==='virtual'?chipMod('virtual'):''}<div class="mini">${esc(p.area)}${p.comentario?' · '+esc(p.comentario):''}</div>${p.status==='resolvida'?`<div class="mini" style="color:var(--ok)">Resolvida em ${dataBR(p.resolvidaEm)} por ${esc(S.nomes[p.resolvidaPor]||'Equipe de Prevenção')}${p.nota?' · '+esc(p.nota):''}</div>`:''}</td><td>${dataBR(p.prazo)}${st==='vencida'?`<div class="mini" style="color:var(--bad)">${dias(p.prazo)} dia${dias(p.prazo)===1?'':'s'} de atraso</div>`:''}</td><td>${p.status!=='resolvida'&&S.podeEscrever?`<button class="btn peq" data-acao="resolver" data-id="${p.id}">Resolver</button>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;
 }
 function vPendencias(){
   const ab=S.pend.filter(p=>p.status!=='resolvida').sort((a,b)=>a.prazo.localeCompare(b.prazo));
   const venc=ab.filter(p=>statusPend(p)==='vencida').length;
   const res=S.pend.filter(p=>p.status==='resolvida').sort((a,b)=>(b.resolvidaEm||'').localeCompare(a.resolvidaEm||'')).slice(0,30);
-  return `<h1>Pendências</h1><p class="sub">Cada “Não” de uma visita concluída vira uma pendência com prazo de 7 dias. Marque como resolvida no retorno da loja.</p>
+  return `<h1>Pendências</h1><p class="sub">Cada “Não” de um checklist concluído, presencial ou virtual, vira uma pendência com prazo de 7 dias. Marque como resolvida no retorno da loja.</p>
   <div class="row" style="margin-bottom:12px"><span class="chip warn">${ab.length} abertas</span><span class="chip bad">${venc} vencidas</span></div>
   <div class="card">${ab.length?tabPend(ab):'<p class="vazio">Nenhuma pendência aberta.</p>'}</div>
   ${res.length?`<div class="card" style="margin-top:14px"><h2>Resolvidas recentemente</h2>${tabPend(res)}</div>`:''}`;
@@ -843,10 +879,11 @@ function vPendencias(){
 /* ---------- CONFIGURAR ---------- */
 let rascModelo=null;
 function vConfigurar(){
-  const ed=S.podeEditar; const m=rascModelo||S.modelo;
+  const ed=S.podeEditar; const MO=modeloDe(S.cfgMod); const m=rascModelo||MO;
   return `<h1>Configurar</h1><p class="sub">Modelo do checklist e cadastro de lojas. ${ed?'Alterar o modelo cria uma nova versão; as visitas já feitas mantêm os pesos da época.':'Apenas editores da página alteram estas configurações.'}</p>
-  <div class="card"><div class="row"><h2 style="margin:0">Modelo · versão ${S.modelo.versao}</h2><span class="spacer"></span>${ed?(rascModelo?`<button class="btn" data-acao="cancelar-modelo">Cancelar</button><button class="btn pri" data-acao="salvar-modelo">Salvar como versão ${S.modelo.versao+1}</button>`:`<button class="btn" data-acao="editar-modelo">Editar modelo</button>`):''}</div>
-  <p class="mini">Critério de peso: impacto no controle de estoque de mercadorias da loja. Peso 0 = verificação de apoio a outras áreas (não pontua). ${S.modelo.atualizadoEm?'Última alteração em '+dataBR(S.modelo.atualizadoEm)+'.':''}</p>
+  <div style="margin-bottom:12px">${segMod('cfg-mod',S.cfgMod)}</div>
+  <div class="card"><div class="row"><h2 style="margin:0">Modelo ${MODNOME[S.cfgMod]} · versão ${MO.versao}</h2><span class="spacer"></span>${ed?(rascModelo?`<button class="btn" data-acao="cancelar-modelo">Cancelar</button><button class="btn pri" data-acao="salvar-modelo">Salvar como versão ${MO.versao+1}</button>`:`<button class="btn" data-acao="editar-modelo">Editar modelo</button>`):''}</div>
+  <p class="mini">Critério de peso: impacto no controle de estoque de mercadorias da loja. Peso 0 = verificação de apoio a outras áreas (não pontua). ${esc(MO.nome||'')} · ${itensAtivos(MO).length} itens. ${MO.atualizadoEm?'Última alteração em '+dataBR(MO.atualizadoEm)+'.':''}</p>
   ${m.areas.map((a,ai)=>`<h3 style="margin-top:16px">${esc(a.nome)}</h3><div class="tabela-wrap"><table><thead><tr><th>Item</th><th style="width:90px">Peso</th><th style="width:80px">Ativo</th></tr></thead><tbody>${a.itens.map((it,ii)=>`<tr><td>${rascModelo?`<textarea data-mt="${ai}.${ii}" style="min-height:44px">${esc(it.texto)}</textarea>`:esc(it.texto)}</td><td>${rascModelo?`<input type="number" min="0" max="10" step="1" data-mp="${ai}.${ii}" value="${it.peso}">`:it.peso}</td><td>${rascModelo?`<input type="checkbox" data-ma="${ai}.${ii}" ${it.ativo!==false?'checked':''} aria-label="Ativo">`:(it.ativo!==false?'Sim':'Não')}</td></tr>`).join('')}</tbody></table></div>${rascModelo?`<button class="btn peq" data-acao="add-item" data-a="${ai}" style="margin-top:6px">Adicionar item</button>`:''}`).join('')}
   </div>
   <div class="card" style="margin-top:14px"><h2>Lojas</h2><div class="tabela-wrap"><table><thead><tr><th>Filial</th><th>Nome</th><th>Região</th></tr></thead><tbody>${S.lojas.slice().sort((a,b)=>a.codigo-b.codigo).map(l=>`<tr><td>${l.codigo}</td><td>${ed?`<input type="text" data-ln="${l.codigo}" value="${esc(l.nome)}">`:esc(l.nome)}</td><td>${ed?`<input type="text" data-lr="${l.codigo}" value="${esc(l.regiao||'')}">`:esc(l.regiao||'—')}</td></tr>`).join('')}</tbody></table></div>
@@ -857,8 +894,15 @@ function vConfigurar(){
 document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-acao]'); if(!b)return; const a=b.dataset.acao;
   if(a==='loja'){S.curLoja=+b.dataset.loja;ir('loja');}
-  else if(a==='nova-loja'){iniciar(+b.dataset.loja);}
-  else if(a==='iniciar'){iniciar(+$('#selLoja').value||null);}
+  else if(a==='nova-loja'){S.novaLoja=+b.dataset.loja;S.novoMod=null;editando=null;ir('avaliar');}
+  else if(a==='iniciar'){iniciar(+$('#selLoja').value||null,S.novoMod);}
+  else if(a==='esc-mod'){S.novaLoja=+$('#selLoja').value||null;S.novoMod=b.dataset.m;render();}
+  else if(a==='ver-mod'){S.mod=b.dataset.m;render();}
+  else if(a==='cfg-mod'){if(rascModelo&&b.dataset.m!==S.cfgMod){toast('Salve ou cancele a edição antes de trocar de modelo.');return;}S.cfgMod=b.dataset.m;render();}
+  else if(a==='ciencia'){const av=S.avals.find(x=>x.id===b.dataset.id);const c=av?.ciencia||{};modal(`<h2>Registrar ciência da loja</h2><p class="mini">Quem recebeu o relatório da vistoria virtual. A nota e as respostas não mudam.</p><label class="f" for="ciNome">Nome</label><input type="text" id="ciNome" value="${esc(c.nome||'')}" autofocus><label class="f" for="ciCargo" style="margin-top:10px">Cargo</label><input type="text" id="ciCargo" value="${esc(c.cargo||'Gerente')}"><label class="f" for="ciObs" style="margin-top:10px">Como foi dada a ciência (opcional)</label><input type="text" id="ciObs" value="${esc(c.obs||'')}" placeholder="Ex.: reunião pelo Teams, e-mail"><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn" data-acao="fecha-modal">Cancelar</button><button class="btn pri" data-acao="ciencia-ok" data-id="${av.id}">Registrar</button></div>`);}
+  else if(a==='ciencia-ok'){const nome=($('#ciNome').value||'').trim();if(nome.length<3){toast('Informe o nome de quem recebeu o relatório.');return;}
+    const ciencia={nome,cargo:($('#ciCargo').value||'').trim(),obs:($('#ciObs').value||'').trim(),em:new Date().toISOString(),por:S.me?.id||null};const id=b.dataset.id;fechaModal();
+    try{await S.db.doc('avaliacoes/'+id).update({ciencia});toast('Ciência registrada');setTimeout(verificarHash,400);}catch(err){toast('Não foi possível salvar.');}}
   else if(a==='continuar'){editando=b.dataset.id;ir('avaliar');}
   else if(a==='resp'){const id=b.dataset.id,r=b.dataset.r;mutar(c=>{const o=c.respostas[id]=c.respostas[id]||{};delete o.lote;o.r=o.r===r?undefined:r;if(!o.r)delete o.r;});if(r==='N'||r==='NV')setTimeout(()=>{const t=document.getElementById('com-'+id);t&&t.focus();},60);}
   else if(a==='foto'){fotoAlvo=b.dataset.id;$('#arqFoto').click();}
@@ -889,7 +933,7 @@ document.addEventListener('click',async e=>{
   else if(a==='resolver'){const p=S.pend.find(x=>x.id===b.dataset.id);modal(`<h2>Resolver pendência</h2><p><b>${esc(p.texto)}</b><br><span class="mini">${esc(lojaNome(p.loja))} · prazo ${dataBR(p.prazo)}</span></p><label class="f" for="notaRes">Como foi resolvido</label><textarea id="notaRes" autofocus placeholder="Ex.: vitrine trancada e chave sob controle da liderança"></textarea><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" data-acao="fecha-modal">Cancelar</button><button class="btn pri" data-acao="resolver-ok" data-id="${p.id}">Marcar como resolvida</button></div>`);}
   else if(a==='resolver-ok'){const id=b.dataset.id;const nota=($('#notaRes').value||'').trim();fechaModal();try{await S.db.doc('pendencias/'+id).update({status:'resolvida',resolvidaEm:new Date().toISOString(),resolvidaPor:S.me?.id||null,nota});toast('Pendência resolvida');}catch(err){toast('Não foi possível salvar.');}}
   else if(a==='exportar'){exportar();}
-  else if(a==='editar-modelo'){rascModelo=JSON.parse(JSON.stringify({areas:S.modelo.areas}));render();}
+  else if(a==='editar-modelo'){rascModelo=JSON.parse(JSON.stringify({areas:modeloDe(S.cfgMod).areas}));render();}
   else if(a==='cancelar-modelo'){rascModelo=null;render();}
   else if(a==='add-item'){const ai=+b.dataset.a;rascModelo.areas[ai].itens.push({id:'s-'+uid(),texto:'Novo item',peso:1,obrigatorio:true,ativo:true});render();}
   else if(a==='salvar-modelo'){salvarModelo();}
@@ -907,25 +951,27 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',async e=>{
   const t=e.target;
   if(t.dataset.tri){atualizarTriInfo();return;}
-  if(t.id==='fReg'){S.filtroReg=t.value;render();}
+  if(t.id==='selLoja'){S.novaLoja=+t.value||null;}
+  else if(t.id==='fRelMod'){S.relMod=t.value;render();}
+  else if(t.id==='fReg'){S.filtroReg=t.value;render();}
   else if(t.id==='fOrd'){S.ordem=t.value;render();}
   else if(t.dataset.ma){const [ai,ii]=t.dataset.ma.split('.').map(Number);rascModelo.areas[ai].itens[ii].ativo=t.checked;}
   else if(t.dataset.ln||t.dataset.lr){const cod=+(t.dataset.ln||t.dataset.lr);const lojas=S.lojas.map(l=>l.codigo===cod?{...l,[t.dataset.ln?'nome':'regiao']:t.value.trim()}:l);try{await S.db.doc('config/lojas').set({lojas});toast('Loja atualizada');}catch(err){toast('Sem permissão para alterar lojas.');}}
 });
 async function salvarModelo(){
-  const v=S.modelo.versao+1; const novo={...S.modelo,areas:rascModelo.areas,versao:v,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me?.id||null};
-  try{await S.db.doc('modelos/v'+S.modelo.versao).set(S.modelo);await S.db.doc('config/modelo').set(novo);rascModelo=null;toast('Modelo salvo como versão '+v);}catch(e){toast('Sem permissão para alterar o modelo.');}
+  const vt=S.cfgMod==='virtual',at=modeloDe(S.cfgMod),v=at.versao+1; const novo={...at,areas:rascModelo.areas,versao:v,atualizadoEm:new Date().toISOString(),atualizadoPor:S.me?.id||null};
+  try{await S.db.doc('modelos/'+(vt?'virtual-':'')+'v'+at.versao).set(at);await S.db.doc(vt?'config/modelo-virtual':'config/modelo').set(novo);rascModelo=null;toast('Modelo '+MODNOME[S.cfgMod]+' salvo como versão '+v);}catch(e){toast('Sem permissão para alterar o modelo.');}
 }
 
 /* ================= exportar / importar ================= */
 async function exportar(){
   const avs=S.avals.filter(a=>a.status==='concluida'&&a.tipo!=='resumo');
-  const head=['Código da avaliação','Origem','Código da Unidade','Unidade','Região/Grupo','Nome do checklist','Versão do modelo','Autor','Área','Código do item','Item','Resposta','Peso','Peso aplicado','Reincidente','Data inicial','Data final','Resultado','Faixa','Comentário do item','Fotos','Grupo S.E.N.N.A.','Confirmado em bloco','Visita parcial'];
+  const head=['Código da avaliação','Origem','Código da Unidade','Unidade','Região/Grupo','Nome do checklist','Versão do modelo','Autor','Área','Código do item','Item','Resposta','Peso','Peso aplicado','Reincidente','Data inicial','Data final','Resultado','Faixa','Comentário do item','Fotos','Grupo S.E.N.N.A.','Confirmado em bloco','Visita parcial','Modelo'];
   const q=v=>{const s=String(v??'');return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   const rows=[head.join(';')];
   for(const a of avs){const ant=a.anteriorId?S.avals.find(x=>x.id===a.anteriorId):anteriorDe(a);const res=a.origem==='checklistfacil'&&a.resultado?a.resultado:calcular(a,ant);const nota=notaDe(a)??res.nota;const l=S.lojas.find(x=>x.codigo===a.loja)||{};
     for(const ar of a.modelo.areas)for(const it of ar.itens){if(it.ativo===false)continue;const r=a.respostas?.[it.id]||{};const re=res.reincidentes.includes(it.id);
-      rows.push([a.codigoOrigem||a.id,origemTxt(a),a.loja,l.nome||'',l.regiao||'',a.checklist||NOME_CHECKLIST,a.modeloVersao??'',nomeDe(a),ar.nome,it.id,it.texto,{S:'Sim',N:'Não',NA:'Não se aplica',NV:'Não verificado'}[r.r]||'',it.peso,(r.r==='NA'||r.r==='NV')?0:(Number(it.peso)||0)*(re?1.5:1),re?'Sim':'Não',horaBR(a.inicio),horaBR(a.fim),nf.format(nota),faixaDe(a),r.com||'',(r.fotos||[]).length,{foco:'Foco',padrao:'Padrão',rapida:'Confirmação rápida'}[a.grupos?.[it.id]]||'',r.lote?'Sim':'Não',res.parcial?'Sim':'Não'].map(q).join(';'));}}
+      rows.push([a.codigoOrigem||a.id,origemTxt(a),a.loja,l.nome||'',l.regiao||'',a.checklist||NOME_CHECKLIST,a.modeloVersao??'',nomeDe(a),ar.nome,it.id,it.texto,{S:'Sim',N:'Não',NA:'Não se aplica',NV:'Não verificado'}[r.r]||'',it.peso,(r.r==='NA'||r.r==='NV')?0:(Number(it.peso)||0)*(re?1.5:1),re?'Sim':'Não',horaBR(a.inicio),horaBR(a.fim),nf.format(nota),faixaDe(a),r.com||'',(r.fotos||[]).length,{foco:'Foco',padrao:'Padrão',rapida:'Confirmação rápida'}[a.grupos?.[it.id]]||'',r.lote?'Sim':'Não',res.parcial?'Sim':'Não',MODNOME[modOf(a)]].map(q).join(';'));}}
   try{await S.dl.save({filename:'senna-checklist-'+new Date().toISOString().slice(0,10)+'.csv',data:'\ufeff'+rows.join('\r\n')});}catch(e){if(e.code!=='declined')toast('Não foi possível gerar o arquivo.');}
 }
 let XLSXlib=null;
@@ -960,18 +1006,19 @@ async function lerArquivos(files){
     const r0=rs[0];const loja=lojaPorUnidade(r0['Unidade']);const nomeCk=String(r0['Nome do checklist']||'');
     const ini=dataISO(r0['Data inicial']);const fim=dataISO(r0['Data final'])||ini;
     const notaCF=numBR(r0['Resultado']);const calc=calcular({modelo:{areas},respostas:resp},null);
+    const mod=norm(nomeCk).includes('virtual')?'virtual':'presencial';const comF=String(r0['Comentários Finais']||'').trim(),teste=/^teste?s?\W*$/.test(norm(comF));
     const id='cf-'+cod;const existe=S.avals.some(a=>a.id===id);const outro=nomeCk&&!norm(nomeCk).includes('prevencao');
-    const status=existe?'existe':!loja?'semloja':!fim?'semdata':outro?'outro':'nova';
-    const resumo=loja&&fim?S.avals.find(a=>a.tipo==='resumo'&&a.loja===loja.codigo&&dataBR(a.fim)===dataBR(fim)):null;
-    IMP.itens.push({id,cod,loja,resumo:resumo?.id||null,unidade:String(r0['Unidade']||''),fim,nota:notaCF??calc.nota,calc:calc.nota,naos:calc.naoConformes,itens:vistos.size,fotos,status,marcado:status==='nova',
-      doc:{loja:loja?.codigo??null,status:'concluida',tipo:'completa',origem:'checklistfacil',codigoOrigem:cod,checklist:nomeCk||NOME_CHECKLIST,modeloVersao:'Checklist Fácil',modelo:{areas},autorTexto:String(r0['Autor']||''),inicio:ini,fim,criadoEm:new Date().toISOString(),respostas:resp,notaOrigem:notaCF??calc.nota,fotosExternas:fotos,historico:[]}});
+    const status=existe?'existe':!loja?'semloja':!fim?'semdata':outro?'outro':teste?'teste':'nova';
+    const resumo=loja&&fim&&mod==='presencial'?S.avals.find(a=>a.tipo==='resumo'&&modOf(a)===mod&&a.loja===loja.codigo&&dataBR(a.fim)===dataBR(fim)):null;
+    IMP.itens.push({id,cod,loja,mod,resumo:resumo?.id||null,unidade:String(r0['Unidade']||''),fim,nota:notaCF??calc.nota,calc:calc.nota,naos:calc.naoConformes,itens:vistos.size,fotos,status,marcado:status==='nova',
+      doc:{loja:loja?.codigo??null,modalidade:mod,...(comF?{comentarioFinal:comF}:{}),status:'concluida',tipo:'completa',origem:'checklistfacil',codigoOrigem:cod,checklist:nomeCk||NOME_CHECKLIST,modeloVersao:'Checklist Fácil',modelo:{areas},autorTexto:String(r0['Autor']||''),inicio:ini,fim,criadoEm:new Date().toISOString(),respostas:resp,notaOrigem:notaCF??calc.nota,fotosExternas:fotos,historico:[]}});
   }
   IMP.itens.sort((a,b)=>(a.unidade.localeCompare(b.unidade))||((a.fim||'').localeCompare(b.fim||'')));
   IMP.lendo=false;render();
 }
 function vImportar(){
-  const zona=`<label class="drop card" id="dropZona" for="arqImport" tabindex="0"><div style="font-size:30px;line-height:1">⤓</div><b>Arraste os arquivos aqui ou clique para escolher</b><span class="mini">Exportação “itens por linha” do Checklist Fácil (.xlsx). Pode enviar vários arquivos de uma vez, e cada arquivo pode ter várias visitas.</span></label>`;
-  const head=`<h1>Importar dados</h1><p class="sub">Traga o histórico de checklists já realizados. Cada visita entra com os itens e pesos da época, a nota original do Checklist Fácil e passa a contar para tendência, recorrência e reincidência.</p>`;
+  const zona=`<label class="drop card" id="dropZona" for="arqImport" tabindex="0"><div style="font-size:30px;line-height:1">⤓</div><b>Arraste os arquivos aqui ou clique para escolher</b><span class="mini">Exportação “itens por linha” do Checklist Fácil (.xlsx). Pode enviar vários arquivos de uma vez, e cada arquivo pode ter vários checklists.</span></label>`;
+  const head=`<h1>Importar dados</h1><p class="sub">Traga o histórico de checklists já realizados, presenciais ou virtuais: o modelo é reconhecido pelo nome do checklist. Cada um entra com os itens e pesos da época, a nota original do Checklist Fácil e passa a contar para tendência, recorrência e reincidência.</p>`;
   if(!S.podeEscrever)return head+'<div class="aviso">Seu acesso é só de leitura. Peça para ser adicionado como colaborador.</div>';
   if(!IMP)return head+zona;
   if(IMP.lendo)return head+`<div class="card"><p>Lendo ${IMP.arquivos.length} arquivo${IMP.arquivos.length>1?'s':''}…</p></div>`;
@@ -979,14 +1026,14 @@ function vImportar(){
   const cont=k=>IMP.itens.filter(i=>i.status===k).length; const marc=IMP.itens.filter(i=>i.marcado).length;
   const lojasN=new Set(IMP.itens.filter(i=>i.marcado).map(i=>i.loja?.codigo)).size;
   const div=IMP.itens.filter(i=>i.marcado&&i.calc!=null&&i.nota!=null&&Math.abs(i.calc-i.nota)>0.05).length;
-  const ST={nova:['ok','Nova'],existe:['','Já importada'],semloja:['bad','Loja não identificada'],semdata:['bad','Sem data'],outro:['warn','Outro checklist']};
+  const ST={nova:['ok','Nova'],existe:['','Já importada'],semloja:['bad','Loja não identificada'],semdata:['bad','Sem data'],outro:['warn','Outro checklist'],teste:['warn','Teste']};
   return head+`${IMP.erros.map(e=>`<div class="aviso erro">${esc(e)}</div>`).join('')}
   <div class="card"><div class="row"><h2 style="margin:0">Prévia · ${IMP.itens.length} visita${IMP.itens.length===1?'':'s'} em ${IMP.arquivos.length} arquivo${IMP.arquivos.length>1?'s':''}</h2><span class="spacer"></span><button class="btn" data-acao="imp-novo">Trocar arquivos</button><button class="btn pri" data-acao="imp-gravar" ${marc&&!IMP.gravando?'':'disabled'}>${IMP.gravando?'Gravando '+IMP.gravando:'Importar '+marc+' visita'+(marc===1?'':'s')}</button></div>
-  <div class="row" style="margin:10px 0 4px;gap:6px"><span class="chip ok">${cont('nova')} novas</span>${cont('existe')?`<span class="chip">${cont('existe')} já importadas</span>`:''}${cont('semloja')?`<span class="chip bad">${cont('semloja')} sem loja</span>`:''}${cont('outro')?`<span class="chip warn">${cont('outro')} de outro checklist</span>`:''}${marc?`<span class="chip">${lojasN} loja${lojasN===1?'':'s'}</span>`:''}</div>
+  <div class="row" style="margin:10px 0 4px;gap:6px"><span class="chip ok">${cont('nova')} novas</span>${cont('existe')?`<span class="chip">${cont('existe')} já importadas</span>`:''}${cont('semloja')?`<span class="chip bad">${cont('semloja')} sem loja</span>`:''}${cont('outro')?`<span class="chip warn">${cont('outro')} de outro checklist</span>`:''}${cont('teste')?`<span class="chip warn">${cont('teste')} de teste</span>`:''}${marc?`<span class="chip">${lojasN} loja${lojasN===1?'':'s'}</span>`:''}</div>
   ${cont('semloja')?`<div class="aviso">Visitas “sem loja”: a unidade do arquivo não bateu com o cadastro (${esc([...new Set(IMP.itens.filter(i=>i.status==='semloja').map(i=>i.unidade))].join(', '))}). Ajuste o nome em Configurar e envie de novo.</div>`:''}
   ${div?`<div class="aviso info">Em ${div} visita${div===1?'':'s'}, a nota recalculada difere da nota do Checklist Fácil. Isso é esperado quando houve reincidência (peso ×1,5) na época. O SENNA guarda e exibe a nota original.</div>`:''}
-  <div class="tabela-wrap" style="margin-top:8px"><table><thead><tr><th><input type="checkbox" id="impTodos" aria-label="Marcar todas" ${marc&&marc===cont('nova')+cont('outro')?'checked':''}></th><th>Loja</th><th>Data</th><th>Nota</th><th>Itens</th><th>“Não”</th><th>Situação</th></tr></thead><tbody>
-  ${IMP.itens.map((i,k)=>`<tr><td>${['nova','outro'].includes(i.status)?`<input type="checkbox" data-imp="${k}" ${i.marcado?'checked':''} aria-label="Importar">`:''}</td><td>${i.loja?esc(i.loja.nome):`<span style="color:var(--bad)">${esc(i.unidade||'—')}</span>`}<div class="mini">#${esc(i.cod)}</div></td><td>${dataBR(i.fim)}</td><td><b>${pct(i.nota)}</b>${i.calc!=null&&i.nota!=null&&Math.abs(i.calc-i.nota)>0.05?`<div class="mini">recalculada ${pct(i.calc)}</div>`:''}</td><td>${i.itens}</td><td>${i.naos}</td><td><span class="chip ${ST[i.status][0]}">${ST[i.status][1]}</span>${i.resumo&&i.status==='nova'?'<div class="mini">substitui a nota resumida da mesma data</div>':''}</td></tr>`).join('')}
+  <div class="tabela-wrap" style="margin-top:8px"><table><thead><tr><th><input type="checkbox" id="impTodos" aria-label="Marcar todas" ${marc&&marc===cont('nova')+cont('outro')?'checked':''}></th><th>Loja</th><th>Modelo</th><th>Data</th><th>Nota</th><th>Itens</th><th>“Não”</th><th>Situação</th></tr></thead><tbody>
+  ${IMP.itens.map((i,k)=>`<tr><td>${['nova','outro','teste'].includes(i.status)?`<input type="checkbox" data-imp="${k}" ${i.marcado?'checked':''} aria-label="Importar">`:''}</td><td>${i.loja?esc(i.loja.nome):`<span style="color:var(--bad)">${esc(i.unidade||'—')}</span>`}<div class="mini">#${esc(i.cod)}</div></td><td>${chipMod(i.mod)}</td><td>${dataBR(i.fim)}</td><td><b>${pct(i.nota)}</b>${i.calc!=null&&i.nota!=null&&Math.abs(i.calc-i.nota)>0.05?`<div class="mini">recalculada ${pct(i.calc)}</div>`:''}</td><td>${i.itens}</td><td>${i.naos}</td><td><span class="chip ${ST[i.status][0]}">${ST[i.status][1]}</span>${i.resumo&&i.status==='nova'?'<div class="mini">substitui a nota resumida da mesma data</div>':''}</td></tr>`).join('')}
   </tbody></table></div></div>`;
 }
 async function gravarImport(){
