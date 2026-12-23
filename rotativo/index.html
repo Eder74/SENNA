@@ -1569,8 +1569,13 @@ function irPara(p){
 function refresh(){recalc();RENDER[pagina]();}
 function ajustarNav(){document.documentElement.style.setProperty('--header-h',$('#hdr').offsetHeight+'px');}
 
+/* perfil Lojas não vê Rotativo Parcial nem Gerar LDM Rotativo: a aba sai do menu e o endereço direto (#parcial, #gerador) volta ao IR Diário */
+const ABAS_FORA_LOJA=['parcial','gerador'];
+async function abasDoPerfil(){if(!window.SENNA||!SENNA.pronto)return;await SENNA.pronto;const p=SENNA.perfil&&SENNA.perfil();if(!p||p.papel!=='loja')return;
+  ABAS_FORA_LOJA.forEach(a=>{const i=PAGES.indexOf(a);if(i>=0)PAGES.splice(i,1);document.querySelectorAll('[data-page="'+a+'"],#page-'+a).forEach(e=>e.hidden=true);document.querySelectorAll('#nav [data-page="'+a+'"]').forEach(e=>e.remove());});}
+
 async function init(){
-  ajustarNav();window.addEventListener('resize',ajustarNav);
+  await abasDoPerfil();ajustarNav();window.addEventListener('resize',ajustarNav);
   $('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){if(location.hash.slice(1)===b.dataset.page)irPara(b.dataset.page);else location.hash=b.dataset.page;}});
   window.addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
   document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.id==='mdDet')$('#mdDet').hidden=true;});
