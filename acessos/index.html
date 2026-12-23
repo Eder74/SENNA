@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<script src="../assets/firebase-config.js"></script>
+<script src="../assets/senna-runtime.js" data-modulo="acessos"></script>
+<link rel="stylesheet" href="../assets/app.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0E1014">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>S.E.N.N.A. - Acessos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="../assets/senna-cd.css">
+<style>.ac .cd-gauge{max-width:210px;margin:0 auto}.calor th,.calor td{padding:7px 8px}.calor td:first-child,.calor th:first-child{position:sticky;left:0;background:#15171C;z-index:1}.op td{vertical-align:top}.op .wr{white-space:normal;min-width:210px}.op select{min-height:38px;width:150px}.op input{display:block;margin-top:6px;width:190px;min-height:38px}.op tr.alvo td{background:rgba(254,80,0,.12)}</style>
+<script src="../assets/senna-volta.js"></script>
+<link rel="stylesheet" href="../assets/senna-tema.css">
+<script src="../assets/senna-tema.js"></script>
+</head>
+<body>
+<header id="hdr">
+  <div class="brand"><div class="brand-mark" id="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16.5" r="1.2"/></svg></div><div><h1>S.E.N.N.A. - Acessos</h1><p id="sub">Telemetria do próprio S.E.N.N.A.: quais módulos aceleram, quais estão no box e por quê</p></div></div>
+  <div class="hd-status"><a href="../central/" target="_top">← S.E.N.N.A. - Central</a><span>Contando desde <b id="ate">—</b></span><span class="pill" id="pill"><span class="dot"></span><span>Carregando…</span></span></div>
+</header>
+<nav class="navrail" id="nav" aria-label="Seções">
+  <button type="button" data-page="painel" data-tip="Painel" aria-label="Painel" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16.5" r="1.2"/></svg></button>
+  <button type="button" data-page="dias" data-tip="Por dia" aria-label="Por dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/><path d="M8 17v-3M12 17v-4M16 17v-2"/></svg></button>
+  <button type="button" data-page="pessoas" data-tip="Pessoas e lojas" aria-label="Pessoas e lojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/></svg></button>
+  <button type="button" data-page="oport" data-tip="Oportunidades" aria-label="Oportunidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2.2h5.4c0-1 .3-1.7.9-2.2A6 6 0 0 0 12 3z"/></svg></button>
+</nav>
+<main><div class="filtros" id="filtros" hidden></div><div id="mod"></div></main>
+<footer style="text-align:center;padding:16px;font-size:12px">Loja do Mecânico · Prevenção de Perdas · Uso interno · Confidencial</footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="../assets/senna-cd.js"></script>
+<script src="../assets/senna-cd-tela.js"></script>
+<script src="../assets/senna-acessos.js"></script>
+</body>
+</html>

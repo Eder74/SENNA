@@ -43,7 +43,8 @@
     ['cdcofre','Controle do Cofre','M3 4h18v15H3zM12 15a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM6 19v2M18 19v2'],
     ['cdpack','3ª Via Packlist','M8 3h9l3 3v11H8zM8 7H5v14h11v-4M11.5 8h5M11.5 12h5'],
     ['cdpaf','PAF · Posto Fiscal','M4 21V9h7v12M3 9l4.5-5L12 9M11 13h10M15 13v3M19 13v3M3 21h18'],
-    ['cdtransf','Auditoria de Transferência','M2 7h12v9H2zM14 10h4l3 3v3h-7M5 11.5h5M8.5 10l1.8 1.5L8.5 13']];
+    ['cdtransf','Auditoria de Transferência','M2 7h12v9H2zM14 10h4l3 3v3h-7M5 11.5h5M8.5 10l1.8 1.5L8.5 13'],
+    ['acessos','Acessos','M4 18a8.5 8.5 0 1 1 16 0M12 16l4-5M12 15.5v2']];   /* só Moderador */
 
   /* ---------- tela de acesso ---------- */
   const css=`#sx-ov{position:fixed;inset:0;z-index:2147483000;background:#0E1014;display:flex;align-items:center;justify-content:center;padding:20px;font-family:Arial,Helvetica,sans-serif;}
@@ -122,10 +123,24 @@
   /* o que o usuário Lojas lê da fatia: coleções do módulo (c) e bases embutidas (e). Mesma lista de SENNA_FATIAS.LEITURA. */
   const FATIA_LEITURA={ajustes:{c:['cargas'],e:['ajustes-payload']},rotativo:{c:['cargas'],e:['rotativo-payload']},
     nal:{c:['cargas','form'],e:['nal-payload']},nfs:{c:['cargas','nrs'],e:['nfs-payload']},io:{c:['inventarios','acuracidades','calendario'],e:[]}};
+  /* quem enxerga cada módulo: menu do celular e público do módulo Acessos */
+  const quemVe=(papel,filial,mod)=>{if(mod==='acessos')return papel==='moderador';if(mod==='reuniao')return ['piloto','moderador'].includes(papel);
+    if(papel==='loja')return (Number.isInteger(+filial)&&+filial>0?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL).includes(mod);return !MODS_PAPEL[papel]||MODS_PAPEL[papel].includes(mod);};
+  /* contador de acessos: 1 documento por pessoa e dia em acessos/<uid>_<dia>. Grava quem, qual módulo e a hora; nada do conteúdo.
+     Recarregar ou voltar ao mesmo módulo em menos de 5 minutos não conta. Com 1 minuto de tela à vista, soma também o uso.
+     Página embutida (iframe) e o próprio módulo Acessos não contam. Falha aqui nunca atrapalha o módulo. */
+  async function contarAcesso(){try{if(window.top!==window||MOD==='acessos'||!MODULOS.some(m=>m[0]===MOD)||!PERFIL||!fs.increment)return;
+      const k='sx_ac_'+UID+'_'+MOD,ag=Date.now();if(ag-(+lg(k)||0)<3e5)return;ls(k,String(ag));
+      const d=new Date(),dia=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),ref=fs.doc(DBF,'acessos/'+UID+'_'+dia);
+      const quem={uid:UID,dia,nome:String(PERFIL.nome||PERFIL.email||'').slice(0,80),papel:PERFIL.papel,filial:PERFIL.filial||null};
+      try{await fs.setDoc(ref,Object.assign({},quem,{m:{[MOD]:{n:fs.increment(1)}},h:{[d.getHours()]:fs.increment(1)}}),{merge:true});}catch(e){ls(k,null);throw e;}
+      let s=0;const t=setInterval(()=>{if(document.visibilityState!=='visible')return;s+=5;if(s<60)return;clearInterval(t);
+        fs.setDoc(ref,Object.assign({},quem,{m:{[MOD]:{u:fs.increment(1)}}}),{merge:true}).catch(()=>{});},5000);
+    }catch(e){console.warn('Acesso não contado:',(e&&e.code)||e);}}
   const lojaFatia=()=>PERFIL&&PERFIL.papel==='loja'&&filialDoPerfil()?filialDoPerfil():null;
   function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
-    b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}${lojaFatia()?' · Filial '+lojaFatia():''}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
+    b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}${lojaFatia()?' · Filial '+lojaFatia():''}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}acessos/">Acessos</a><a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
     document.body.appendChild(b);document.getElementById('sx-sair').onclick=sair;dock();}
 
   /* ---------- modo app (celular e tablet) ---------- */
@@ -142,7 +157,7 @@
     const sh=document.createElement('div');sh.id='sx-sheet';sh.hidden=true;
     document.body.append(d,sh);
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
-      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!modsDoPerfil()||modsDoPerfil().includes(m[0]))&&(m[0]!=='reuniao'||['piloto','moderador'].includes(PERFIL&&PERFIL.papel))).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
+      sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!modsDoPerfil()||modsDoPerfil().includes(m[0]))&&quemVe(PERFIL&&PERFIL.papel,PERFIL&&PERFIL.filial,m[0])).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
           <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
@@ -247,7 +262,7 @@
     return null;}};
   /* bases grandes que antes vinham embutidas no HTML: agora ficam no Firestore, protegidas pelo login */
   const T_EMB=700000;
-  window.SENNA={pronto:READY,modulo:MOD,perfil:()=>PERFIL,fs:()=>fs,base:()=>DBF,
+  window.SENNA={modulos:()=>MODULOS,quemVe,pronto:READY,modulo:MOD,perfil:()=>PERFIL,fs:()=>fs,base:()=>DBF,
     embutido:async nome=>{await READY;
       const f=lojaFatia(),fat=f&&Object.values(FATIA_LEITURA).some(L=>L.e.includes(nome));const base=fat?'lojas/F'+f+'/e/'+nome:'embutidos/'+nome;
       try{const m=await fs.getDoc(fs.doc(DBF,base));
@@ -335,7 +350,7 @@
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
-        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();});
+        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();contarAcesso();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

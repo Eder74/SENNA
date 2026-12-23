@@ -140,7 +140,7 @@ O que mudou: oito módulos novos (sete atividades e o Pit Wall) no **Box de Cont
 (no prazo, destino com checklist e origem sem checklist = procedente para quem abriu).
 
 1. Substitua os arquivos da pasta no repositório e publique (`git add .`, `git commit`, `git push`).
-2. **`firestore.rules` não mudou**: os módulos novos já ficam fechados para Lojas, NAL, Fiscal e Monitoramento pela regra geral.
+2. **`firestore.rules` não mudou naquela atualização** (mudou em 23/12, com o Acessos): os módulos novos já ficam fechados para Lojas, NAL, Fiscal e Monitoramento pela regra geral.
 3. Como Piloto ou Moderador, abra **Pit Wall › Importar dados** e suba o consolidado do Controle Físico (.xlsx) uma vez,
    em **Substituir a base completa**. Cada aba vai para o módulo dela. Depois, use **Adicionar dados** no Pit Wall ou no módulo.
 
@@ -153,3 +153,8 @@ Como funciona:
 - Pistas da Central = quantidade de módulos (calculada sozinha). Corredores = unidades.
 - Cursor de chave: `assets/senna-cursor.js`. Desligar num aparelho: abrir qualquer página com `?cursor=normal`.
 - Controle de Estoque CD: endereço novo `https://estoque-cajamar.github.io/`, na Oficina (abre em nova aba) e na leitura do NET do CD em Resultados.
+
+## Atualização de 23/12/2026 · Acessos
+- `acessos/` + `assets/senna-acessos.js`: uso de cada módulo, só para o Moderador. A contagem fica em `assets/senna-runtime.js` (contarAcesso).
+- **Exige publicar o `firestore.rules` novo** (Firebase › Firestore Database › Regras). Sem isso nada é contado.
+- Grava pessoa, perfil, filial, módulo, dia e hora. Não grava o conteúdo consultado. Conta a partir da publicação.

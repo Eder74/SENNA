@@ -66,7 +66,7 @@
   function nomeDe(u){const s=(u.host+u.pathname).toLowerCase();for(const k in NOMES)if(s.indexOf(k)===0)return NOMES[k];
     const m=u.pathname.match(/\/([a-z]+)\/?$/i);const MAP={central:'S.E.N.N.A.',ajustes:'Resultados',rotativo:'Inventários Rotativos',io:'Inventário Oficial',nal:'NAL',nfs:'NFs Pendentes',
       checklists:'Checklists',pitstop:'Pit Stop',cadastro:'Cadastro de Itens',solicitacao:'Solicitação de Ajustes',estoque:'Estoque',agenda:'Agenda',litigio:'Abertura de Litígio',
-      reuniao:'Reunião de Indicadores',bo:'B.O. Online',imagens:'Solicitação de Imagens',pitwall:'Pit Wall',cdnc:'Apontamento de NC',cdemb:'Controle de Embalagem',cdrec:'Auditoria de Recebimento',cdcofre:'Controle do Cofre',cdpack:'3ª Via Packlist',cdpaf:'PAF',cdtransf:'Auditoria de Transferência',moderacao:'Usuários',importar:'Importar dados'};
+      reuniao:'Reunião de Indicadores',bo:'B.O. Online',imagens:'Solicitação de Imagens',pitwall:'Pit Wall',acessos:'Acessos',cdnc:'Apontamento de NC',cdemb:'Controle de Embalagem',cdrec:'Auditoria de Recebimento',cdcofre:'Controle do Cofre',cdpack:'3ª Via Packlist',cdpaf:'PAF',cdtransf:'Auditoria de Transferência',moderacao:'Usuários',importar:'Importar dados'};
     return m&&MAP[m[1]]?MAP[m[1]]:(m&&m[1]?m[1]:'Oficina LDM');}
   function navegar(url){let u;try{u=new URL(url,location.href);}catch(e){location.href=url;return;}
     destino=u.href;pronto=false;mostrar('Entrando na pista · <b>'+nomeDe(u).replace(/[<>&]/g,'')+'</b>');

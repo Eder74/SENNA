@@ -29,6 +29,20 @@ service cloud.firestore {
     }
     // Cada pessoa aprovada lê o próprio cadastro; a lista de usuários (nomes e e-mails) é só de quem não é Lojas.
 
+    // Contador de acessos (módulo Acessos): 1 documento por pessoa e dia. Cada um só grava o próprio, com campos fixos; só o Moderador lê.
+    match /acessos/{id} {
+      allow read, delete: if papel(['moderador']);
+      allow create, update: if aprovado() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.dia is string && request.resource.data.dia.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && id == request.auth.uid + '_' + request.resource.data.dia
+        && request.resource.data.papel == eu().papel
+        && request.resource.data.keys().hasOnly(['uid', 'dia', 'nome', 'papel', 'filial', 'm', 'h']);
+    }
+    // Conclusões e anotações do módulo Acessos: só o Moderador.
+    match /modulos/acessos/{resto=**} {
+      allow read, write: if papel(['moderador']);
+    }
+
     // Fatias por filial (perfil Lojas): cópia recortada das cargas, gravada por Piloto/Moderador (assets/senna-fatias.js).
     // A loja só lê a pasta da própria filial (lojas/F<filial>/...). lojas/_pub guarda o controle de publicação.
     match /lojas/{f}/{resto=**} {
@@ -46,8 +60,8 @@ service cloud.firestore {
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
     match /modulos/{modulo}/{resto=**} {
-      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo', 'litigio']);
-      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo', 'litigio']);
+      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos']);
+      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos']);
     }
     // Perfil NAL consulta o módulo NAL (só leitura).
     match /modulos/nal/{resto=**} {

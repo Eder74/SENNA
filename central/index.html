@@ -177,7 +177,7 @@ footer{text-align:center;font-size:11.5px;color:var(--muted);padding:18px;border
 </svg>
         <div class="elev" aria-hidden="true"></div>
         <div class="stats">
-          <div class="stat"><b id="nPistas">22</b><span>pistas</span></div>
+          <div class="stat"><b id="nPistas">23</b><span>pistas</span></div>
           <div class="stat"><b>21</b><span>corredores</span></div>
           <div class="stat" id="natal" hidden></div>
         </div>
@@ -249,8 +249,8 @@ const abre=`target="_top" onclick="event.preventDefault();try{window.top.locatio
 function card(m){const inner=`<div class="ic">${ICON[m.icone]}</div><h3>${esc(m.nome)}</h3><p>${esc(m.desc)}</p>
     <div class="foot"><span class="st ${m.status==='rasc'?'rasc':m.link?'on':'off'}">${m.status==='rasc'?'Rascunho':m.link?'Ativo':'Em breve'}</span>${m.link?'<span class="go">Abrir módulo →</span>':''}</div>`;
   return m.link?`<a class="mod" href="${esc(m.link)}" ${abre}>${inner}</a>`:`<div class="mod off" aria-disabled="true">${inner}</div>`;}
-/* 1 módulo = 1 pista: os cards da Central mais a Reunião de Indicadores. Corredores = unidades (lojas e CD). */
-document.getElementById('nPistas').textContent=MODULOS.length+1;
+/* 1 módulo = 1 pista: os cards da Central mais a Reunião de Indicadores e o Acessos. Corredores = unidades (lojas e CD). */
+document.getElementById('nPistas').textContent=MODULOS.length+2;
 const PIT=MODULOS.find(m=>pasta(m)==='pitstop');
 const destaque=(m,kick)=>m?`<a class="mod destaque" href="${esc(m.link)}" ${abre}><div class="ic">${ICON[m.icone]}</div><div class="tx"><span class="kick">${esc(kick)}</span><h3>${esc(m.nome)}</h3><p>${esc(m.desc)}</p></div><span class="go">Abrir o ${esc(m.nome)} →</span></a>`:'';
 document.getElementById('grid').innerHTML=
@@ -271,7 +271,11 @@ const d=new Date();document.getElementById('hoje').innerHTML=`<b>${d.toLocaleDat
     const a=document.createElement('a');a.className='mod';a.id='modReuniao';a.href='../reuniao/';a.target='_top';
     a.addEventListener('click',e=>{e.preventDefault();try{window.top.location.href=a.href;}catch(x){window.location.href=a.href;}});
     a.innerHTML=`<div class="ic">${ic}</div><h3>Reunião de Indicadores</h3><p>Monta os slides da reunião semanal com os números dos módulos, apresenta na tela e exporta em PowerPoint.</p><div class="foot"><span class="st on">Só Piloto</span><span class="go">Abrir módulo →</span></div>`;
-    g.appendChild(a);}}})();
+    g.appendChild(a);}}
+  /* Acessos: telemetria de uso, só para o Moderador */
+  try{await SENNA.pronto;const g=document.querySelector('#boxDir .grid');if(g&&SENNA.perfil().papel==='moderador'&&!document.getElementById('modAcessos')){
+    const a=document.createElement('a');a.className='mod';a.id='modAcessos';a.href='../acessos/';a.target='_top';
+    a.innerHTML='<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16.5" r="1.2"/></svg></div><h3>Acessos</h3><p>Velocímetro de uso de cada módulo, volume por dia, quem usa e onde há oportunidade.</p><div class="foot"><span class="st on">Só Moderador</span><span class="go">Abrir módulo →</span></div>';g.appendChild(a);if(g.children.length===4)g.classList.add('g4');}}catch(e){}})();
 </script>
 
 <style>
