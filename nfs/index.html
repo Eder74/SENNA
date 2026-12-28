@@ -318,6 +318,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 <nav class="navrail" id="nav" aria-label="Seções">
   <button data-page="painel" data-tip="Painel NFs" aria-label="Painel NFs" class="active">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 20h18"/><rect x="5" y="11" width="3" height="7"/><rect x="10.5" y="6" width="3" height="12"/><rect x="16" y="9" width="3" height="9"/></svg></button>
+  <button data-page="nfpend" data-tip="NFs pendentes" aria-label="NFs pendentes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v6"/><path d="M6 3v18h6"/><path d="M9 9h5M9 13h3"/><circle cx="17" cy="18" r="4"/><path d="M17 16v2l1.4 1"/></svg></button>
   <button data-page="prazo" data-tip="Entrada em até 3 dias" aria-label="Entrada em até 3 dias">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2h5"/></svg></button>
   <button data-page="mensal" data-tip="Filial x mês" aria-label="Filial x mês">
@@ -431,6 +433,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
       <div class="note" style="margin-top:6px;">Atraso só para NF com ETR emitida: dias = entrada (NR) − ETR, arredondados; ETR no mesmo dia ou depois da entrada conta 0. NF sem ETR fica fora do cálculo (opção Sem ETR).</div></div>
   </section>
 
+  <section id="page-nfpend" hidden>
+    <div class="section-title">NFs pendentes de entrada <span class="grow"></span>
+      <select id="npFil" aria-label="Loja que precisa dar entrada" style="min-width:210px"></select>
+      <input type="text" id="npBusca" placeholder="Buscar NF ou origem" aria-label="Buscar NF ou origem" style="width:200px;">
+      <button class="btn small" id="expNP">Exportar Excel</button></div>
+    <div class="impact c4" id="npK"></div>
+    <div class="chips" id="npLojas" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px"></div>
+    <div class="panel"><div class="scroll"><table class="tb" id="tbNP"></table></div><div class="pager" id="npPager"></div>
+      <div class="note" id="npNota" style="margin-top:6px;"></div></div>
+  </section>
+
   <section id="page-pend" hidden>
     <div class="section-title">Itens em NF sem entrada <span class="grow"></span>
       <select id="pdFil"><option value="">Todas as filiais</option></select>
@@ -449,7 +462,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         <span style="font-size:22px;" aria-hidden="true">🧾</span>
         <div style="flex:1;min-width:260px;">
           <div class="t">Base compacta: uma linha por NF, sem itens</div>
-          <div class="note">Alimenta todas as abas, menos Itens sem entrada. Exporte todas as situações, <b>sem</b> a coluna <code>Id Item</code>, com peças e valor somados. Colunas: <code>Id NR</code>, <code>NF/Serie</code>, <code>Filial Origem</code>, <code>Filial Destino</code>, <code>Tipo Operação</code>, <code>Data Emissão Nota</code>, <code>Data Emissão NR</code>, <code>Data ETR</code>, <code>Situação NR</code>, <code>Qt. Peças</code>, <code>Valor Total Item</code> e <code>Origem-Nota-Serie-Destino</code>. Aceita .xlsx e .csv.</div>
+          <div class="note">Alimenta todas as abas, menos NFs pendentes e Itens sem entrada. Exporte todas as situações, <b>sem</b> a coluna <code>Id Item</code>, com peças e valor somados. Colunas: <code>Id NR</code>, <code>NF/Serie</code>, <code>Filial Origem</code>, <code>Filial Destino</code>, <code>Tipo Operação</code>, <code>Data Emissão Nota</code>, <code>Data Emissão NR</code>, <code>Data ETR</code>, <code>Situação NR</code>, <code>Qt. Peças</code>, <code>Valor Total Item</code> e <code>Origem-Nota-Serie-Destino</code>. Aceita .xlsx e .csv.</div>
         </div>
         <button class="btn" id="btnBase">Substituir base geral</button>
         <input type="file" id="fileBase" accept=".xlsx,.xls,.xlsm,.csv" multiple>
@@ -473,7 +486,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
         <span style="font-size:22px;" aria-hidden="true">📦</span>
         <div style="flex:1;min-width:260px;">
           <div class="t">Itens das NFs pendentes: uma linha por item</div>
-          <div class="note">Alimenta só a aba Itens sem entrada. Exporte as pendentes de qualquer data, <b>com</b> a coluna <code>Id Item</code> e as mesmas colunas da base geral. Cada carga substitui a anterior.</div>
+          <div class="note">Alimenta as abas NFs pendentes e Itens sem entrada. Exporte as pendentes de qualquer data, <b>com</b> a coluna <code>Id Item</code> e as mesmas colunas da base geral. Cada carga substitui a anterior.</div>
         </div>
         <button class="btn" id="btnPend">Substituir pendentes</button>
         <input type="file" id="filePend" accept=".xlsx,.xls,.xlsm,.csv" multiple>
@@ -1142,6 +1155,48 @@ function renderNRM(){const box=$('#nrForm');if(!box)return;
    Usa só a carga de NFs pendentes mais recente (com a coluna Id Item): itens de NF com Situação NR "Sem NR" ou Lógica (pendentes).
    NF sem ETR fica fora da aba. Dias sem entrada = hoje − emissão da NF. Não entra no cálculo de atraso, que só usa NF com entrada e ETR. */
 let pdPag=0;
+/* ---------------- NFs PENDENTES (28/12/2026) ----------------
+   Visão direta: uma linha por NF da carga de NFs pendentes, pela loja de destino (quem precisa dar entrada).
+   Mesmas regras de Itens sem entrada: só NF com ETR (o botão inclui as sem ETR) e sem as NRs incluídas à mão.
+   Sai também a NF que uma carga de NFs gerais mais nova que a de pendentes já mostra com entrada. */
+let npPag=0,npSem=false;
+function npBase(c){const comNR=nrmChaves(),entrou=new Set(),g=new Map();let tirou=0;
+  CARGAS.forEach(x=>{if(!ehPend(x)&&x!==c&&(x.quando||0)>(c.quando||0))(x.rows||[]).forEach(r=>{if(norm(r.sit)==='aberta')entrou.add(chaveNF(r.nf,r.o,r.d));});});
+  c.pend.forEach(p=>{const k=chaveNF(p.nf,p.o,p.d);if(comNR.has(k))return;const a=g.get(k);
+    if(a){a.itens++;a.q+=p.q||0;a.v+=p.v||0;a.etr=maxN(a.etr,p.etr);if(p.em!=null&&(a.em==null||p.em<a.em))a.em=p.em;return;}
+    const ko=fkey(p.o),kd=fkey(p.d);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);
+    g.set(k,{k,nf:p.nf,ko,kd,em:p.em,etr:p.etr,itens:1,q:p.q||0,v:p.v||0});});
+  const hoje=dkey(agora()),L=[];g.forEach((r,k)=>{if(entrou.has(k)){tirou++;return;}r.dias=Math.max(0,hoje-dkey(r.etr!=null?r.etr:r.em));L.push(r);});
+  return {L,tirou};}
+function renderNFPend(){
+  const c=pendAtual(),minha=epMinhaLoja(),sel=$('#npFil');
+  if(!c){$('#npK').innerHTML='';$('#npLojas').innerHTML='';$('#tbNP').innerHTML='';$('#npPager').innerHTML='';sel.innerHTML='<option value="">Todas as lojas</option>';
+    $('#npNota').innerHTML='Nenhuma carga de NFs pendentes ainda. Em Atualizar dados, envie o arquivo no quadro 2 · NFs pendentes.';return;}
+  const {L,tirou}=npBase(c),nSem=L.filter(r=>r.etr==null&&(!minha||r.kd===minha)).length,base=L.filter(r=>npSem||r.etr!=null);
+  const por=new Map();base.forEach(r=>por.set(r.kd,(por.get(r.kd)||0)+1));
+  let fil=minha||sel.value;const ks=[...new Set([...por.keys(),...(fil?[fil]:[])])].sort((a,b)=>nomeK(a).localeCompare(nomeK(b),'pt-BR'));
+  sel.innerHTML=(minha?'':`<option value="">Todas as lojas (${fN(base.length)})</option>`)+ks.filter(k=>!minha||k===minha).map(k=>`<option value="${esc(k)}">${esc(nomeK(k))} (${fN(por.get(k)||0)})</option>`).join('');sel.value=fil;sel.disabled=!!minha;
+  const q=norm($('#npBusca').value),daLoja=base.filter(r=>!fil||r.kd===fil),rows=daLoja.filter(r=>!q||norm(r.nf).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q));
+  const atr=daLoja.filter(r=>r.dias>METAS.lim).length,val=daLoja.reduce((t,r)=>t+r.v,0),mais=daLoja.reduce((m,r)=>Math.max(m,r.dias),0);
+  $('#npK').innerHTML=[['NFs pendentes'+(fil?' · '+esc(nomeK(fil)):''),`<span style="font-size:1.5em">${fN(daLoja.length)}</span>`],[`Há mais de ${METAS.lim} dias`,`<span class="${atr?'res-err':''}">${fN(atr)}</span>`],['Mais antiga',daLoja.length?fN(mais)+(mais===1?' dia':' dias'):'—'],['Valor parado',fR(val)]].map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const chip=(at,txt,on)=>`<button type="button" class="chip" ${at} aria-pressed="${!!on}">${txt}</button>`;
+  $('#npLojas').innerHTML=(minha?'':[...por].sort((a,b)=>b[1]-a[1]).map(([k,n])=>chip(`data-np="${esc(k)}"`,`${esc(nomeK(k))} <b>${fN(n)}</b>`,k===fil)).join(''))+(nSem&&!minha?chip('data-npsem="1"',`Incluir ${fN(nSem)} sem ETR`,npSem):'');
+  const cols=[{k:'nf',t:'NF/Série',f:r=>`<b>${esc(r.nf)}</b>`,x:r=>r.nf},{k:'d',t:'Loja',f:r=>esc(nomeK(r.kd)),x:r=>nomeK(r.kd),sv:r=>nomeK(r.kd)},{k:'o',t:'Origem',f:r=>esc(nomeK(r.ko)),x:r=>nomeK(r.ko),sv:r=>nomeK(r.ko)},
+    {k:'em',t:'Emissão',f:r=>r.em==null?'—':fD(dkey(r.em)),x:r=>r.em==null?'':fD(dkey(r.em))},{k:'etr',t:'ETR',f:r=>r.etr==null?'<span class="tag warn">sem ETR</span>':fD(dkey(r.etr)),x:r=>r.etr==null?'':fD(dkey(r.etr))},
+    {k:'dias',t:'Dias pendente',n:1,tip:'Hoje − data da ETR (sem ETR: hoje − emissão da NF)',f:r=>`<b class="${r.dias>METAS.lim?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
+    {k:'itens',t:'Itens',n:1,f:r=>fN(r.itens),x:r=>r.itens},{k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},{k:'v',t:'Valor (R$)',n:1,f:r=>nf2.format(r.v),x:r=>Math.round(r.v*100)/100}];
+  cols.splice(2,0,cols.splice(5,1)[0]);if(fil)cols.splice(1,1);   /* dias logo depois da NF, visível no celular */
+  const per=100,pages=Math.max(1,Math.ceil(rows.length/per));npPag=Math.min(npPag,pages-1);
+  table('#tbNP',cols,rows,{sort:{k:'dias',d:-1},offset:npPag*per,limit:per,onSort:()=>{npPag=0;},vazio:q?'Nenhuma NF com essa busca.':'Nenhuma NF pendente aqui. Tudo com entrada!',
+    click:r=>{if(r.etr==null){toast('NF sem ETR: os itens dela não entram na aba Itens sem entrada.');return;}$('#pdBusca').value=r.nf;const s=$('#pdFil');if([...s.options].some(o=>o.value===r.kd)||(s.add(new Option(nomeK(r.kd),r.kd)),true))s.value=r.kd;pdPag=0;location.hash='pend';}});
+  $('#npPager').innerHTML=pages>1?`<button class="btn ghost small" id="npPrev" ${npPag?'':'disabled'}>Anterior</button><span>Página ${npPag+1} de ${pages} · ${fN(rows.length)} NFs</span><button class="btn ghost small" id="npNext" ${npPag<pages-1?'':'disabled'}>Próxima</button>`:'';
+  if(pages>1){$('#npPrev').onclick=()=>{npPag--;renderNFPend();};$('#npNext').onclick=()=>{npPag++;renderNFPend();};}
+  $('#npNota').innerHTML=`Carga de NFs pendentes de ${fDH(c.quando)} (${esc(c.nome)}). Clique numa NF para ver os itens.${tirou&&!minha?` ${fN(tirou)} NF(s) da rede saíram daqui porque as NFs gerais, mais novas, já mostram a entrada.`:''}`;
+  $('#expNP').onclick=()=>exportXlsx('NFs_pendentes'+(fil?'_'+nomeK(fil).replace(/\W+/g,'_'):''),cols,sortedRows('#tbNP',cols,rows,{k:'dias',d:-1}));
+}
+$('#npFil').addEventListener('change',()=>{npPag=0;renderNFPend();});
+$('#npBusca').addEventListener('input',()=>{npPag=0;renderNFPend();});
+$('#npLojas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;npPag=0;if(b.dataset.npsem)npSem=!npSem;else $('#npFil').value=$('#npFil').value===b.dataset.np?'':b.dataset.np;renderNFPend();});
 function pendAtual(){const por=l=>l.sort((a,b)=>(a.quando||0)-(b.quando||0)).pop()||null;
   return por(CARGAS.filter(ehPend))||por(CARGAS.filter(c=>!ehPend(c)&&Array.isArray(c.pend)));}   /* sem carga de pendentes ainda: vale a última exportação antiga por item */
 function renderPend(){
@@ -1542,13 +1597,13 @@ async function idbClear(){if(!SDB)return locClear();for(const c of [...CARGAS])a
 function salvarMetas(){lsSet('ldm_nfs_metas',METAS);if(SDB)SDB.doc('config/metas').set({...METAS}).catch(()=>toast('Metas aplicadas só nesta tela: sem permissão para gravar.'));}
 
 /* ---------------- navegação ---------------- */
-const PAGES=['painel','prazo','mensal','rotas','nfs','pend','dados'];
-const RENDER={painel:renderPainel,prazo:renderPrazo,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
+const PAGES=['painel','nfpend','prazo','mensal','rotas','nfs','pend','dados'];
+const RENDER={painel:renderPainel,nfpend:renderNFPend,prazo:renderPrazo,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
 function irPara(p){
   if(!PAGES.includes(p))p='painel';pagina=p;
   PAGES.forEach(x=>{const s=$('#page-'+x);if(s)s.hidden=x!==p;});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
-  $('#filtros').style.display=p==='dados'||p==='pend'||p==='prazo'?'none':'';
+  $('#filtros').style.display=p==='dados'||p==='pend'||p==='nfpend'||p==='prazo'?'none':'';
   if(R)RENDER[p]();
   window.scrollTo(0,0);
 }

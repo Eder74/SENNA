@@ -167,3 +167,4 @@ Como funciona:
 - **Natal:** o gorro sai em 26/12 (`acessorioAte` em `assets/senna-eventos.js`); a árvore da Oficina fica até 06/01.
 - **Reunião de Indicadores:** ao abrir, atualiza sozinha os módulos cujo resumo está atrás da última carga (abre o módulo escondido e espera o resumo novo). O resumo só é gravado com todas as cargas lidas (`v:2`).
 - **Agenda:** abre em **Hoje + 7 dias**, inclusive na virada do ano; no mês, a escala já abre rolada no dia de hoje.
+- **NFs Pendentes:** aba **NFs pendentes** (uma linha por NF, pela loja de destino), a partir da carga de NFs pendentes.
