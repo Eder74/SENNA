@@ -284,9 +284,10 @@ function semDado(id,pk){if(ST.estado==='carregando')return 'Carregando os dados�
 function dados(l,pk){
   const a=cel('ajustes',l,pk),n=cel('nal',l,pk),r=cel('rotativo',l,pk),f=cel('nfs',l,pk),ano=anoDe(pk);
   const nf=f&&f.n?{n:f.n,atr:f.atr||0,pct:(f.atr||0)/f.n*100,med:f.med??null}:null;
-  let aj=null;if(a){aj={p:a.p||0,g:a.g||0,par:a.par||0,vp:a.vp??null};aj.net=aj.g-aj.p;aj.np=aj.vp?aj.net/aj.vp*100:null;aj.semVenda=[];
+  let aj=null;if(a){/* NET sem os ganhos GCTO (sem custo) e GSAC (tratados pelo SAC): o ajuste vale no estoque, mas não é resultado da loja (28/12/2026) */
+    aj={p:a.p||0,g:a.gP??a.g??0,ex:Math.max(0,(a.g||0)-(a.gP??a.g??0)),par:a.par||0,vp:a.vp??null};aj.net=aj.g-aj.p;aj.np=aj.vp?aj.net/aj.vp*100:null;aj.semVenda=[];
     if(pk.length===4){const L=RES.ajustes.c.lojas[l]||{};aj.semVenda=Object.keys(L).filter(k=>k.length===7&&k.startsWith(pk)&&((L[k].p||0)+(L[k].g||0))>0&&!L[k].vp).sort();}
-    else if(!aj.vp&&(aj.p+aj.g)>0)aj.semVenda=[pk];}
+    else if(!aj.vp&&(aj.p+aj.g+aj.ex)>0)aj.semVenda=[pk];}
   let lit=null;if(n){lit={n:n.n||0,cd:n.cd||0,lj:n.lj||0,pro:n.pro||0,npr:n.npr||0,proLJ:n.proLJ||0,ean:n.ean||0,ab:n.ab||0,vPro:n.vPro||0,vNpr:n.vNpr||0};
     lit.aval=lit.pro+lit.npr;lit.asr=lit.aval?lit.pro/lit.aval*100:null;lit.semAbertura=lit.cd===0;}
   let rot=null;if(r&&r.tot){rot={tot:r.tot,rea:r.rea||0,rcd:r.rcd||0,nr:r.nr||0,eap:r.eap||0,est:r.est||0,dv:r.dv||0,qtd:r.qtd==null?null:r.qtd*100,sku:r.sku==null?null:r.sku*100,real:r.real==null?null:r.real*100};}
@@ -297,18 +298,22 @@ function dados(l,pk){
 const metasNal=()=>({aOk:85,aMin:75,minCh:3,...(RES.nal?.c.metas||{})});
 const metasRot=()=>({qOk:92,qMin:88,...(RES.rotativo?.c.metas||{})});
 const metasNf=()=>({lim:3,mOk:0.5,minNF:1,car:15,...(RES.nfs?.c.metas||{})});
-const NF_ZERO=10; // % de NFs em atraso em que o pilar chega a 0 ponto (proposta, calibrada com a rede em 2026)
+const NF_ZERO=10; // % de NFs em atraso em que o pilar chega a 0 ponto
 
 /* ===== Pontuação S.E.N.N.A. (pesos propostos) ===== */
 const PILARES=[
- {k:'perda',nome:'Perdas',peso:30,regra:'NET % da venda paga, do módulo Ajustes: 0% ou positivo = 100 pts; na meta da loja (-0,25%) = 80 pts; -1,00% ou pior = 0 pt; linear entre esses pontos.'},
+ {k:'perda',nome:'Perdas',peso:30,regra:'NET % da venda paga, do módulo Ajustes: {PERDA} Os ganhos GCTO (sem custo) e GSAC (tratados pelo SAC) ficam fora do NET.'},
  {k:'acur',nome:'Acuracidade',peso:20,regra:'Acuracidade por quantidade do Inventário Oficial do ano, depois da crítica, em pontos (ex.: 90,23% = 90,2 pts).'},
  {k:'check',nome:'Checklist',peso:20,regra:'Nota da última visita concluída no módulo Checklists, presencial ou virtual, em pontos.'},
  {k:'lit',nome:'Litígios',peso:10,regra:'Assertividade no NAL: procedentes ÷ (procedentes + não procedentes) nos chamados que a loja abriu contra o CD, em pontos. Só entra na conta a partir do mínimo de chamados avaliados definido no NAL.'},
- {k:'nf',nome:'NFs',peso:10,regra:'% de NFs de transferência com entrada em atraso (mais de 3 dias), com a loja como destino e sem os últimos 15 dias da base: 0% = 100 pts; na meta (0,50%) = 80 pts; 10% ou mais = 0 pt; linear entre esses pontos.'},
+ {k:'nf',nome:'NFs',peso:10,regra:'% de NFs de transferência com entrada em atraso (mais de 3 dias), com a loja como destino e sem os últimos 15 dias da base: até a meta ({NF}) = 100 pts; acima dela os pontos caem em linha reta até 0 pt em 10% ou mais.'},
  {k:'rot',nome:'Rotativo',peso:10,regra:'Acuracidade por quantidade do Inventário Rotativo no período: 1 − peças divergentes ÷ peças no sistema, em pontos.'}];
-function scoreNf(p,meta){if(p==null)return null;if(p<=0)return 100;if(p<=meta)return 100-p/meta*20;if(p>=NF_ZERO)return 0;return 80*(1-(p-meta)/(NF_ZERO-meta));}
-function scorePerda(np){if(np==null)return null;if(np>=0)return 100;if(np>=-0.25)return 100+np/0.25*20;if(np<=-1)return 0;return 80*(1-(-np-0.25)/0.75);}
+/* NFs: meta batida = 100; acima dela cai em linha reta até 0 em NF_ZERO */
+function scoreNf(p,meta){if(p==null)return null;if(p<=meta)return 100;if(p>=NF_ZERO)return 0;return 100*(1-(p-meta)/(NF_ZERO-meta));}
+/* Perdas: dentro da meta = 100; depois dela, faixas fixas. [NET % até, pontos]; pior que a última = 0 */
+const FAIXAS_PERDA=[[META_LOJA,100],[-0.35,85],[-0.5,70],[-0.75,40],[-1,20]];
+function scorePerda(np){if(np==null)return null;const v=Math.round(np*1000)/1000;for(const [lim,p] of FAIXAS_PERDA)if(v>=lim)return p;return 0;}
+const regraDe=P=>P.regra.replace('{PERDA}',FAIXAS_PERDA.map(([l,p],i)=>`${i?'até':'dentro da meta, até'} ${pc(l)} = ${p} pts`).join('; ')+`; pior que ${pc(FAIXAS_PERDA[FAIXAS_PERDA.length-1][0])} = 0 pt.`).replace('{NF}',pc(metasNf().mOk));
 function pontuar(pk){
   const M=metasNal(),MF=metasNf();
   const out=LOJAS.map(l=>{const d=dados(l.num,pk);const {aj,lit,rot,io,ck,nf}=d;
@@ -332,7 +337,7 @@ function podio(rank){
 function classificacao(rank){
   return `<div class="tw"><table><thead><tr><th>Pos.</th><th>Loja</th><th class="num">Pontuação</th>${PILARES.map(P=>`<th class="num">${P.nome}<div class="ps">peso ${P.peso}</div></th>`).join('')}<th>Melhor volta</th></tr></thead><tbody>
   ${rank.map(x=>`<tr data-l="${x.l.num}" class="${x.l.num===S.loja?'sel':''}"><td class="pos">${x.pos?x.pos+'º':'—'}</td><td><b>${esc(x.l.nome)}</b><div style="font-size:12px;color:var(--muted)">${esc(x.l.distrito)}${x.cobertura&&x.cobertura<100?` · ${x.cobertura} de 100 em pesos com dado`:''}${x.d.lit&&x.d.lit.semAbertura?' · <span style="color:var(--warn);font-weight:700">sem litígio aberto</span>':''}</div></td><td class="num"><b>${pts(x.total)}</b></td>${PILARES.map(P=>`<td class="num">${pts(x.v[P.k].s)}</td>`).join('')}<td>${x.melhor?esc(x.melhor.nome)+' – '+esc(x.v[x.melhor.k].raw):'—'}</td></tr>`).join('')}</tbody></table></div>`;}
-function metodologia(){const M=metasNal();return `<details class="metod"><summary>Como a pontuação é calculada</summary><p>Pontuação = soma de (pontos do pilar × peso) ÷ soma dos pesos com dado. Quando a loja não tem um indicador no período, o pilar sai da conta e os outros pesos são redistribuídos; a tabela mostra quanto do peso total teve dado.</p><ul>${PILARES.map(P=>`<li><b>${P.nome} (peso ${P.peso}):</b> ${P.regra}</li>`).join('')}</ul><p>Litígios: abaixo de ${M.minCh} chamados avaliados no período, a loja fica sem pontos neste pilar. Loja que não abriu nenhum litígio também fica sem pontos de Litígios e entra na lista de atenção: a pontuação não a penaliza nem a premia.</p><p>Cada número vem do resumo que o próprio módulo calcula; o Pit Stop não refaz a conta. Acuracidade do I.O. e checklist são anuais e não mudam com o mês escolhido. Nas NFs, o ponto de 0 pt (10% em atraso) é uma proposta calibrada com a rede em 2026. Pesos propostos pela S.E.N.N.A. para validação da equipe.</p></details>`;}
+function metodologia(){const M=metasNal();return `<details class="metod"><summary>Como a pontuação é calculada</summary><p>Pontuação = soma de (pontos do pilar × peso) ÷ soma dos pesos com dado. Quando a loja não tem um indicador no período, o pilar sai da conta e os outros pesos são redistribuídos; a tabela mostra quanto do peso total teve dado.</p><ul>${PILARES.map(P=>`<li><b>${P.nome} (peso ${P.peso}):</b> ${regraDe(P)}</li>`).join('')}</ul><p>Litígios: abaixo de ${M.minCh} chamados avaliados no período, a loja fica sem pontos neste pilar. Loja que não abriu nenhum litígio também fica sem pontos de Litígios e entra na lista de atenção: a pontuação não a penaliza nem a premia.</p><p>Cada número vem do resumo que o próprio módulo calcula; o Pit Stop não refaz a conta. Acuracidade do I.O. e checklist são anuais e não mudam com o mês escolhido. Pesos propostos pela S.E.N.N.A. para validação da equipe.</p></details>`;}
 
 /* ===== pontos de atenção ===== */
 const TXT_SEM_LIT='A falta de abertura aponta para dois cenários: todos os envios chegaram 100% corretos (menos provável) ou a loja não está fazendo o processo de conferência e registro (mais provável e de maior risco).';
@@ -349,7 +354,7 @@ const t1=s=>String(s).replace(/\u2212/g,'-').replace(/[^\x00-\xFF\u2013\u2014\u2
 function somar(rk){
   const z={aj:null,lit:null,rot:null,io:null,ck:null,nf:null,semLit:[]};
   for(const x of rk){const d=x.d;
-    if(d.aj){const a=z.aj||(z.aj={p:0,g:0,par:0,vp:0,net:0});a.p+=d.aj.p;a.g+=d.aj.g;a.par+=d.aj.par;a.vp+=d.aj.vp||0;a.net+=d.aj.net;}
+    if(d.aj){const a=z.aj||(z.aj={p:0,g:0,ex:0,par:0,vp:0,net:0});a.p+=d.aj.p;a.g+=d.aj.g;a.ex+=d.aj.ex;a.par+=d.aj.par;a.vp+=d.aj.vp||0;a.net+=d.aj.net;}
     if(d.lit){const t=z.lit||(z.lit={cd:0,lj:0,pro:0,npr:0,proLJ:0,ean:0,ab:0,vPro:0,vNpr:0});for(const k in t)t[k]+=d.lit[k];if(d.lit.semAbertura)z.semLit.push(x.l.nome);}
     if(d.rot){const t=z.rot||(z.rot={tot:0,rea:0,rcd:0,nr:0,eap:0,est:0,dv:0});for(const k in t)t[k]+=d.rot[k];}
     if(d.nf){const t=z.nf||(z.nf={n:0,atr:0});t.n+=d.nf.n;t.atr+=d.nf.atr;}
@@ -384,7 +389,7 @@ async function gerarPDF(escopo,valor){
     doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Pilar','Peso','Resultado','Pontos']],body:PILARES.map(P=>[P.nome,String(P.peso),t1(x.v[P.k].raw),pts(x.v[P.k].s)]),theme:'grid',headStyles:{fillColor:GR,textColor:255},styles:{fontSize:9},columnStyles:{1:{halign:'right'},3:{halign:'right'}}});y=doc.lastAutoTable.finalY+18;}
   const d0=rk[0].d;
   const blocos=[['Processos em loja',escopo==='loja'?(d0.ck?[['Última visita concluída',fD(d0.ck.data)+(d0.ck.modelo?' · '+d0.ck.modelo:'')],['Nota',pc(d0.ck.nota)+' · faixa '+faixa(d0.ck.nota)]]:[['Checklist',RES.checklists?'Sem visita concluída':nd('checklists')]]):[['Lojas com visita concluída',z.ck?`${z.ck.n} de ${rk.length}`:RES.checklists?`0 de ${rk.length}`:nd('checklists')],['Nota média',z.ck?pc(z.ck.soma/z.ck.n):'—']]],
-   ['Controle de estoque',[...(z.aj?[['Perdas',brl(-z.aj.p)],['Ganhos',brl(z.aj.g)],['NET',brl(z.aj.net)],['NET % da venda paga',z.aj.np==null?'sem venda carregada no período':pc(z.aj.np,3)+' (meta da loja: até -0,25%)'],['Perdas P.A.R.',brl(z.aj.par?-z.aj.par:0)]]:[['Ajustes de estoque',nd('ajustes')]]),
+   ['Controle de estoque',[...(z.aj?[['Perdas',brl(-z.aj.p)],['Ganhos (sem GCTO e GSAC)',brl(z.aj.g)],['NET',brl(z.aj.net)],['Ganhos GCTO e GSAC, fora do NET',brl(z.aj.ex)],['NET % da venda paga',z.aj.np==null?'sem venda carregada no período':pc(z.aj.np,3)+' (meta da loja: até -0,25%)'],['Perdas P.A.R.',brl(z.aj.par?-z.aj.par:0)]]:[['Ajustes de estoque',nd('ajustes')]]),
      escopo==='loja'?['Acuracidade do I.O. (quantidade)',d0.io?`${pc(d0.io.ac)} · inventário de ${fD(d0.io.data)}`:RES.io?`sem I.O. em ${anoDe(per)}`:nd('io')]:['Acuracidade do I.O. (ponderada pelas peças)',z.io?`${pc(z.io.ac)} · ${z.io.n} de ${rk.length} lojas com I.O. em ${anoDe(per)}`:RES.io?`sem I.O. em ${anoDe(per)}`:nd('io')]]],
    ['Transferências · litígios no NAL',z.lit?[['Assertividade das lojas',z.lit.asr==null?'sem chamado avaliado':`${pc(z.lit.asr,1)} (meta ${MN.aOk}%)`],['Abertos pelas lojas contra o CD',String(z.lit.cd)],['Avaliados: procedentes / não procedentes',`${z.lit.pro} / ${z.lit.npr}`],['Abertos pelo CD contra a loja',`${z.lit.lj} (${z.lit.proLJ} procedentes)`],['Em aberto',String(z.lit.ab)],['Valor a custo: procedentes / não procedentes',`${brl(z.lit.vPro)} / ${brl(z.lit.vNpr)}`],
      ...(z.semLit.length?[[escopo==='loja'?'ATENÇÃO':`ATENÇÃO · ${z.semLit.length} loja${z.semLit.length===1?'':'s'} sem litígio aberto`,escopo==='loja'?'Nenhum litígio aberto pela loja':z.semLit.join(', ')]]:[])]:[['Litígios',nd('nal')]]],
@@ -397,7 +402,7 @@ async function gerarPDF(escopo,valor){
   if(escopo!=='loja'){y+=6;doc.setFont('helvetica','bold');doc.setFontSize(12);doc.setTextColor(...GR);if(y>680){doc.addPage();cab();y=100;}doc.text(t1('Pódio e classificação'),M,y);y+=8;
     doc.autoTable({startY:y,margin:{left:M,right:M,top:90},head:[['Pos.','Loja','Pontos',...PILARES.map(P=>`${P.nome} (${P.peso})`),'Melhor volta']],body:rk.map((x,i)=>[x.pos?`${i+1}º`+(escopo==='distrito'?` (${x.pos}º rede)`:''):'—',t1(x.l.nome),pts(x.total),...PILARES.map(P=>pts(x.v[P.k].s)),t1(x.melhor?`${x.melhor.nome} – ${x.v[x.melhor.k].raw}`:'—')]),theme:'grid',headStyles:{fillColor:GR,textColor:255,fontSize:8},styles:{fontSize:8,cellPadding:4},didDrawPage:d=>{if(d.pageNumber>1)cab();},didParseCell:d=>{if(d.section==='body'&&d.row.index<3&&d.column.index<=2&&rk[d.row.index].pos){d.cell.styles.textColor=OR;d.cell.styles.fontStyle='bold';}}});y=doc.lastAutoTable.finalY+12;}
   if(y>660){doc.addPage();cab();y=100;}
-  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);const nota=doc.splitTextToSize(t1('Pontuação = soma de (pontos do pilar × peso) ÷ soma dos pesos com dado. '+PILARES.map(P=>`${P.nome} (${P.peso}): ${P.regra}`).join(' ')+' Loja sem litígio aberto fica sem pontos de Litígios e entra nos pontos de atenção. Pesos propostos para validação da equipe.'),W-2*M);doc.text(nota,M,y+10);
+  doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MU);const nota=doc.splitTextToSize(t1('Pontuação = soma de (pontos do pilar × peso) ÷ soma dos pesos com dado. '+PILARES.map(P=>`${P.nome} (${P.peso}): ${regraDe(P)}`).join(' ')+' Loja sem litígio aberto fica sem pontos de Litígios e entra nos pontos de atenção. Pesos propostos para validação da equipe.'),W-2*M);doc.text(nota,M,y+10);
   const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(8);doc.setTextColor(...MU);doc.text(t1(`Loja do Mecânico · Prevenção de Perdas · página ${i} de ${n}`),W/2,doc.internal.pageSize.getHeight()-20,{align:'center'});}
   const nomeArq=('pitstop-'+(escopo==='ldm'?'ldm':titulo)+'-'+per).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.pdf';
   const blob=doc.output('blob');
@@ -461,7 +466,7 @@ function controleEstoque(l,d,pk){
   const iceSt=I.v==null?'':I.v>=80?'color:var(--ok)':I.v>=60?'color:var(--warn)':'color:var(--bad)';
   const c=(nome,v,det)=>`<div class="c"><span>${nome}<br><span style="color:var(--muted)">${det}</span></span><span class="t"><i style="width:${v==null?0:v}%"></i></span><b>${v==null?'—':Math.round(v)}</b></div>`;
   return `<div class="velos">
-   <div class="velo"><h3>NET da loja · ${esc(perNome(pk))}</h3>${gNet}<div class="vv" style="${netSt}">${netTxt}</div><div class="vd">${aj?`${brl(aj.net)} · meta até ${pc(META_LOJA)} da venda paga${np!=null&&np>0.25?' · ganho alto também pede atenção':''}`:esc(semDado('ajustes',pk))}</div>${cal&&cal.net!=null?`<div class="vd">NET do I.O. de ${fD(cal.io)}: ${brl(cal.net)}</div>`:''}</div>
+   <div class="velo"><h3>NET da loja · ${esc(perNome(pk))}</h3>${gNet}<div class="vv" style="${netSt}">${netTxt}</div><div class="vd">${aj?`${brl(aj.net)} · meta até ${pc(META_LOJA)} da venda paga · sem GCTO e GSAC${np!=null&&np>0.25?' · ganho alto também pede atenção':''}`:esc(semDado('ajustes',pk))}</div>${cal&&cal.net!=null?`<div class="vd">NET do I.O. de ${fD(cal.io)}: ${brl(cal.net)}</div>`:''}</div>
    <div class="velo"><h3>Confiabilidade do estoque</h3>${gIce}<div class="vv" style="${iceSt}">${I.v==null?'—':Math.round(I.v)}</div><div class="vd">${I.v==null?esc(I.mot||''):esc(faixaIce(I.v))+' · 0 a 100'}</div>
     ${I.v!=null?`<div class="comp">${c('Acuracidade do I.O.',I.A,pc(I.io.ac))}${c('Rotativo × I.O.',I.B,I.gap==null?'sem rotativo no período':`rotativo ${pc(I.rot.qtd,1)} · diferença ${I.gap>=0?'+':''}${I.gap.toLocaleString('pt-BR',{maximumFractionDigits:1})} p.p.`)}${c('Correções de saldo',I.C,I.r==null?(RES.solicitacoes?'sem pedidos no período':'sem dado: fora do cálculo'):`${(I.r).toLocaleString('pt-BR',{maximumFractionDigits:2})}× a mediana da rede`)}</div>`:''}</div>
   </div>
@@ -510,7 +515,7 @@ function render(){
     ${ck?`<div class="ckrow">${f?`<div class="selo" role="img" aria-label="Selo ${f}">${SELOS[f]}</div>`:''}<div class="kv" style="flex:1">${k('Pontuação',pc(ck.nota),'Faixa '+f)}${k('Última visita',fD(ck.data),esc([ck.modelo,ck.fonte].filter(Boolean).join(' · ')),'font-size:18px')}</div></div>`:vazio(RES.checklists?'Sem visita concluída registrada para esta loja.':semDado('checklists',pk))}
     ${ir('checklists','Ver visitas no módulo Checklists')}</section>
    <section class="box" aria-labelledby="b2"><h2 id="b2"><span class="n">02</span>Controle de estoque</h2><p class="sub">Ajustes de estoque · ${esc(perNome(pk))} · acuracidade do Inventário Oficial de ${anoDe(pk)}</p>
-    ${aj?`<div class="kv">${k('Perdas',brl(-aj.p),'','color:var(--bad)')}${k('Ganhos',brl(aj.g),'','color:var(--ok)')}${k('NET',brl(aj.net))}${k('NET % da venda paga',comLuz(luzNet(aj.np),aj.np==null?'—':pc(aj.np,3)),'meta da loja: até '+pc(META_LOJA))}${k('Perdas P.A.R.',brl(aj.par?-aj.par:0),'produtos de alto risco',aj.par>0?'color:var(--bad)':'')}</div>`:vazio(semDado('ajustes',pk))}
+    ${aj?`<div class="kv">${k('Perdas',brl(-aj.p),'','color:var(--bad)')}${k('Ganhos',brl(aj.g),'sem GCTO e GSAC','color:var(--ok)')}${k('NET',brl(aj.net),'ganhos − perdas')}${k('NET % da venda paga',comLuz(luzNet(aj.np),aj.np==null?'—':pc(aj.np,3)),'meta da loja: até '+pc(META_LOJA))}${k('Perdas P.A.R.',brl(aj.par?-aj.par:0),'produtos de alto risco',aj.par>0?'color:var(--bad)':'')}${k('GCTO e GSAC',brl(aj.ex),'ganhos fora do NET da loja')}</div>`:vazio(semDado('ajustes',pk))}
     <div class="kv" style="margin-top:10px">${io?k('Acuracidade do I.O.',pc(io.ac),`por quantidade · inventário de ${fD(io.data)}${io.status&&io.status!=='oficial'?' · '+esc(io.status):''}`)+k('Acuracidade do I.O. por SKU',pc(io.sku),'SKUs sem divergência'):`<div class="k"><div class="l">Acuracidade do I.O.</div><div class="d">${esc(RES.io?`Sem inventário oficial em ${anoDe(pk)}.`:semDado('io',pk))}</div></div>`}</div>
     ${controleEstoque(l,d,pk)}
     <p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><a class="btn" href="${LINKS.ajustes}" target="_blank" rel="noopener">Abrir o módulo Ajustes →</a><a class="btn" href="${LINKS.solicitacoes}" target="_blank" rel="noopener">Abrir Solicitação de Ajustes →</a></p></section>
