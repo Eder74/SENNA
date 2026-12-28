@@ -280,6 +280,7 @@ td.clk{cursor:pointer}
       <button class="btn ghost" id="btnImp" type="button" hidden>Importar planilha</button>
       <button class="btn" id="btnNovo" type="button" hidden>+ Programar dia</button>
     </div>
+    <div id="minhaAg" class="panel" hidden style="margin-bottom:14px"></div>
     <div class="section-title">Onde o time está hoje <span class="grow"></span><span class="note" id="hjData"></span></div>
     <div class="hoje-strip" id="hoje"></div>
     <div class="section-title" id="tVis">Escala do mês <span class="grow"></span><span class="note" id="vDica"></span></div>
@@ -527,7 +528,7 @@ function assinarDias(ano){
   unD=DB.collection('dias').where('ano','==',ano).onSnapshot(s=>{
     if(s.metadata&&s.metadata.fromCache&&!s.docs.length)return;
     const M=new Map();s.docs.forEach(d=>{if(!d.exists)return;const x=d.data();if(x&&x.pid&&x.dia)M.set(x.pid+'_'+x.dia,{id:d.id,...x});});
-    DIAS=M;okD=true;statusDb('ok','Agenda ao vivo');render();
+    DIAS=M;okD=true;statusDb('ok','Agenda ao vivo');render();minhaAgenda();
   },e=>{statusDb('off','Erro ao ler a agenda ('+(e&&e.code||'erro')+')');});
 }
 function assinarGastos(ano){
@@ -766,6 +767,14 @@ async function executaImp(){const sub=$('#iSub')?$('#iSub').checked:false;const 
 $('#btnImp').onclick=abrirImp;
 $('#btnNovo').onclick=()=>formDia(V.pes||'',(()=>{const h=hojeISO();return +h.slice(0,4)===V.ano&&+h.slice(5,7)-1===V.mes?h:isoD(V.ano,V.mes,1);})());
 $('#vista').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;abrirDia(t.dataset.p||'',t.dataset.d);});
+/* Sua agenda: para o usuário atrelado a uma pessoa (tela Usuários). Clicar no dia pendente abre a programação dele. */
+let MA_T=0;function minhaAgenda(){clearTimeout(MA_T);MA_T=setTimeout(async()=>{const A=window.SENNA_AGENDA,el=$('#minhaAg');if(!A){if(window.SENNA&&SENNA.perfil&&(SENNA.perfil()||{}).pessoaAgenda&&!minhaAgenda.n){minhaAgenda.n=1;setTimeout(minhaAgenda,1500);}return;}
+  let r=null;try{r=await A.verifica();}catch(e){}if(!r){el.hidden=true;return;}el.hidden=false;
+  const ch=d=>`<button type="button" class="btn ghost small" data-ma="${d}">${esc(fDw(d))}</button>`;
+  el.innerHTML=(r.pend.length?`<b style="color:#FF8A4C">Sua agenda (${esc(r.nome)}): ${r.pend.length} dia${r.pend.length>1?'s úteis':' útil'} sem programação</b>`:`<b style="color:#4DC878">Sua agenda (${esc(r.nome)}) está em dia</b>`)+
+    (r.pend.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${r.pend.map(ch).join('')}</div>`:'')+(r.prox.length?`<div class="note" style="margin-top:8px">Próximos dias úteis ainda livres:</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${r.prox.map(ch).join('')}</div>`:'');
+  el.dataset.p=r.pid;},400);}
+$('#minhaAg').addEventListener('click',e=>{const b=e.target.closest('[data-ma]');if(b)abrirDia($('#minhaAg').dataset.p,b.dataset.ma);});
 $('#hoje').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;abrirDia(t.dataset.p,t.dataset.d);});
 
 /* ================= modal ================= */

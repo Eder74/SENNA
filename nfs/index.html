@@ -1441,7 +1441,11 @@ function afterData(msg){rebuild();setupFilters();refresh();pitstopAgendar();if(m
    com o mesmo agg() do painel e já sem os últimos dias da carência. % em atraso = atr ÷ n.
    Fica em pitstop/resumo; o Pit Stop mostra uma cópia deste documento e não refaz a conta. */
 let PS_T=null,PS_ULT=null;
+let CARGAS_OK=false,CARGAS_MSG='';   /* CARGAS_OK: todas as cargas compartilhadas foram lidas */
+function andamentoCargas(i,n){const t='Lendo as cargas: '+i+' de '+n+'…',l=document.getElementById('loading');if(l)l.textContent=t;statusDb('warn',t);}
+function avisoCargas(){if(SDB&&!CARGAS_OK&&CARGAS_MSG)statusDb('off',CARGAS_MSG);}
 function pitstopResumo(){
+  if(SDB&&!CARGAS_OK)return null;   /* nunca resumir com carga faltando */
   if(!ALL.length||!CORTE)return null;
   const anoMax=new Date(CORTE).getUTCFullYear(),mkMin=(anoMax-1)*12,ok=new Set(LOJAS.map(l=>'F'+l.num)),G=new Map(),P=new Set();
   ALL.forEach(r=>{if(r.dia>CAR_LIM)return;const mk=mkOf(r.dia);if(mk<mkMin)return;const a=Math.floor(mk/12);
@@ -1466,7 +1470,7 @@ function pitstopResumo(){
     if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
       const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
   })();})();
-function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
+function pitstopAgendar(){avisoCargas();clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
 async function pitstopGravar(){
   try{
     if(!SDB||!UCAP)return;                           /* sem base compartilhada não há o que gravar */
@@ -1500,13 +1504,21 @@ async function conectarCompartilhada(){
     const ids=[...new Set(NRM.map(n=>n.por).filter(Boolean))].filter(id=>!NOMES_U.has(id));if(UCAP&&ids.length){try{const ps=await UCAP.profiles(ids);ids.forEach(id=>NOMES_U.set(id,(ps[id]&&ps[id].name)||'Alguém'));}catch(e){}}
     if(R)afterData(null);},()=>{});
   SDB.doc('config/metas').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.lim==='number'){METAS={...METAS_PADRAO,...d};if(R){derivar();refresh();pitstopAgendar();}}},()=>{});
-  primeiro=new Promise(res=>{let feito=false;const t=setTimeout(()=>{if(!feito){feito=true;res([]);statusDb('warn','Base compartilhada sem resposta');}},10000);
+  /* 28/12/2026: antes, se as cargas demorassem mais de 10 s, a tela ficava com a base inicial (antiga) e o resumo do Pit Stop saía dela.
+     Agora espera as cargas, mostra o andamento e só grava resumo com todas lidas. */
+  primeiro=new Promise(res=>{let feito=false;const t=setTimeout(()=>{if(!feito){feito=true;CARGAS_MSG='As cargas estão demorando: por enquanto aparece só a base inicial';res([]);}},90000);
     SDB.collection('cargas').onSnapshot(async snap=>{
+      if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;   /* resposta vazia da cópia local: espera o servidor */
       const metas=snap.docs.filter(d=>d.exists).map(d=>Object.assign({key:d.id},d.data()));
-      for(const m of metas){if(SCACHE.has(m.key))continue;try{let z='';for(let p=0;p<(m.partes||0);p++){const d=await SDB.doc(`cargas/${m.key}/partes/p${p}`).get();z+=d.exists?d.data().z:'';}SCACHE.set(m.key,JSON.parse(await gunzipB64(z)));}catch(e){console.warn('carga ilegível',m.key,e);}}
+      let nL=0;const nT=metas.filter(m=>!SCACHE.has(m.key)).length;
+      for(const m of metas){if(SCACHE.has(m.key))continue;nL++;andamentoCargas(nL,nT);
+        for(let tent=0;tent<2&&!SCACHE.has(m.key);tent++)try{const ps=await Promise.all(Array.from({length:m.partes||0},(_,p)=>SDB.doc(`cargas/${m.key}/partes/p${p}`).get()));
+          if(ps.some(d=>!d.exists))throw new Error('parte ausente');const z=ps.map(d=>d.data().z).join('');SCACHE.set(m.key,JSON.parse(await gunzipB64(z)));}catch(e){console.warn('carga ilegível',m.key,e);}}
       const lista=metas.filter(m=>SCACHE.has(m.key)).sort((a,b)=>a.quando-b.quando).map(m=>Object.assign({},m,SCACHE.get(m.key)));
       const ids=[...new Set(lista.map(c=>c.por).filter(Boolean))].filter(id=>!NOMES_U.has(id));
       if(UCAP&&ids.length){try{const ps=await UCAP.profiles(ids);ids.forEach(id=>NOMES_U.set(id,(ps[id]&&ps[id].name)||'Alguém'));}catch(e){}}
+      const falta=metas.filter(m=>!SCACHE.has(m.key));CARGAS_OK=!falta.length;
+      CARGAS_MSG=falta.length?falta.length+(falta.length>1?' cargas não abriram':' carga não abriu')+': números incompletos ('+falta.map(m=>m.nome||m.key).join(', ').slice(0,80)+')':'';
       if(!feito){feito=true;clearTimeout(t);res(lista);}else{CARGAS=lista;afterData(null);}
     },e=>{if(!feito){feito=true;clearTimeout(t);res([]);}statusDb('off','Erro ao ler a base compartilhada ('+e.code+')');});});
 }

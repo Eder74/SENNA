@@ -1,12 +1,13 @@
 /* S.E.N.N.A. · eventos do calendário (acessórios no capacete do piloto)
-   Cada evento tem uma janela de datas (MM-DD) e um acessório. Hoje: Natal (gorro).
+   Cada evento tem uma janela de datas (MM-DD) e um acessório. Hoje: Natal (gorro até 26/12).
+   acessorioAte: último dia do acessório, quando ele sai antes do fim do evento.
    Para testar outro evento: ?evento=natal na URL; ?evento=nenhum desliga. A escolha fica guardada neste aparelho.
    Novos eventos: acrescente em LISTA e desenhe o acessório em ACESSORIOS (versão "grande" para o capacete da Central,
    viewBox 640x560, e versão "mini" para o capacete do piloto no carrinho, que tem centro (66,19) e raio 7). */
 (function(){
   'use strict';
   const LISTA=[
-    {id:'natal',nome:'Natal',de:'12-01',ate:'01-06',acessorio:'gorro'}
+    {id:'natal',nome:'Natal',de:'12-01',ate:'01-06',acessorio:'gorro',acessorioAte:'12-26'}   /* o gorro sai em 27/12; a árvore da Oficina fica até 06/01 */
   ];
   const ACESSORIOS={
     gorro:{
@@ -33,7 +34,9 @@
   function atual(){let forc=null;try{const q=new URLSearchParams(location.search).get('evento');if(q){localStorage.setItem('senna_evento',q);}forc=localStorage.getItem('senna_evento');}catch(e){}
     if(forc==='nenhum')return null;if(forc){const f=LISTA.find(e=>e.id===forc);if(f)return f;}
     const md=hoje();return LISTA.find(e=>dentro(e,md))||null;}
-  const acessorio=t=>{const e=atual();return e&&ACESSORIOS[e.acessorio]?ACESSORIOS[e.acessorio][t]||'':'';};
+  const testando=()=>{try{return new URLSearchParams(location.search).has('evento');}catch(e){return false;}};
+  const comAcessorio=e=>testando()||!e.acessorioAte||dentro({de:e.de,ate:e.acessorioAte},hoje());
+  const acessorio=t=>{const e=atual();return e&&comAcessorio(e)&&ACESSORIOS[e.acessorio]?ACESSORIOS[e.acessorio][t]||'':'';};
   /* coloca o acessório no capacete da Central e no piloto de todos os carrinhos (botão Voltar e tela de largada) */
   function aplicar(raiz){const r=raiz||document;const g=acessorio('grande'),m=acessorio('mini');if(!g&&!m)return;
     r.querySelectorAll('svg.capacete').forEach(s=>{if(s.querySelector('.ev-acessorio'))return;s.insertAdjacentHTML('beforeend',g);

@@ -142,6 +142,8 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";if(MAPA[k]){const t=await SENNA.embutido(MAPA[k]);return new Response(t,{status:200,headers:{"Content-Type":"text/plain"}});}return orig(u,o);};})();</script>
 <link rel="stylesheet" href="../assets/senna-tema.css">
 <script src="../assets/senna-tema.js"></script>
+<script src="../assets/senna-cruzamento.js"></script>
+<style>.mdl .btn.sec{background:transparent!important;border:1px solid #5A5F6B!important;color:#fff!important;box-shadow:none!important}.mdl .chip{white-space:nowrap;flex:none}</style>
 </head>
 <body>
 <header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Solicitação de Ajustes</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
@@ -173,6 +175,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <p class="sub">Um item por linha. O código BSeller puxa a descrição e o custo do Cadastro de Itens do S.E.N.N.A., para você conferir antes de enviar.</p>
    <div id="itens"></div>
    <p class="err" id="eItens" hidden></p>
+   <p class="carga" id="cruzInfo" role="status" style="margin:0 0 10px" hidden></p>
    <button type="button" class="btn" id="addItem">+ Adicionar outro item</button>
    <p class="carga" id="cargaCustos" style="margin:8px 0 0">Carregando o Cadastro de Itens…</p>
 
@@ -187,7 +190,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <aside>
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Como funciona</h2>
-    <ol class="passos"><li>Escolha a loja, o tipo e o motivo.</li><li>Informe o código BSeller e a quantidade de cada item. Confira a descrição que aparece.</li><li>Explique o que aconteceu e envie.</li><li>A Prevenção analisa. Pedidos acima de R$ 200,00 de ganho ou R$ 50,00 de perda por item passam por análise detalhada.</li></ol></div>
+    <ol class="passos"><li>Escolha a loja, o tipo e o motivo.</li><li>Informe o código BSeller e a quantidade de cada item. Confira a descrição que aparece.</li><li>O S.E.N.N.A. confere na hora se o item está em NF pendente ou em outro depósito da loja e avisa antes do envio.</li><li>Explique o que aconteceu e envie.</li><li>A Prevenção analisa. Pedidos acima de R$ 200,00 de ganho ou R$ 50,00 de perda por item passam por análise detalhada.</li></ol></div>
    <div class="box"><h2>Enviadas deste aparelho</h2><p class="sub">Só neste navegador. A Prevenção vê todas.</p><ul class="minhas" id="minhas"></ul></div>
   </aside>
  </div>
@@ -216,15 +219,12 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <div class="up"><div style="flex:1;min-width:240px"><div class="t">Adicionar ou atualizar linhas</div><div class="nt">Cada resposta é identificada pelo Id: se já existe, a linha nova substitui a antiga; se não existe, entra.</div></div><button type="button" class="btn pri" data-up="upF">Selecionar arquivo</button><input type="file" id="upF" accept=".xlsx,.xlsm,.xls,.csv"></div>
   <div class="up sub"><div style="flex:1;min-width:240px"><div class="t">Substituir a base inteira</div><div class="nt">Use quando a exportação vier completa e só ela deve valer. Para desfazer, exclua a carga no histórico abaixo.</div></div><button type="button" class="btn" data-up="upFS">Selecionar base</button><input type="file" id="upFS" accept=".xlsx,.xlsm,.xls,.csv"></div>
   <div class="res" id="resF" aria-live="polite"></div></section>
- <section class="box"><h2><span class="n">NFs</span>NFs pendentes de entrada</h2><p class="sub">Exportação de NFs de transferência por item, a mesma do módulo NFs Pendentes (aba Export). Contam como pendentes os itens de NF com Situação NR "Sem NR": a nota foi emitida e a filial ainda não deu entrada. Cada pedido de ajuste é cruzado pelo código BSeller e pela loja; a carga mais recente vale.</p>
-  <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar exportação de NFs</div><div class="nt">Dica: filtre a exportação só por Situação NR "Sem NR". O arquivo fica pequeno e não estoura o limite de 150 mil linhas do sistema.</div></div><button type="button" class="btn pri" data-up="upN">Selecionar arquivo</button><input type="file" id="upN" accept=".xlsx,.xlsm,.xls,.csv"></div>
-  <div class="res" id="resN" aria-live="polite"></div><div id="nfInfo"></div><div id="nrInfo" class="sub" style="margin-top:6px"></div></section>
- <section class="box"><h2><span class="n">ESTOQUE</span>Estoque com restrição</h2><p class="sub">Exportação SIGEQ150 · Estoque Geral, a mesma do módulo Estoque. Ficam só os itens fora do vendável: EX, WA, MC, LT e WT. Pedido de ganho: aviso quando o item tem saldo em outro depósito da loja. Pedido de perda: aviso quando o item está em WT.</p>
-  <div class="up"><div style="flex:1;min-width:240px"><div class="t">Carregar posição de estoque</div><div class="nt">Pode ser o arquivo da rede ou de algumas lojas: a loja que não vier no arquivo mantém a posição da carga anterior.</div></div><button type="button" class="btn pri" data-up="upE">Selecionar arquivo</button><input type="file" id="upE" accept=".xlsx,.xlsm,.xls,.csv"></div>
-  <div class="res" id="resE" aria-live="polite"></div><div id="estInfo"></div></section>
+ <section class="box"><h2><span class="n">AUTOMÁTICO</span>NF pendente e estoque com restrição</h2><p class="sub">Não precisa mais carregar arquivo aqui. O cruzamento lê sozinho as bases dos módulos <b>NFs Pendentes</b> e <b>Estoque</b>: carregou lá, vale aqui.</p>
+  <div id="nfInfo"></div><div id="nrInfo" class="sub" style="margin-top:6px"></div><div id="estInfo" style="margin-top:12px"></div>
+  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button type="button" class="btn" id="cruzAtu">Ler de novo agora</button><a class="btn" href="../nfs/#dados">Abrir NFs Pendentes →</a><a class="btn" href="../estoque/#dados">Abrir Estoque →</a></p></section>
  <section class="box"><h2><span class="n">CADASTRO</span>Custos e descrições</h2><p class="sub">Vêm do S.E.N.N.A. - Cadastro de Itens, a mesma base dos outros módulos, pelo código BSeller. Para atualizar, grave a versão nova no Cadastro de Itens e peça ao Senna para levar aos módulos.</p>
   <div class="kpis" id="cadInfo" style="margin-bottom:0"></div><p style="margin:12px 0 0"><a class="btn" href="../cadastro/" target="_top" onclick="event.preventDefault();try{window.top.location.href=this.href;}catch(e){window.location.href=this.href;}">Abrir o Cadastro de Itens →</a></p></section>
- <section class="box"><h2><span class="n">CARGAS</span>Histórico de cargas</h2><p class="sub">Excluir uma carga volta os dados para como estavam sem ela. A base embutida do Forms (até 14/12/2026) é sempre o ponto de partida. Para as NFs, vale a carga mais recente.</p><div class="scroll" id="tCargas"></div></section>
+ <section class="box"><h2><span class="n">CARGAS</span>Histórico de cargas</h2><p class="sub">Excluir uma carga volta os dados para como estavam sem ela. A base embutida do Forms (até 14/12/2026) é sempre o ponto de partida. Cargas antigas de NFs e estoque feitas aqui não são mais usadas e podem ser excluídas.</p><div class="scroll" id="tCargas"></div></section>
 </div>
 <div class="mdl" id="mdl" hidden role="dialog" aria-modal="true" aria-labelledby="mdlT"><div class="mdl-b"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -265,7 +265,7 @@ const ehTroca=m=>/^Troca/.test(m||''),ehLit=m=>/^Litígio/.test(m||'');
 /* calendário do I.O. 2026 (aba Calendário I.O.); quem edita pode trocar as datas, que ficam em config/calendario */
 const CAL_PADRAO={27:'2026-03-10',26:'2026-03-11',9:'2026-03-24',32:'2026-04-14',22:'2026-05-05',1:'2026-05-12',12:'2026-05-13',16:'2026-05-19',29:'2026-06-02',11:'2026-06-03',8:'2026-06-09',23:'2026-07-28',28:'2026-08-04',24:'2026-08-05',19:'2026-08-18',17:'2026-09-15',21:'2026-09-22',25:'2026-09-23',31:'2026-10-06',15:'2026-10-07'};
 let IO_INFO={}; /* vem da base protegida: embutidos/solicitacao-ioinfo */
-SENNA.pronto.then(()=>SENNA.embutido('solicitacao-ioinfo')).then(t=>{IO_INFO=JSON.parse(t);try{painel();}catch(e){}}).catch(()=>{});
+SENNA.pronto.then(()=>['piloto','moderador'].includes(SENNA.perfil().papel)?SENNA.embutido('solicitacao-ioinfo'):Promise.reject(0)).then(t=>{IO_INFO=JSON.parse(t);try{painel();}catch(e){}}).catch(()=>{});
 let CAL={...CAL_PADRAO};
 
 /* ===== estado ===== */
@@ -273,7 +273,7 @@ let DB=null,U=null,ME=null,EDIT=false,PODE_ENVIAR=null;
 let CUSTO=null,CADV=null;        /* Map bseller -> [desc, custo, status, categoria]: cópia do S.E.N.N.A. - Cadastro de Itens */
 let HBASE=null,HB_CARREGANDO=false; /* linhas do Forms embutidas */
 let CARGAS=[];const CC=new Map(); /* cargas da base compartilhada e o conteúdo já lido */
-let NFP=null,NFP_INFO=null,CARGAS_LIDAS=false;     /* itens de NF sem entrada: Map bseller -> [{nf,o,d,em,q,v,ch}] da carga de NFs mais recente */
+let NFP=null,NFP_INFO=null;     /* itens de NF sem entrada: Map bseller -> [{nf,o,d,em,q,v,ch}], do módulo NFs Pendentes */
 const NFP_VISTOS=new Set();
 let EST=null,EST_INFO=null;     /* itens fora do vendável: Map bseller -> [{loja,dep,q,v}], a posição mais recente de cada loja */
 let HIST=null;                  /* linhas do Forms */
@@ -335,19 +335,22 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   if(!CUSTO){showErr('eEnvio','O Cadastro de Itens ainda está carregando. Espere um instante e envie de novo.');return;}
   if(!DB){showErr('eEnvio','Não foi possível conectar à base do S.E.N.N.A. nesta tela. Tente de novo em instantes.');return;}
   if(!ME){showErr('eEnvio','Não foi possível identificar seu usuário nesta tela. Recarregue a página e tente de novo.');return;}
-  const btn=$('#btnEnviar');btn.disabled=true;btn.textContent='Enviando…';hideErr('eEnvio');
+  const btn=$('#btnEnviar');btn.disabled=true;btn.textContent='Conferindo NFs e estoque…';hideErr('eEnvio');
+  await Promise.race([carregaCruz(),new Promise(r=>setTimeout(r,12000))]);btn.disabled=false;btn.textContent='Enviar solicitação';
+  const Lc=conflitos().filter(o=>!CIENTE.has(chaveC(o.x)));if(Lc.length&&!await trataCruz(Lc))return;
+  btn.disabled=true;btn.textContent='Enviando…';
   const d=new Date(),prot='AJ-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   const base={v:1,prot,criadoEm:new Date().toISOString(),dataLocal:agoraLocal(),uid:ME||null,loja,tipo:F.tipo,motivo:mot,nfVenda:ehTroca(mot)?$('#fNfV').value.trim():'',nfDev:ehTroca(mot)?$('#fNfD').value.trim():'',checklist:ehLit(mot)?$('#fLit').value.trim():'',just,status:null,semCusto:false,obs:'',lancado:false};
   let gravados=0;
   try{await DB.doc('sol/'+ME).set({ult:new Date().toISOString(),loja});
     for(let i=0;i<infos.length;i++){const x=infos[i];
-      await DB.doc('sol/'+ME+'/i/'+prot+'-'+(i+1)).set({...base,item:i+1,bseller:x.b,qtd:x.q,desc:x.desc,custo:x.custo,valor:Math.round(x.tot*100)/100,acima:!!x.acima});gravados++;}
+      await DB.doc('sol/'+ME+'/i/'+prot+'-'+(i+1)).set({...base,item:i+1,bseller:x.b,qtd:x.q,desc:x.desc,custo:x.custo,valor:Math.round(x.tot*100)/100,acima:!!x.acima,cruz:cruzReg({loja,tipo:F.tipo,bseller:x.b})});gravados++;}
   }catch(err){btn.disabled=false;btn.textContent='Enviar solicitação';
     const cod=(err&&err.code)||'';showErr('eEnvio',(gravados?`${gravados} de ${infos.length} itens foram enviados (protocolo ${prot}). `:'')+(cod==='permission-denied'?'Seu acesso a este módulo é só de leitura. Peça à Prevenção para liberar o envio.':'Não foi possível enviar agora. Tente de novo.'));return;}
   btn.disabled=false;btn.textContent='Enviar solicitação';
   lsSet('sol.loja',String(loja));const l=lsGet('sol.minhas',[]);l.unshift({p:prot,d:hojeISO(),l:loja,t:F.tipo,n:infos.length,m:mot});lsSet('sol.minhas',l.slice(0,50));minhasRender();
   const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}. Anote o protocolo se precisar falar com a Prevenção.`;
-  F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';
+  CIENTE.clear();F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';
   c.scrollIntoView({block:'start',behavior:'smooth'});toast('Solicitação enviada: '+prot);
 });
 
@@ -394,18 +397,19 @@ async function gravarCarga(meta,rows){const id='c'+Date.now().toString(36)+Math.
 async function excluirCarga(k){const m=CARGAS.find(c=>c.key===k);try{for(let i=0;i<((m&&m.partes)||0);i++)await DB.doc(`cargas/${k}/partes/p${i}`).delete();await DB.doc('cargas/'+k).delete();toast('Carga excluída.');}catch(e){toast('Não foi possível excluir ('+((e&&e.code)||'erro')+').');}}
 function ouvirCargas(){DB.collection('cargas').onSnapshot(async snap=>{
   const metas=snap.docs.filter(d=>d.exists).map(d=>({key:d.id,...d.data()})).filter(m=>m.tipo==='forms'||m.tipo==='nfs'||m.tipo==='est');
-  for(const m of metas){if(CC.has(m.key))continue;try{CC.set(m.key,await lerCarga(m));}catch(e){console.warn('carga ilegível',m.key);}}
+  for(const m of metas){if(CC.has(m.key)||m.tipo!=='forms')continue;try{CC.set(m.key,await lerCarga(m));}catch(e){console.warn('carga ilegível',m.key);}}
   for(const k of [...CC.keys()])if(!metas.some(m=>m.key===k))CC.delete(k);
-  CARGAS=metas;CARGAS_LIDAS=true;const ids=[...new Set(metas.map(c=>c.por).filter(id=>id&&!(id in NOMES)))];if(ids.length)await nomes(ids);
-  montaCusto();montaNfp();montaEst();montaHist();dadosRender();},()=>{});}
+  CARGAS=metas;const ids=[...new Set(metas.map(c=>c.por).filter(id=>id&&!(id in NOMES)))];if(ids.length)await nomes(ids);
+  montaCusto();montaHist();dadosRender();},()=>{});}
 
 /* ===== NFs pendentes de entrada ===== */
 const ALIAS_F={ribeiraoii:12,ribeirao2:12,ribeiraopreto:12,ribeiraopretoii:12,jacarei:21,marilia:25,cajamar:2,cdcajamar:2,cd:2};
 function filialNum(nome){const k=norm(String(nome||'').replace(/^\s*(loja|filial)\s+/i,'')).replace(/[^a-z0-9]/g,'');const l=LOJAS.find(x=>norm(x.nome).replace(/[^a-z0-9]/g,'')===k);if(l)return l.n;return ALIAS_F[k]!=null?ALIAS_F[k]:null;}
 const filialTxt=v=>typeof v==='number'?(v===2?'CD Cajamar':lojaNome(v)):String(v||'—');
-function montaNfp(){const c=CARGAS.filter(c=>c.tipo==='nfs'&&CC.has(c.key)).sort((a,b)=>a.quando-b.quando).pop();
-  if(!c){NFP=null;NFP_INFO=null;}else{const M=new Map();for(const r of CC.get(c.key).rows){const e={it:r[0],nf:r[1],o:r[2],d:r[3],em:r[4],q:r[5],v:r[6],ch:r[7]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);}
-    NFP=M;NFP_INFO={quando:c.quando,nome:c.nome,itens:CC.get(c.key).rows.length,nfs:new Set(CC.get(c.key).rows.map(r=>r[7]||r[1])).size,ate:c.ate||null};}
+function montaNfp(){const c=CRUZ.d&&CRUZ.d.nfs;
+  if(!c||c.vazio||c.erro){NFP=null;NFP_INFO=null;}else{const M=new Map();for(const r of c.itens){const fo=filialNum(r[2]),fd=filialNum(r[3]);const e={it:r[0],nf:r[1],o:fo!=null?fo:r[2],d:fd!=null?fd:r[3],em:r[4],q:r[5],v:r[6],ch:r[7]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);}
+    NFP=M;NFP_INFO={quando:c.quando,nome:c.nome,itens:c.itens.length,nfs:new Set(c.itens.map(r=>r[7]||r[1])).size,semEtr:c.semEtr,comEntrada:c.comEntrada};
+    setNRF(c.nrs,{quando:Date.now(),origem:'ao vivo'});}
   painel();dadosRender();}
 /* um pedido tem NF pendente quando o mesmo código BSeller está numa NF sem entrada que sai da loja ou vai para ela */
 function nfPend(loja,bseller){if(!NFP||!bseller)return [];return (NFP.get(+bseller)||[]).filter(e=>(e.o===loja||e.d===loja)&&!nfComNR(e));}
@@ -440,7 +444,7 @@ async function ligarNRs(){if(!EDIT)return;
       try{const s=await DB.doc('config/nfsNR').get();const atual=s.exists?JSON.stringify(s.data().lista||[]):'';if(atual!==JSON.stringify(lista))await DB.doc('config/nfsNR').set({lista,quando:Date.now()});}catch(e){}
       clearTimeout(fim);setTimeout(()=>{try{h.remove();}catch(e){}el.remove();},500);});
   }catch(e){clearTimeout(fim);el.remove();}}
-const diasDe=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/864e5)):null;
+const diasDe=iso=>iso?Math.max(0,Math.round((Date.parse(hojeISO())-Date.parse(String(iso).slice(0,10)))/864e5)):null;
 function nfTxt(e,loja){return `<div class="nfp"><b>NF ${esc(e.nf)}</b> · ${esc(filialTxt(e.o))} → ${esc(filialTxt(e.d))}${e.d===loja?' <span class="chip nf">chegando na loja</span>':' <span class="chip nf">saindo da loja</span>'}<br>Emitida em ${esc(fD(e.em))}${e.em?` · há ${diasDe(e.em)} dia${diasDe(e.em)===1?'':'s'} sem entrada`:''} · ${esc(e.q??'—')} peça${e.q===1?'':'s'}${e.v!=null?' · '+brl(e.v):''}</div>`;}
 function abrirModal(t,html,acoes){$('#mdlT').innerHTML=t;$('#mdlC').innerHTML=html;const A=$('#mdlA');A.innerHTML='';
   acoes.forEach(([txt,cls,fn])=>{const b=document.createElement('button');b.type='button';b.className='btn '+(cls||'');b.textContent=txt;b.onclick=()=>{fecharModal();if(fn)fn();};A.appendChild(b);});
@@ -449,22 +453,55 @@ function fecharModal(){$('#mdl').hidden=true;}
 $('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl')fecharModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdl').hidden)fecharModal();});
 /* ===== estoque com restrição (SIGEQ150) =====
-   Ganho: o item já tem saldo em outro depósito da loja (EX, WA, MC, LT ou WT): a "sobra" pode ser só transferência entre depósitos.
+   Ganho: o item já tem saldo em outro depósito da loja (EX, WA, MC, LT, WT ou outra restrição): a "sobra" pode ser só transferência entre depósitos.
    Perda: o item tem saldo em WT: a falta pode ser o mesmo saldo travado em WT, que precisa de ajuste lá. */
 const EST_DEP={EX:'Exposição',WA:'Avaria',MC:'Devolução boa',LT:'Litígio',WT:'Sem estoque'};
-const EST_GANHO=['WT','WA','MC','LT','EX'];
-function montaEst(){const cs=CARGAS.filter(c=>c.tipo==='est'&&CC.has(c.key)).sort((a,b)=>a.quando-b.quando);
-  if(!cs.length){EST=null;EST_INFO=null;painel();dadosRender();return;}
-  const porF=new Map(),diaF=new Map();
-  for(const c of cs){const rows=CC.get(c.key).rows;const fs=c.filiais&&c.filiais.length?c.filiais:[...new Set(rows.map(r=>r[1]))];
-    fs.forEach(f=>{porF.set(f,rows.filter(r=>r[1]===f));diaF.set(f,c.dia||new Date(c.quando).toISOString().slice(0,10));});}
-  const M=new Map();porF.forEach(L=>L.forEach(r=>{const e={it:r[0],loja:r[1],dep:r[2],q:r[3],v:r[4]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);}));
-  const u=cs[cs.length-1];EST=M;EST_INFO={quando:u.quando,nome:u.nome,dia:u.dia||null,lojas:porF.size,itens:[...porF.values()].reduce((s,L)=>s+L.length,0),diaF,porF};
+function montaEst(){const c=CRUZ.d&&CRUZ.d.est;
+  if(!c||c.vazio||c.erro){EST=null;EST_INFO=null;painel();dadosRender();return;}
+  const M=new Map(),diaF=new Map();let n=0;c.lojas.forEach(l=>{diaF.set(l.f,l.dia);l.itens.forEach(r=>{n++;const e={it:r[0],loja:r[1],dep:r[2],q:r[3],v:r[4]};(M.get(e.it)||M.set(e.it,[]).get(e.it)).push(e);});});
+  const ds=[...diaF.values()].sort();EST=M;EST_INFO={dia:ds[ds.length-1],velho:ds[0],lojas:diaF.size,itens:n,diaF};
   painel();dadosRender();}
-function estRestr(x){if(!EST||!x||!x.bseller)return [];const L=(EST.get(+x.bseller)||[]).filter(e=>e.loja===x.loja);return x.tipo==='G'?L.filter(e=>EST_GANHO.includes(e.dep)):L.filter(e=>e.dep==='WT');}
+function estRestr(x){if(!EST||!x||!x.bseller)return [];const L=(EST.get(+x.bseller)||[]).filter(e=>e.loja===x.loja);return x.tipo==='G'?L:L.filter(e=>e.dep==='WT');}
 const estMsg=x=>x.tipo==='G'?'O item já tem saldo em outro depósito da loja. A sobra pode ser só uma transferência entre depósitos, e não um ganho.':'O item tem saldo em WT (sem estoque) na loja. A falta pode ser o mesmo saldo travado em WT, que precisa ser ajustado lá.';
-function estTxt(e){return `<div class="nfp"><b>${esc(e.dep)} · ${esc(EST_DEP[e.dep]||e.dep)}</b> · ${esc(lojaNome(e.loja))}<br>${esc(e.q)} peça${e.q===1?'':'s'}${e.v?' · '+brl(e.v):''} nesse depósito · posição de ${esc(fD(EST_INFO&&EST_INFO.diaF.get(e.loja)))}</div>`;}
+function estTxt(e){return `<div class="nfp"><b>${esc(e.dep)} · ${esc(EST_DEP[e.dep]||'Outra restrição')}</b> · ${esc(lojaNome(e.loja))}<br>${esc(e.q)} peça${e.q===1?'':'s'}${e.v?' · '+brl(e.v):''} nesse depósito · posição de ${esc(fD(EST_INFO&&EST_INFO.diaF.get(e.loja)))}</div>`;}
 const estChip=x=>x.tipo==='G'?'Em outro depósito':'Item em WT';
+/* ===== cruzamento automático (assets/senna-cruzamento.js) =====
+   Prevenção: lê todas as lojas. Demais perfis: só a loja escolhida no formulário. */
+const CRUZ={st:'',fil:null,d:null,p:null};const CIENTE=new Set();
+function carregaCruz(max){if(!window.SENNA_CRUZ||!DB)return Promise.resolve();const f=EDIT?null:(+$('#fLoja').value||null);if(!EDIT&&!f){CRUZ.st='';cruzInfo();return Promise.resolve();}
+  if(CRUZ.p&&CRUZ.fil===f)return CRUZ.p;if(CRUZ.d&&CRUZ.fil===f&&Date.now()-CRUZ.d.em<(max==null?6e5:max))return Promise.resolve();
+  if(CRUZ.fil!==f)CRUZ.d=null;CRUZ.fil=f;CRUZ.st='lendo';cruzInfo();
+  const p=SENNA_CRUZ.ler(f).then(d=>{if(CRUZ.fil!==f)return;CRUZ.d=d;const ruim=x=>x.vazio||x.erro;CRUZ.st=ruim(d.nfs)&&ruim(d.est)?'sem':ruim(d.nfs)||ruim(d.est)?'parcial':'ok';},
+    ()=>{if(CRUZ.fil===f)CRUZ.st='sem';}).then(()=>{if(CRUZ.p===p)CRUZ.p=null;if(CRUZ.fil!==f)return;montaNfp();montaEst();cruzInfo();});
+  CRUZ.p=p;return p;}
+function cruzInfo(){const el=$('#cruzInfo');if(!el)return;el.hidden=!CRUZ.st;if(!CRUZ.st)return;
+  if(CRUZ.st==='lendo'){el.textContent='Buscando NFs pendentes e restrições de estoque…';return;}
+  const de=EST_INFO&&EST_INFO.diaF.get(+$('#fLoja').value);
+  el.textContent=CRUZ.st==='sem'?'Conferência automática indisponível agora. Você pode enviar: a Prevenção confere na análise.'
+    :'Conferência automática: '+[NFP_INFO?'NFs pendentes de '+new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'):'sem base de NFs',EST_INFO?(+$('#fLoja').value?(de?'estoque de '+fD(de):'sem posição de estoque desta loja'):'estoque de '+fD(EST_INFO.dia)):'sem base de estoque'].join(' · ')+'.';}
+const chaveC=x=>x.loja+'|'+x.tipo+'|'+x.bseller;
+function conflitos(so){const loja=+$('#fLoja').value;if(!loja||!F.tipo)return [];
+  return F.itens.map(it=>({it,i:infoItem(it)})).filter(o=>o.i.b&&!o.i.nao&&(!so||so===o.it.k)).map(o=>{const x={loja,tipo:F.tipo,bseller:o.i.b,qtd:o.i.q,desc:o.i.desc||''};return {k:o.it.k,x,m:nfPend(loja,o.i.b),e:estRestr(x)};}).filter(o=>o.m.length||o.e.length);}
+const nfDica=(n,x)=>n.d===x.loja?(x.tipo==='G'?'A mercadoria pode já estar na loja sem a entrada da NF. Com a entrada, o saldo entra no sistema e o ganho deixa de existir.':'Há peças desta NF que ainda não tiveram entrada. Confira antes de pedir a perda.')
+  :(x.tipo==='G'?'A peça que sobrou pode ser desta NF: já saiu do sistema e ainda está na loja.':'A peça que falta pode ter seguido nesta NF. Confira com o destino.');
+/* pop-up da loja: continuar ou cancelar. Devolve 'segue', 'tira' ou 'cancela'; fechar com Esc não decide nada (pergunta de novo no envio) */
+function perguntaCruz(L){return new Promise(ok=>{const nN=L.some(o=>o.m.length),nE=L.some(o=>o.e.length),varios=F.itens.length>L.length;
+  const ac=[['Cancelar solicitação','sec',()=>ok('cancela')]];if(varios)ac.push([L.length===1?'Tirar só este item':'Tirar estes itens','sec',()=>ok('tira')]);ac.push(['Continuar com a solicitação','pri',()=>ok('segue')]);
+  abrirModal(`${nN?'<span class="chip nf">NF pendente</span> ':''}${nE?'<span class="chip est">Restrição no estoque</span> ':''}Confira antes de pedir o ajuste`,
+   L.map(o=>`<div style="margin-top:12px"><b>BSeller ${esc(o.x.bseller)}</b> · ${esc(o.x.desc)}`+o.m.slice(0,5).map(n=>nfTxt(n,o.x.loja)+`<p class="sub" style="margin:4px 0 0">${esc(nfDica(n,o.x))}</p>`).join('')+(o.m.length>5?`<p class="sub" style="margin:6px 0 0">E mais ${o.m.length-5} NFs com este item.</p>`:'')+
+     (o.e.length?o.e.map(estTxt).join('')+`<p class="sub" style="margin:4px 0 0">${esc(estMsg(o.x))}</p>`:'')+'</div>').join(''),ac);});}
+async function trataCruz(L){const r=await perguntaCruz(L);
+  if(r==='segue'){L.forEach(o=>CIENTE.add(chaveC(o.x)));return true;}
+  if(r==='tira'){const ks=new Set(L.map(o=>o.k));F.itens=F.itens.filter(x=>!ks.has(x.k));if(!F.itens.length)novoItem();else itensRender();toast('Item retirado do pedido.');return false;}
+  F.itens=[];novoItem();['fJust','fNfV','fNfD','fLit'].forEach(id=>$('#'+id).value='');CIENTE.clear();toast('Solicitação cancelada. Nada foi enviado.');window.scrollTo({top:0,behavior:'smooth'});return false;}
+/* ao terminar de digitar o código (ou trocar loja/tipo): avisa na hora */
+async function avisaItem(k){await carregaCruz();if($('#vNova').hidden||!$('#mdl').hidden||EDIT&&!CRUZ.d)return;const L=conflitos(k).filter(o=>!CIENTE.has(chaveC(o.x)));if(L.length)await trataCruz(L);}
+$('#itens').addEventListener('change',e=>{const i=e.target.closest('input[data-f="b"]');if(i)avisaItem(+i.closest('.item').dataset.k);});
+$('#fLoja').addEventListener('change',()=>{carregaCruz().then(cruzInfo);avisaItem();});
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>avisaItem()));
+/* o que fica gravado no pedido, para a Prevenção ver que a loja foi avisada */
+function cruzReg(x){const m=nfPend(x.loja,x.bseller),e=estRestr(x);if(m.length||e.length)return {s:'ciente',nf:m.slice(0,10).map(n=>n.nf),est:e.map(z=>z.dep+' '+z.q)};return {s:CRUZ.st==='ok'?'livre':CRUZ.st==='parcial'?'parcial':'sem'};}
+
 /* aviso ao abrir a análise: pedidos na fila com item em NF sem entrada (cada pedido aparece uma vez por sessão) */
 function avisoNfp(){if(!EDIT||$('#vPainel').hidden||(!NFP&&!EST)||!$('#mdl').hidden)return;
   const L=SOL.filter(x=>x.status==null&&!x.excluido&&!NFP_VISTOS.has(x._id)).map(x=>({x,m:nfPend(x.loja,x.bseller),e:estRestr(x)})).filter(o=>o.m.length||o.e.length);
@@ -472,7 +509,7 @@ function avisoNfp(){if(!EDIT||$('#vPainel').hidden||(!NFP&&!EST)||!$('#mdl').hid
   const nN=L.filter(o=>o.m.length).length,nE=L.filter(o=>o.e.length).length;
   const confere=[nN?'se a diferença não é mercadoria de NF sem entrada':'',nE?'se o item não está em outro depósito da loja (ganho) ou em WT (perda)':''].filter(Boolean).join(' e ');
   abrirModal(`${nN?'<span class="chip nf">NF pendente</span> ':''}${nE?'<span class="chip est">Estoque</span> ':''}${L.length} ${L.length===1?'pedido na fila precisa':'pedidos na fila precisam'} de conferência`,
-   `<p class="sub" style="margin:6px 0 0">Antes de aprovar, confira ${confere}.${nN&&NFP_INFO?` Base de NFs: ${esc(NFP_INFO.nome)}, carregada em ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}.`:''}${nE&&EST_INFO?` Estoque: ${esc(EST_INFO.nome)}.`:''}</p>`+
+   `<p class="sub" style="margin:6px 0 0">Antes de aprovar, confira ${confere}.${nN&&NFP_INFO?` Base de NFs: ${esc(NFP_INFO.nome)}, carregada em ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}.`:''}${nE&&EST_INFO?` Estoque: posição de ${esc(fD(EST_INFO.dia))}.`:''}</p>`+
    L.map(o=>`<div style="margin-top:12px"><b>${esc(o.x.prot)}</b> · ${esc(lojaNome(o.x.loja))} · BSeller ${esc(o.x.bseller)} · ${esc(o.x.tipo==='G'?'Ganho':'Perda')} de ${esc(o.x.qtd)}<div style="font-size:13px;color:var(--muted)">${esc(o.x.desc||'')}</div>${o.m.map(e=>nfTxt(e,o.x.loja)).join('')}${o.e.length?`<p class="sub" style="margin:8px 0 0"><span class="chip est">${esc(estChip(o.x))}</span> ${esc(estMsg(o.x))}</p>`+o.e.map(estTxt).join(''):''}</div>`).join(''),
    [['Entendi','pri']]);}
 
@@ -502,67 +539,36 @@ function custosDe(rows){const c={i:col(rows,'item','codigo','bseller'),d:col(row
   if(!c.i||!c.v)return {erro:'A planilha precisa das colunas Item e Custo.'};
   const out=[];let ign=0;for(const r of rows){const i=parseInt(r[c.i],10),v=parseFloat(String(r[c.v]??'').replace(',','.'));if(!i||isNaN(v)){ign++;continue;}out.push([i,String((c.d&&r[c.d])??'').trim(),Math.round(v*100)/100]);}
   return {rows:out,ign};}
-/* Qt. Peças às vezes vem formatada como data no Excel (1 vira 31/12/1899): volta para número */
-const qNum=v=>{if(v==null||v==='')return null;if(v instanceof Date)return Math.round((v.getTime()-Date.UTC(1899,11,30))/864e5)||null;const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null;};
-function nfsDe(aoa){let hi=-1,H=null;for(let i=0;i<Math.min(8,aoa.length);i++){const h=(aoa[i]||[]).map(norm);if(h.includes('id item')&&h.some(x=>x.startsWith('situacao nr'))){hi=i;H=h;break;}}
-  if(hi<0)return {erro:'Não achei as colunas Id Item e Situação NR. Use a exportação de NFs por item.'};
-  const ix=n=>H.findIndex(x=>x===n),c={it:ix('id item'),nf:ix('nf/serie'),o:ix('filial origem'),d:ix('filial destino'),em:ix('data emissao nota'),sit:ix('situacao nr'),nr:ix('id nr'),q:ix('qt. pecas'),v:ix('valor total item'),ch:ix('origem-nota-serie-destino')};
-  if(c.o<0||c.d<0)return {erro:'Faltam as colunas Filial Origem e Filial Destino.'};
-  const out=[];let tot=0,ign=0,cort=false,ate='';
-  for(const r of aoa.slice(hi+1)){if(!r)continue;if(String(r[0]||'').startsWith('Exported data exceeded'))cort=true;
-    const it=parseInt(r[c.it],10);if(!it){ign++;continue;}tot++;
-    const em=c.em>=0?dataISO(r[c.em]):null;if(em&&em>ate)ate=em;
-    const sit=norm(r[c.sit]);const semNr=sit==='sem nr'||(c.nr>=0&&(r[c.nr]==null||r[c.nr]===''));if(!semNr||sit==='cancelada')continue;
-    const fo=filialNum(r[c.o]),fd=filialNum(r[c.d]);
-    out.push([it,String(r[c.nf]??''),fo!=null?fo:String(r[c.o]??''),fd!=null?fd:String(r[c.d]??''),em,c.q>=0?qNum(r[c.q]):null,c.v>=0?(Math.round((parseFloat(r[c.v])||0)*100)/100):null,c.ch>=0?String(r[c.ch]??''):'']);}
-  return {rows:out,ign,tot,cort,ate};}
-function estDe(X,wb){const ws=wb.Sheets[wb.SheetNames[0]];let r=-1,c=-1;
-  for(const k in ws){if(k[0]==='!')continue;const a=X.utils.decode_cell(k);if(a.r>r)r=a.r;if(a.c>c)c=a.c;}   /* a exportação vem com a dimensão da aba errada: recalcula pelo conteúdo */
-  if(r<0)return {erro:'Planilha vazia.'};ws['!ref']=X.utils.encode_range({s:{r:0,c:0},e:{r,c}});
-  const aoa=X.utils.sheet_to_json(ws,{header:1,raw:true,defval:null,blankrows:false});
-  let hi=-1,H=null;for(let i=0;i<Math.min(10,aoa.length);i++){const h=(aoa[i]||[]).map(norm);if(h.includes('item')&&h.includes('tipo deposito')&&h.includes('filial')){hi=i;H=h;break;}}
-  if(hi<0)return {erro:'Não achei as colunas Item, Filial e Tipo Deposito. Use a exportação SIGEQ150 · Estoque Geral.'};
-  const ix=n=>H.indexOf(n),ci=ix('item'),cf=ix('filial'),cd=ix('tipo deposito'),cq=ix('qt. fisica'),cv=ix('valor geral'),cu=ix('vl unitario');
-  const out=[],fs=new Set();let tot=0;
-  for(const row of aoa.slice(hi+1)){if(!row)continue;const it=parseInt(row[ci],10),fl=parseInt(row[cf],10),dep=String(row[cd]??'').trim().toUpperCase();if(!it||!fl||!dep)continue;tot++;fs.add(fl);
-    if(!EST_DEP[dep])continue;const q=parseFloat(row[cq])||0;let v=cv>=0?parseFloat(row[cv])||0:0;if(!v&&cu>=0)v=q*(parseFloat(row[cu])||0);out.push([it,fl,dep,q,Math.round(v*100)/100]);}
-  return {rows:out,tot,filiais:[...fs].sort((a,b)=>a-b)};}
-const diaDoNome=n=>{const m=String(n).match(/(\d{4})-(\d{2})-(\d{2})T/);if(m)return `${m[1]}-${m[2]}-${m[3]}`;const d=new Date();return `${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;};
 async function subir(input,tipo,modo,resId){const f=input.files[0];input.value='';if(!f)return;const res=$('#'+resId);res.className='res';res.textContent=`Lendo ${f.name}…`;
   try{if(!DB)throw new Error('db');let r;
-    if(tipo==='est'){const X=await xlsxLib();r=estDe(X,X.read(await f.arrayBuffer(),{type:'array'}));if(r.erro){res.className='res bad';res.textContent=r.erro;return;}
-      const dia=diaDoNome(f.name);res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo:'substituir',nome:f.name,dia,filiais:r.filiais},r.rows);
-      res.className='res ok';res.textContent=`${f.name}: posição de ${fD(dia)} com ${fN(r.filiais.length)} loja(s) e ${fN(r.tot)} linhas; ${fN(r.rows.length)} itens fora do vendável passam a valer na verificação dos pedidos.`;return;}
-    if(tipo==='nfs'){const X=await xlsxLib();const wb=X.read(await f.arrayBuffer(),{cellDates:true,dense:true});const nome=wb.SheetNames.find(n=>norm(n)==='export')||wb.SheetNames[0];r=nfsDe(X.utils.sheet_to_json(wb.Sheets[nome],{header:1,raw:true,defval:null,blankrows:false}));
-      if(!r.erro&&!r.rows.length){res.className='res ok';res.textContent=`${f.name}: ${fN(r.tot)} itens lidos e nenhum com NF sem entrada. Gravando como base vazia de pendências…`;}}
-    else{const rows=await lerPlanilha(f,tipo==='forms'?'Forms':'Base de Custos');r=tipo==='forms'?formsDe(rows):custosDe(rows);}
-    if(r.erro){res.className='res bad';res.textContent=r.erro;return;}if(!r.rows.length&&tipo!=='nfs'){res.className='res bad';res.textContent='Nenhuma linha válida no arquivo.';return;}
+    {const rows=await lerPlanilha(f,tipo==='forms'?'Forms':'Base de Custos');r=tipo==='forms'?formsDe(rows):custosDe(rows);}
+    if(r.erro){res.className='res bad';res.textContent=r.erro;return;}if(!r.rows.length){res.className='res bad';res.textContent='Nenhuma linha válida no arquivo.';return;}
     let det='';if(tipo==='forms'){const ex=new Set((HIST||[]).map(x=>x.id));const nov=r.rows.filter(x=>!ex.has('F'+x[0])).length;det=modo==='substituir'?` A base do Forms passa a ser só este arquivo.`:` ${fN(nov)} novas e ${fN(r.rows.length-nov)} atualizadas.`;}
-    if(tipo==='nfs'){res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo:'substituir',nome:f.name,ate:r.ate||null},r.rows);
-      const nfs=new Set(r.rows.map(x=>x[7]||x[1])).size;res.className='res ok';res.textContent=`${f.name}: ${fN(r.tot)} itens lidos; ${fN(r.rows.length)} itens em ${fN(nfs)} NFs sem entrada passam a valer na verificação dos pedidos.${r.cort?' Atenção: o arquivo avisa que a exportação passou do limite e pode estar incompleta. Exporte filtrando só "Sem NR".':''}`;return;}
     res.textContent='Gravando na base compartilhada…';await gravarCarga({tipo,modo,nome:f.name},r.rows);
     res.className='res ok';res.textContent=`${f.name}: ${fN(r.rows.length)} linhas carregadas${r.ign?`, ${fN(r.ign)} ignoradas por falta de dados`:''}.${det}`;
   }catch(e){res.className='res bad';res.textContent=e&&e.message==='lib'?'Não foi possível abrir o leitor de planilhas. Tente de novo.':e&&e.message==='db'?'Base compartilhada indisponível nesta tela.':'Não foi possível carregar: '+((e&&e.code)||(e&&e.message)||'erro')+'. Confira se você tem permissão de edição.';}}
 document.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>$('#'+b.dataset.up).click()));
 $('#upF').addEventListener('change',e=>subir(e.target,'forms','adicionar','resF'));
 $('#upFS').addEventListener('change',e=>subir(e.target,'forms','substituir','resF'));
-$('#upN').addEventListener('change',e=>subir(e.target,'nfs','substituir','resN'));
-$('#upE').addEventListener('change',e=>subir(e.target,'est','substituir','resE'));
+$('#cruzAtu').addEventListener('click',async e=>{const b=e.target;b.disabled=true;await carregaCruz(0);b.disabled=false;toast(CRUZ.st==='ok'?'NFs e estoque lidos de novo.':'Leitura feita, mas falta uma das bases. Confira abaixo.');});
+/* por que uma das bases não está valendo */
+function semBase(q){const x=CRUZ.d&&CRUZ.d[q],m=q==='nfs'?'NFs Pendentes':'Estoque';if(!x)return 'Lendo o módulo '+m+'…';
+  return x.erro?'Não foi possível ler o módulo '+m+' ('+esc(x.erro)+'). Sem ele, os pedidos não são cruzados.':q==='nfs'?'O módulo NFs Pendentes não tem carga de NFs pendentes. Sem ela, os pedidos não são cruzados.':'O módulo Estoque não tem posição gravada. Sem ela, os pedidos não são cruzados.';}
 function dadosRender(){if($('#vDados').hidden)return;
   if(CADV){let z=0,fl=0;CUSTO.forEach(v=>{if(!(v[1]>0))z++;if(v[2]===0)fl++;});
     $('#cadInfo').innerHTML=[['Versão em uso','v'+CADV.versao,`gerada em ${fD(CADV.geradoEm)}`],['Códigos BSeller',fN(CADV.n),`${fN(fl)} fora de linha`],['Custo zero',fN(z),'o pedido desses itens fica com valor parcial']].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="d">${esc(k[2])}</div></div>`).join('');}
   else $('#cadInfo').innerHTML='<p class="vazio">Carregando o Cadastro de Itens…</p>';
   if(NFP_INFO){const por=new Map();NFP.forEach(es=>es.forEach(e=>{const k=typeof e.d==='number'?e.d:typeof e.o==='number'?e.o:null;if(k!=null&&k!==2)por.set(k,(por.get(k)||0)+1);}));
     const top=[...por.entries()].sort((a,b)=>b[1]-a[1]);
-    $('#nfInfo').innerHTML=`<div class="kpis" style="margin:4px 0 8px">${[['NFs sem entrada',fN(NFP_INFO.nfs),'na carga mais recente'],['Itens pendentes',fN(NFP_INFO.itens),`${fN(NFP.size)} códigos BSeller`],['Carga',new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'),NFP_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>${top.length?`<div class="bars">${top.slice(0,8).map(([l,v])=>`<div class="b"><span>${esc(lojaNome(l))}</span><span class="t"><i style="width:${v/top[0][1]*100}%"></i></span><span style="text-align:right;font-weight:700">${fN(v)}</span></div>`).join('')}</div><p class="carga" style="margin:6px 0 0">Itens pendentes por loja.</p>`:''}`;}
-  else $('#nfInfo').innerHTML='<p class="vazio">Nenhuma exportação de NFs carregada. Sem ela, os pedidos não passam pela verificação de NF pendente.</p>';
+    $('#nfInfo').innerHTML=`<div class="kpis" style="margin:4px 0 8px">${[['NFs sem entrada',fN(NFP_INFO.nfs),'com ETR e sem entrada'],['Itens pendentes',fN(NFP_INFO.itens),`${fN(NFP.size)} códigos BSeller`],['Carga',new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'),NFP_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>${top.length?`<div class="bars">${top.slice(0,8).map(([l,v])=>`<div class="b"><span>${esc(lojaNome(l))}</span><span class="t"><i style="width:${v/top[0][1]*100}%"></i></span><span style="text-align:right;font-weight:700">${fN(v)}</span></div>`).join('')}</div><p class="carga" style="margin:6px 0 0">Itens pendentes por loja.</p>`:''}`;}
+  else $('#nfInfo').innerHTML='<p class="vazio">'+semBase('nfs')+'</p>';
   {const el=$('#nrInfo');if(el){let tirou=0;if(NFP)NFP.forEach(es=>es.forEach(e=>{if(nfComNR(e))tirou++;}));
     el.innerHTML=NRF_INFO?`<b>NRs incluídas à mão no módulo NFs Pendentes:</b> ${fN(NRF.size)} NF${NRF.size===1?'':'s'}${NFP?` · ${fN(tirou)} ite${tirou===1?'m':'ns'} desta carga saí${tirou===1?'u':'ram'} do aviso de NF pendente`:''} · ${NRF_INFO.origem==='cópia'?'cópia de '+esc(new Date(NRF_INFO.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})):'lida agora'}.`:'NRs incluídas à mão no módulo NFs Pendentes: ainda não lidas nesta tela.';}}
   if(EST_INFO){const por={};EST.forEach(es=>es.forEach(e=>{por[e.dep]=(por[e.dep]||0)+1;}));
-    $('#estInfo').innerHTML=`<div class="kpis" style="margin:4px 0 0">${[['Lojas com posição',fN(EST_INFO.lojas),'a mais recente de cada loja'],['Itens fora do vendável',fN(EST_INFO.itens),Object.keys(EST_DEP).filter(k=>por[k]).map(k=>k+' '+fN(por[k])).join(' · ')],['Última carga',fD(EST_INFO.dia),EST_INFO.nome]].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>`;}
-  else $('#estInfo').innerHTML='<p class="vazio">Nenhuma posição de estoque carregada. Sem ela, os pedidos não passam pela verificação de estoque.</p>';
+    $('#estInfo').innerHTML=`<div class="kpis" style="margin:4px 0 0">${[['Lojas com posição',fN(EST_INFO.lojas),'a mais recente de cada loja'],['Itens fora do vendável',fN(EST_INFO.itens),Object.keys(EST_DEP).filter(k=>por[k]).map(k=>k+' '+fN(por[k])).join(' · ')],['Posição mais recente',fD(EST_INFO.dia),EST_INFO.velho!==EST_INFO.dia?'a loja mais antiga está em '+fD(EST_INFO.velho):'todas no mesmo dia']].map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="v" style="font-size:22px">${esc(k[1])}</div><div class="d">${esc(k[2])}</div></div>`).join('')}</div>`;}
+  else $('#estInfo').innerHTML='<p class="vazio">'+semBase('est')+'</p>';
   const L=CARGAS.filter(c=>c.tipo==='forms'||c.tipo==='nfs'||c.tipo==='est').sort((a,b)=>b.quando-a.quando);
-  $('#tCargas').innerHTML=L.length?`<table><thead><tr><th>Quando</th><th>Arquivo</th><th>Tipo</th><th class="num">Linhas</th><th>Por</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(new Date(c.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(c.nome)}</td><td>${c.tipo==='est'?'Estoque com restrição · posição de '+esc(fD(c.dia)):c.tipo==='nfs'?'NFs pendentes de entrada':c.modo==='substituir'?'Forms · substituiu a base':'Forms · adicionou/atualizou'}</td><td class="num">${fN(c.nRows)}</td><td>${esc((c.por&&NOMES[c.por])||'—')}</td><td><button class="btn sm no" data-delc="${esc(c.key)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<p class="vazio">Nenhuma carga ainda. Vale a base embutida do Forms.</p>';}
+  $('#tCargas').innerHTML=L.length?`<table><thead><tr><th>Quando</th><th>Arquivo</th><th>Tipo</th><th class="num">Linhas</th><th>Por</th><th></th></tr></thead><tbody>${L.map(c=>`<tr><td>${esc(new Date(c.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}</td><td>${esc(c.nome)}</td><td>${c.tipo==='est'?'Estoque (não é mais usada)':c.tipo==='nfs'?'NFs pendentes (não é mais usada)':c.modo==='substituir'?'Forms · substituiu a base':'Forms · adicionou/atualizou'}</td><td class="num">${fN(c.nRows)}</td><td>${esc((c.por&&NOMES[c.por])||'—')}</td><td><button class="btn sm no" data-delc="${esc(c.key)}">Excluir</button></td></tr>`).join('')}</tbody></table>`:'<p class="vazio">Nenhuma carga ainda. Vale a base embutida do Forms.</p>';}
 $('#tCargas').addEventListener('click',async e=>{const b=e.target.closest('[data-delc]');if(!b)return;if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar exclusão';return;}b.disabled=true;await excluirCarga(b.dataset.delc);});
 
 /* ===== painel ===== */
@@ -627,14 +633,14 @@ function painel(){
 let NOMES={};
 async function nomes(ids){if(!U||!ids.length)return;try{const ps=await U.profiles(ids);for(const id of ids)NOMES[id]=(ps&&ps[id]&&ps[id].name)||'';}catch(e){}}
 function nfAvisoRender(){const el=$('#nfAviso');if(!el)return;
-  if(!CARGAS_LIDAS){el.innerHTML='';return;}
-  if(!NFP_INFO){el.innerHTML='<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de NF pendente desligada.</b> Nenhuma exportação de NFs carregada: os pedidos não estão sendo cruzados com NFs sem entrada. Carregue em <a href="#dados">Dados › NFs pendentes de entrada</a>.</div>';return;}
+  if(!CRUZ.d){el.innerHTML='';return;}
+  if(!NFP_INFO){el.innerHTML=`<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de NF pendente desligada.</b> ${semBase('nfs')} <a href="../nfs/#dados">Abrir NFs Pendentes</a>.</div>`;return;}
   const d=Math.floor((Date.now()-NFP_INFO.quando)/864e5);
-  el.innerHTML=d>=2?`<div class="aviso"><b>Base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))} (há ${d} dias).</b> A verificação de NF pendente usa essa foto. Atualize em <a href="#dados">Dados › NFs pendentes de entrada</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de NF pendente ativa · base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}, ${fN(NFP_INFO.nfs)} NFs sem entrada.</p>`;}
-function estAvisoRender(){const el=$('#estAviso');if(!el)return;if(!CARGAS_LIDAS){el.innerHTML='';return;}
-  if(!EST_INFO){el.innerHTML='<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de estoque desligada.</b> Nenhuma posição de estoque carregada. Carregue em <a href="#dados">Dados › Estoque com restrição</a>.</div>';return;}
-  const d=Math.floor((Date.now()-EST_INFO.quando)/864e5);
-  el.innerHTML=d>=2?`<div class="aviso"><b>Posição de estoque de ${esc(fD(EST_INFO.dia))} (carregada há ${d} dias).</b> A verificação de estoque usa essa foto. Atualize em <a href="#dados">Dados › Estoque com restrição</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de estoque ativa · posição de ${esc(fD(EST_INFO.dia))}, ${fN(EST_INFO.lojas)} loja(s).</p>`;}
+  el.innerHTML=d>=2?`<div class="aviso"><b>Base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))} (há ${d} dias).</b> A verificação de NF pendente usa essa foto. Atualize em <a href="../nfs/#dados">NFs Pendentes › Atualizar dados</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de NF pendente ativa · base de NFs de ${esc(new Date(NFP_INFO.quando).toLocaleDateString('pt-BR'))}, ${fN(NFP_INFO.nfs)} NFs sem entrada.</p>`;}
+function estAvisoRender(){const el=$('#estAviso');if(!el)return;if(!CRUZ.d){el.innerHTML='';return;}
+  if(!EST_INFO){el.innerHTML=`<div class="aviso" style="background:var(--bad-bg);color:var(--bad)"><b>Verificação de estoque desligada.</b> ${semBase('est')} <a href="../estoque/#dados">Abrir Estoque</a>.</div>`;return;}
+  const d=Math.floor((Date.parse(hojeISO())-Date.parse(EST_INFO.dia))/864e5);
+  el.innerHTML=d>=2?`<div class="aviso"><b>Posição de estoque de ${esc(fD(EST_INFO.dia))} (há ${d} dias).</b> A verificação de estoque usa essa foto. Atualize em <a href="../estoque/#dados">Estoque › Atualizar dados</a>.</div>`:`<p class="carga" style="margin:0 0 10px">Verificação de estoque ativa · posição de ${esc(fD(EST_INFO.dia))}, ${fN(EST_INFO.lojas)} loja(s).</p>`;}
 function filaRender(){nfAvisoRender();estAvisoRender();
   const f=SOL.filter(x=>x.status==null&&!x.excluido).sort((a,b)=>String(a.criadoEm).localeCompare(String(b.criadoEm)));$('#nFila').textContent=f.length;
   if(!f.length){$('#fila').innerHTML='<p class="vazio">Nenhum pedido aguardando. Quando uma loja enviar, ele aparece aqui na hora.</p>';return;}
@@ -642,7 +648,7 @@ function filaRender(){nfAvisoRender();estAvisoRender();
   $('#fila').innerHTML=`<div class="scroll"><table class="fila"><thead><tr><th>Protocolo</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo e justificativa</th><th>Análise</th></tr></thead><tbody>${f.map(x=>`<tr data-id="${esc(x._id)}">
    <td><b>${esc(x.prot)}</b><div style="font-size:12px;color:var(--muted)">${esc(fD(x.dataLocal||x.criadoEm))} ${esc(String(x.dataLocal||'').slice(11,16))}${x.uid&&NOMES[x.uid]?'<br>'+esc(NOMES[x.uid]):''}</div></td>
    <td>${esc(lojaNome(x.loja))}</td>
-   <td><b>${esc(x.bseller)}</b><div style="font-size:12px;color:var(--muted);max-width:220px;white-space:normal">${esc(x.desc||'')}</div>${nfPend(x.loja,x.bseller).length?`<button type="button" class="chip nf" data-nfv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">NF pendente · ver</button>`:''}${estRestr(x).length?` <button type="button" class="chip est" data-estv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">${esc(estChip(x))} · ver</button>`:''}</td>
+   <td><b>${esc(x.bseller)}</b><div style="font-size:12px;color:var(--muted);max-width:220px;white-space:normal">${esc(x.desc||'')}</div>${nfPend(x.loja,x.bseller).length?`<button type="button" class="chip nf" data-nfv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">NF pendente · ver</button>`:''}${estRestr(x).length?` <button type="button" class="chip est" data-estv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">${esc(estChip(x))} · ver</button>`:''}${x.cruz&&x.cruz.s==='ciente'?`<div style="font-size:12px;color:var(--muted);margin-top:4px" title="${esc([...(x.cruz.nf||[]).map(n=>'NF '+n),...(x.cruz.est||[])].join(' · '))}">A loja viu o aviso e continuou</div>`:x.cruz&&x.cruz.s==='sem'?'<div style="font-size:12px;color:var(--muted);margin-top:4px">Enviado sem conferência automática</div>':''}</td>
    <td class="num">${esc(x.qtd)}</td>
    <td class="num">${brl(x.valor)}${x.acima?'<div><span class="chip warn">acima do limite</span></div>':''}</td>
    <td class="just"><span class="chip ${x.tipo==='G'?'ok':'bad'}">${x.tipo==='G'?'Ganho':'Perda'}</span> ${esc(x.motivo)}${x.nfVenda?`<br>NF venda ${esc(x.nfVenda)} · NF dev. ${esc(x.nfDev)}`:''}${x.checklist?`<br>Checklist do litígio ${esc(x.checklist)}`:''}<br>“${esc(x.just)}”</td>
@@ -732,7 +738,10 @@ window.addEventListener('hashchange',rota);rota();
       DB.collection('sol').onSnapshot(snap=>{snap.docs.forEach(d=>{const uid=d.id;if(SUBS.has(uid))return;SUBS.add(uid);
         DB.collection('sol/'+uid+'/i').onSnapshot(s2=>{for(const k of [...ITENS.keys()])if(ITENS.get(k)._uid===uid)ITENS.delete(k);s2.docs.forEach(x=>{if(x.exists)ITENS.set(x.id,{...x.data(),_id:x.id,_uid:uid});});juntaSol();},erro);});},erro);
       carregaHist();}
-    ligarNRs();
+    if(!window.SENNA)ligarNRs();
+    /* Lojas: a filial vem do cadastro do usuário */
+    const fl=window.SENNA&&SENNA.filial&&SENNA.filial();if(fl&&LOJAS.some(l=>l.n===fl)){const s=$('#fLoja');s.value=String(fl);s.disabled=true;s.title='Loja do seu cadastro';}
+    carregaCruz();if(EDIT&&window.SENNA_CRUZ)SENNA_CRUZ.ouvir(()=>carregaCruz(0));
   }
   rota();
 })();

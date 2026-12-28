@@ -158,3 +158,10 @@ Como funciona:
 - `acessos/` + `assets/senna-acessos.js`: uso de cada módulo, só para o Moderador. A contagem fica em `assets/senna-runtime.js` (contarAcesso).
 - **Exige publicar o `firestore.rules` novo** (Firebase › Firestore Database › Regras). Sem isso nada é contado.
 - Grava pessoa, perfil, filial, módulo, dia e hora. Não grava o conteúdo consultado. Conta a partir da publicação.
+
+## Atualização de 28/12/2026 · Agenda, Solicitação de Ajustes, Rotativo
+- `firestore.rules` **não mudou** nesta atualização.
+- **Rotativo, NAL e NFs Pendentes:** a tela espera todas as cargas (antes desistia em 10 s e ficava com a base inicial). No Rotativo o mês acompanha a carga nova e há a opção **Ano (todos os meses)**. Resumo do Pit Stop só é gravado com todas as cargas lidas.
+- **Solicitação de Ajustes:** cruzamento automático em `assets/senna-cruzamento.js`, lendo NFs Pendentes e Estoque. Os uploads de NFs e estoque saíram da aba Dados.
+- **Agenda:** campo **Pessoa da agenda** em Usuários (`usuarios/<uid>.pessoaAgenda`) e aviso ao entrar em `assets/senna-agenda-aviso.js`. Pendente = dia útil sem programação nem folga nos últimos 30 dias, até hoje; feriado nacional não conta.
+- **Natal:** o gorro sai em 26/12 (`acessorioAte` em `assets/senna-eventos.js`); a árvore da Oficina fica até 06/01.

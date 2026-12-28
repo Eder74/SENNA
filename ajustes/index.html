@@ -1319,11 +1319,12 @@ async function conectar(){
   const timer=setTimeout(()=>setDbStatus('warn','Base compartilhada sem resposta: dados podem estar desatualizados'),10000);
   DB.doc('config/params').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.meta==='number'){META=d.meta;render();}},()=>{});
   DB.collection('cargas').onSnapshot(async snap=>{
-    if(!snap.metadata.fromCache)clearTimeout(timer);
+    if(!snap.metadata.fromCache)clearTimeout(timer);else if(!snap.docs.length)return;   /* cópia local vazia: espera o servidor, para não calcular nem resumir só com a base inicial */
     const lista=snap.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data()));
-    for(const c of lista){if(!CARGA_CACHE.has(c.id)){try{let z='';for(let p=0;p<(c.partes||0);p++){const s=await DB.doc(`cargas/${c.id}/partes/p${p}`).get();z+=s.exists?s.data().z:'';}
+    for(const c of lista){if(!CARGA_CACHE.has(c.id)){try{const ps=await Promise.all(Array.from({length:c.partes||0},(_,p)=>DB.doc(`cargas/${c.id}/partes/p${p}`).get()));const z=ps.map(s=>s.exists?s.data().z:'').join('');
       CARGA_CACHE.set(c.id,await gunzipB64(z));}catch(e){console.warn('carga ilegível',c.id,e);}}}
-    CARGAS=lista; rebuild(); setupFilters(); render(); pitstopAgendar();
+    CARGAS=lista; rebuild(); setupFilters(); render(); const ruim=lista.filter(c=>!CARGA_CACHE.has(c.id));if(ruim.length){setDbStatus('off',`${ruim.length} carga(s) não abriram: números incompletos`);return;}
+    pitstopAgendar();
     setDbStatus('ok',lista.length?`${lista.length} carga(s) aplicada(s)`:'Base compartilhada conectada');
   },e=>{clearTimeout(timer);setDbStatus('off','Erro ao ler a base compartilhada ('+e.code+')');});
 }

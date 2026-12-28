@@ -137,6 +137,9 @@
       let s=0;const t=setInterval(()=>{if(document.visibilityState!=='visible')return;s+=5;if(s<60)return;clearInterval(t);
         fs.setDoc(ref,Object.assign({},quem,{m:{[MOD]:{u:fs.increment(1)}}}),{merge:true}).catch(()=>{});},5000);
     }catch(e){console.warn('Acesso não contado:',(e&&e.code)||e);}}
+  /* quem está atrelado a uma pessoa da Agenda (tela Usuários) recebe, ao entrar, o aviso de agenda em dia ou pendente */
+  function avisoAgenda(){if(window.top!==window||!PERFIL.pessoaAgenda||!['auditor','piloto','moderador'].includes(PERFIL.papel))return;
+    const s=document.createElement('script');s.src=RAIZ+'assets/senna-agenda-aviso.js';s.dataset.raiz=RAIZ;document.head.appendChild(s);}
   const lojaFatia=()=>PERFIL&&PERFIL.papel==='loja'&&filialDoPerfil()?filialDoPerfil():null;
   function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
@@ -350,7 +353,7 @@
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
-        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();contarAcesso();});
+        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();contarAcesso();avisoAgenda();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();
