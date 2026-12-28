@@ -1072,7 +1072,7 @@ async function pitstopGravar(){
       const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
       try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
     if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
-      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:2,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
   })();})();
 /* ================= navegação ================= */
 const PAGES=['rede','acur','loja','cal','madrugada','conferir','base'];

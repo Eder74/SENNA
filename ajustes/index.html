@@ -1288,8 +1288,7 @@ function pitstopResumo(){
     if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
       const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
       try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
-    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
-      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+    /* no site, quem grava o resumo da Reunião é o pitstopGravar(), só depois que as cargas chegam */
   })();})();
 let PS_T=null,PS_ULT=null,RE_ULT=null;
 function pitstopAgendar(){clearTimeout(PS_T);PS_T=setTimeout(pitstopGravar,3000);}
@@ -1300,7 +1299,7 @@ async function pitstopGravar(){
     const r=pitstopResumo();if(!r)return;
     /* Reunião de Indicadores: o resumo é regravado depois que as cargas chegam (antes ficava só com a base inicial,
        ex.: até out/26, e o slide saía sem dez/26). Só lojas: o CD não entra no slide da reunião semanal. */
-    try{const cr=JSON.stringify(Object.assign({},r,{meta:META}));if(cr!==RE_ULT){await DB.doc('reuniao/resumo').set({v:1,modulo:'ajustes',geradoEm:new Date().toISOString(),corpo:cr});RE_ULT=cr;}}catch(e){}
+    try{const cr=JSON.stringify(Object.assign({},r,{meta:META}));if(cr!==RE_ULT){await DB.doc('reuniao/resumo').set({v:2,modulo:'ajustes',geradoEm:new Date().toISOString(),corpo:cr});RE_ULT=cr;}}catch(e){}
     const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
     const ref=DB.doc('pitstop/resumo');
     if(PS_ULT===null){const s=await ref.get();if(s.exists&&s.data().corpo===corpo){PS_ULT=corpo;return;}}

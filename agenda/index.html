@@ -149,6 +149,7 @@ table.esc{border-collapse:separate;border-spacing:0;font-size:12px}
 .esc thead th.hoje{background:var(--ldm-orange);color:#fff}.esc thead th.hoje b{color:#fff}
 .esc th.nm,.esc td.nm{position:sticky;left:0;background:var(--surface);z-index:3;text-align:left;min-width:150px;padding:6px 10px;border-right:2px solid var(--line)}
 .esc thead th.nm{z-index:4}
+.esc.sem{width:100%;table-layout:fixed;min-width:980px}.esc.sem thead th{font-size:12px}.esc.sem thead th.nm{width:150px}.esc.sem .cel{height:auto;min-height:44px;width:auto;padding:6px 7px;display:flex;align-items:center;justify-content:center}.esc.sem .cel .tx{font-size:11.5px;line-height:1.3;white-space:normal;overflow-wrap:anywhere}
 .esc td.nm b{color:var(--title);font-size:13.5px}
 .esc td.nm .note{font-size:11.5px}
 .esc td.fds{background:var(--surface-2)}
@@ -269,10 +270,11 @@ td.clk{cursor:pointer}
 
   <section id="page-agenda" hidden>
     <div class="topo">
-      <div class="mes"><button class="ib" id="mAnt" type="button" aria-label="Mês anterior">‹</button><b id="mNome">—</b><button class="ib" id="mProx" type="button" aria-label="Próximo mês">›</button></div>
+      <div class="mes"><button class="ib" id="mAnt" type="button" aria-label="Período anterior">‹</button><b id="mNome">—</b><button class="ib" id="mProx" type="button" aria-label="Próximo período">›</button></div>
       <button class="btn ghost small" id="mHoje" type="button">Hoje</button>
       <div class="chips" id="vModo">
-        <button class="chip" type="button" data-modo="escala" aria-pressed="true">Escala do time</button>
+        <button class="chip" type="button" data-modo="semana" aria-pressed="true">Hoje + 7 dias</button>
+        <button class="chip" type="button" data-modo="escala" aria-pressed="false">Mês do time</button>
         <button class="chip" type="button" data-modo="cal" aria-pressed="false">Calendário</button>
       </div>
       <span class="grow"></span>
@@ -286,7 +288,7 @@ td.clk{cursor:pointer}
     <div class="section-title" id="tVis">Escala do mês <span class="grow"></span><span class="note" id="vDica"></span></div>
     <div id="vista"></div>
     <details class="legd" id="legD"><summary>Ver legenda das cores e siglas</summary><div class="leg" id="leg"></div></details>
-    <div class="section-title">Resumo do mês por pessoa</div>
+    <div class="section-title">Resumo do mês por pessoa <span class="grow"></span><span class="note" id="resMes"></span></div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbRes"></table></div>
       <p class="note" style="margin:10px 0 0">Visitas = lojas visitadas em rotina (escritório, CD e home office não contam; mais de uma loja no dia conta cada uma). Dias úteis sem programação contam de segunda a sexta, sem os feriados nacionais.</p></div>
   </section>
@@ -491,11 +493,15 @@ let DIAS=new Map();           /* pid_iso -> registro do ano assinado */
 let GASTOS=[];                /* só moderador: gastos do ano assinado */
 let anoDias=null,anoGastos=null,unD=null,unG=null,okP=false,okD=false;
 const hj=new Date();
-const V={ano:hj.getFullYear(),mes:hj.getMonth(),modo:'escala',pes:'',pag:'agenda'};
+const V={ano:hj.getFullYear(),mes:hj.getMonth(),modo:'semana',base:'',pes:'',pag:'agenda'};
 const G={ano:hj.getFullYear(),mes:'',pes:'',cat:''};
 const ativos=()=>PESSOAS.filter(p=>p.ativo!==false).sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
 const pesDe=id=>PESSOAS.find(p=>p.id===id);
-const reg=(pid,iso)=>DIAS.get(pid+'_'+iso);
+const reg=(pid,iso)=>DIAS.get(pid+'_'+iso)||DIASX.get(pid+'_'+iso);
+/* visão Hoje + 7 dias: a janela pode virar o ano (fim de dezembro), então o outro ano é lido à parte */
+let DIASX=new Map(),anoX=null,unX=null;const JAN=7;
+function assinarDiasX(ano){if(!DB||anoX===ano)return;anoX=ano;if(unX)try{unX();}catch(e){}DIASX=new Map();
+  unX=DB.collection('dias').where('ano','==',ano).onSnapshot(s=>{const M=new Map();s.docs.forEach(d=>{const x=d.exists&&d.data();if(x&&x.pid&&x.dia)M.set(x.pid+'_'+x.dia,{id:d.id,...x});});DIASX=M;render();},()=>{});}
 const diasMes=(y,m)=>new Date(y,m+1,0).getDate();
 const fds=iso=>{const w=wdDe(iso);return w===0||w===6;};
 
@@ -560,8 +566,9 @@ function desenhaPessoas(ps,L){
   $('#pvL').querySelectorAll('[data-v]').forEach(c=>{c.checked=!OCULTOS.has(c.dataset.v);});}
 
 function renderAgenda(){
+  const sm=V.modo==='semana';if(sm){if(!V.base)V.base=hojeISO();V.ano=+V.base.slice(0,4);V.mes=+V.base.slice(5,7)-1;const f=+somaDia(V.base,JAN).slice(0,4);if(f!==V.ano)assinarDiasX(f);}
   assinarDias(V.ano);
-  $('#mNome').textContent=MESES[V.mes]+' '+V.ano;$('#hdMes').textContent=MESES[V.mes]+' '+V.ano;
+  $('#mNome').textContent=sm?fDc(V.base).slice(0,5)+' a '+fDc(somaDia(V.base,JAN)).slice(0,5):MESES[V.mes]+' '+V.ano;$('#hdMes').textContent=MESES[V.mes]+' '+V.ano;
   document.querySelectorAll('#vModo [data-modo]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modo===V.modo)));
   const ps=ativos();
   const L=visiveis(),oc=ps.filter(p=>OCULTOS.has(p.id));V.pes=oc.length&&L.length===1?L[0].id:'';desenhaPessoas(ps,L);
@@ -571,7 +578,7 @@ function renderAgenda(){
   if(!ps.length){$('#vista').innerHTML=`<div class="panel note">${PODE?'Nenhuma pessoa cadastrada ainda. Comece em <a href="#equipe">Equipe</a>: cadastre o time e volte aqui para programar os dias.':'Nenhuma pessoa cadastrada na agenda ainda.'}</div>`;$('#tbRes').innerHTML='';$('#leg').innerHTML='';$('#hdRes').textContent='time não cadastrado';return;}
   $('#legD').hidden=!L.length;
   if(!L.length){$('#vista').innerHTML='<div class="panel note">Ninguém marcado. Abra “Pessoas” e marque quem você quer ver.</div>';$('#tbRes').innerHTML='';$('#hdRes').textContent='ninguém marcado';return;}
-  if(V.modo==='escala')renderEscala(L);else renderCal(L);
+  if(V.modo==='cal')renderCal(L);else renderEscala(L);
   renderLegenda();renderResumo(L);
   if(oc.length){$('#vista').insertAdjacentHTML('beforeend',`<p class="note" style="margin:8px 2px 0">Fora da sua visualização: ${esc(oc.map(p=>p.nome).join(', '))}. Os totais desta tela contam só as pessoas marcadas.</p>`);$('#hdRes').textContent+=' (só pessoas marcadas)';}
 }
@@ -586,21 +593,23 @@ function renderHoje(ps){
 }
 
 function renderEscala(L){
-  const n=diasMes(V.ano,V.mes),h=hojeISO();$('#tVis').firstChild.textContent='Escala do mês ';
+  const sm=V.modo==='semana',n=sm?JAN+1:diasMes(V.ano,V.mes),h=hojeISO();$('#tVis').firstChild.textContent=sm?(V.base===h?'Hoje e os próximos 7 dias ':'Escala de 8 dias '):'Escala do mês ';
   $('#vDica').textContent=PODE?'Clique num dia para programar, mudar ou incluir gastos':'Clique num dia para ver o detalhe';
-  const ds=[];for(let d=1;d<=n;d++)ds.push(isoD(V.ano,V.mes,d));
-  let html='<div class="esc-wrap"><table class="esc"><thead><tr><th class="nm">Time</th>'+ds.map(iso=>{const F=ferDe(iso);const cls=F.some(f=>f.t==='nacional')?'fn':F.some(f=>f.t==='estadual'||f.t==='municipal')?'fm':F.length?'ff':'';
-    return `<th class="${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${cls}" ${F.length?`title="${esc(F.map(ferTxt).join('\n'))}"`:''}><span>${WD[wdDe(iso)]}</span><b>${+iso.slice(8)}</b>${F.length?`<i class="fx ${cls}" aria-label="${esc(F.map(ferTxt).join('; '))}">${cls==='fn'?'F':cls==='fm'?'M':'P'}</i>`:''}</th>`;}).join('')+'</tr></thead><tbody>';
+  const ds=[];for(let d=1;d<=n;d++)ds.push(sm?somaDia(V.base,d-1):isoD(V.ano,V.mes,d));
+  const wAnt=$('#vista .esc-wrap'),mesma=wAnt&&wAnt.dataset.k===V.modo+ds[0]?[wAnt.scrollLeft,wAnt.scrollTop]:null;   /* atualização ao vivo não perde a rolagem */
+  let html='<div class="esc-wrap" data-k="'+V.modo+ds[0]+'"><table class="esc'+(sm?' sem':'')+'"><thead><tr><th class="nm">Time</th>'+ds.map(iso=>{const F=ferDe(iso);const cls=F.some(f=>f.t==='nacional')?'fn':F.some(f=>f.t==='estadual'||f.t==='municipal')?'fm':F.length?'ff':'';
+    return `<th class="${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${cls}" ${F.length?`title="${esc(F.map(ferTxt).join('\n'))}"`:''}><span>${sm?WDN[wdDe(iso)]:WD[wdDe(iso)]}</span><b>${sm?iso.slice(8)+'/'+iso.slice(5,7):+iso.slice(8)}</b>${F.length?`<i class="fx ${cls}" aria-label="${esc(F.map(ferTxt).join('; '))}">${cls==='fn'?'F':cls==='fm'?'M':'P'}</i>`:''}</th>`;}).join('')+'</tr></thead><tbody>';
   html+=L.map(p=>{const rs0=ds.map(iso=>reg(p.id,iso)).filter(r=>r&&r.tipo==='rotina');const nl=rs0.reduce((s,r)=>s+lojasDe(r).length,0),nc=rs0.filter(r=>paradasDe(r).some(x=>+x.fil===2)).length;
-    const nm=p.nasc&&+p.nasc.slice(0,2)-1===V.mes?` · 🎂 ${p.nasc.slice(3)}/${p.nasc.slice(0,2)}`:'';
+    const nm=p.nasc&&(sm?ds.some(d=>d.slice(5)===p.nasc):+p.nasc.slice(0,2)-1===V.mes)?` · 🎂 ${p.nasc.slice(3)}/${p.nasc.slice(0,2)}`:'';
     return `<tr><td class="nm"><b>${esc(p.nome)}</b><div class="note">${nl} loja${nl===1?'':'s'}${nc?' · '+nc+' CD':''}${nm}</div></td>`+ds.map(iso=>{const r=reg(p.id,iso),v=visual(r),nv=p.nasc===iso.slice(5);
       const fl=r&&r.tipo==='rotina'?paradasDe(r).filter(x=>ehLocal(x.fil)).flatMap(x=>ferNaFilial(x.fil,iso)):[];
       const tt=`${p.nome} · ${fDw(iso)}: ${v?v.txt:'sem programação'}${nv?' · aniversário':''}${fl.length?' · ATENÇÃO: '+fl.map(ferTxt).join('; '):''}`;
-      const inner=v?`<div class="cel ${v.cls} ${fl.length?'alf':''}" style="--c:${v.c}">${esc(v.l1)}${v.l2&&v.cls!=='fol'?`<small>${esc(v.l2)}</small>`:''}${r.nGastos?`<span class="g" title="${r.nGastos} gasto(s)">R$</span>`:''}${nv?'<span class="nv">🎂</span>':''}</div>`
+      const inner=v?`<div class="cel ${v.cls} ${fl.length?'alf':''}" style="--c:${v.c}">${sm?`<span class="tx">${esc(v.txt)}</span>`:esc(v.l1)+(v.l2&&v.cls!=='fol'?`<small>${esc(v.l2)}</small>`:'')}${r.nGastos?`<span class="g" title="${r.nGastos} gasto(s)">R$</span>`:''}${nv?'<span class="nv">🎂</span>':''}</div>`
         :`<div class="cel vz">${nv?'<span class="nv">🎂</span>':''}</div>`;
       return `<td class="clk ${fds(iso)?'fds':''} ${iso===h?'hoje':''} ${ferNac(iso)?'fnc':''}" data-p="${esc(p.id)}" data-d="${iso}" title="${esc(tt)}">${inner}</td>`;}).join('')+'</tr>';}).join('');
   html+='</tbody><tfoot><tr><td class="nm">Em loja / CD</td>'+ds.map(iso=>{const c=L.filter(p=>{const r=reg(p.id,iso);return r&&r.tipo==='rotina'&&paradasDe(r).some(x=>ehLocal(x.fil));}).length;return `<td class="${fds(iso)?'fds':''}">${c||''}</td>`;}).join('')+'</tr></tfoot></table></div>';
   $('#vista').innerHTML=html;
+  const w=$('#vista .esc-wrap');if(mesma){w.scrollLeft=mesma[0];w.scrollTop=mesma[1];}else if(!sm){const t=w.querySelector('thead th.hoje'),c=w.querySelector('thead th.nm');if(t)w.scrollLeft=Math.max(0,t.offsetLeft-c.offsetWidth);}   /* no mês, já abre rolado no dia de hoje */
 }
 
 function renderCal(L){
@@ -625,6 +634,7 @@ function renderLegenda(){
 }
 
 function renderResumo(L){
+  $('#resMes').textContent=MESES[V.mes]+' '+V.ano;
   const n=diasMes(V.ano,V.mes),ds=[];for(let d=1;d<=n;d++)ds.push(isoD(V.ano,V.mes,d));
   const rows=L.map(p=>{const rs=ds.map(iso=>reg(p.id,iso)).filter(Boolean);const rot=rs.filter(r=>r.tipo==='rotina');
     const loja=rot.flatMap(lojasDe),cd=rot.filter(r=>paradasDe(r).some(x=>+x.fil===2)),ho=rot.filter(r=>r.fil===HO||r.fil===ESC);
@@ -637,10 +647,12 @@ function renderResumo(L){
     rows.map(r=>`<tr><td><b>${esc(r.p.nome)}</b></td><td class="n">${r.loja}</td><td class="n">${r.lojas}</td><td class="n">${r.cd}</td><td class="n">${r.ho}</td><td class="n">${r.km?fN(r.km):''}</td><td>${Object.keys(r.ac).length?ACOES.filter(a=>r.ac[a.k]).map(a=>`<span class="flag inf" style="border-color:${a.c}">${esc(a.ab)} ${r.ac[a.k]}</span>`).join(' '):'<span class="note">—</span>'}</td><td class="n">${r.bh||''}</td><td class="n">${r.an||''}</td><td class="n">${r.fe||''}</td><td class="n">${r.dc||''}</td><td class="n">${r.be||''}</td><td class="n">${r.ds||''}</td><td class="n">${r.sem?`<span class="flag warn">${r.sem}</span>`:'<span class="flag ok">0</span>'}</td></tr>`).join('')+'</tbody>';
 }
 
-$('#mAnt').onclick=()=>{V.mes--;if(V.mes<0){V.mes=11;V.ano--;}render();};
-$('#mProx').onclick=()=>{V.mes++;if(V.mes>11){V.mes=0;V.ano++;}render();};
-$('#mHoje').onclick=()=>{V.ano=hj.getFullYear();V.mes=hj.getMonth();render();};
-$('#vModo').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;V.modo=b.dataset.modo;render();});
+$('#mAnt').onclick=()=>{if(V.modo==='semana'){V.base=somaDia(V.base||hojeISO(),-JAN);render();return;}V.mes--;if(V.mes<0){V.mes=11;V.ano--;}render();};
+$('#mProx').onclick=()=>{if(V.modo==='semana'){V.base=somaDia(V.base||hojeISO(),JAN);render();return;}V.mes++;if(V.mes>11){V.mes=0;V.ano++;}render();};
+$('#mHoje').onclick=()=>{V.base=hojeISO();const [y,m]=partes(V.base);V.ano=y;V.mes=m;$('#vista').innerHTML='';render();};
+$('#vModo').addEventListener('click',e=>{const b=e.target.closest('[data-modo]');if(!b)return;
+  if(b.dataset.modo==='semana'&&V.modo!=='semana'){const h=hojeISO();V.base=isoD(V.ano,V.mes,1).slice(0,7)===h.slice(0,7)?h:isoD(V.ano,V.mes,1);}
+  V.modo=b.dataset.modo;render();});
 $('#pvB').onclick=()=>abrePessoas($('#pvC').hidden);
 $('#pvT').onclick=()=>{OCULTOS.clear();guardaOcultos();};
 $('#pvL').addEventListener('change',e=>{const id=e.target.dataset.v;if(!id)return;if(e.target.checked)OCULTOS.delete(id);else OCULTOS.add(id);guardaOcultos();});
@@ -765,7 +777,7 @@ async function executaImp(){const sub=$('#iSub')?$('#iSub').checked:false;const 
   VREG={ano:null,regs:[]};
   toast(falhas?`${feitos} dia(s) importados, ${falhas} falharam. Confira a permissão e importe de novo só os que faltaram.`:`${feitos} dia(s) importados.`);fecharModal();render();}
 $('#btnImp').onclick=abrirImp;
-$('#btnNovo').onclick=()=>formDia(V.pes||'',(()=>{const h=hojeISO();return +h.slice(0,4)===V.ano&&+h.slice(5,7)-1===V.mes?h:isoD(V.ano,V.mes,1);})());
+$('#btnNovo').onclick=()=>formDia(V.pes||'',(()=>{const h=hojeISO();if(V.modo==='semana')return h>=V.base&&h<=somaDia(V.base,JAN)?h:V.base;return +h.slice(0,4)===V.ano&&+h.slice(5,7)-1===V.mes?h:isoD(V.ano,V.mes,1);})());
 $('#vista').addEventListener('click',e=>{const t=e.target.closest('[data-d]');if(!t)return;abrirDia(t.dataset.p||'',t.dataset.d);});
 /* Sua agenda: para o usuário atrelado a uma pessoa (tela Usuários). Clicar no dia pendente abre a programação dele. */
 let MA_T=0;function minhaAgenda(){clearTimeout(MA_T);MA_T=setTimeout(async()=>{const A=window.SENNA_AGENDA,el=$('#minhaAg');if(!A){if(window.SENNA&&SENNA.perfil&&(SENNA.perfil()||{}).pessoaAgenda&&!minhaAgenda.n){minhaAgenda.n=1;setTimeout(minhaAgenda,1500);}return;}

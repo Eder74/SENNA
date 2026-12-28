@@ -1219,8 +1219,11 @@ function pitstopResumo(){
     if(E&&typeof E.emit==='function'){const quer=i=>!!(i&&typeof i==='object'&&i.senna==='reuniao');
       const manda=async()=>{const r=await pronto();try{E.emit({senna:'reuniao',modulo:MODN,corpo:r?JSON.stringify(r):null,erro:r?null:'sem dados'});}catch(e){}};
       try{if(quer(E.input&&E.input()))manda();}catch(e){}try{E.onInput&&E.onInput(i=>{if(quer(i))manda();});}catch(e){}}
-    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const r=await pronto();if(!r)return;
-      const db=await window.claude.use('db');await db.doc('reuniao/resumo').set({v:1,modulo:MODN,geradoEm:new Date().toISOString(),corpo:JSON.stringify(r)});}catch(e){}}
+    if(window.SENNA){try{await SENNA.pronto;const u=await window.claude.use('user');if(!u||!(await u.canEdit()))return;const db=await window.claude.use('db');let ULT=null;
+      /* grava de novo sempre que os números mudam (antes era uma vez só, ao abrir, e podia sair sem as cargas). v:2 = gerado com todas as cargas */
+      const G=window.SENNA_REUNIAO_GRAVA=async()=>{const r=gera();if(!r)return false;const corpo=JSON.stringify(r);if(corpo===ULT)return true;ULT=corpo;
+        await db.doc('reuniao/resumo').set({v:2,modulo:MODN,geradoEm:new Date().toISOString(),corpo});return true;};
+      for(let k=0;k<1200;k++){let ok=false;try{ok=await G();}catch(e){if(e&&e.code)break;}if(ok)break;await new Promise(o=>setTimeout(o,500));}}catch(e){}}
   })();})();
 let PS_T=null,PS_ULT=null;
 let CARGAS_OK=false,CARGAS_MSG='';   /* CARGAS_OK: todas as cargas compartilhadas foram lidas */
@@ -1231,6 +1234,7 @@ async function pitstopGravar(){
   try{
     if(!SDB||!UCAP)return;                       /* sem base compartilhada não há o que gravar */
     if(!(await UCAP.canEdit()))return;              /* só quem edita o módulo gera o resumo */
+    try{if(window.SENNA_REUNIAO_GRAVA)await window.SENNA_REUNIAO_GRAVA();}catch(e){}   /* antes do Pit Stop: a atualização diária fecha o módulo assim que ele grava */
     const r=pitstopResumo();if(!r)return;
     const corpo=JSON.stringify(r);if(corpo===PS_ULT)return;
     const ref=SDB.doc('pitstop/resumo');

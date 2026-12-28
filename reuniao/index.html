@@ -280,20 +280,42 @@ let DB=null,U=null,DL=null,ME=null,PILOTO=false;
 const RES={};   /* modulo -> {corpo, quando} */
 const CFG={capa:true,ajustes:{on:true,p:'',cons:'prev'},rotativo:{on:true,p:''},nal:{on:true,p:''},io:{on:true,inv:[]},nfs:{on:true,p:''}};
 try{const s=JSON.parse(localStorage.getItem('reuniao.cfg')||'null');if(s)for(const k in s)if(k in CFG)CFG[k]=typeof CFG[k]==='object'?{...CFG[k],...s[k]}:s[k];}catch(e){}
+CFG.rotativo.p='';   /* o Rotativo abre sempre na semana mais recente: período guardado de outra reunião envelhece */
 const salvaCfg=()=>{try{localStorage.setItem('reuniao.cfg',JSON.stringify(CFG));}catch(e){}};
 
 /* ================= dados ================= */
-function setRes(k,corpo,quando){try{const c=typeof corpo==='string'?JSON.parse(corpo):corpo;if(!c)return;RES[k]={corpo:c,quando:quando||Date.now()};}catch(e){}}
+function setRes(k,corpo,quando,v){try{const c=typeof corpo==='string'?JSON.parse(corpo):corpo;if(!c)return;RES[k]={corpo:c,quando:quando||Date.now(),v:v||0};}catch(e){}}
 async function lerCache(){
   if(window.SENNA&&typeof SENNA.fs==='function'){try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();
-    await Promise.all(MODS.map(async m=>{try{const s=await fs.getDoc(fs.doc(base,`modulos/${m.k}/reuniao/resumo`));if(s.exists()){const d=s.data();setRes(m.k,d.corpo,Date.parse(d.geradoEm)||null);}}catch(e){}}));}catch(e){}return;}
+    await Promise.all(MODS.map(async m=>{try{const s=await fs.getDoc(fs.doc(base,`modulos/${m.k}/reuniao/resumo`));if(s.exists()){const d=s.data();setRes(m.k,d.corpo,Date.parse(d.geradoEm)||null,d.v);}}catch(e){}}));}catch(e){}return;}
   if(!DB)return;
   await Promise.all(MODS.map(async m=>{try{const s=await DB.doc('resumo/'+m.k).get();if(s.exists){const d=s.data();setRes(m.k,d.corpo,d.quando);}}catch(e){}}));
 }
+/* site: módulos cujo resumo está atrás da base (carga gravada depois do resumo, ou resumo da versão antiga, que podia sair sem as cargas) */
+async function atrasados(){const fs=SENNA.fs(),base=SENNA.base();
+  const L=await Promise.all(MODS.map(async m=>{const r=RES[m.k];if(!r||r.v<2)return m;
+    try{const q=await fs.getDocs(fs.collection(base,`modulos/${m.k}/${m.k==='io'?'inventarios':'cargas'}`));
+      const ult=Math.max(0,...q.docs.map(d=>{const x=d.data();return Date.parse(x.atualizadoEm||x.criadoEm||'')||0;}));return ult>r.quando?m:null;}catch(e){return null;}}));
+  return L.filter(Boolean);}
+/* site: abre o módulo escondido; ao abrir, ele recalcula com todas as cargas e grava o resumo novo */
+function abrirModulo(m){return new Promise(ok=>{const fs=SENNA.fs(),ref=fs.doc(SENNA.base(),`modulos/${m.k}/reuniao/resumo`),t0=Date.now(),antes=RES[m.k]?RES[m.k].quando:0;
+  const f=document.createElement('iframe');f.src='../'+m.k+'/';f.tabIndex=-1;f.title='Atualização dos indicadores';f.setAttribute('aria-hidden','true');
+  f.style.cssText='position:fixed;left:-3000px;top:0;width:1280px;height:800px;border:0;opacity:0;pointer-events:none';document.body.appendChild(f);
+  let visto=0,ult=null;const fim=v=>{clearInterval(t);f.remove();ok(v);};
+  const t=setInterval(async()=>{try{const s=await fs.getDoc(ref);if(s.exists()){const d=s.data(),g=Date.parse(d.geradoEm)||0;if(d.v>=2&&g>antes&&g>=t0-6e4&&g!==visto){visto=g;ult={d,g,em:Date.now()};}}}catch(e){}
+    if(ult&&Date.now()-ult.em>4500)fim(ult);else if(Date.now()-t0>240000)fim(ult);},1500);});}   /* espera 4,5 s sem mudança: o módulo pode regravar */
+async function atualizarSite(lista){if(ATU||!lista.length)return;ATU=true;['#btnAtu','#btnAtu2'].forEach(s=>$(s).disabled=true);const PROG={},falhou=[];
+  const av=document.createElement('div');av.id='avAtu';av.className='panel';av.setAttribute('role','status');av.style.cssText='margin-bottom:14px;border-left:4px solid #FE5000';$('#page-slides').prepend(av);
+  for(const [i,m] of lista.entries()){PROG[m.k]='lendo';av.textContent=`Atualizando ${m.nome} (${i+1} de ${lista.length}). Os slides mudam sozinhos; espere terminar para apresentar ou baixar o PowerPoint.`;$('#hdDb').className='pill warn';$('#hdDbTxt').textContent='Atualizando '+m.nome+'…';renderDados(PROG);
+    const r=await abrirModulo(m);if(r){setRes(m.k,r.d.corpo,r.g,r.d.v);PROG[m.k]='ok';}else{PROG[m.k]='falhou';falhou.push(m.nome);}
+    render();renderDados(PROG);}
+  ATU=false;['#btnAtu','#btnAtu2'].forEach(s=>$(s).disabled=false);
+  if(falhou.length){av.textContent=`Não atualizou: ${falhou.join(', ')}. Os slides usam a última cópia. Abra o módulo e veja se todas as cargas foram lidas.`;$('#hdDbTxt').textContent=falhou.length+' módulo(s) sem atualizar';}
+  else{av.remove();$('#hdDb').className='pill ok';$('#hdDbTxt').textContent='Indicadores atualizados';}}
 /* claude.ai: abre cada módulo embutido e escondido, um de cada vez, e pede o resumo */
 let ATU=false;
 async function atualizar(){
-  if(window.SENNA){await lerCache();render();toast('Releitura feita. No site, cada módulo atualiza o próprio resumo quando alguém da Prevenção o abre.');return;}
+  if(window.SENNA){await atualizarSite(MODS);return;}
   if(ATU)return;let emb=null;try{emb=await window.claude.use('embed');}catch(e){}
   if(!emb||typeof emb.render!=='function'){toast('Esta tela não consegue abrir os módulos embutidos. Os slides usam a última cópia guardada.');return;}
   ATU=true;['#btnAtu','#btnAtu2'].forEach(s=>$(s).disabled=true);const PROG={};
@@ -313,7 +335,7 @@ async function atualizar(){
   const f=Object.values(PROG).filter(v=>v!=='ok').length;toast(f?`${f} módulo(s) não responderam: os slides usam a última cópia deles.`:'Dados dos 5 módulos atualizados.');}
 
 function renderDados(PROG){PROG=PROG||{};
-  $('#dadosNota').textContent=window.SENNA?'No site, cada módulo grava o próprio resumo quando alguém da Prevenção o abre. Aqui aparece a data de cada um.':'Atualizar abre cada módulo escondido e copia o resumo (leva 1 a 2 minutos). A cópia fica guardada para a próxima reunião.';
+  $('#dadosNota').textContent=window.SENNA?'Ao abrir a Reunião, os módulos com carga mais nova que o resumo são atualizados sozinhos. O botão refaz os cinco (pode levar alguns minutos).':'Atualizar abre cada módulo escondido e copia o resumo (leva 1 a 2 minutos). A cópia fica guardada para a próxima reunião.';
   $('#dados').innerHTML=MODS.map(m=>{const r=RES[m.k],c=r&&r.corpo,p=PROG[m.k];
     return `<div class="dm"><b>${esc(m.nome)}</b><div class="s">${c?'Dados até '+fD(c.dadosAte||(c.invs&&c.invs[0]&&c.invs[0].data))+' · copiado em '+new Date(r.quando).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}):'Sem cópia ainda'}</div>
       ${p?`<div class="s"><span class="flag ${p==='ok'?'ok':p==='lendo'?'inf':'warn'}">${p==='ok'?'atualizado':p==='lendo'?'lendo…':p}</span></div>`:''}</div>`;}).join('');
@@ -371,7 +393,7 @@ function slideRotativo(pk){const c=RES.rotativo&&RES.rotativo.corpo;const S={n:'
   const ag=L=>{const tot=soma(L,x=>x.tot),rea=soma(L,x=>x.rea),est=soma(L,x=>x.est),dv=soma(L,x=>x.dv),sw=soma(L,x=>x.sku!=null?x.sku*x.rea:0),sn=soma(L,x=>x.sku!=null?x.rea:0);
     return {tot,rea,dv,real:tot?rea/tot:null,qtd:est?1-dv/est:null,sku:sn?sw/sn:null};};
   const A=ag(L);const abaixo=L.filter(x=>(x.real!=null&&x.real*100<m.rMin)||(x.qtd!=null&&x.qtd*100<m.qMin)).sort((a,b)=>(a.real??1)-(b.real??1));
-  const ev=pk.startsWith('S:')?sem.filter(s=>s.ini<=pk.slice(2)).slice(-6).map(s=>({l:fDc(s.ini),a:ag(Object.values(s.lojas))})):(c.periodos||[]).filter(p=>p.length===7&&p.startsWith(pk.slice(0,4))&&(pk.length===4||p<=pk)).sort().slice(-8).map(p=>({l:mesCurto(p),a:ag(cel(c,p))}));
+  const ev=pk.startsWith('S:')?sem.filter(s=>s.ini<=pk.slice(2)).slice(-6).map(s=>({l:fDc(s.ini),a:ag(Object.values(s.lojas))})):(c.periodos||[]).filter(p=>p.length===7&&p.startsWith(pk.slice(0,4))&&(pk.length===4||p<=pk)).sort().slice(pk.length===4?-12:-8).map(p=>({l:mesCurto(p),a:ag(cel(c,p))}));
   const t1=(v,ok,min)=>tomDe(v==null?null:v*100,ok,min);
   return {...S,
     call:{tom:A.real!=null&&A.real*100>=m.rOk&&A.qtd*100>=m.qOk?'ok':abaixo.length?'ruim':'at',txt:`Realização de ${fP(A.real)} das listas (meta ${m.rOk}%) e acuracidade por quantidade de ${fP(A.qtd)} (meta ${m.qOk}%). ${abaixo.length?`Abaixo do mínimo: ${abaixo.slice(0,5).map(x=>lojaNome(x.l)).join(', ')}${abaixo.length>5?'…':''}.`:'Nenhuma loja abaixo do mínimo.'}`},
@@ -587,7 +609,7 @@ async function iniciar(){
   await lerCache();
   const n=Object.keys(RES).length;$('#hdDb').className='pill '+(n===5?'ok':'warn');$('#hdDbTxt').textContent=`${n} de 5 módulos com dados`;
   irPara(location.hash.slice(1));render();
-  if(!n&&!window.SENNA)atualizar();
+  if(window.SENNA)try{await atualizarSite(await atrasados());}catch(e){console.warn('Atualização da Reunião:',(e&&e.code)||e);}else if(!n)atualizar();
 }
 iniciar();
 }

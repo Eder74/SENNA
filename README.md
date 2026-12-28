@@ -165,3 +165,5 @@ Como funciona:
 - **Solicitação de Ajustes:** cruzamento automático em `assets/senna-cruzamento.js`, lendo NFs Pendentes e Estoque. Os uploads de NFs e estoque saíram da aba Dados.
 - **Agenda:** campo **Pessoa da agenda** em Usuários (`usuarios/<uid>.pessoaAgenda`) e aviso ao entrar em `assets/senna-agenda-aviso.js`. Pendente = dia útil sem programação nem folga nos últimos 30 dias, até hoje; feriado nacional não conta.
 - **Natal:** o gorro sai em 26/12 (`acessorioAte` em `assets/senna-eventos.js`); a árvore da Oficina fica até 06/01.
+- **Reunião de Indicadores:** ao abrir, atualiza sozinha os módulos cujo resumo está atrás da última carga (abre o módulo escondido e espera o resumo novo). O resumo só é gravado com todas as cargas lidas (`v:2`).
+- **Agenda:** abre em **Hoje + 7 dias**, inclusive na virada do ano; no mês, a escala já abre rolada no dia de hoje.
