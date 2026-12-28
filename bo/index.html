@@ -95,6 +95,7 @@ textarea{min-height:110px;resize:vertical}
 .sol .r{grid-column:1/-1;font-size:13px;border-top:1px dashed var(--line);padding-top:8px;color:var(--text)}
 .sol .r b{color:var(--ok)}
 .sol .dir{text-align:right}
+@media(max-width:560px){.sol{grid-template-columns:minmax(0,1fr)}.sol .dir{text-align:left}}
 .ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:160px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}

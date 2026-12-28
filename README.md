@@ -168,5 +168,7 @@ Como funciona:
 - **Reunião de Indicadores:** ao abrir, atualiza sozinha os módulos cujo resumo está atrás da última carga (abre o módulo escondido e espera o resumo novo). O resumo só é gravado com todas as cargas lidas (`v:2`).
 - **Agenda:** abre em **Hoje + 7 dias**, inclusive na virada do ano; no mês, a escala já abre rolada no dia de hoje.
 - **NFs Pendentes:** aba **NFs pendentes** (uma linha por NF, pela loja de destino), a partir da carga de NFs pendentes.
-- **Pit Stop:** Perdas = 100 dentro da meta e faixas depois dela (`FAIXAS_PERDA`); NFs = 100 até a meta, caindo até 0 em 10%; NET sem GCTO e GSAC, que aparecem à parte.
+- **Pit Stop:** Perdas = 100 até 0,25% da venda paga, 99 a 80 até 0,50% (meta), 79 a 20 até 1,00% e 0 acima (`FAIXAS_PERDA`); NFs = 100 até a meta, caindo até 0 em 10%; NET sem GCTO e GSAC, que aparecem à parte.
 - **Operação CD:** perfil `cd`, só leitura de NFs Pendentes, NAL e Estoque (exige `firestore.rules` de 28/12). **NFs pendentes:** operação pela Lógica Estoque, filtros com várias opções e consolidado por loja.
+- **Manual da Loja (`manual/`):** página única, aberta sem login, com telas de exemplo (dados fictícios). Links na Central, na tela de entrada e em Conta (celular).
+- **Lojas:** Solicitação de Ajustes ganhou **Minhas solicitações** (situação copiada por Piloto/Moderador para `dev` no pedido); abas internas ocultas (`ABAS_OCULTAS_LOJA` no runtime); meta de perda fixa em 0,50% da venda paga em Resultados e no Pit Stop.

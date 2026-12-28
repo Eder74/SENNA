@@ -78,7 +78,7 @@
     'auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem conexão com a internet.'})[e&&e.code]||('Não foi possível concluir ('+((e&&e.code)||e)+').');
   function telaEntrar(){ui();document.getElementById('sx-ov').hidden=false;
     bd().innerHTML=`<b>Entrar</b><label for="sx-e">E-mail</label><input id="sx-e" type="email" autocomplete="username" inputmode="email"><label for="sx-s">Senha</label><input id="sx-s" type="password" autocomplete="current-password">
-    <button class="p" id="sx-go">Entrar</button><div id="sx-msg"></div><p style="margin:12px 0 0;font-size:13px">Primeiro acesso? <a id="sx-cad">Solicitar acesso</a> · <a id="sx-esq">Esqueci a senha</a></p>`;
+    <button class="p" id="sx-go">Entrar</button><div id="sx-msg"></div><p style="margin:12px 0 0;font-size:13px">Primeiro acesso? <a id="sx-cad">Solicitar acesso</a> · <a id="sx-esq">Esqueci a senha</a> · <a href="${RAIZ}manual/">Manual da Loja</a></p>`;
     if(EXPIROU){EXPIROU=false;setTimeout(()=>msg('Seus 30 dias de acesso neste aparelho terminaram. Entre de novo.','e'),0);}
     const go=async()=>{const b=document.getElementById('sx-go');b.disabled=true;msg('');PERGUNTAR=true;try{await authMod.setPersistence(auth,authMod.browserLocalPersistence);}catch(e){}
       try{await authMod.signInWithEmailAndPassword(auth,document.getElementById('sx-e').value.trim(),document.getElementById('sx-s').value);}catch(e){PERGUNTAR=false;msg(erroTxt(e),'e');b.disabled=false;}};
@@ -120,6 +120,11 @@
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
   const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','imagens','bo'];
   const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','imagens','bo'];
+  /* abas que o perfil Lojas não vê em cada módulo (mapa de perfis de 21/12/2026). Digitar o endereço da aba também não abre. */
+  const ABAS_OCULTAS_LOJA={ajustes:['lojas','cd','lancamentos','dados'],rotativo:['parcial','gerador','dados'],nal:['evolucao','pessoas','dados'],nfs:['mensal','rotas','dados'],estoque:['saude','dados'],io:['madrugada','conferir','base'],bo:['monitoramento','lojas']};
+  function ocultarAbas(){const L=PERFIL&&PERFIL.papel==='loja'&&ABAS_OCULTAS_LOJA[MOD];if(!L)return;
+    const st=document.createElement('style');st.textContent=L.map(x=>`[data-page="${x}"],nav a[href="#${x}"],#page-${x}`).join(',')+'{display:none!important}';document.head.appendChild(st);
+    const ini=MOD==='bo'?'nova':MOD==='io'?'rede':'painel',vig=()=>{if(L.includes(location.hash.slice(1)))location.replace('#'+ini);};vig();window.addEventListener('hashchange',vig);}
   const filialDoPerfil=()=>{const f=PERFIL&&PERFIL.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
   const modsDoPerfil=()=>PERFIL&&PERFIL.papel==='loja'?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
   /* o que o usuário Lojas lê da fatia: coleções do módulo (c) e bases embutidas (e). Mesma lista de SENNA_FATIAS.LEITURA. */
@@ -164,7 +169,7 @@
     const abrir=t=>{if(!sh.hidden&&sh.dataset.t===t){sh.hidden=true;return;}sh.dataset.t=t;
       sh.innerHTML=t==='mods'?`<div class="sx-h">Módulos</div><div class="sx-grid">${MODULOS.filter(m=>(!modsDoPerfil()||modsDoPerfil().includes(m[0]))&&quemVe(PERFIL&&PERFIL.papel,PERFIL&&PERFIL.filial,m[0])).map(m=>`<a href="${RAIZ}${m[0]}/" class="${m[0]===MOD?'on':''}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join('')}</div>`
         :`<div class="sx-h">${esc(PERFIL.nome||PERFIL.email)}</div><div class="sx-sub">${esc(PERFIL.email||'')} · ${esc(papelTxt(PERFIL.papel))}</div>
-          <div class="sx-list">${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
+          <div class="sx-list"><a href="${RAIZ}manual/">Manual da Loja</a>${PERFIL.papel==='moderador'?`<a href="${RAIZ}moderacao/">Usuários e acessos</a><a href="${RAIZ}importar/">Importar dados</a>`:''}
           <button type="button" id="sx-inst" ${instalar?'':'hidden'}>Instalar o app neste aparelho</button>
           ${/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone?'<div class="sx-dica">Para instalar no iPhone/iPad: toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</div>':''}
           <button type="button" id="sx-out2" class="sx-sair">Sair</button></div>`;
@@ -356,7 +361,7 @@
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
-        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);pronto();travarFiltros();filtrarCentral();contarAcesso();avisoAgenda();});
+        document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);ocultarAbas();pronto();travarFiltros();filtrarCentral();contarAcesso();avisoAgenda();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',go);else go();

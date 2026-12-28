@@ -1316,7 +1316,10 @@ async function conectar(){
   if(!db){setDbStatus('off','Base compartilhada indisponível: só leitura');renderDados();return;}
   DB=db; setDbStatus('warn','Sincronizando cargas…');
   const timer=setTimeout(()=>setDbStatus('warn','Base compartilhada sem resposta: dados podem estar desatualizados'),10000);
-  DB.doc('config/params').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.meta==='number'){META=d.meta;render();}},()=>{});
+  /* Lojas: meta fixa de 0,50% sobre a venda paga (28/12/2026). A meta gravada em config/params é a de uso interno. */
+  const LJ=!!(window.SENNA&&SENNA.perfil&&(SENNA.perfil()||{}).papel==='loja');
+  if(LJ){META=-0.005;F.base='vp';$('#fBase').value='vp';$('#fBase').closest('label').style.display='none';render();}
+  else DB.doc('config/params').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.meta==='number'){META=d.meta;render();}},()=>{});
   DB.collection('cargas').onSnapshot(async snap=>{
     if(!snap.metadata.fromCache)clearTimeout(timer);else if(!snap.docs.length)return;   /* cópia local vazia: espera o servidor, para não calcular nem resumir só com a base inicial */
     const lista=snap.docs.filter(d=>d.exists).map(d=>Object.assign({id:d.id},d.data()));

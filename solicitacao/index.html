@@ -78,6 +78,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--laranja);outline:none
 .passos{margin:0;padding-left:20px;font-size:14px}.passos li{margin:6px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;background:var(--chip);color:var(--muted);white-space:nowrap}
 .chip.ok{background:var(--ok-bg);color:var(--ok)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.ped{border:1px solid var(--line);border-radius:14px;margin:12px 0 0;overflow:hidden}.ped-h{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;padding:12px 14px;background:var(--surface-2)}.ped-h b{font-size:16px}.ped-h span{font-size:13px;color:var(--muted)}.ped-i{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:11px 14px;border-top:1px solid var(--line);font-size:14px}.ped-i small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}.ped-i .mot{grid-column:1/-1;margin:4px 0 0;padding:9px 12px;border-radius:9px;background:var(--bad-bg);color:var(--bad);font-size:13.5px;overflow-wrap:anywhere}
+.ped .chip.ok,#minhas .chip.ok{color:#4CC38A !important;border-color:#4CC38A !important;background:rgba(76,195,138,.14) !important}.ped .chip.warn,#minhas .chip.warn{color:#FEBD01 !important;border-color:#FEBD01 !important;background:rgba(254,189,1,.12) !important}.ped .chip.bad,#minhas .chip.bad{color:#FF6B6B !important;border-color:#FF6B6B !important;background:rgba(255,107,107,.14) !important}#minhas .chip{margin-top:5px}@media(max-width:560px){.ped-i{grid-template-columns:minmax(0,1fr)}.ped-i .chip{justify-self:start}}
 .minhas{list-style:none;margin:0;padding:0;font-size:13.5px}.minhas li{padding:8px 0;border-bottom:1px solid var(--line)}
 .ctrl{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
 .ctrl label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--muted);flex:1;min-width:160px}
@@ -149,7 +151,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 <header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Solicitação de Ajustes</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
 <section class="hero"><div class="hero-in">
  <div><h1>Solicitação de ajuste de estoque</h1><p>A loja informa o que precisa ajustar, item por item. A Prevenção analisa, aprova e lança no BSeller. Cada pedido fica registrado e conta no Pit Stop da loja.</p></div>
- <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova solicitação</a><a href="#painel" id="tabPainel" hidden>Painel da Prevenção</a><a href="#dados" id="tabDados" hidden>Dados</a></nav>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova solicitação</a><a href="#minhas" id="tabMinhas">Minhas solicitações</a><a href="#painel" id="tabPainel" hidden>Painel da Prevenção</a><a href="#dados" id="tabDados" hidden>Dados</a></nav>
 </div></section>
 
 <main>
@@ -191,9 +193,16 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Como funciona</h2>
     <ol class="passos"><li>Escolha a loja, o tipo e o motivo.</li><li>Informe o código BSeller e a quantidade de cada item. Confira a descrição que aparece.</li><li>O S.E.N.N.A. confere na hora se o item está em NF pendente ou em outro depósito da loja e avisa antes do envio.</li><li>Explique o que aconteceu e envie.</li><li>A Prevenção analisa. Pedidos acima de R$ 200,00 de ganho ou R$ 50,00 de perda por item passam por análise detalhada.</li></ol></div>
-   <div class="box"><h2>Enviadas deste aparelho</h2><p class="sub">Só neste navegador. A Prevenção vê todas.</p><ul class="minhas" id="minhas"></ul></div>
+   <div class="box"><h2>Últimas que você enviou</h2><p class="sub">Toque em <a href="#minhas">Minhas solicitações</a> para ver todas.</p><ul class="minhas" id="minhas"></ul></div>
   </aside>
  </div>
+</div>
+
+<div id="vMinhas" hidden>
+ <section class="box"><h2><span class="n">MINHAS</span>Solicitações que você enviou</h2><p class="sub">A situação atualiza sozinha quando a Prevenção analisa. Quando não é aprovada, o motivo aparece no item.</p>
+  <div class="kpis" id="mKpis"></div>
+  <div class="hfil"><label>Buscar<input id="mBusca" placeholder="Protocolo, BSeller ou produto" autocomplete="off"></label><label>Situação<select id="mSit"><option value="">Todas</option><option value="pend">Aguardando análise</option><option value="apr">Aprovadas, falta lançar</option><option value="lan">Lançadas no BSeller</option><option value="nok">Não aprovadas</option><option value="exc">Excluídas</option></select></label></div>
+  <div id="mLista"></div></section>
 </div>
 
 <div id="vPainel" hidden>
@@ -279,9 +288,10 @@ let EST=null,EST_INFO=null;     /* itens fora do vendável: Map bseller -> [{loj
 let HIST=null;                  /* linhas do Forms */
 let SOL=[];                     /* pedidos do S.E.N.N.A. com a análise junto */
 const ITENS=new Map(),ANA=new Map(),SUBS=new Set();   /* itens por usuário (sol/<uid>/i) e análise da Prevenção (ana/<id>) */
-function juntaSol(){SOL=[...ITENS.values()].map(x=>{const a=ANA.get(x._id)||{};return {...x,status:a.status==null?null:a.status,semCusto:!!a.semCusto,obs:a.obs||'',lancado:!!a.lancado,excluido:!!a.excluido};});painel();pitstopAgendar();}
+function juntaSol(){SOL=[...ITENS.values()].map(x=>{const a=ANA.get(x._id)||{};return {...x,status:a.status==null?null:a.status,semCusto:!!a.semCusto,obs:a.obs||'',lancado:!!a.lancado,excluido:!!a.excluido};});painel();pitstopAgendar();espelhaTudo();}
 const F={tipo:null,itens:[]};
 let seqItem=0;
+let MEUS=[],MEUS_ST='carregando',ANA_OK=false;
 
 /* ===== formulário ===== */
 $('#fLoja').innerHTML+=LOJAS.map(l=>`<option value="${l.n}">${esc(l.rot)}</option>`).join('');
@@ -315,7 +325,36 @@ $('#itens').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');i
 $('#addItem').addEventListener('click',()=>{if(F.itens.length>=20){showErr('eItens','No máximo 20 itens por envio. Envie o restante em outra solicitação.');return;}novoItem();});
 novoItem();
 
-function minhasRender(){const l=lsGet('sol.minhas',[]);$('#minhas').innerHTML=l.length?l.slice(0,12).map(x=>`<li><b>${esc(x.p)}</b> · ${esc(fD(x.d))} · ${esc(lojaNome(x.l))}<br><span style="color:var(--muted)">${esc(x.t==='G'?'Ganho':'Perda')} · ${x.n} ${x.n===1?'item':'itens'} · ${esc(x.m)}</span></li>`).join(''):'<li style="color:var(--muted)">Nenhuma ainda.</li>';}
+function minhasRender(){const l=meusPedidos().slice(0,6);$('#minhas').innerHTML=l.length?l.map(p=>`<li><b>${esc(p.prot)}</b> · ${esc(fD(p.dia))}<br><span style="color:var(--muted)">${p.tipo==='G'?'Ganho':'Perda'} · ${p.its.length} ${p.its.length===1?'item':'itens'}</span><br>${resumoSit(p)}</li>`).join(''):`<li style="color:var(--muted)">${MEUS_ST==='erro'?'Não foi possível ler agora.':MEUS_ST==='ok'?'Nenhuma ainda.':'Carregando…'}</li>`;}
+/* ===== Minhas solicitações (28/12/2026) =====
+   A pessoa lê só os próprios pedidos (sol/<seu id>/i). A situação vem no campo "dev", copiado da análise (ana/) por quem é Piloto ou Moderador:
+   só a situação, a data e, no Não OK, o motivo escrito. A análise completa continua fora do alcance das lojas. */
+const MS={busca:'',sit:'',lim:30};
+const MSIT={pend:['Aguardando análise','warn'],apr:['Aprovada, falta lançar','ok'],lan:['Lançada no BSeller','ok'],nok:['Não aprovada','bad'],exc:['Excluída pela Prevenção','']};
+const mSit=x=>{const s=x.dev&&x.dev.st;return MSIT[s]?s:'pend';};
+function meusPedidos(){const g=new Map();MEUS.forEach(x=>{const k=x.prot||x._id;if(!g.has(k))g.set(k,{prot:k,em:x.criadoEm||'',dia:String(x.dataLocal||x.criadoEm||'').slice(0,10),loja:x.loja,tipo:x.tipo,motivo:x.motivo,just:x.just,its:[]});g.get(k).its.push(x);});
+  const L=[...g.values()];L.forEach(p=>p.its.sort((a,b)=>(a.item||0)-(b.item||0)));return L.sort((a,b)=>b.em.localeCompare(a.em));}
+const resumoSit=p=>{const c={};p.its.forEach(x=>{const s=mSit(x);c[s]=(c[s]||0)+1;});return Object.keys(MSIT).filter(k=>c[k]).map(k=>`<span class="chip ${MSIT[k][1]}">${p.its.length>1?c[k]+' · ':''}${MSIT[k][0]}</span>`).join(' ');};
+function meusRender(){minhasRender();if($('#vMinhas').hidden)return;
+  const c={pend:0,apr:0,lan:0,nok:0,exc:0};MEUS.forEach(x=>c[mSit(x)]++);
+  $('#mKpis').innerHTML=[['Aguardando análise',c.pend,'itens com a Prevenção'],['Aprovadas',c.apr,'falta lançar no BSeller'],['Lançadas',c.lan,'ajuste feito no BSeller'],['Não aprovadas',c.nok,'veja o motivo no item']].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${fN(v)}</div><div class="d">${d}</div></div>`).join('');
+  if(MEUS_ST!=='ok'){$('#mLista').innerHTML=`<p class="vazio">${MEUS_ST==='erro'?'Não foi possível ler suas solicitações agora. Recarregue a página.':'Carregando suas solicitações…'}</p>`;return;}
+  const q=norm(MS.busca),L=meusPedidos().map(p=>({...p,its:p.its.filter(x=>(!MS.sit||mSit(x)===MS.sit)&&(!q||norm(p.prot).includes(q)||String(x.bseller||'').includes(q)||norm(x.desc).includes(q)))})).filter(p=>p.its.length);
+  $('#mLista').innerHTML=L.length?L.slice(0,MS.lim).map(p=>`<article class="ped"><div class="ped-h"><b>${esc(p.prot)}</b><span>${esc(fD(p.dia))} · ${esc(lojaNome(p.loja))} · ${p.tipo==='G'?'Ganho':'Perda'}</span><span style="flex-basis:100%">${esc(p.motivo||'')}</span></div>${p.its.map(x=>{const s=mSit(x),d=x.dev||{};return `<div class="ped-i"><div>${esc(x.desc||'BSeller '+x.bseller)}<small>BSeller ${esc(x.bseller)} · ${esc(x.qtd)} ${+x.qtd===1?'peça':'peças'}${x.valor?' · '+brl(x.valor):''}${s!=='pend'&&d.em?' · '+esc(fD(String(d.em).slice(0,10))):''}</small></div><span class="chip ${MSIT[s][1]}">${MSIT[s][0]}</span>${s==='nok'&&d.obs?`<p class="mot"><b>Motivo:</b> ${esc(d.obs)}</p>`:''}</div>`;}).join('')}</article>`).join('')+(L.length>MS.lim?`<p style="margin:14px 0 0"><button type="button" class="btn" id="mMais">Mostrar mais</button></p>`:'')
+    :`<p class="vazio">${MEUS.length?'Nada encontrado com esses filtros.':'Você ainda não enviou nenhuma solicitação.'}</p>`;
+  if($('#mMais'))$('#mMais').onclick=()=>{MS.lim+=30;meusRender();};}
+$('#mBusca').addEventListener('input',e=>{MS.busca=e.target.value.trim();MS.lim=30;meusRender();});
+$('#mSit').addEventListener('change',e=>{MS.sit=e.target.value;MS.lim=30;meusRender();});
+function ouvirMeus(){if(!DB||!ME){MEUS_ST='erro';meusRender();return;}
+  DB.collection('sol/'+ME+'/i').onSnapshot(s=>{MEUS=s.docs.filter(d=>d.exists).map(d=>({...d.data(),_id:d.id}));MEUS_ST='ok';meusRender();},()=>{MEUS_ST='erro';meusRender();});}
+/* Piloto/Moderador: leva a situação da análise para o pedido de quem enviou (inclusive o que foi analisado antes desta tela existir) */
+let ESP_T=null,ESP_ON=false;
+const devDe=a=>a.excluido?{st:'exc'}:a.status==null?{st:'pend'}:a.status===0?{st:'nok',obs:a.obs||''}:{st:a.lancado?'lan':'apr'};
+async function espelhaDev(id){const x=ITENS.get(id),a=ANA.get(id);if(!EDIT||!DB||!x||!x._uid||!a)return;const n=devDe(a),v=x.dev||{};
+  if(n.st===(v.st||'pend')&&(n.obs||'')===(v.obs||''))return;
+  const dev={st:n.st,obs:n.obs||'',em:a.analisadoEm||new Date().toISOString()};
+  await DB.doc('sol/'+x._uid+'/i/'+id).set({dev},{merge:true});x.dev=dev;}
+function espelhaTudo(){if(!EDIT||!ANA_OK)return;clearTimeout(ESP_T);ESP_T=setTimeout(async()=>{if(ESP_ON)return;ESP_ON=true;try{for(const id of [...ANA.keys()])await espelhaDev(id);}catch(e){console.warn('situação não enviada à loja:',(e&&e.code)||e);}ESP_ON=false;},2500);}
 minhasRender();
 
 $('#form').addEventListener('submit',async e=>{e.preventDefault();
@@ -348,8 +387,8 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   }catch(err){btn.disabled=false;btn.textContent='Enviar solicitação';
     const cod=(err&&err.code)||'';showErr('eEnvio',(gravados?`${gravados} de ${infos.length} itens foram enviados (protocolo ${prot}). `:'')+(cod==='permission-denied'?'Seu acesso a este módulo é só de leitura. Peça à Prevenção para liberar o envio.':'Não foi possível enviar agora. Tente de novo.'));return;}
   btn.disabled=false;btn.textContent='Enviar solicitação';
-  lsSet('sol.loja',String(loja));const l=lsGet('sol.minhas',[]);l.unshift({p:prot,d:hojeISO(),l:loja,t:F.tipo,n:infos.length,m:mot});lsSet('sol.minhas',l.slice(0,50));minhasRender();
-  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}. Anote o protocolo se precisar falar com a Prevenção.`;
+  lsSet('sol.loja',String(loja));
+  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}. Acompanhe em <a href="#minhas">Minhas solicitações</a>.`;
   CIENTE.clear();F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';
   c.scrollIntoView({block:'start',behavior:'smooth'});toast('Solicitação enviada: '+prot);
 });
@@ -578,7 +617,7 @@ function todasTudo(){return [...(HIST&&HIST.ok?HIST.map(comAna):[]),...SOL.map(x
 function todas(){return todasTudo().filter(r=>!r.excluido);}
 /* grava a análise e guarda um registro de quem mudou o quê */
 async function anaSet(id,campos,acao){const a=ANA.get(id)||{};const log=[...(a.log||[]),{em:new Date().toISOString(),por:ME||null,acao}].slice(-20);
-  try{await DB.doc('ana/'+id).set({...a,...campos,log,analisadoEm:new Date().toISOString(),analisadoPor:ME||null});return true;}catch(e){toast('Não foi possível salvar: '+((e&&e.code)||'erro'));return false;}}
+  try{await DB.doc('ana/'+id).set({...a,...campos,log,analisadoEm:new Date().toISOString(),analisadoPor:ME||null});ANA.set(id,{...a,...campos,log,analisadoEm:new Date().toISOString()});espelhaTudo();return true;}catch(e){toast('Não foi possível salvar: '+((e&&e.code)||'erro'));return false;}}
 const H={busca:'',sit:'',lim:100};
 $('#hBusca').addEventListener('input',e=>{H.busca=e.target.value.trim();H.lim=100;histRender();});
 $('#hSit').addEventListener('change',e=>{H.sit=e.target.value;H.lim=100;histRender();});
@@ -654,14 +693,14 @@ function filaRender(){nfAvisoRender();estAvisoRender();
    <td class="just"><span class="chip ${x.tipo==='G'?'ok':'bad'}">${x.tipo==='G'?'Ganho':'Perda'}</span> ${esc(x.motivo)}${x.nfVenda?`<br>NF venda ${esc(x.nfVenda)} · NF dev. ${esc(x.nfDev)}`:''}${x.checklist?`<br>Checklist do litígio ${esc(x.checklist)}`:''}<br>“${esc(x.just)}”</td>
    <td><div class="acts"><button class="btn ok sm" data-st="1">OK</button><button class="btn no sm" data-st="0">Não OK</button></div>
     <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" data-sc style="width:20px;min-height:20px" ${x.semCusto?'checked':''}> Sem custo (GCTO)</label>
-    <input type="text" data-obs placeholder="Observação da Prevenção" value="${esc(x.obs||'')}" aria-label="Observação da Prevenção"></td></tr>`).join('')}</tbody></table></div>`;}
+    <input type="text" data-obs placeholder="Observação (no Não OK, a loja lê)" value="${esc(x.obs||'')}" aria-label="Observação da Prevenção"></td></tr>`).join('')}</tbody></table></div>`;}
 
 $('#fila').addEventListener('click',async e=>{
   const v=e.target.closest('[data-nfv]');if(v){const x=SOL.find(s=>s._id===v.dataset.nfv);if(x)abrirModal(`<span class="chip nf">NF pendente</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}.</p>`+nfPend(x.loja,x.bseller).map(n=>nfTxt(n,x.loja)).join(''),[['Fechar','pri']]);return;}
   const ev=e.target.closest('[data-estv]');if(ev){const x=SOL.find(s=>s._id===ev.dataset.estv);if(x)abrirModal(`<span class="chip est">${esc(estChip(x))}</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}. ${esc(estMsg(x))}</p>`+estRestr(x).map(estTxt).join(''),[['Fechar','pri']]);return;}
   const b=e.target.closest('[data-st]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;
   const sc=tr.querySelector('[data-sc]').checked,obs=tr.querySelector('[data-obs]').value.trim();
-  if(b.dataset.st==='0'&&!obs){toast('Escreva na observação por que não está OK.');tr.querySelector('[data-obs]').focus();return;}
+  if(b.dataset.st==='0'&&!obs){toast('Escreva por que não está OK. A loja vai ler esse texto.');tr.querySelector('[data-obs]').focus();return;}
   const x=SOL.find(s=>s._id===id),m=x?nfPend(x.loja,x.bseller):[],es=x?estRestr(x):[];
   const grava=async(extra,acao)=>{b.disabled=true;if(await anaSet(id,{status:+b.dataset.st,semCusto:sc,obs,...extra},acao))toast(b.dataset.st==='1'?'Aprovado.':'Marcado como Não OK.');else b.disabled=false;};
   const nfReg={...(m.length?{nfPend:m.map(n=>n.nf).join(', ')}:{}),...(es.length?{estRestr:es.map(e=>e.dep+' '+e.q).join(', ')}:{})};
@@ -711,10 +750,10 @@ async function pitstopGravar(){try{if(!DB||!EDIT)return;const r=pitstopResumo();
   await ref.set({v:1,modulo:'solicitacoes',geradoEm:new Date().toISOString(),corpo});PS_ULT=corpo;}catch(e){console.warn('Resumo do Pit Stop não gravado:',(e&&e.code)||e);}}
 
 /* ===== telas ===== */
-function rota(){const h=location.hash.replace('#','');const v=EDIT&&(h==='painel'||h==='dados')?h:'nova';
-  $('#vNova').hidden=v!=='nova';$('#vPainel').hidden=v!=='painel';$('#vDados').hidden=v!=='dados';
+function rota(){const h=location.hash.replace('#','');const v=EDIT&&(h==='painel'||h==='dados')?h:h==='minhas'?h:'nova';
+  $('#vNova').hidden=v!=='nova';$('#vMinhas').hidden=v!=='minhas';$('#tabMinhas').setAttribute('aria-current',v==='minhas'?'page':'false');$('#vPainel').hidden=v!=='painel';$('#vDados').hidden=v!=='dados';
   $('#tabNova').setAttribute('aria-current',v==='nova'?'page':'false');$('#tabPainel').setAttribute('aria-current',v==='painel'?'page':'false');$('#tabDados').setAttribute('aria-current',v==='dados'?'page':'false');
-  if(v!=='nova')carregaHist();if(v==='painel')painel();if(v==='dados')dadosRender();}
+  if(v==='minhas')meusRender();else if(v!=='nova')carregaHist();if(v==='painel')painel();if(v==='dados')dadosRender();}
 window.addEventListener('hashchange',rota);rota();
 
 /* ===== capacidades ===== */
@@ -730,11 +769,12 @@ window.addEventListener('hashchange',rota);rota();
   if(!DB){showErr('eEnvio','A base do S.E.N.N.A. não respondeu nesta tela. O envio fica indisponível até ela conectar.');}
   $('#tabPainel').hidden=!EDIT;$('#tabDados').hidden=!EDIT;
   if(DB){
+    ouvirMeus();
     if(EDIT)ouvirCargas();
     DB.doc('config/calendario').onSnapshot(s=>{if(s.exists&&s.data().datas){CAL={...CAL_PADRAO,...s.data().datas};painel();}},()=>{});
     if(EDIT){
       const erro=e=>toast('Não foi possível ler os pedidos: '+((e&&e.code)||'erro'));
-      DB.collection('ana').onSnapshot(snap=>{ANA.clear();snap.docs.forEach(d=>{if(d.exists)ANA.set(d.id,d.data());});juntaSol();},erro);
+      DB.collection('ana').onSnapshot(snap=>{ANA.clear();snap.docs.forEach(d=>{if(d.exists)ANA.set(d.id,d.data());});ANA_OK=true;juntaSol();},erro);
       DB.collection('sol').onSnapshot(snap=>{snap.docs.forEach(d=>{const uid=d.id;if(SUBS.has(uid))return;SUBS.add(uid);
         DB.collection('sol/'+uid+'/i').onSnapshot(s2=>{for(const k of [...ITENS.keys()])if(ITENS.get(k)._uid===uid)ITENS.delete(k);s2.docs.forEach(x=>{if(x.exists)ITENS.set(x.id,{...x.data(),_id:x.id,_uid:uid});});juntaSol();},erro);});},erro);
       carregaHist();}

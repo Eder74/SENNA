@@ -257,7 +257,7 @@ const fN=v=>v==null?'—':Math.round(v).toLocaleString('pt-BR');
 const pts=v=>v==null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1});
 const fD=iso=>iso?String(iso).slice(0,10).split('-').reverse().join('/'):'—';
 const fDH=iso=>{try{return new Date(iso).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return '—';}};
-const META_LOJA=-0.25; // % sobre a venda paga
+const META_LOJA=-0.5; // meta das lojas: 0,50% sobre a venda paga (28/12/2026); a meta interna é outra e não entra aqui
 const MESN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
 const anoDe=pk=>pk.slice(0,4);
 const perNome=pk=>pk.length===4?`Ano ${pk} · acumulado`:`${MESN[+pk.slice(5)-1]} de ${pk.slice(0,4)}`;
@@ -310,10 +310,11 @@ const PILARES=[
  {k:'rot',nome:'Rotativo',peso:10,regra:'Acuracidade por quantidade do Inventário Rotativo no período: 1 − peças divergentes ÷ peças no sistema, em pontos.'}];
 /* NFs: meta batida = 100; acima dela cai em linha reta até 0 em NF_ZERO */
 function scoreNf(p,meta){if(p==null)return null;if(p<=meta)return 100;if(p>=NF_ZERO)return 0;return 100*(1-(p-meta)/(NF_ZERO-meta));}
-/* Perdas: dentro da meta = 100; depois dela, faixas fixas. [NET % até, pontos]; pior que a última = 0 */
-const FAIXAS_PERDA=[[META_LOJA,100],[-0.35,85],[-0.5,70],[-0.75,40],[-1,20]];
-function scorePerda(np){if(np==null)return null;const v=Math.round(np*1000)/1000;for(const [lim,p] of FAIXAS_PERDA)if(v>=lim)return p;return 0;}
-const regraDe=P=>P.regra.replace('{PERDA}',FAIXAS_PERDA.map(([l,p],i)=>`${i?'até':'dentro da meta, até'} ${pc(l)} = ${p} pts`).join('; ')+`; pior que ${pc(FAIXAS_PERDA[FAIXAS_PERDA.length-1][0])} = 0 pt.`).replace('{NF}',pc(metasNf().mOk));
+/* Perdas (regra de 28/12/2026), pelo NET em % da venda paga. Cada faixa: [NET % do início, NET % do fim, pontos no início, pontos no fim], em linha reta dentro dela.
+   Até a primeira (0,25%) = 100; pior que a última (1,00%) = 0. A meta da loja (META_LOJA) fecha a segunda faixa, com 80 pontos. */
+const PERDA_100=-0.25,FAIXAS_PERDA=[[PERDA_100,META_LOJA,99,80],[META_LOJA,-1,79,20]];
+function scorePerda(np){if(np==null)return null;const v=Math.round(np*1000)/1000;if(v>=PERDA_100)return 100;for(const [a,b,pa,pb] of FAIXAS_PERDA)if(v>=b)return pa-(pa-pb)*(a-v)/(a-b);return 0;}
+const regraDe=P=>P.regra.replace('{PERDA}',`até ${pc(PERDA_100)} = 100 pts; `+FAIXAS_PERDA.map(([a,b,pa,pb])=>`de ${pc(a)} a ${pc(b)}${b===META_LOJA?' (meta da loja)':''} = de ${pa} a ${pb} pts`).join('; ')+`; pior que ${pc(FAIXAS_PERDA[FAIXAS_PERDA.length-1][1])} = 0 pt.`).replace('{NF}',pc(metasNf().mOk));
 function pontuar(pk){
   const M=metasNal(),MF=metasNf();
   const out=LOJAS.map(l=>{const d=dados(l.num,pk);const {aj,lit,rot,io,ck,nf}=d;
@@ -389,7 +390,7 @@ async function gerarPDF(escopo,valor){
     doc.autoTable({startY:y,margin:{left:M,right:M},head:[['Pilar','Peso','Resultado','Pontos']],body:PILARES.map(P=>[P.nome,String(P.peso),t1(x.v[P.k].raw),pts(x.v[P.k].s)]),theme:'grid',headStyles:{fillColor:GR,textColor:255},styles:{fontSize:9},columnStyles:{1:{halign:'right'},3:{halign:'right'}}});y=doc.lastAutoTable.finalY+18;}
   const d0=rk[0].d;
   const blocos=[['Processos em loja',escopo==='loja'?(d0.ck?[['Última visita concluída',fD(d0.ck.data)+(d0.ck.modelo?' · '+d0.ck.modelo:'')],['Nota',pc(d0.ck.nota)+' · faixa '+faixa(d0.ck.nota)]]:[['Checklist',RES.checklists?'Sem visita concluída':nd('checklists')]]):[['Lojas com visita concluída',z.ck?`${z.ck.n} de ${rk.length}`:RES.checklists?`0 de ${rk.length}`:nd('checklists')],['Nota média',z.ck?pc(z.ck.soma/z.ck.n):'—']]],
-   ['Controle de estoque',[...(z.aj?[['Perdas',brl(-z.aj.p)],['Ganhos (sem GCTO e GSAC)',brl(z.aj.g)],['NET',brl(z.aj.net)],['Ganhos GCTO e GSAC, fora do NET',brl(z.aj.ex)],['NET % da venda paga',z.aj.np==null?'sem venda carregada no período':pc(z.aj.np,3)+' (meta da loja: até -0,25%)'],['Perdas P.A.R.',brl(z.aj.par?-z.aj.par:0)]]:[['Ajustes de estoque',nd('ajustes')]]),
+   ['Controle de estoque',[...(z.aj?[['Perdas',brl(-z.aj.p)],['Ganhos (sem GCTO e GSAC)',brl(z.aj.g)],['NET',brl(z.aj.net)],['Ganhos GCTO e GSAC, fora do NET',brl(z.aj.ex)],['NET % da venda paga',z.aj.np==null?'sem venda carregada no período':pc(z.aj.np,3)+` (meta da loja: até ${pc(META_LOJA)})`],['Perdas P.A.R.',brl(z.aj.par?-z.aj.par:0)]]:[['Ajustes de estoque',nd('ajustes')]]),
      escopo==='loja'?['Acuracidade do I.O. (quantidade)',d0.io?`${pc(d0.io.ac)} · inventário de ${fD(d0.io.data)}`:RES.io?`sem I.O. em ${anoDe(per)}`:nd('io')]:['Acuracidade do I.O. (ponderada pelas peças)',z.io?`${pc(z.io.ac)} · ${z.io.n} de ${rk.length} lojas com I.O. em ${anoDe(per)}`:RES.io?`sem I.O. em ${anoDe(per)}`:nd('io')]]],
    ['Transferências · litígios no NAL',z.lit?[['Assertividade das lojas',z.lit.asr==null?'sem chamado avaliado':`${pc(z.lit.asr,1)} (meta ${MN.aOk}%)`],['Abertos pelas lojas contra o CD',String(z.lit.cd)],['Avaliados: procedentes / não procedentes',`${z.lit.pro} / ${z.lit.npr}`],['Abertos pelo CD contra a loja',`${z.lit.lj} (${z.lit.proLJ} procedentes)`],['Em aberto',String(z.lit.ab)],['Valor a custo: procedentes / não procedentes',`${brl(z.lit.vPro)} / ${brl(z.lit.vNpr)}`],
      ...(z.semLit.length?[[escopo==='loja'?'ATENÇÃO':`ATENÇÃO · ${z.semLit.length} loja${z.semLit.length===1?'':'s'} sem litígio aberto`,escopo==='loja'?'Nenhum litígio aberto pela loja':z.semLit.join(', ')]]:[])]:[['Litígios',nd('nal')]]],
@@ -459,9 +460,9 @@ function gauge(o){const W=240,cx=120,cy=118,R=94,sw=18,cl=x=>Math.max(o.min,Math
 function controleEstoque(l,d,pk){
   const aj=d.aj,I=ICE_PK[l.num]||{},s=I.s,cal=RES.solicitacoes?.c.cal?.[l.num];
   const np=aj?aj.np:null;
-  const gNet=gauge({v:np,min:-1,max:1,zonas:[[-1,-0.5,'var(--bad)'],[-0.5,-0.25,'#E9A200'],[-0.25,0.25,'var(--ok)'],[0.25,1,'#E9A200']],ticks:[-1,-0.5,0,0.5,1],tickTxt:t=>(t>0?'+':'')+String(t).replace('.',','),aria:`NET ${np==null?'sem dado':pc(np,3)} da venda paga`});
+  const gNet=gauge({v:np,min:-1,max:1,zonas:[[-1,-0.75,'var(--bad)'],[-0.75,-0.5,'#E9A200'],[-0.5,0.25,'var(--ok)'],[0.25,1,'#E9A200']],ticks:[-1,-0.5,0,0.5,1],tickTxt:t=>(t>0?'+':'')+String(t).replace('.',','),aria:`NET ${np==null?'sem dado':pc(np,3)} da venda paga`});
   const netTxt=np==null?'—':(np>0?'+':'')+pc(np,2);
-  const netSt=np==null?'':np<META_LOJA*2?'color:var(--bad)':np<META_LOJA?'color:var(--warn)':np>0.25?'color:var(--warn)':'color:var(--ok)';
+  const netSt=np==null?'':np<META_LOJA*1.5?'color:var(--bad)':np<META_LOJA?'color:var(--warn)':np>0.25?'color:var(--warn)':'color:var(--ok)';
   const gIce=gauge({v:I.v,min:0,max:100,zonas:[[0,60,'var(--bad)'],[60,80,'#E9A200'],[80,100,'var(--ok)']],ticks:[0,25,50,75,100],tickTxt:t=>String(t),aria:`Confiabilidade do estoque ${I.v==null?'sem índice':Math.round(I.v)+' de 100'}`});
   const iceSt=I.v==null?'':I.v>=80?'color:var(--ok)':I.v>=60?'color:var(--warn)':'color:var(--bad)';
   const c=(nome,v,det)=>`<div class="c"><span>${nome}<br><span style="color:var(--muted)">${det}</span></span><span class="t"><i style="width:${v==null?0:v}%"></i></span><b>${v==null?'—':Math.round(v)}</b></div>`;
@@ -480,7 +481,7 @@ function controleEstoque(l,d,pk){
 
 /* ===== tela ===== */
 const faixa=n=>n==null?null:n>=95?'A':n>=80?'B':n>=65?'C':n>=45?'D':'E';
-function luzNet(v){return v==null?'c':v>=META_LOJA?'v':v>=META_LOJA*2?'a':'r';}
+function luzNet(v){return v==null?'c':v>=META_LOJA?'v':v>=META_LOJA*1.5?'a':'r';}
 const luz=(v,ok,min)=>v==null?'c':v>ok?'v':v<min?'r':'a';
 const vazio=t=>`<p class="vazio">${esc(t)}</p>`;
 const k=(l,v,d,st)=>`<div class="k"><div class="l">${l}</div><div class="v"${st?` style="${st}"`:''}>${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;
@@ -551,6 +552,8 @@ document.addEventListener('click',e=>{const th=e.target.closest('th[data-k]');if
 /* ===== leitura da base compartilhada ===== */
 async function ligar(){
   let db=null;try{db=window.claude&&window.claude.use?await window.claude.use('db'):null;}catch(e){db=null;}
+  /* perfil Lojas: abre na própria loja */
+  try{const f=window.SENNA&&SENNA.filial&&SENNA.filial();if(f&&LOJAS.some(l=>l.num===f)){S.loja=f;$('#selLoja').value=f;render();}}catch(e){}
   if(!db){ST.estado='semdb';render();return;}
   const t=setTimeout(()=>{if(ST.estado==='carregando'){ST.estado='erro';ST.cod='sem resposta';render();}},10000);
   db.collection('resumo').onSnapshot(snap=>{clearTimeout(t);const R={};
