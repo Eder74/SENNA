@@ -106,14 +106,16 @@
     document.getElementById('sx-sim').onclick=()=>{ls(LEMBRAR_K,String(Date.now()+D30));ss(SESS_K,null);ok();};
     document.getElementById('sx-nao').onclick=async()=>{try{await authMod.setPersistence(auth,authMod.browserSessionPersistence);}catch(e){}ls(LEMBRAR_K,null);ss(SESS_K,'1');ok();};
     document.getElementById('sx-sim').focus();});}
-  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal'}[p]||p);
+  const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal',cd:'Operação CD'}[p]||p);
   /* Auditor: faz checklists e só lê os demais módulos.
      Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
   const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo';
   const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
   const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
   /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens); Fiscal só informa o pedido dos litígios procedentes */
-  const MODS_PAPEL={loja:['solicitacao','litigio','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio']};
+  const MODS_PAPEL={loja:['solicitacao','litigio','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio'],
+    /* Operação CD: só consulta NFs Pendentes, NAL e Estoque (28/12/2026) */
+    cd:['central','nfs','nal','estoque']};
   /* Lojas com filial vinculada pelo moderador: também consulta os módulos abaixo, sempre pela fatia da própria filial
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
   const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','imagens','bo'];
@@ -309,7 +311,7 @@
     a.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147482500;max-width:92vw;background:#7F1D1D;color:#fff;border:1px solid #FCA5A5;border-radius:10px;padding:10px 14px;font:13px/1.4 Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)';
     a.textContent=t+' Filial '+lojaFatia()+'.';document.body.appendChild(a);}
   /* Central: cada perfil vê só os cards dos módulos que pode abrir */
-  function filtrarCentral(){if(MOD!=='central'||!PERFIL||PERFIL.papel!=='loja')return;const ok=modsDoPerfil()||[];
+  function filtrarCentral(){if(MOD!=='central'||!PERFIL||!['loja','cd'].includes(PERFIL.papel))return;const ok=modsDoPerfil()||[];
     const aplica=()=>{const g=document.getElementById('grid');if(!g)return;let n=0;
       g.querySelectorAll('.mod').forEach(el=>{const h=el.getAttribute('href')||'';const m=(h.match(/\.\.\/([a-z]+)\//)||[])[1];
         const vale=m&&ok.includes(m);el.hidden=!vale;el.style.display=vale?'':'none';if(vale)n++;});
@@ -350,6 +352,7 @@
         if(antes==='aprovado'){if(PERFIL_ANT&&(PERFIL_ANT.papel!==d.papel||PERFIL_ANT.filial!==d.filial))location.reload();return;}
         PERFIL_ANT={papel:d.papel,filial:d.filial};
         if(d.papel==='loja'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
+        if(d.papel==='cd'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}

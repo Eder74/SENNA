@@ -75,6 +75,9 @@ main{padding:0 26px 60px;max-width:1720px;margin:0 auto;}
 select,input[type=text],input[type=number]{height:32px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--input);color:var(--text);font-size:12.5px;}
 .chips{display:flex;gap:5px;flex-wrap:wrap;}
 .chip{border:1px solid var(--line);border-radius:20px;padding:6px 11px;cursor:pointer;background:var(--chip-bg);font-size:12px;color:var(--text);user-select:none;}
+.np-rot{font-size:12px;font-weight:bold;color:var(--muted);min-width:64px}
+.np-ab{background:none;border:0;padding:4px 0;color:inherit;font:inherit;font-weight:bold;cursor:pointer;text-align:left}
+.np-det>td{padding:0 0 10px !important}.np-sub{max-height:420px;overflow:auto;border-left:4px solid var(--ldm-orange);margin-left:8px}
 .chip[aria-pressed="true"]{background:var(--ldm-blue);color:#fff;border-color:var(--ldm-blue);}
 .btn{background:var(--ldm-orange);color:#fff;border:none;padding:9px 15px;border-radius:6px;font-weight:bold;font-size:12.5px;cursor:pointer;white-space:nowrap;}
 .btn:hover{opacity:.92;} .btn:disabled{opacity:.45;cursor:not-allowed;}
@@ -435,11 +438,17 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 
   <section id="page-nfpend" hidden>
     <div class="section-title">NFs pendentes de entrada <span class="grow"></span>
-      <select id="npFil" aria-label="Loja que precisa dar entrada" style="min-width:210px"></select>
+      <select id="npFil" aria-label="Destino: quem precisa dar entrada" style="min-width:210px"></select>
       <input type="text" id="npBusca" placeholder="Buscar NF ou origem" aria-label="Buscar NF ou origem" style="width:200px;">
       <button class="btn small" id="expNP">Exportar Excel</button></div>
     <div class="impact c4" id="npK"></div>
-    <div class="chips" id="npLojas" style="display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px"></div>
+    <div class="chips" id="npLojas" style="gap:8px;margin:0 0 10px;align-items:center"></div>
+    <div class="chips" id="npOps" style="gap:8px;margin:0 0 14px;align-items:center"></div>
+    <div id="npCons"><div class="section-title"><span id="npTitC">Consolidado por loja</span> <span class="grow"></span>
+      <select id="npGrp" aria-label="Agrupar o consolidado por"><option value="d">Por destino (quem dá entrada)</option><option value="o">Por origem (quem enviou)</option></select>
+      <button class="btn small" id="expNPC">Exportar consolidado</button></div>
+    <div class="panel"><div class="note" style="margin-bottom:6px">Clique na loja para abrir as NFs dela.</div><div class="scroll"><table class="tb" id="tbNPC"></table></div></div>
+    <div class="section-title">Lista de NFs</div></div>
     <div class="panel"><div class="scroll"><table class="tb" id="tbNP"></table></div><div class="pager" id="npPager"></div>
       <div class="note" id="npNota" style="margin-top:6px;"></div></div>
   </section>
@@ -624,6 +633,7 @@ function table(id,cols,rows,opt={}){
   el.innerHTML=h+'</tbody>';
   el.querySelectorAll('th.sort').forEach(th=>th.onclick=()=>{const k=th.dataset.k;const cur=sorts[key]||opt.sort;sorts[key]={k,d:cur&&cur.k===k?-cur.d:-1};if(opt.onSort)opt.onSort();table(id,cols,rows,opt);});
   if(opt.click)el.querySelectorAll('tr.click').forEach(tr=>tr.onclick=()=>opt.click(rows[+tr.dataset.i]));
+  if(opt.apos)opt.apos(el);
   return data;
 }
 function sortedRows(id,cols,rows,def){const s=sorts[id]||def;if(!s)return rows;const c=cols.find(c=>c.k===s.k);if(!c)return rows;const f=c.sv||(r=>r[c.k]);return rows.slice().sort((a,b)=>{let x=f(a),y=f(b);if(x==null)x=s.d>0?Infinity:-Infinity;if(y==null)y=s.d>0?Infinity:-Infinity;return (x>y?1:x<y?-1:0)*s.d;});}
@@ -707,11 +717,11 @@ function aoaToRecs(aoa){
         o.em=xlDate(o.em);o.nr=xlDate(o.nr);o.etr=xlDate(o.etr);
         /* item de NF pendente (Situação NR "Sem NR" ou Lógica): vai para a consulta de itens sem entrada */
         if(temItem&&(o.nr==null||norm(o.sit)==='logica')&&o.em!=null&&o.o&&o.d&&norm(o.sit)!=='cancelada'){const it=parseInt(String(o.it??'').replace(/\D/g,''),10);
-          if(isFinite(it))pend.push({it,nf:o.nf==null?'':String(o.nf),o:String(o.o),d:String(o.d),em:o.em,etr:o.etr==null?null:dkey(o.etr)*DAY,q:num(o.q),v:num(o.v),ch:o.ch==null?'':String(o.ch),sit:o.sit==null?'':String(o.sit)});}
+          if(isFinite(it))pend.push({it,nf:o.nf==null?'':String(o.nf),o:String(o.o),d:String(o.d),em:o.em,etr:o.etr==null?null:dkey(o.etr)*DAY,q:num(o.q),v:num(o.v),ch:o.ch==null?'':String(o.ch),sit:o.sit==null?'':String(o.sit),lg:o.lg==null?null:String(o.lg)});}
         if(o.o&&o.d&&o.nf!=null)lin++;
         if(!isFinite(o.id)||o.em==null||o.nr==null||!o.o||!o.d){ign++;
           /* NF sem NR: não entra na meta, mas conta como pendente na visão Entrada em até 3 dias (1 registro por NF) */
-          if(o.o&&o.d&&o.nf!=null){const c={nf:String(o.nf),o:String(o.o),d:String(o.d),top:o.top==null?null:String(o.top),em:o.em,nr:o.nr==null?null:dkey(o.nr)*DAY,etr:o.etr==null?null:dkey(o.etr)*DAY,sit:o.sit==null?'Sem NR':String(o.sit),q:num(o.q)||0,v:num(o.v)||0,ch:o.ch==null?'':String(o.ch)};
+          if(o.o&&o.d&&o.nf!=null){const c={nf:String(o.nf),o:String(o.o),d:String(o.d),top:o.top==null?null:String(o.top),lg:o.lg==null?null:String(o.lg),em:o.em,nr:o.nr==null?null:dkey(o.nr)*DAY,etr:o.etr==null?null:dkey(o.etr)*DAY,sit:o.sit==null?'Sem NR':String(o.sit),q:num(o.q)||0,v:num(o.v)||0,ch:o.ch==null?'':String(o.ch)};
             const k=epChave(c)+'|'+norm(c.sit),a=sn.get(k);if(!a)sn.set(k,c);else{a.q+=c.q;a.v=Math.round((a.v+c.v)*100)/100;a.etr=maxN(a.etr,c.etr);a.nr=maxN(a.nr,c.nr);}}
           continue;}
         o.nr=dkey(o.nr)*DAY;if(o.etr!=null)o.etr=dkey(o.etr)*DAY;
@@ -1159,44 +1169,87 @@ let pdPag=0;
    Visão direta: uma linha por NF da carga de NFs pendentes, pela loja de destino (quem precisa dar entrada).
    Mesmas regras de Itens sem entrada: só NF com ETR (o botão inclui as sem ETR) e sem as NRs incluídas à mão.
    Sai também a NF que uma carga de NFs gerais mais nova que a de pendentes já mostra com entrada. */
-let npPag=0,npSem=false;
-function npBase(c){const comNR=nrmChaves(),entrou=new Set(),g=new Map();let tirou=0;
+let npPag=0,npSem=false,npGrp='d';const npLj=new Set(),npOp=new Set(),npAb=new Set();   /* lojas e operações marcadas, linhas abertas no consolidado */
+/* Operação da NF, pela Lógica Estoque da exportação. Com destino no CD Cajamar: MC = Devolução MC, WA = Devolução Reversa, WI = NF de Paletes.
+   Nos outros destinos vale o nome do depósito, igual ao módulo Estoque (28/12/2026). */
+const OP_CD={MC:'Devolução MC',WA:'Devolução Reversa',WI:'NF de Paletes'};
+const OP_DEP={WN:'WN · Vendável',EX:'EX · Exposição',WA:'WA · Avaria',MC:'MC · Devolução boa',LT:'LT · Litígio',WT:'WT · Sem estoque',WI:'WI · Insumos'};
+const OP_SEM='Sem Lógica Estoque';
+function opDe(lg,kd){const t=String(lg??'').trim();if(!t)return OP_SEM;const m=t.toUpperCase().match(/(?:^|[^A-Z0-9])(WN|EX|WA|MC|LT|WT|WI)(?![A-Z0-9])/);
+  if(!m)return t;return (kd==='F'+CD_NUM&&OP_CD[m[1]])||OP_DEP[m[1]];}
+function npBase(c){const comNR=nrmChaves(),entrou=new Set(),lgDe=new Map(),g=new Map();let tirou=0;
+  /* carga de pendentes gravada antes de 28/12 não guardou a Lógica Estoque: aproveita a das NFs gerais, quando houver */
+  const pega=r=>{if(r.lg){const k=chaveNF(r.nf,r.o,r.d);if(!lgDe.has(k))lgDe.set(k,r.lg);}};
+  if(c.pend.some(p=>!p.lg)){ALL.forEach(pega);CARGAS.forEach(x=>{if(!ehPend(x)){(x.rows||[]).forEach(pega);(x.sn||[]).forEach(pega);}});}
   CARGAS.forEach(x=>{if(!ehPend(x)&&x!==c&&(x.quando||0)>(c.quando||0))(x.rows||[]).forEach(r=>{if(norm(r.sit)==='aberta')entrou.add(chaveNF(r.nf,r.o,r.d));});});
-  c.pend.forEach(p=>{const k=chaveNF(p.nf,p.o,p.d);if(comNR.has(k))return;const a=g.get(k);
-    if(a){a.itens++;a.q+=p.q||0;a.v+=p.v||0;a.etr=maxN(a.etr,p.etr);if(p.em!=null&&(a.em==null||p.em<a.em))a.em=p.em;return;}
-    const ko=fkey(p.o),kd=fkey(p.d);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);
-    g.set(k,{k,nf:p.nf,ko,kd,em:p.em,etr:p.etr,itens:1,q:p.q||0,v:p.v||0});});
+  c.pend.forEach(p=>{const k=chaveNF(p.nf,p.o,p.d);if(comNR.has(k))return;const kd=fkey(p.d),op=opDe(p.lg||lgDe.get(k),kd),a=g.get(k);
+    if(a){if(!a.ops.includes(op))a.ops.push(op);a.itens++;a.q+=p.q||0;a.v+=p.v||0;a.etr=maxN(a.etr,p.etr);if(p.em!=null&&(a.em==null||p.em<a.em))a.em=p.em;return;}
+    const ko=fkey(p.o);if(!UNOME.has(ko))UNOME.set(ko,p.o);if(!UNOME.has(kd))UNOME.set(kd,p.d);
+    g.set(k,{k,nf:p.nf,ko,kd,ops:[op],em:p.em,etr:p.etr,itens:1,q:p.q||0,v:p.v||0});});
   const hoje=dkey(agora()),L=[];g.forEach((r,k)=>{if(entrou.has(k)){tirou++;return;}r.dias=Math.max(0,hoje-dkey(r.etr!=null?r.etr:r.em));L.push(r);});
   return {L,tirou};}
+const npOpTxt=r=>r.ops.join(' + ');
+const NP_COLS=()=>({nf:{k:'nf',t:'NF/Série',f:r=>`<b>${esc(r.nf)}</b>`,x:r=>r.nf},
+  dias:{k:'dias',t:'Dias pendente',n:1,tip:'Hoje − data da ETR (sem ETR: hoje − emissão da NF)',f:r=>`<b class="${r.dias>METAS.lim?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
+  d:{k:'d',t:'Destino',f:r=>esc(nomeK(r.kd)),x:r=>nomeK(r.kd),sv:r=>nomeK(r.kd)},o:{k:'o',t:'Origem',f:r=>esc(nomeK(r.ko)),x:r=>nomeK(r.ko),sv:r=>nomeK(r.ko)},
+  op:{k:'op',t:'Operação',f:r=>esc(npOpTxt(r)),x:npOpTxt,sv:npOpTxt},
+  em:{k:'em',t:'Emissão',f:r=>r.em==null?'—':fD(dkey(r.em)),x:r=>r.em==null?'':fD(dkey(r.em))},etr:{k:'etr',t:'ETR',f:r=>r.etr==null?'<span class="tag warn">sem ETR</span>':fD(dkey(r.etr)),x:r=>r.etr==null?'':fD(dkey(r.etr))},
+  itens:{k:'itens',t:'Itens',n:1,f:r=>fN(r.itens),x:r=>r.itens},q:{k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},v:{k:'v',t:'Valor (R$)',n:1,f:r=>nf2.format(r.v),x:r=>Math.round(r.v*100)/100}});
+function npItens(r){if(r.etr==null){toast('NF sem ETR: os itens dela não entram na aba Itens sem entrada.');return;}
+  $('#pdBusca').value=r.nf;const s=$('#pdFil');if([...s.options].some(o=>o.value===r.kd)||(s.add(new Option(nomeK(r.kd),r.kd)),true))s.value=r.kd;pdPag=0;location.hash='pend';}
+/* consolidado: 1 linha por loja; clicar abre as NFs dela logo abaixo */
+function npConsolida(rows){const ch=npGrp==='o'?'ko':'kd',g=new Map();
+  rows.forEach(r=>{const k=r[ch];let a=g.get(k);if(!a)g.set(k,a={k,nfs:[],n:0,atr:0,mais:0,itens:0,q:0,v:0,ops:new Map()});
+    a.nfs.push(r);a.n++;if(r.dias>METAS.lim)a.atr++;a.mais=Math.max(a.mais,r.dias);a.itens+=r.itens;a.q+=r.q;a.v+=r.v;r.ops.forEach(o=>a.ops.set(o,(a.ops.get(o)||0)+1));});
+  const C=[...g.values()],ops=a=>[...a.ops].sort((x,y)=>y[1]-x[1]).map(([o,n])=>`${o}: ${fN(n)}`),som=k=>C.reduce((t,a)=>t+a[k],0);
+  const cols=[{k:'loja',t:npGrp==='o'?'Loja de origem':'Loja de destino',f:a=>`<button type="button" class="np-ab" aria-expanded="${npAb.has(a.k)}"><span aria-hidden="true">${npAb.has(a.k)?'▾':'▸'}</span> ${esc(nomeK(a.k))}</button>`,x:a=>nomeK(a.k),sv:a=>nomeK(a.k)},
+    {k:'n',t:'NFs',n:1,f:a=>`<b>${fN(a.n)}</b>`},{k:'atr',t:`Há mais de ${METAS.lim} dias`,n:1,f:a=>`<span class="${a.atr?'res-err':''}">${fN(a.atr)}</span>`},{k:'mais',t:'Mais antiga (dias)',n:1,f:a=>fN(a.mais)},
+    {k:'ops',t:'Operações',cl:()=>'wrap',f:a=>ops(a).map(esc).join('<br>'),x:a=>ops(a).join(' | '),sv:a=>a.ops.size},{k:'itens',t:'Itens',n:1,f:a=>fN(a.itens)},{k:'q',t:'Peças',n:1,f:a=>fN(a.q)},{k:'v',t:'Valor (R$)',n:1,f:a=>nf2.format(a.v),x:a=>Math.round(a.v*100)/100}];
+  const K=NP_COLS(),sub=[K.nf,K.dias,npGrp==='o'?K.d:K.o,K.op,K.em,K.etr,K.itens,K.q,K.v];
+  table('#tbNPC',cols,C,{sort:{k:'n',d:-1},vazio:'Nenhuma NF pendente aqui.',total:C.length>1?{loja:'Total',n:fN(som('n')),atr:fN(som('atr')),mais:fN(Math.max(...C.map(a=>a.mais))),ops:'',itens:fN(som('itens')),q:fN(som('q')),v:nf2.format(som('v'))}:null,
+    click:a=>{if(!npAb.delete(a.k))npAb.add(a.k);npConsolida(rows);const b=[...$('#tbNPC').querySelectorAll('.np-ab')].find(t=>C[+t.closest('tr').dataset.i].k===a.k);if(b)b.focus({preventScroll:true});},
+    apos:el=>el.querySelectorAll('tr.click').forEach(tr=>{const a=C[+tr.dataset.i];if(!npAb.has(a.k))return;
+      const x=document.createElement('tr');x.className='np-det';x.innerHTML=`<td colspan="${cols.length}"><div class="np-sub"><table class="tb"></table></div></td>`;tr.after(x);
+      const t=x.querySelector('table');t.id='npS_'+a.k.replace(/\W/g,'_');table('#'+t.id,sub,a.nfs,{sort:{k:'dias',d:-1},click:npItens});})});
+  $('#npTitC').textContent='Consolidado por loja · '+fN(C.length)+(C.length===1?' loja':' lojas');
+  $('#expNPC').onclick=()=>exportXlsx('NFs_pendentes_por_loja',cols,sortedRows('#tbNPC',cols,C,{k:'n',d:-1}));}
 function renderNFPend(){
   const c=pendAtual(),minha=epMinhaLoja(),sel=$('#npFil');
-  if(!c){$('#npK').innerHTML='';$('#npLojas').innerHTML='';$('#tbNP').innerHTML='';$('#npPager').innerHTML='';sel.innerHTML='<option value="">Todas as lojas</option>';
+  if(!c){['#npK','#npLojas','#npOps','#tbNP','#tbNPC','#npPager'].forEach(i=>$(i).innerHTML='');$('#npCons').hidden=true;sel.innerHTML='<option value="">Todas as lojas</option>';
     $('#npNota').innerHTML='Nenhuma carga de NFs pendentes ainda. Em Atualizar dados, envie o arquivo no quadro 2 · NFs pendentes.';return;}
-  const {L,tirou}=npBase(c),nSem=L.filter(r=>r.etr==null&&(!minha||r.kd===minha)).length,base=L.filter(r=>npSem||r.etr!=null);
-  const por=new Map();base.forEach(r=>por.set(r.kd,(por.get(r.kd)||0)+1));
-  let fil=minha||sel.value;const ks=[...new Set([...por.keys(),...(fil?[fil]:[])])].sort((a,b)=>nomeK(a).localeCompare(nomeK(b),'pt-BR'));
-  sel.innerHTML=(minha?'':`<option value="">Todas as lojas (${fN(base.length)})</option>`)+ks.filter(k=>!minha||k===minha).map(k=>`<option value="${esc(k)}">${esc(nomeK(k))} (${fN(por.get(k)||0)})</option>`).join('');sel.value=fil;sel.disabled=!!minha;
-  const q=norm($('#npBusca').value),daLoja=base.filter(r=>!fil||r.kd===fil),rows=daLoja.filter(r=>!q||norm(r.nf).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q));
-  const atr=daLoja.filter(r=>r.dias>METAS.lim).length,val=daLoja.reduce((t,r)=>t+r.v,0),mais=daLoja.reduce((m,r)=>Math.max(m,r.dias),0);
-  $('#npK').innerHTML=[['NFs pendentes'+(fil?' · '+esc(nomeK(fil)):''),`<span style="font-size:1.5em">${fN(daLoja.length)}</span>`],[`Há mais de ${METAS.lim} dias`,`<span class="${atr?'res-err':''}">${fN(atr)}</span>`],['Mais antiga',daLoja.length?fN(mais)+(mais===1?' dia':' dias'):'—'],['Valor parado',fR(val)]].map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
-  const chip=(at,txt,on)=>`<button type="button" class="chip" ${at} aria-pressed="${!!on}">${txt}</button>`;
-  $('#npLojas').innerHTML=(minha?'':[...por].sort((a,b)=>b[1]-a[1]).map(([k,n])=>chip(`data-np="${esc(k)}"`,`${esc(nomeK(k))} <b>${fN(n)}</b>`,k===fil)).join(''))+(nSem&&!minha?chip('data-npsem="1"',`Incluir ${fN(nSem)} sem ETR`,npSem):'');
-  const cols=[{k:'nf',t:'NF/Série',f:r=>`<b>${esc(r.nf)}</b>`,x:r=>r.nf},{k:'d',t:'Loja',f:r=>esc(nomeK(r.kd)),x:r=>nomeK(r.kd),sv:r=>nomeK(r.kd)},{k:'o',t:'Origem',f:r=>esc(nomeK(r.ko)),x:r=>nomeK(r.ko),sv:r=>nomeK(r.ko)},
-    {k:'em',t:'Emissão',f:r=>r.em==null?'—':fD(dkey(r.em)),x:r=>r.em==null?'':fD(dkey(r.em))},{k:'etr',t:'ETR',f:r=>r.etr==null?'<span class="tag warn">sem ETR</span>':fD(dkey(r.etr)),x:r=>r.etr==null?'':fD(dkey(r.etr))},
-    {k:'dias',t:'Dias pendente',n:1,tip:'Hoje − data da ETR (sem ETR: hoje − emissão da NF)',f:r=>`<b class="${r.dias>METAS.lim?'res-err':''}">${fN(r.dias)}</b>`,x:r=>r.dias},
-    {k:'itens',t:'Itens',n:1,f:r=>fN(r.itens),x:r=>r.itens},{k:'q',t:'Peças',n:1,f:r=>fN(r.q),x:r=>r.q},{k:'v',t:'Valor (R$)',n:1,f:r=>nf2.format(r.v),x:r=>Math.round(r.v*100)/100}];
-  cols.splice(2,0,cols.splice(5,1)[0]);if(fil)cols.splice(1,1);   /* dias logo depois da NF, visível no celular */
+  if(minha){npLj.clear();npLj.add(minha);}
+  const {L,tirou}=npBase(c),nSem=L.filter(r=>r.etr==null&&(!minha||r.kd===minha)).length,base=L.filter(r=>(npSem||r.etr!=null)&&(!minha||r.kd===minha));
+  const okL=r=>!npLj.size||npLj.has(r.kd),okO=r=>!npOp.size||r.ops.some(o=>npOp.has(o));
+  /* o número de cada botão já considera o outro grupo de filtros; o marcado continua à vista mesmo zerado */
+  const conta=(rs,f,marc)=>{const m=new Map();rs.forEach(r=>f(r).forEach(k=>m.set(k,(m.get(k)||0)+1)));marc.forEach(k=>{if(!m.has(k))m.set(k,0);});return m;};
+  const por=conta(base.filter(okO),r=>[r.kd],npLj),pop=conta(base.filter(okL),r=>r.ops,npOp);
+  const nomes=[...npLj].map(nomeK),um=npLj.size===1?[...npLj][0]:'';
+  sel.innerHTML=(minha?'':`<option value="">Todas as lojas (${fN(base.filter(okO).length)})</option>`)+(npLj.size>1?`<option value="*">${npLj.size} lojas marcadas</option>`:'')+[...por].sort((a,b)=>nomeK(a[0]).localeCompare(nomeK(b[0]),'pt-BR')).map(([k,n])=>`<option value="${esc(k)}">${esc(nomeK(k))} (${fN(n)})</option>`).join('');
+  sel.value=npLj.size>1?'*':um;sel.disabled=!!minha;
+  const q=norm($('#npBusca').value),filt=base.filter(r=>okL(r)&&okO(r)),rows=filt.filter(r=>!q||norm(r.nf).includes(q)||norm(nomeK(r.ko)).includes(q)||norm(nomeK(r.kd)).includes(q));
+  const atr=filt.filter(r=>r.dias>METAS.lim).length,val=filt.reduce((t,r)=>t+r.v,0),mais=filt.reduce((m,r)=>Math.max(m,r.dias),0),rot=um?nomeK(um):npLj.size?npLj.size+' lojas':'';
+  $('#npK').innerHTML=[['NFs pendentes'+(rot?' · '+esc(rot):''),`<span style="font-size:1.5em">${fN(filt.length)}</span>`],[`Há mais de ${METAS.lim} dias`,`<span class="${atr?'res-err':''}">${fN(atr)}</span>`],['Mais antiga',filt.length?fN(mais)+(mais===1?' dia':' dias'):'—'],['Valor parado',fR(val)]].map(([k,v])=>`<div><span class="k">${k}</span><span class="v">${v}</span></div>`).join('');
+  const chip=(at,txt,on)=>`<button type="button" class="chip" ${at} aria-pressed="${!!on}">${txt}</button>`,desc=m=>[...m].sort((a,b)=>b[1]-a[1]);
+  $('#npLojas').innerHTML=minha?'':'<span class="np-rot">Destino</span>'+desc(por).map(([k,n])=>chip(`data-np="${esc(k)}"`,`${esc(nomeK(k))} <b>${fN(n)}</b>`,npLj.has(k))).join('')+(npLj.size?chip('data-nplimpa="l"','Limpar'):'');
+  $('#npOps').innerHTML='<span class="np-rot">Operação</span>'+desc(pop).map(([k,n])=>chip(`data-npop="${esc(k)}"`,`${esc(k)} <b>${fN(n)}</b>`,npOp.has(k))).join('')+(npOp.size?chip('data-nplimpa="o"','Limpar'):'')+(nSem&&!minha?chip('data-npsem="1"',`Incluir ${fN(nSem)} sem ETR`,npSem):'');
+  $('#npCons').hidden=!!minha;if(!minha){$('#npGrp').value=npGrp;npConsolida(rows);}
+  const K=NP_COLS(),cols=[K.nf,K.dias,...(um?[]:[K.d]),K.o,K.op,K.em,K.etr,K.itens,K.q,K.v];
   const per=100,pages=Math.max(1,Math.ceil(rows.length/per));npPag=Math.min(npPag,pages-1);
-  table('#tbNP',cols,rows,{sort:{k:'dias',d:-1},offset:npPag*per,limit:per,onSort:()=>{npPag=0;},vazio:q?'Nenhuma NF com essa busca.':'Nenhuma NF pendente aqui. Tudo com entrada!',
-    click:r=>{if(r.etr==null){toast('NF sem ETR: os itens dela não entram na aba Itens sem entrada.');return;}$('#pdBusca').value=r.nf;const s=$('#pdFil');if([...s.options].some(o=>o.value===r.kd)||(s.add(new Option(nomeK(r.kd),r.kd)),true))s.value=r.kd;pdPag=0;location.hash='pend';}});
+  table('#tbNP',cols,rows,{sort:{k:'dias',d:-1},offset:npPag*per,limit:per,onSort:()=>{npPag=0;},vazio:q?'Nenhuma NF com essa busca.':'Nenhuma NF pendente aqui. Tudo com entrada!',click:npItens});
   $('#npPager').innerHTML=pages>1?`<button class="btn ghost small" id="npPrev" ${npPag?'':'disabled'}>Anterior</button><span>Página ${npPag+1} de ${pages} · ${fN(rows.length)} NFs</span><button class="btn ghost small" id="npNext" ${npPag<pages-1?'':'disabled'}>Próxima</button>`:'';
   if(pages>1){$('#npPrev').onclick=()=>{npPag--;renderNFPend();};$('#npNext').onclick=()=>{npPag++;renderNFPend();};}
-  $('#npNota').innerHTML=`Carga de NFs pendentes de ${fDH(c.quando)} (${esc(c.nome)}). Clique numa NF para ver os itens.${tirou&&!minha?` ${fN(tirou)} NF(s) da rede saíram daqui porque as NFs gerais, mais novas, já mostram a entrada.`:''}`;
-  $('#expNP').onclick=()=>exportXlsx('NFs_pendentes'+(fil?'_'+nomeK(fil).replace(/\W+/g,'_'):''),cols,sortedRows('#tbNP',cols,rows,{k:'dias',d:-1}));
+  const semLg=base.filter(r=>r.ops.includes(OP_SEM)).length;
+  $('#npNota').innerHTML=`Carga de NFs pendentes de ${fDH(c.quando)} (${esc(c.nome)}). Clique numa NF para ver os itens.${tirou&&!minha?` ${fN(tirou)} NF(s) da rede saíram daqui porque as NFs gerais, mais novas, já mostram a entrada.`:''}${semLg?` <b>${fN(semLg)} NF(s) sem Lógica Estoque nesta carga:</b> envie de novo o arquivo de NFs pendentes, com a coluna Lógica Estoque, para o S.E.N.N.A. mostrar a operação.`:''}`;
+  $('#expNP').onclick=()=>exportXlsx('NFs_pendentes'+(rot?'_'+(npLj.size<4?nomes.join('_'):rot).replace(/[^\p{L}\p{N}]+/gu,'_'):''),cols,sortedRows('#tbNP',cols,rows,{k:'dias',d:-1}));
 }
-$('#npFil').addEventListener('change',()=>{npPag=0;renderNFPend();});
+$('#npFil').addEventListener('change',e=>{if(e.target.value==='*')return;npLj.clear();if(e.target.value)npLj.add(e.target.value);npPag=0;renderNFPend();});
+$('#npGrp').addEventListener('change',e=>{npGrp=e.target.value;npAb.clear();renderNFPend();});
 $('#npBusca').addEventListener('input',()=>{npPag=0;renderNFPend();});
-$('#npLojas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;npPag=0;if(b.dataset.npsem)npSem=!npSem;else $('#npFil').value=$('#npFil').value===b.dataset.np?'':b.dataset.np;renderNFPend();});
+['#npLojas','#npOps'].forEach(i=>$(i).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;npPag=0;const d=b.dataset,vira=(s,k)=>{if(!s.delete(k))s.add(k);};
+  if(d.npsem)npSem=!npSem;else if(d.nplimpa)(d.nplimpa==='l'?npLj:npOp).clear();else if(d.npop!=null)vira(npOp,d.npop);else vira(npLj,d.np);renderNFPend();}));
+/* Operação CD: abre direto nas NFs pendentes, com destino Cajamar marcado e o consolidado pela loja de origem; sem a aba de cargas */
+const souCD=()=>{try{return SENNA.perfil().papel==='cd';}catch(e){return false;}};
+function abrirComoCD(){if(!souCD())return;npLj.add('F'+CD_NUM);npGrp='o';const b=document.querySelector('#nav [data-page="dados"]');if(b)b.hidden=true;}
 function pendAtual(){const por=l=>l.sort((a,b)=>(a.quando||0)-(b.quando||0)).pop()||null;
   return por(CARGAS.filter(ehPend))||por(CARGAS.filter(c=>!ehPend(c)&&Array.isArray(c.pend)));}   /* sem carga de pendentes ainda: vale a última exportação antiga por item */
 function renderPend(){
@@ -1447,6 +1500,7 @@ async function handlePend(files){
       if(rows.cortada||rows.linhas>=149990){corte=true;msgs.push(`<p class="res-err">${esc(f.name)}: EXPORTAÇÃO CORTADA no limite de 150 mil linhas. Filtre só as pendentes.</p>`);}
       const fora=rows.linhas-rows.pend.length;
       msgs.push(`<p class="res-ok">${esc(f.name)}: ${fN(rows.pend.length)} itens de ${fN(new Set(rows.pend.map(epChave)).size)} NFs pendentes.${fora>0?' '+fN(fora)+' linha(s) de NF com entrada ou cancelada foram ignoradas.':''}</p>`);
+      if(!rows.pend.some(p=>p.lg))msgs.push(`<p class="res-warn">${esc(f.name)}: sem a coluna Lógica Estoque. As NFs entram, mas a aba NFs pendentes não mostra a operação (Devolução MC, Reversa, Paletes).</p>`);
       pend=pend.concat(rows.pend);
     }catch(e){msgs.push(`<p class="res-err">${esc(f.name)}: não foi possível ler o arquivo (${esc(e.message)}).</p>`);}}
   if(!pend.length){res.innerHTML=msgs.join('')+'<p class="res-warn">As pendentes atuais foram mantidas.</p>';return;}
@@ -1600,7 +1654,7 @@ function salvarMetas(){lsSet('ldm_nfs_metas',METAS);if(SDB)SDB.doc('config/metas
 const PAGES=['painel','nfpend','prazo','mensal','rotas','nfs','pend','dados'];
 const RENDER={painel:renderPainel,nfpend:renderNFPend,prazo:renderPrazo,mensal:renderMensal,rotas:renderRotas,nfs:renderNFs,pend:renderPend,dados:renderDados};
 function irPara(p){
-  if(!PAGES.includes(p))p='painel';pagina=p;
+  if(!PAGES.includes(p))p='painel';if(p==='dados'&&souCD())p='nfpend';pagina=p;
   PAGES.forEach(x=>{const s=$('#page-'+x);if(s)s.hidden=x!==p;});
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));
   $('#filtros').style.display=p==='dados'||p==='pend'||p==='nfpend'||p==='prazo'?'none':'';
@@ -1628,7 +1682,7 @@ async function init(){
   if(!SDB){const t=$('#txtOndeCargas');if(t)t.textContent='Nesta visualização as cargas ficam só neste navegador.';}
   CARGAS=await idbAll();
   rebuild();setupFilters();bindFilters();bindPrazo();bindDados();
-  recalc();$('#loading').remove();irPara(location.hash.slice(1)||'painel');pitstopAgendar();
+  recalc();$('#loading').remove();abrirComoCD();irPara(location.hash.slice(1)||(souCD()?'nfpend':'painel'));pitstopAgendar();
 }
 init();
 

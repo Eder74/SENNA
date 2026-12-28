@@ -169,3 +169,4 @@ Como funciona:
 - **Agenda:** abre em **Hoje + 7 dias**, inclusive na virada do ano; no mês, a escala já abre rolada no dia de hoje.
 - **NFs Pendentes:** aba **NFs pendentes** (uma linha por NF, pela loja de destino), a partir da carga de NFs pendentes.
 - **Pit Stop:** Perdas = 100 dentro da meta e faixas depois dela (`FAIXAS_PERDA`); NFs = 100 até a meta, caindo até 0 em 10%; NET sem GCTO e GSAC, que aparecem à parte.
+- **Operação CD:** perfil `cd`, só leitura de NFs Pendentes, NAL e Estoque (exige `firestore.rules` de 28/12). **NFs pendentes:** operação pela Lógica Estoque, filtros com várias opções e consolidado por loja.

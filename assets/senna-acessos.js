@@ -4,7 +4,7 @@
 (async function(){
 'use strict';
 const {esc,nf,pc,fD,maisDias,maisMeses,hojeISO,mesNome}=CD,{$,toast}=CDT;
-const D=document,PAP={moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal'};
+const D=document,PAP={moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal',cd:'Operação CD'};
 $('#mod').innerHTML='<div class="carrega">Lendo a telemetria…</div>';
 await SENNA.pronto;
 if(SENNA.perfil().papel!=='moderador'){location.replace('../central/');return;}
