@@ -97,6 +97,7 @@
       try{const c=await authMod.createUserWithEmailAndPassword(auth,em,s);try{await authMod.updateProfile(c.user,{displayName:n});}catch(e){}}catch(e){msg(erroTxt(e),'e');b.disabled=false;}};}
   function telaAguardando(st){ui();document.getElementById('sx-ov').hidden=false;
     bd().innerHTML=st==='bloqueado'?`<b>Acesso bloqueado</b><p>O moderador bloqueou este acesso. Fale com a Prevenção de Perdas.</p><a id="sx-out">Sair</a>`
+      :st==='removido'?`<b>Acesso removido</b><p>Este usuário foi removido do S.E.N.N.A. Se precisar voltar, fale com a Prevenção de Perdas.</p><a id="sx-out">Sair</a>`
       :`<b>Aguardando liberação</b><p>Seu pedido foi registrado. Assim que o moderador aprovar, esta página abre sozinha.</p><a id="sx-out">Sair</a>`;
     document.getElementById('sx-out').onclick=()=>{ls(LEMBRAR_K,null);authMod.signOut(auth);};}
   function perguntarLembrar(){return new Promise(ok=>{ui();document.getElementById('sx-ov').hidden=false;
@@ -286,6 +287,8 @@
       for(let i=n;i<nAnt;i++){try{await fs.deleteDoc(fs.doc(DBF,`embutidos/${nome}/partes/p${i}`));}catch(e){}}
       const mf=Object.keys(FATIA_LEITURA).find(k=>FATIA_LEITURA[k].e.includes(nome));if(mf)agendarFatias(mf);return n;},
     /* publica agora as fatias das lojas (todos os módulos ou os listados). forcar=true regrava tudo. */
+    /* tela Usuários: o Firebase manda à própria pessoa o link para criar outra senha; ninguém aqui vê ou define a senha dela */
+    linkSenha:async em=>{await READY;if(!PERFIL||PERFIL.papel!=='moderador')throw new Error('Só o moderador envia o link.');await authMod.sendPasswordResetEmail(auth,em);},
     publicarFatias:async(mods,opt)=>{await READY;return publicarFatias(mods,opt);},
     filial:()=>lojaFatia()};
 
@@ -339,7 +342,7 @@
     const cfg=window.SENNA_FIREBASE_CONFIG;
     if(!cfg||!cfg.projectId||/COLE_AQUI/.test(cfg.projectId)){bd().innerHTML='<b>Configuração pendente</b><p>Preencha <code>assets/firebase-config.js</code> com os dados do projeto Firebase.</p>';return;}
     const appMod=await import(FB+'firebase-app.js');authMod=await import(FB+'firebase-auth.js');fs=await import(FB+'firebase-firestore.js');
-    const app=appMod.initializeApp(cfg);auth=authMod.getAuth(app);DBF=fs.getFirestore(app);
+    const app=appMod.initializeApp(cfg);auth=authMod.getAuth(app);auth.languageCode='pt-BR';   /* e-mail de troca de senha em português */DBF=fs.getFirestore(app);
     let parar=null;
     authMod.onAuthStateChanged(auth,async u=>{if(parar){parar();parar=null;}
       if(!u){PERFIL=null;telaEntrar();return;}
