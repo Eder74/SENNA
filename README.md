@@ -173,3 +173,4 @@ Como funciona:
 - **Manual da Loja (`manual/`):** página única, aberta sem login, com telas de exemplo (dados fictícios). Links na Central, na tela de entrada e em Conta (celular).
 - **Lojas:** Solicitação de Ajustes ganhou **Minhas solicitações** (situação copiada por Piloto/Moderador para `dev` no pedido); abas internas ocultas (`ABAS_OCULTAS_LOJA` no runtime); meta de perda fixa em 0,50% da venda paga em Resultados e no Pit Stop.
 - **Usuários (29/12):** `Enviar link de senha` (e-mail do Firebase para a própria pessoa) e `Remover` (status `removido`, com opção de restaurar). O login em si só é apagado no console do Firebase › Authentication.
+- **Acessos › Luzes das filiais (29/12):** usuários habilitados por filial. 0 = vermelha, 1 ou 2 = amarela, 3 = verde, mais de 3 = atenção (`ALVO_FIL`).

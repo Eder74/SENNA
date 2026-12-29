@@ -18,6 +18,16 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <link rel="stylesheet" href="../assets/senna-cd.css">
 <style>.ac .cd-gauge{max-width:210px;margin:0 auto}.calor th,.calor td{padding:7px 8px}.calor td:first-child,.calor th:first-child{position:sticky;left:0;background:#15171C;z-index:1}.op td{vertical-align:top}.op .wr{white-space:normal;min-width:210px}.op select{min-height:38px;width:150px}.op input{display:block;margin-top:6px;width:190px;min-height:38px}.op tr.alvo td{background:rgba(254,80,0,.12)}</style>
+<style>
+.cd-luz.amarela span.on i{background:radial-gradient(circle at 38% 32%,#FFF3B8,#FFC91F 45%,#B98500);box-shadow:0 0 14px rgba(255,201,31,.8)}
+.cd-luz.atencao span.on i{background:radial-gradient(circle at 38% 32%,#FFC9A8,#FE5000 45%,#9E3200);box-shadow:0 0 14px rgba(254,80,0,.9);animation:luzPisca 1.3s steps(2,jump-none) infinite}@keyframes luzPisca{to{opacity:.4}}
+/* sem a sequência de largada: aqui a cor é a informação e precisa nascer certa */
+.geral .cd-luz span.on i,.posto.fl .cd-luz.vermelha span.on i,.posto.fl .cd-luz.verde span.on i{animation:none}@media(max-width:640px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (prefers-reduced-motion:reduce){.cd-luz.atencao span.on i{animation:none}}
+.luztx.amarela,.posto .st.amarela{color:#FFC91F}.luztx.atencao,.posto .st.atencao{color:#FF8A4D}
+.posto.fl:hover{border-color:#2A2D36;box-shadow:0 4px 0 #050608}.posto.fl.atencao{border-color:#FE5000}.posto.fl .topo-f{display:flex;justify-content:space-between;align-items:center;gap:10px}.posto.fl li{display:flex;justify-content:space-between;gap:10px}.posto.fl li b{overflow-wrap:anywhere;font-weight:600}.posto.fl li span{white-space:nowrap}
+.muro.fls{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.geral{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}@media(max-width:640px){.geral{grid-template-columns:1fr}}
+</style>
 <script src="../assets/senna-volta.js"></script>
 <link rel="stylesheet" href="../assets/senna-tema.css">
 <script src="../assets/senna-tema.js"></script>
@@ -29,6 +39,7 @@
 </header>
 <nav class="navrail" id="nav" aria-label="Seções">
   <button type="button" data-page="painel" data-tip="Painel" aria-label="Painel" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a8.5 8.5 0 1 1 16 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16.5" r="1.2"/></svg></button>
+  <button type="button" data-page="filiais" data-tip="Luzes das filiais" aria-label="Luzes das filiais"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="4"/><circle cx="12" cy="7.2" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="16.8" r="1.6"/></svg></button>
   <button type="button" data-page="dias" data-tip="Por dia" aria-label="Por dia"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/><path d="M8 17v-3M12 17v-4M16 17v-2"/></svg></button>
   <button type="button" data-page="pessoas" data-tip="Pessoas e lojas" aria-label="Pessoas e lojas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20a6 6 0 0 1 12 0M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.5A6 6 0 0 1 21 20"/></svg></button>
   <button type="button" data-page="oport" data-tip="Oportunidades" aria-label="Oportunidades"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.2.9 2.2h5.4c0-1 .3-1.7.9-2.2A6 6 0 0 0 12 3z"/></svg></button>
