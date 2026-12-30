@@ -116,7 +116,8 @@
   const vistaLoja=p=>p==='loja'||p==='fiscal';const FILIAL_CD=2;
   const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
   /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens);*/
-  const MODS_PAPEL={loja:['solicitacao','litigio','multifilial','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],
+  const MODS_PAPEL={loja:['solicitacao','litigio','multifilial','imagens','bo'],monitoramento:['imagens','bo'],/* NAL entra pela Central desde 30/12/2026: também confirma a entrada das NFs da Multifilial */
+    nal:['central','litigio','nal','multifilial','imagens'],
     /* Operação CD (30/12/2026): só dados do CD (filial 2). NAL e NFs vêm da fatia F2; o Estoque lê só as posições da filial 2 */
     cd:['central','imagens','litigio','multifilial','nal','nfs','estoque']};
   /* Lojas com filial vinculada pelo moderador: também consulta os módulos abaixo, sempre pela fatia da própria filial
@@ -333,7 +334,7 @@
     a.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147482500;max-width:92vw;background:#7F1D1D;color:#fff;border:1px solid #FCA5A5;border-radius:10px;padding:10px 14px;font:13px/1.4 Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)';
     a.textContent=t+' Filial '+lojaFatia()+'.';document.body.appendChild(a);}
   /* Central: cada perfil vê só os cards dos módulos que pode abrir */
-  function filtrarCentral(){if(MOD!=='central'||!PERFIL||!['loja','fiscal','cd'].includes(PERFIL.papel))return;const ok=modsDoPerfil()||[];
+  function filtrarCentral(){if(MOD!=='central'||!PERFIL||!['loja','fiscal','cd','nal'].includes(PERFIL.papel))return;const ok=modsDoPerfil()||[];
     const aplica=()=>{const g=document.getElementById('grid');if(!g)return;let n=0;
       g.querySelectorAll('.mod').forEach(el=>{const h=el.getAttribute('href')||'';const m=(h.match(/\.\.\/([a-z]+)\//)||[])[1];
         const vale=m&&ok.includes(m);el.hidden=!vale;el.style.display=vale?'':'none';if(vale)n++;});
@@ -376,7 +377,7 @@
         if(vistaLoja(d.papel)&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='cd'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
-        if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
+        if(d.papel==='nal'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
         document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);ocultarAbas();pronto();travarFiltros();filtrarCentral();contarAcesso();avisoAgenda();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};

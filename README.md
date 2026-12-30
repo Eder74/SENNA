@@ -194,3 +194,11 @@ Como funciona:
 - **Ordem:** 1) publicar o `firestore.rules`; 2) subir os arquivos.
 - **Fiscal sem filial:** Box de Solicitações + Box de Resultados com a rede inteira, só leitura, sem Atualizar dados. Com filial, igual a Lojas.
 - **Estoque › Consultar itens › Exportar estoque:** segue os filtros da tela. Aba Estoque com 8 colunas e aba Resumo com a data da posição de cada filial (o WN é sempre da posição mais recente). Lojas exporta só a própria filial. Se uma filial não abrir, o arquivo não é gerado.
+
+## Atualização de 30/12/2026 (noite) · Confirmação de entrada da NF no Litígio e na ERRO! Devolução Multifilial
+- **Ordem:** 1) publicar o `firestore.rules`; 2) subir os arquivos (inclui o novo `assets/senna-entrada.js`).
+- **Quem confirma ou desfaz:** filial destino da NF, NAL e Moderador. Desfazer exige motivo.
+- **Registro:** cada ação é um documento novo em `modulos/<litigio|multifilial>/ent`, com pessoa, perfil, filial e hora do servidor. A regra só permite criar: ninguém altera nem apaga.
+- **Litígio:** o Fiscal informa o Destino da NF em cada pedido (vem sugerido: falta = quem recebeu; sobra e avaria = quem enviou). Pedido gravado antes desta versão só tem confirmação do NAL ou do Moderador, até o Fiscal gravar de novo.
+- **Multifilial:** o destino é quem recebeu a devolução. O NAL passou a acessar a Central e, na Multifilial, só a aba Entradas.
+- **Situação:** só fica Concluído depois da entrada confirmada. Litígio antigo sem NF informada continua concluído. Se a NF for corrigida, a entrada precisa ser confirmada de novo.

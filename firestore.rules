@@ -59,7 +59,7 @@ service cloud.firestore {
     //  - metas/configuração e o resumo do Pit Stop dos módulos de consulta;
     //  - Pit Stop inteiro (pódio da rede liberado) e Estoque inteiro (consulta de itens da LDM inteira, para vender com estoque de outra filial).
     match /modulos/{modulo}/{col}/{resto=**} {
-      allow read: if (papel(['loja', 'fiscal', 'cd']) && modulo == 'central') || visLoja() && lojaComFilial() && (modulo in ['pitstop', 'estoque']
+      allow read: if (papel(['loja', 'fiscal', 'cd', 'nal']) && modulo == 'central') || visLoja() && lojaComFilial() && (modulo in ['pitstop', 'estoque']
         || (modulo in ['ajustes', 'rotativo', 'nal', 'nfs', 'io'] && col in ['config', 'pitstop'])
         || (modulo == 'solicitacao' && col == 'pitstop'));
     }
@@ -140,6 +140,19 @@ service cloud.firestore {
       allow create, update: if aprovado() && request.auth.uid == uid;
     }
 
+    // Confirmação de entrada da NF (30/12/2026), igual no Litígio e na Multifilial: cada confirmação ou desfazer é um registro novo em ent/<id>.
+    // Só criar: ninguém altera nem apaga (nem o Moderador), então o histórico de quem fez não se perde.
+    // A pessoa, o perfil e o horário são conferidos aqui (por = quem está logado; ts = hora do servidor). Desfazer exige motivo.
+    function entBase() {
+      let d = request.resource.data;
+      return aprovado() && d.por == request.auth.uid && d.papel == eu().papel && (d.nome == eu().get('nome', '') || eu().get('nome', '') in ['', null])
+        && d.fil == (lojaComFilial() ? filialLoja() : null) && d.ts == request.time
+        && d.id is string && d.k is string && d.acao in ['confirmou', 'desfez'] && d.obs is string && d.obs.size() <= 200
+        && (d.acao == 'confirmou' || d.obs.size() >= 5)
+        && d.keys().hasOnly(['id', 'k', 'acao', 'obs', 'por', 'nome', 'papel', 'fil', 'em', 'ts', 'uid', 'fat', 'rec']);
+    }
+    function litPed(id) { return get(/databases/$(database)/documents/modulos/litigio/ped/$(id)).data; }
+
     // Abertura de Litígio (1 chamado por caminhão): qualquer acesso aprovado (Lojas, CD) abre em lit/<seu id>/c e acompanha os seus.
     // ana/<id>: validação do NAL (prazo, checklists, resultado, parecer final): NAL, Piloto e Moderador gravam; todos os aprovados leem.
     // anm/<id>: parecer do monitoramento registrado pelo NAL: só NAL, Piloto e Moderador (a loja não vê).
@@ -152,6 +165,8 @@ service cloud.firestore {
     }
     match /modulos/litigio/lit/{uid}/c/{id} {
       allow read: if litVe() || (aprovado() && (request.auth.uid == uid || mesmaFilial(uid)));
+      // filial destino da NF do pedido: abre só aquele chamado, para confirmar a entrada
+      allow get: if lojaComFilial() && filialLoja() in litPed(id).get('dests', []);
       allow create: if aprovado() && request.auth.uid == uid && request.resource.data.uid == uid;
       allow update, delete: if papel(['piloto', 'moderador']);
     }
@@ -167,6 +182,11 @@ service cloud.firestore {
       allow create, update: if papel(['fiscal', 'moderador'])
         && get(/databases/$(database)/documents/modulos/litigio/ana/$(id)).data.res == 'Procedente';
       allow delete: if papel(['moderador']);
+    }
+    match /modulos/litigio/ent/{ev} {
+      allow read: if aprovado();
+      allow create: if entBase() && (papel(['nal', 'moderador'])
+        || (lojaComFilial() && litPed(request.resource.data.id).get('dmap', {}).get(request.resource.data.k, 0) == filialLoja()));
     }
     match /modulos/litigio/_blobs/{id} {
       allow read: if aprovado();
@@ -228,30 +248,40 @@ service cloud.firestore {
     // Fiscal, Auditor e Moderador leem a rede. Os demais leem o que abriram e o que a filial deles recebeu ou faturou.
     // Os anexos têm dado do cliente (NFD): abrem só pelo código do arquivo, sem lista.
     function mfTudo() { return papel(['fiscal', 'auditor', 'moderador']); }
+    // NAL lê a rede só para confirmar a entrada da NF.
+    function mfLe() { return mfTudo() || papel(['nal']); }
     function mfAcesso() { return naoLoja() || papel(['loja', 'fiscal', 'cd']); }
     function mfMinha(d) { return mfAcesso() && (d.uid == request.auth.uid || (lojaComFilial() && (d.fat == filialLoja() || d.rec == filialLoja()))); }
     function mfDev(id) { return get(/databases/$(database)/documents/modulos/multifilial/dev/$(id)).data; }
+    function mfNf(id) { return get(/databases/$(database)/documents/modulos/multifilial/nf/$(id)).data; }
     function mfMesma(id) { return request.resource.data.uid == mfDev(id).uid && request.resource.data.fat == mfDev(id).fat && request.resource.data.rec == mfDev(id).rec; }
     match /modulos/multifilial/dev/{id} {
-      allow read: if mfTudo() || mfMinha(resource.data);
+      allow read: if mfLe() || mfMinha(resource.data);
       allow create: if mfAcesso() && request.resource.data.uid == request.auth.uid
         && request.resource.data.fat is int && request.resource.data.rec is int && request.resource.data.fat != request.resource.data.rec
         && (!lojaComFilial() || request.resource.data.rec == filialLoja());
       allow delete: if papel(['moderador']);
     }
     match /modulos/multifilial/ped/{id} {
-      allow read: if mfTudo() || mfMinha(resource.data);
+      allow read: if mfLe() || mfMinha(resource.data);
       allow create, update: if mfTudo() && mfMesma(id);
       allow delete: if papel(['moderador']);
     }
     match /modulos/multifilial/nf/{id} {
-      allow read: if mfTudo() || mfMinha(resource.data);
+      allow read: if mfLe() || mfMinha(resource.data);
       allow create, update: if (papel(['moderador']) || (lojaComFilial() && mfDev(id).fat == filialLoja())) && mfMesma(id)
         && get(/databases/$(database)/documents/modulos/multifilial/ped/$(id)).data.get('num', '') != '';
       allow delete: if papel(['moderador']);
     }
+    match /modulos/multifilial/ent/{ev} {
+      allow read: if mfLe() || mfMinha(resource.data);
+      allow create: if entBase() && mfMesma(request.resource.data.id)
+        && (papel(['nal', 'moderador']) || (lojaComFilial() && mfDev(request.resource.data.id).rec == filialLoja()))
+        && request.resource.data.k == mfNf(request.resource.data.id).nf + '-' + mfNf(request.resource.data.id).serie;
+    }
     match /modulos/multifilial/_blobs/{id} {
-      allow get, create: if mfAcesso();
+      allow get: if mfAcesso() || papel(['nal']);
+      allow create: if mfAcesso();
     }
 
     // Bases grandes que antes vinham embutidas no HTML (cadastro de produtos e bases iniciais).

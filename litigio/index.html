@@ -150,7 +150,7 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 .fotos .add{width:86px;height:86px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
 .st{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--chip);color:var(--muted)}
 .st.fin{background:var(--ok-bg);color:var(--ok)}.st.rej{background:var(--bad-bg);color:var(--bad)}.st.esp{background:var(--warn-bg);color:var(--warn)}.st.nov{background:#E3E9FF;color:#FF7A3D}
-.st.fin{white-space:normal}
+.st{white-space:normal}.pl .ds{grid-column:1/-1}
 .depbox{border:2px solid var(--laranja);border-radius:12px;padding:10px 14px;margin:0 0 12px}.depbox b{font-size:17px}
 .pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}.pl .dp{grid-column:1/-1;font-size:13px;font-weight:700}.pl label.f{margin:0}
 @media(max-width:600px){.pl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pl label.f:first-of-type{grid-column:1/-1}}
@@ -259,13 +259,14 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <div class="box"><h2>Regras do chamado</h2>
     <ol class="passos"><li><b>1 chamado por caminhão.</b> Todos os problemas da mesma carga entram no mesmo chamado, uma linha por problema.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser improcedente. Se você tiver o checklist e a origem não, o chamado é procedente para você.</li><li>Pendência fiscal: informe a <b>nota fiscal</b> no lugar do código BSeller.</li><li>Com avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser improcedente.</li></ol></div>
    <div class="box"><h2>Como o chamado anda</h2>
-    <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o pedido e a nota fiscal (número e série).</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
+    <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o pedido e a nota fiscal (número e série).</li><li>A filial destino da NF confirma a entrada em Meus chamados.</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
    <div class="box"><h2>Últimos que você abriu</h2><ul class="minhas" id="ultimos"></ul></div>
   </aside>
  </div>
 </div>
 
 <div id="vMeus" hidden>
+ <section class="box" id="bxEnt" hidden><h2><span class="n">AGORA</span>Confirmar entrada da NF <span class="chip warn" id="nEntM">0</span></h2><p class="sub">NFs dos litígios com destino na sua filial. Depois de dar entrada, abra e confirme. Seu nome fica registrado. As já confirmadas ficam aqui por 30 dias.</p><div id="entMeus"></div></section>
  <section class="box"><h2><span class="n">MEUS</span><span id="meusT">Chamados que você abriu</span></h2><p class="sub">Status, resultado do NAL, pedido e nota fiscal atualizam sozinhos.</p><div id="meus"></div></section>
 </div>
 
@@ -274,12 +275,13 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <label>Período<select id="pPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Tudo</option></select></label>
   <label>Unidade<select id="pUni"><option value="">Todas</option></select></label>
   <label>Tipo<select id="pTipo"><option value="">Todos</option></select></label>
-  <label>Situação<select id="pSt"><option value="">Todas</option><option value="nov">Aguardando NAL</option><option value="ana">Em análise NAL</option><option value="ped">Aguardando pedido (Fiscal)</option><option value="fin">Concluídos com pedido</option><option value="imp">Improcedentes</option><option value="exc">Excluídos</option></select></label>
+  <label>Situação<select id="pSt"><option value="">Todas</option><option value="nov">Aguardando NAL</option><option value="ana">Em análise NAL</option><option value="ped">Aguardando pedido (Fiscal)</option><option value="ent">Aguardando entrada da NF</option><option value="fin">Concluídos</option><option value="imp">Improcedentes</option><option value="exc">Excluídos</option></select></label>
   <label>Buscar<input id="pBusca" placeholder="ID, placa, lacre, NF, BSeller, pedido" autocomplete="off"></label>
  </div>
  <p class="carga" id="pInfo"></p>
  <div class="kpis" id="kpis"></div>
  <section class="box"><h2><span class="n">FILA</span>Para validar <span class="chip warn" id="nFila">0</span></h2><p class="sub">Mais antigos primeiro. Clique no chamado para responder o questionário de validação.</p><div id="fila"></div></section>
+ <section class="box"><h2><span class="n">ENTRADA</span>Aguardando entrada da NF <span class="chip warn" id="nEnt">0</span></h2><p class="sub">Pedido e NF já emitidos. Confirma a filial destino da NF, o NAL ou o Moderador. Clique para abrir.</p><div id="entNal"></div></section>
  <section class="box"><h2><span class="n">CHAMADOS</span>Todos do filtro <span class="grow" style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel</button></h2><p class="sub">A exportação mantém as colunas da lista do SharePoint (o NAL reconhece) e acrescenta placa, lacre, caminhão organizado, questionário e pedido.</p><div id="todos"></div></section>
 </div>
 
@@ -293,6 +295,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <footer>S.E.N.N.A. · Prevenção de Perdas · Loja do Mecânico · Lugar de quem faz</footer>
 
+<script src="../assets/senna-entrada.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 {
@@ -455,15 +458,28 @@ const pedDe=id=>PED.get(String(id))||null;
 const v2=c=>c.v===2;
 const tiposDe=c=>v2(c)?(c.tipos||[]):[c.mot].filter(Boolean);
 /* k: nov (aguardando NAL), ana (em análise NAL), ped (procedente, aguardando pedido), fin (concluído), imp (improcedente), exc */
+/* NF emitida e ainda sem entrada confirmada (modulos/litigio/ent): o chamado espera a entrada, com os mesmos status do SharePoint.
+   Pedido antigo, sem NF informada, continua concluído. */
+const entPend=p=>(p&&Array.isArray(p.peds)?p.peds:[]).filter(x=>x.nf&&!SENNA_ENTRADA.estado(p.id,SENNA_ENTRADA.chave(x.nf,x.serie)).ok);
+const stEnt=p=>{const L=entPend(p);return L.length?'Aguard. Entrada NF '+(L[0].des===2?'CD':'Loja'):'';};
+/* Filial destino da NF (30/12/2026): o Fiscal informa em cada pedido (x.des = nº da filial). Sem isso, vale o sentido do problema:
+   falta = quem recebeu o caminhão; sobra e avaria = quem enviou. */
+const NUM={'Franca':1,'Jundiaí':8,'Belo Horizonte':9,'Limeira':11,'Ribeirão Preto':12,'Praia Grande':15,'Sorocaba':16,'Campinas':17,'Araraquara':19,'Jacareí':21,'Presidente Prudente':22,'Mogi das Cruzes':23,'Guarulhos':24,'Marília':25,'Barueri':26,'Embu das Artes':27,'Osasco':28,'Piracicaba':29,'Interlagos':31,'Outlet':32};
+const numUni=u=>isCD(u)?2:NUM[String(u||'').replace(/^Loja /,'')]||null;
+const nomeUni=n=>+n===2?'CD Cajamar':Object.keys(NUM).find(k=>NUM[k]===+n)||'filial destino';
+function desSug(c,dep){const d=(anaDe(c.id)||{}).dep||{},ts=dep&&Object.values(d).includes(dep)?Object.keys(d).filter(t=>d[t]===dep):tiposDe(c),s=[...new Set(ts.map(t=>t==='Falta'?c.dest:t===FISC?'':c.orig))];return s.length===1&&s[0]?numUni(s[0]):null;}
+const entL=(c,p)=>pedsDe(p).filter(x=>x.nf).map(x=>{const des=x.des||desSug(c,x.dep);return {k:SENNA_ENTRADA.chave(x.nf,x.serie),rot:x.nf+'/'+x.serie,dest:x.des||null,destTxt:des?nomeUni(des):'filial destino'};});
+const entBloco=(c,p)=>p&&p.ped&&(anaDe(c.id)||{}).res==='Procedente'&&entL(c,p).length?SENNA_ENTRADA.html(c.id,entL(c,p)):'';
+const entLiga=c=>SENNA_ENTRADA.ligar($('#mdlC'),'litigio',c.id,{},toast,()=>{fechar();render();});
 function sit(c){const a=anaDe(c.id)||{},p=pedDe(c.id);
   if(a.excl)return {k:'exc',txt:'Excluído',st:'Rejeitado',cls:''};
   if(!v2(c)){const st=a.st||'Em análise';const n=norm(st);
     return {k:!anaDe(c.id)?'nov':n==='concluido'?'fin':n==='rejeitado'?'imp':'ana',txt:anaDe(c.id)?st:'Aguardando análise',st,cls:a.cls||''};}
   if(a.res==='Improcedente')return {k:'imp',txt:'Improcedente',st:'Concluído',cls:'Não Procedente'};
-  if(a.res==='Procedente')return p&&p.ped?{k:'fin',txt:'Concluído · '+pedTxt(p),st:'Concluído',cls:'Procedente'}:{k:'ped',txt:'Aguardando pedido (Fiscal)',st:'Aguard. Criação Pedido',cls:'Procedente'};
+  if(a.res==='Procedente')return p&&p.ped?(stEnt(p)?{k:'ent',txt:'Aguardando entrada · '+pedTxt(p),st:stEnt(p),cls:'Procedente'}:{k:'fin',txt:'Concluído · '+pedTxt(p)+(nfPed(p)?' · entrada confirmada':''),st:'Concluído',cls:'Procedente'}):{k:'ped',txt:'Aguardando pedido (Fiscal)',st:'Aguard. Criação Pedido',cls:'Procedente'};
   const mexeu=anaDe(c.id)&&(a.prazo!=null||a.cdes!=null||a.cori!=null||a.mon||a.par);
   return {k:mexeu?'ana':'nov',txt:mexeu?'Em análise NAL':'Aguardando NAL',st:'Em análise',cls:mexeu?'Em análise':''};}
-const ST_CSS={nov:'nov',ana:'esp',ped:'esp',fin:'fin',imp:'rej',exc:'rej'};
+const ST_CSS={nov:'nov',ana:'esp',ped:'esp',ent:'esp',fin:'fin',imp:'rej',exc:'rej'};
 const chipSit=c=>{const s=sit(c);return `<span class="st ${ST_CSS[s.k]}">${esc(s.txt)}</span>`;};
 const resDe=c=>{const a=anaDe(c.id)||{};return v2(c)?(a.res&&a.res!=='Em análise'?a.res:''):(a.cls||'');};
 const valor=c=>(c.itens||[]).reduce((s,x)=>s+(x.custo!=null&&x.q?x.custo*x.q:0),0);
@@ -482,7 +498,17 @@ let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=
 const pedCel=p=>p&&p.ped?pedsDe(p).map(x=>`<div style="white-space:nowrap">Pedido <b>${esc(x.ped)}</b>${x.nf?`<br>NF <b>${esc(x.nf)}</b> · série <b>${esc(x.serie)}</b>`:''}</div>`).join(''):'<span class="carga">—</span>';
 /* chamados da filial: a própria pessoa e quem tem a mesma filial no cadastro */
 const EQP=new Map();
-function meusRender(){const L=[...CH.values()].filter(c=>EQP.has(c._uid||c.uid)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+const porNF=(a,b)=>String((pedDe(a.id)||{}).em).localeCompare(String((pedDe(b.id)||{}).em));
+function entTab(L,f){return `<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Origem → destino</th><th>Problemas</th><th>NF e destino</th><th>NF informada em</th><th>Entrada</th></tr></thead><tbody>${L.map(c=>{const p=pedDe(c.id),X=entL(c,p).filter(x=>!f||x.dest===f),falta=X.some(x=>!SENNA_ENTRADA.estado(c.id,x.k).ok);
+  return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">placa ${esc(c.placa)}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td><td>${tipoChips(c)}</td><td>${X.map(x=>`NF <b>${esc(x.rot)}</b> · ${esc(x.destTxt)}`).join('<br>')}</td><td>${esc(fDH(p.em))}</td>
+   <td>${X.map(x=>{const e=SENNA_ENTRADA.estado(c.id,x.k);return e.ok?`<span class="st fin">Confirmada</span><div class="carga">por ${esc(e.nome||'sem nome')}</div>`:'<span class="st esp">Aguardando</span>';}).join('')}${falta&&X.some(x=>SENNA_ENTRADA.pode(x.dest))?'<div style="margin-top:6px"><button type="button" class="btn pri sm">Confirmar entrada</button></div>':''}</td></tr>`;}).join('')}</tbody></table></div>`;}
+function entMeus(){const f=window.SENNA&&SENNA.filial?SENNA.filial():null,lim=Date.now()-30*864e5;if(!f){$('#bxEnt').hidden=true;return;}
+  const de=c=>v2(c)&&['ent','fin'].includes(sit(c).k)?entL(c,pedDe(c.id)).filter(x=>x.dest===f):[];
+  const A=[...CH.values()].map(c=>({c,X:de(c).map(x=>SENNA_ENTRADA.estado(c.id,x.k))})).filter(o=>o.X.some(e=>!e.ok||e.t>=lim)),fal=o=>o.X.some(e=>!e.ok);
+  A.sort((a,b)=>fal(b)-fal(a)||porNF(a.c,b.c));const n=A.filter(fal).length;
+  $('#bxEnt').hidden=!A.length;$('#nEntM').textContent=n;$('#tabMeus').textContent='Meus chamados'+(n?' ('+n+')':'');$('#entMeus').innerHTML=A.length?entTab(A.map(o=>o.c),f):'';}
+['#entMeus','#entNal'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,'ver');}));
+function meusRender(){entMeus();const L=[...CH.values()].filter(c=>EQP.has(c._uid||c.uid)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
   $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Caminhão</th><th>Problemas</th><th>Origem → destino</th><th>Situação</th><th>Parecer do NAL</th><th>Pedido e NF</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);
     return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}${EQP.size>1?'<br>por '+esc((c._uid||c.uid)===ME?'você':c.nome||EQP.get(c._uid||c.uid)||'colega'):''}</div></td><td>${v2(c)?esc(c.placa)+'<div class="carga">lacre '+esc(c.lacre)+'</div>':'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}<div class="carga">${(c.itens||[]).length} linha${(c.itens||[]).length===1?'':'s'}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
      <td>${chipSit(c)}</td><td style="max-width:340px;white-space:normal">${(v2(c)?a.par:(a.mlit||a.obs))?esc(v2(c)?a.par:(a.mlit||a.obs)):'<span class="carga">—</span>'}</td><td>${pedCel(p)}</td></tr>`;}).join('')}</tbody></table></div>`
@@ -505,16 +531,18 @@ function painel(){
   const unis=[...new Set([...CH.values()].flatMap(c=>[c.orig,c.dest]))].sort();const pu=$('#pUni').value;$('#pUni').innerHTML='<option value="">Todas</option>'+unis.map(u=>`<option ${u===pu?'selected':''}>${esc(u)}</option>`).join('');
   const pt=$('#pTipo').value;const ts=[...new Set([...TIPOS,...[...CH.values()].flatMap(tiposDe)])];$('#pTipo').innerHTML='<option value="">Todos</option>'+ts.map(m=>`<option ${m===pt?'selected':''}>${esc(m)}</option>`).join('');
   const L=filtrados();const S=c=>sit(c).k;
-  const fila=L.filter(c=>['nov','ana'].includes(S(c))),aguardPed=L.filter(c=>S(c)==='ped'),pro=L.filter(c=>['ped','fin'].includes(S(c))).length,imp=L.filter(c=>S(c)==='imp').length;
+  const fila=L.filter(c=>['nov','ana'].includes(S(c))),aguardPed=L.filter(c=>S(c)==='ped'),pro=L.filter(c=>['ped','ent','fin'].includes(S(c))).length,imp=L.filter(c=>S(c)==='imp').length;
   const tVal=L.map(c=>{const a=anaDe(c.id);return a&&a.resEm&&v2(c)?(new Date(a.resEm)-new Date(c.criadoEm))/864e5:null;});
   const tPed=L.map(c=>{const a=anaDe(c.id),p=pedDe(c.id);return a&&a.resEm&&p&&p.em?(new Date(p.em)-new Date(a.resEm))/864e5:null;});
   const velho=fila.reduce((m,c)=>Math.max(m,dias(c.criadoEm)),0);
   $('#kpis').innerHTML=`<div class="kpi"><div class="l">Chamados no filtro</div><div class="v">${fN(L.length)}</div><div class="d">${brl(L.reduce((s,c)=>s+valor(c),0))} em itens</div></div>
    <div class="kpi hot"><div class="l">Para validar (NAL)</div><div class="v">${fN(fila.length)}</div><div class="d">mais antigo: ${fila.length?velho+' dia'+(velho===1?'':'s'):'—'}</div></div>
    <div class="kpi"><div class="l">Aguardando pedido (Fiscal)</div><div class="v">${fN(aguardPed.length)}</div><div class="d">procedentes sem pedido</div></div>
+   <div class="kpi"><div class="l">Aguardando entrada da NF</div><div class="v">${fN(L.filter(c=>S(c)==='ent').length)}</div><div class="d">pedido e NF emitidos</div></div>
    <div class="kpi"><div class="l">Procedência</div><div class="v">${pro+imp?Math.round(pro/(pro+imp)*100)+'%':'—'}</div><div class="d">${pro} procedentes · ${imp} improcedentes</div></div>
    <div class="kpi"><div class="l">SLA · validação NAL</div><div class="v">${fDias(mediana(tVal))}</div><div class="d">mediana da abertura ao resultado</div></div>
    <div class="kpi"><div class="l">SLA · pedido Fiscal</div><div class="v">${fDias(mediana(tPed))}</div><div class="d">mediana do procedente ao pedido</div></div>`;
+  {const E=L.filter(c=>S(c)==='ent').sort(porNF);$('#nEnt').textContent=E.length;$('#entNal').innerHTML=E.length?entTab(E):'<p class="vazio">Nenhuma NF esperando entrada no filtro.</p>';}
   fila.sort((a,b)=>a.criadoEm.localeCompare(b.criadoEm));$('#nFila').textContent=fila.length;
   $('#fila').innerHTML=fila.length?`<div class="scroll"><table class="tb">${cab}<tbody>${fila.slice(0,200).map(c=>linha(c,true)).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum chamado para validar no filtro. 🏁</p>';
   const T=[...L].sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));const pp=100,np=Math.max(1,Math.ceil(T.length/pp));if(P.pag>=np)P.pag=np-1;
@@ -528,7 +556,7 @@ $('#todos').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');i
 const soFisc=c=>tiposDe(c).every(t=>t===FISC);
 function fiscal(){const L=[...CH.values()].filter(c=>v2(c));const S=c=>sit(c).k;
   const fila=L.filter(c=>S(c)==='ped').sort((a,b)=>String((anaDe(a.id)||{}).resEm).localeCompare(String((anaDe(b.id)||{}).resEm)));
-  const feitos=L.filter(c=>S(c)==='fin').sort((a,b)=>String(pedDe(b.id).em).localeCompare(String(pedDe(a.id).em)));
+  const feitos=L.filter(c=>['ent','fin'].includes(S(c))).sort((a,b)=>String(pedDe(b.id).em).localeCompare(String(pedDe(a.id).em)));
   const ini=new Date();ini.setDate(1);ini.setHours(0,0,0,0);
   const mes=feitos.filter(c=>new Date(pedDe(c.id).em)>=ini).length;
   const espera=c=>{const a=anaDe(c.id);return a&&a.resEm?(Date.now()-new Date(a.resEm))/864e5:0;};
@@ -584,8 +612,9 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
        <div class="trat">${tiposDe(c).map(t=>`<label class="f">${esc(t)}<select data-dep="${esc(t)}"><option value="">${t===FISC?'Não se aplica':'Escolha o depósito'}</option>${Object.keys(DEPS).map(k=>`<option value="${k}" ${(a.dep||{})[t]===k?'selected':''}>${k} · ${DEPS[k]}</option>`).join('')}</select></label>`).join('')}</div></div></div>
      <div class="q"><b>6. Parecer técnico final</b> <span class="carga">a loja vê este texto</span><textarea id="qPar" maxlength="2000" placeholder="Constatações do NAL: checklists, imagens, conferência de lacre…">${esc(a.par||'')}</textarea></div>
      ${p&&p.ped?`<div class="aviso">Já informado pelo Fiscal: <b>${esc(pedTxt(p))}</b>. Mudar o resultado ou o depósito não altera o pedido.</div>`:''}
+     ${entBloco(c,p)}
      ${(a.log||[]).length?`<p class="log">${a.log.slice(-8).map(l=>`${esc(fDH(l.em))} · ${esc(NOMES[l.por]||l.nome||'alguém')}: ${esc(l.t)}`).join('<br>')}</p>`:''}`;
-    $('#mdlC').innerHTML=corpo;
+    $('#mdlC').innerHTML=corpo;entLiga(c);
     const Q={prazo:a.prazo??null,cdes:a.cdes??null,cori:a.cori??null};
     const tresOk=()=>Q.prazo===true&&Q.cdes===true&&Q.cori===true;
     const resSel=$('#qRes');resSel.value=a.res||'Em análise';
@@ -639,35 +668,39 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
      <h3 class="etp">Pedido e nota fiscal</h3>
      ${depPed(a)?`<div class="depbox">Emitir o pedido no depósito: <b>${esc(depPed(a))}</b>${new Set(Object.values(a.dep)).size===1?' · '+esc(DEPS[depPed(a)]||''):''}</div>`
        :soFisc(c)?'<p class="carga">Só pendência fiscal: o NAL não indicou depósito.</p>':'<div class="aviso">O NAL não informou o depósito deste chamado (validado antes de 30/12/2026). Confirme com o NAL antes de emitir.</div>'}
-     <p class="carga" style="margin:0 0 8px">Sentido sugerido pelos problemas: ${esc([...new Set(sent)].join(' · '))}.</p>
+     <p class="carga" style="margin:0 0 8px">Sentido sugerido pelos problemas: ${esc([...new Set(sent)].join(' · '))}. O destino da NF já vem preenchido por ele: confira, porque é essa filial que vai confirmar a entrada.</p>
      <div id="peds"></div><button type="button" class="btn sm" id="addPed">+ Outro pedido</button>
      <label class="f" style="margin-top:12px">Observação (opcional)<textarea id="fPedObs" maxlength="500" style="min-height:60px">${esc(p&&p.obs||'')}</textarea></label>
-     ${p&&(p.log||[]).length?`<p class="log">${p.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(l.nome||NOMES[l.por]||'alguém')}: pedido ${esc(l.ped)}${l.nfp?' · NF '+esc(l.nfp):''}`).join('<br>')}</p>`:''}`;
-    $('#mdlC').innerHTML=corpo;
+     ${p&&(p.log||[]).length?`<p class="log">${p.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(l.nome||NOMES[l.por]||'alguém')}: pedido ${esc(l.ped)}${l.nfp?' · NF '+esc(l.nfp):''}`).join('<br>')}</p>`:''}
+     ${entBloco(c,p)}`;
+    $('#mdlC').innerHTML=corpo;entLiga(c);
     $('#mdlA').innerHTML=`<button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">${p&&p.ped?'Salvar correção':'Gravar pedido e NF'}</button>`;
     $('#mdl').hidden=false;$('#tCan').onclick=fechar;
     /* uma linha por pedido; com depósitos diferentes, já abre uma linha para cada um */
     const deps=a.dep||{},ds=[...new Set(Object.values(deps))];
-    const PL=p&&p.ped?pedsDe(p).map(x=>({...x})):(ds.length?ds:['']).map(d=>({ped:'',nf:'',serie:'',dep:d}));
+    const PL=p&&p.ped?pedsDe(p).map(x=>({...x,des:x.des||desSug(c,x.dep)})):(ds.length?ds:['']).map(d=>({ped:'',nf:'',serie:'',dep:d,des:desSug(c,d)}));
+    const uniN=[...new Set([numUni(c.dest),numUni(c.orig)].filter(Boolean))];
     const desP=()=>{$('#peds').innerHTML=PL.map((x,i)=>`<div class="pl" data-pl="${i}">${x.dep?`<div class="dp">Depósito ${esc(x.dep)} <span class="carga">· ${esc(Object.keys(deps).filter(t=>deps[t]===x.dep).join(', ')||DEPS[x.dep]||'')}</span></div>`:''}
       <label class="f">Número do pedido<input data-pk="ped" inputmode="numeric" maxlength="20" autocomplete="off" value="${esc(x.ped)}" placeholder="131327357"></label>
       <label class="f">NF do pedido<input data-pk="nf" inputmode="numeric" maxlength="9" autocomplete="off" value="${esc(x.nf)}" placeholder="27028"></label>
       <label class="f">Série<input data-pk="serie" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(x.serie)}" placeholder="1"></label>
+      <label class="f ds">Destino da NF<select data-pk="des"><option value="">Escolha a filial que vai dar entrada</option>${uniN.map(n=>`<option value="${n}" ${+x.des===n?'selected':''}>${esc(nomeUni(n))}</option>`).join('')}</select></label>
       ${PL.length>1?`<button type="button" class="x" data-prm="${i}" aria-label="Remover pedido ${i+1}">×</button>`:''}</div>`).join('');};desP();
-    $('#peds').oninput=e=>{const k=e.target.dataset.pk;if(!k)return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;PL[+e.target.closest('[data-pl]').dataset.pl][k]=v;};
+    $('#peds').oninput=e=>{const k=e.target.dataset.pk;if(!k)return;if(k==='des'){PL[+e.target.closest('[data-pl]').dataset.pl].des=+e.target.value||null;return;}const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;PL[+e.target.closest('[data-pl]').dataset.pl][k]=v;};
     $('#peds').onclick=e=>{const b=e.target.closest('[data-prm]');if(b){PL.splice(+b.dataset.prm,1);desP();}};
-    $('#addPed').onclick=()=>{if(PL.length>=6)return;PL.push({ped:'',nf:'',serie:'',dep:ds.length===1?ds[0]:''});desP();$('#peds').querySelector('[data-pl="'+(PL.length-1)+'"] input').focus();};
-    $('#tOk').onclick=async()=>{const i=PL.findIndex(x=>x.ped.length<3||!x.nf||!x.serie);
-      if(i>=0){const x=PL[i],k=x.ped.length<3?'ped':!x.nf?'nf':'serie';toast('Informe '+({ped:'o número do pedido',nf:'o número da NF',serie:'a série da NF'})[k]+(PL.length>1?' na linha '+(i+1):'')+'.');$('#peds').querySelector(`[data-pl="${i}"] [data-pk="${k}"]`).focus();return;}
+    $('#addPed').onclick=()=>{if(PL.length>=6)return;PL.push({ped:'',nf:'',serie:'',dep:ds.length===1?ds[0]:'',des:desSug(c,ds.length===1?ds[0]:'')});desP();$('#peds').querySelector('[data-pl="'+(PL.length-1)+'"] input').focus();};
+    $('#tOk').onclick=async()=>{const i=PL.findIndex(x=>x.ped.length<3||!x.nf||!x.serie||!x.des);
+      if(i>=0){const x=PL[i],k=x.ped.length<3?'ped':!x.nf?'nf':!x.serie?'serie':'des';toast('Informe '+({ped:'o número do pedido',nf:'o número da NF',serie:'a série da NF',des:'a filial destino da NF'})[k]+(PL.length>1?' na linha '+(i+1):'')+'.');$('#peds').querySelector(`[data-pl="${i}"] [data-pk="${k}"]`).focus();return;}
       if((anaDe(id)||{}).res!=='Procedente'){toast('Este chamado não está mais procedente. Fale com o NAL.');return;}
-      const agora=new Date().toISOString(),peds=PL.map(x=>({ped:x.ped,nf:x.nf,serie:x.serie,dep:x.dep||''})),ped=peds.map(x=>x.ped).join(', '),nfp=peds.map(x=>x.nf+'/'+x.serie).join(', ');
-      const n={id,ped,nfp,peds,obs:$('#fPedObs').value.trim().slice(0,500),em:p&&p.em||agora,tm:agora,por:ME||null,nome:MEU_NOME||'',log:[...((p&&p.log)||[]),{em:agora,por:ME||null,nome:MEU_NOME||'',ped,nfp}].slice(-20)};
+      const agora=new Date().toISOString(),peds=PL.map(x=>({ped:x.ped,nf:x.nf,serie:x.serie,dep:x.dep||'',des:+x.des})),ped=peds.map(x=>x.ped).join(', '),nfp=peds.map(x=>x.nf+'/'+x.serie).join(', ');
+      const dmap={};peds.forEach(x=>{dmap[SENNA_ENTRADA.chave(x.nf,x.serie)]=x.des;});   /* dmap, dests e uid: a regra do Firestore usa para liberar a filial destino */
+      const n={id,ped,nfp,peds,dmap,dests:[...new Set(peds.map(x=>x.des))],uid:c._uid||c.uid,prot:c.prot,obs:$('#fPedObs').value.trim().slice(0,500),em:p&&p.em||agora,tm:agora,por:ME||null,nome:MEU_NOME||'',log:[...((p&&p.log)||[]),{em:agora,por:ME||null,nome:MEU_NOME||'',ped,nfp}].slice(-20)};
       try{await DB.doc('ped/'+id).set(n);PED.set(String(id),n);toast('Pedido e NF gravados: '+c.prot);fechar();render();}catch(x){toast('Não foi possível gravar ('+((x&&x.code)||'erro')+').');}};
     return;}
   /* só leitura (quem abriu, auditor, leitura) */
   const res=resDe(c);
-  corpo+=`${res?`<div class="par"><b>Resultado do NAL:</b> ${esc(res)}${(v2(c)?a.par:(a.mlit||a.obs))?' · '+esc(v2(c)?a.par:(a.mlit||a.obs)):''}</div>`:''}${p&&p.ped?`<div class="par"><b>Concluído:</b>${pedCel(p)}<span class="carga">informado em ${esc(fDH(p.em))}</span></div>`:''}`;
-  $('#mdlC').innerHTML=corpo;$('#mdlA').innerHTML='<button type="button" class="btn" id="tCan">Fechar</button>';$('#mdl').hidden=false;$('#tCan').onclick=fechar;}
+  corpo+=`${res?`<div class="par"><b>Resultado do NAL:</b> ${esc(res)}${(v2(c)?a.par:(a.mlit||a.obs))?' · '+esc(v2(c)?a.par:(a.mlit||a.obs)):''}</div>`:''}${p&&p.ped?`<div class="par"><b>Pedido e NF:</b>${pedCel(p)}<span class="carga">informado em ${esc(fDH(p.em))}</span></div>`:''}`;
+  corpo+=entBloco(c,p);$('#mdlC').innerHTML=corpo;entLiga(c);$('#mdlA').innerHTML='<button type="button" class="btn" id="tCan">Fechar</button>';$('#mdl').hidden=false;$('#tCan').onclick=fechar;}
 
 /* chamados antigos (1 NF por chamado): mantém a tratativa de antes */
 function tratarV1(c){const id=c.id,a=anaDe(id)||{};
@@ -695,7 +728,7 @@ $('#exp').onclick=async()=>{const L=filtrados();if(!L.length){toast('Nada para e
   const rows=L.map(c=>{const r=paraNAL(c,anaDe(c.id),nomeDe(c),pedDe(c.id));const a=anaDe(c.id)||{},p=pedDe(c.id)||{};const dt=t=>t==null?'':new Date(t).toISOString().slice(0,16).replace('T',' ').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2/$1');
     return {'Unidade de origem':r.orig,'Unidade de destino':r.dest,'Qual o número do checklist executado?':r.chk,'Qual o número do packing list com litígio?':r.pl,'Motivo':r.mot,'Numero da Nota Fiscal':r.nf,'Série da Nota Fiscal':r.serie,'Código BSeller + Quantidade':r.itx,'Criado':dt(r.t),'Criado por':r.por,'ID':r.id,'Status':r.st,'Observações:':r.obs,'Responsável pelo Chamado':r.resp,'Comentários':r.com,'Classificação Chamado':r.cls,'Chamado Imagens':r.img,'Motivo do Litigio':r.mlit,'N° NF Triangulação':r.nft,'Modificado':dt(r.tm),
       'Placa':c.placa||'','Lacre':c.lacre||'','Caminhão organizado':v2(c)?(c.org==='sim'?'Sim':'Não'):'','Condições da carga':c.orgObs||'','Dentro do prazo':tx(a.prazo),'Checklist destino':tx(a.cdes),'Checklist origem':tx(a.cori),'Enviado ao monitoramento':a.mon?'Sim':'',
-      'Situação S.E.N.N.A.':sit(c).txt,'Resultado em':a.resEm?fDH(a.resEm):'','Depósito do pedido':depPed(a),'Nº do pedido':p.ped||'','NF do pedido':pedsDe(p).map(x=>x.nf).filter(Boolean).join(', '),'Série da NF do pedido':pedsDe(p).map(x=>x.serie).filter(Boolean).join(', '),'Pedido informado em':p.em?fDH(p.em):'','Valor estimado (R$)':Math.round(valor(c)*100)/100};});
+      'Situação S.E.N.N.A.':sit(c).txt,'Resultado em':a.resEm?fDH(a.resEm):'','Depósito do pedido':depPed(a),'Nº do pedido':p.ped||'','NF do pedido':pedsDe(p).map(x=>x.nf).filter(Boolean).join(', '),'Entrada da NF':stEnt(p)?'Pendente':nfPed(p)?'Confirmada':'','Registro da entrada':SENNA_ENTRADA.logTxt(c.id).join('\n'),'Série da NF do pedido':pedsDe(p).map(x=>x.serie).filter(Boolean).join(', '),'Pedido informado em':p.em?fDH(p.em):'','Valor estimado (R$)':Math.round(valor(c)*100)/100};});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Litigios');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nome='SENNA_Litigios_'+new Date().toISOString().slice(0,10)+'.xlsx';
   if(DL){try{await DL.save({filename:nome,data:blob});}catch(x){if(!x||x.code!=='declined')toast('Não foi possível exportar.');}}else toast('Download indisponível nesta tela.');};
@@ -711,10 +744,10 @@ function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date
     com:('Relato: '+(c.desc||''))+(a.com?'\n'+a.com:''),cls:a.cls||'',img:a.img||'',mlit:a.mlit||'',nft:c.nft||'',ori:'S'};
   const its=c.itens||[],fis=its.filter(x=>x.tipo==='Pendência fiscal');
   const nfs=[...String(c.nfs||'').split(/[,;\s]+/).filter(Boolean),...fis.map(x=>x.nf+(x.serie?'/'+x.serie:''))];
-  const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?['Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
+  const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?[stEnt(p)||'Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
   const tx=v=>v===true?'OK':v===false?'Não OK':'—';
-  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',a.res==='Procedente'&&depPed(a)?'Depósito do pedido: '+depPed(a):'',p&&p.ped?'Pedido: '+p.ped+(nfPed(p)?' · NF '+nfPed(p):''):''].filter(Boolean).join('\n');
-  return {id:c.id,t,tm:lu([a.tm,p&&p.tm].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
+  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',a.res==='Procedente'&&depPed(a)?'Depósito do pedido: '+depPed(a):'',p&&p.ped?'Pedido: '+p.ped+(nfPed(p)?' · NF '+nfPed(p):''):'',...(p?SENNA_ENTRADA.logTxt(c.id):[])].filter(Boolean).join('\n');
+  return {id:c.id,t,tm:lu([a.tm,p&&p.tm,...SENNA_ENTRADA.historico(c.id).map(e=>e.em)].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
     nf:nfs.map(x=>x.split('/')[0]).join(', '),serie:nfs.map(x=>x.split('/')[1]||'').filter(Boolean).join(', '),
     itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),
     por:nome||'',st:s[0],obs,resp:a.resp||'',com:`Placa ${c.placa} · lacre ${c.lacre} · caminhão ${c.org==='sim'?'organizado':'desorganizado'}${c.orgObs?' ('+c.orgObs+')':''}\nRelato: ${c.desc||''}`,
@@ -753,8 +786,13 @@ async function iniciar(){
   rota();
   if(!DB){$('#pInfo').textContent='Base compartilhada indisponível nesta tela.';return;}
   const erro=()=>{};
+  /* chamado de outra filial com NF destinada à minha (ex.: avaria devolvida ao CD): lê só aquele chamado */
+  const LIDOS=new Set(),FILD=window.SENNA&&SENNA.filial?SENNA.filial():null;
+  const buscaDest=()=>{if(!FILD||pode.verNal()||pode.verFis())return;for(const [id,p] of PED){if(!p.uid||!(p.dests||[]).includes(FILD)||CH.has(+id)||LIDOS.has(id))continue;LIDOS.add(id);
+    DB.doc('lit/'+p.uid+'/c/'+id).get().then(s=>{if(s.exists){const x=s.data();if(x&&x.id&&!CH.has(x.id)){CH.set(x.id,{...x,_uid:p.uid});render();}}}).catch(e=>console.warn('chamado com NF para a filial não abriu',(e&&e.code)||e));}};
   DB.collection('ana').onSnapshot(s=>{ANA.clear();s.docs.forEach(d=>{if(d.exists)ANA.set(d.id,d.data());});const ids=[...new Set([...ANA.values()].flatMap(a=>(a.log||[]).map(l=>l.por)))];nomes(ids).then(render);render();},erro);
-  DB.collection('ped').onSnapshot(s=>{PED.clear();s.docs.forEach(d=>{if(d.exists)PED.set(d.id,d.data());});render();},erro);
+  DB.collection('ped').onSnapshot(s=>{PED.clear();s.docs.forEach(d=>{if(d.exists)PED.set(d.id,d.data());});buscaDest();render();},erro);
+  SENNA_ENTRADA.assinar('litigio',null,render);
   if(pode.validar())DB.collection('anm').onSnapshot(s=>{ANM.clear();s.docs.forEach(d=>{if(d.exists)ANM.set(d.id,d.data());});},erro);
   /* status das solicitações de imagens ligadas ao chamado (só o status; o retorno é de quem abriu) */
   if(pode.verNal()&&window.SENNA&&typeof SENNA.fs==='function'&&SENNA.base&&SENNA.base()){try{const fs=SENNA.fs(),base=SENNA.base();
