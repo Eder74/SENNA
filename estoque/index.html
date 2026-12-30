@@ -117,6 +117,7 @@ table.tb{border-collapse:collapse;width:100%;font-size:13.5px}
 @media (max-width:900px){.grid2{grid-template-columns:1fr}}
 @media (max-width:600px){body{padding-left:0;padding-bottom:64px}header{margin-left:0;width:100%;padding:14px 16px}.navrail{top:auto;bottom:0;right:0;width:auto;height:60px;flex-direction:row;justify-content:space-around;padding:6px;border-right:0;border-top:1px solid var(--line)}.navrail button::after{display:none}main{padding:14px 12px 90px}.hd-status{align-items:flex-start}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.filters label[hidden]{display:none!important}
 </style>
 <style id="senna-volta-css">
 :where(a.senna-volta){display:inline-flex}
@@ -152,7 +153,7 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 
 <main>
   <div class="filters" id="filtros">
-    <label>Visão<select id="fVis"><option value="lojas">Lojas</option><option value="cd">CD Cajamar · filial 2</option></select></label>
+    <label>Visão<select id="fVis"><option value="cd">CD · Cajamar</option><option value="lojas">Lojas</option><option value="ldm">LDM · CD + Lojas</option></select></label>
     <label>Posição do dia<select id="fDia"></select></label>
     <label id="lbDist">Distrito<select id="fDist"><option value="">Todos</option></select></label>
     <label id="lbFil">Filial<select id="fFil"><option value="">Todas</option></select></label>
@@ -199,7 +200,7 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
   <section id="page-itens" hidden>
     <div class="filters"><label style="flex:1;min-width:240px">Buscar por código, descrição, departamento ou marca<input type="text" id="iBusca" placeholder="Ex.: 4468097, compressor, Lavadoras"></label>
       <label>Depósito<select id="iDep"><option value="">Todos</option></select></label></div>
-    <div class="panel"><div class="scroll"><table class="tb" id="tbIt"></table></div><p class="note" id="itNota" style="margin:10px 0 0"></p></div>
+    <div class="note" id="itTot" role="status" style="display:flex;gap:6px 22px;flex-wrap:wrap;margin:0 0 10px;font-size:14px"></div><div class="panel"><div class="scroll"><table class="tb" id="tbIt"></table></div><p class="note" id="itNota" style="margin:10px 0 0"></p></div>
   </section>
 
   <section id="page-dados" hidden>
@@ -297,8 +298,10 @@ const F={vis:'lojas',dia:'',dist:'',fil:''};
 const S={de:'',para:'',dep:'WT',al:'',pag:'painel'};
 const dias=()=>[...new Set(POS.map(p=>p.dia))].sort();
 const posDo=(dia)=>POS.filter(p=>p.dia===dia);
-const lojaOk=n=>{if(F.vis==='cd')return +n===CD_FIL;if(+n===CD_FIL)return false;const l=lojaDe(n);return (!F.dist||l.dist===F.dist)&&(!F.fil||String(n)===F.fil);};
-const escopo=()=>F.vis==='cd'?'do CD':F.fil?'da filial':F.dist?'do distrito':'das lojas';
+/* Visão: cd (filial 2), lojas (todas menos a 2) ou ldm (CD + lojas, sem filtro de distrito e filial) */
+const visOk=n=>F.vis==='ldm'||(F.vis==='cd')===(+n===CD_FIL);
+const lojaOk=n=>{if(F.vis==='ldm')return true;if(F.vis==='cd')return +n===CD_FIL;if(+n===CD_FIL)return false;const l=lojaDe(n);return (!F.dist||l.dist===F.dist)&&(!F.fil||String(n)===F.fil);};
+const escopo=()=>F.vis==='ldm'?'da LDM (CD + lojas)':F.vis==='cd'?'do CD':F.fil?'da filial':F.dist?'do distrito':'das lojas';
 async function payload(p){if(PAY.has(p.id))return PAY.get(p.id);const x=await getPayload('posicoes/'+p.id,p.partes||1);PAY.set(p.id,x);return x;}
 async function payloads(lista){return Promise.all(lista.map(p=>payload(p).catch(()=>({itens:[],desc:{}}))));}
 function somaDep(lista){const o={};DEPS.forEach(d=>o[d.k]={l:0,q:0,v:0});lista.forEach(p=>{for(const k in depNorm(p.dep)){const x=depNorm(p.dep)[k],t=o[k]||(o[k]={l:0,q:0,v:0});t.l+=x.l;t.q+=x.q;t.v+=x.v;}});return o;}
@@ -379,10 +382,10 @@ window.addEventListener('hashchange',()=>irPara(location.hash.slice(1)));
 function setupFiltros(){
   const ds=dias().reverse();
   if(!ds.includes(F.dia))F.dia=ds[0]||'';
-  $('#fDia').innerHTML=ds.length?ds.map(d=>{const n=posDo(d).filter(p=>F.vis==='cd'?+p.filial===CD_FIL:+p.filial!==CD_FIL).length;return `<option value="${d}">${fD(d)} · ${F.vis==='cd'?(n?'CD':'sem CD'):n+' loja(s)'}</option>`;}).join(''):'<option value="">Sem posições</option>';$('#fDia').value=F.dia;
+  $('#fDia').innerHTML=ds.length?ds.map(d=>{const L=posDo(d).filter(p=>visOk(p.filial)),n=L.filter(p=>+p.filial!==CD_FIL).length,c=L.length>n;return `<option value="${d}">${fD(d)} · ${F.vis==='cd'?(c?'CD':'sem CD'):F.vis==='ldm'?(c?'CD + ':'sem CD, ')+n+' loja(s)':n+' loja(s)'}</option>`;}).join(''):'<option value="">Sem posições</option>';$('#fDia').value=F.dia;
   const temCD=POS.some(p=>+p.filial===CD_FIL),temLoja=POS.some(p=>+p.filial!==CD_FIL);
   if(F.vis==='cd'&&!temCD&&temLoja)F.vis='lojas';if(F.vis==='lojas'&&!temLoja&&temCD)F.vis='cd';
-  $('#fVis').value=F.vis;$('#lbDist').hidden=$('#lbFil').hidden=F.vis==='cd';
+  $('#fVis').value=F.vis;$('#lbDist').hidden=$('#lbFil').hidden=F.vis!=='lojas';
   const fs=[...new Set(POS.map(p=>p.filial))].filter(n=>+n!==CD_FIL).map(lojaDe);
   const dts=[...new Set(fs.map(l=>l.dist))].sort();
   $('#fDist').innerHTML='<option value="">Todos</option>'+dts.map(d=>`<option>${esc(d)}</option>`).join('');$('#fDist').value=F.dist;
@@ -393,7 +396,7 @@ function setupFiltros(){
   const dd=dias();if(!dd.includes(S.para))S.para=F.dia;if(!dd.includes(S.de)||S.de>=S.para){const i=dd.indexOf(S.para);S.de=i>0?dd[i-1]:S.para;}
 }
 $('#fDia').onchange=e=>{F.dia=e.target.value;S.para=F.dia;S.de='';setupFiltros();render();};
-$('#fVis').onchange=e=>{F.vis=e.target.value==='cd'?'cd':'lojas';F.dist='';F.fil='';setupFiltros();render();};
+$('#fVis').onchange=e=>{F.vis=['cd','ldm'].includes(e.target.value)?e.target.value:'lojas';F.dist='';F.fil='';setupFiltros();render();};
 $('#fDist').onchange=e=>{F.dist=e.target.value;setupFiltros();render();};
 $('#fFil').onchange=e=>{F.fil=e.target.value;render();};
 
@@ -501,8 +504,8 @@ async function carregarAtual(f){if(ATUAL.has(f))return ATUAL.get(f);let x=null;t
 async function renderItens(id){
   const q=norm($('#iBusca').value),dep=$('#iDep').value;
   if(!$('#iDep').options.length||$('#iDep').options.length<2)$('#iDep').innerHTML='<option value="">Todos</option>'+DEPS.map(d=>`<option value="${d.k}">${d.k} · ${d.nome}</option>`).join('');
-  if(!q){$('#tbIt').innerHTML='<tbody><tr><td class="note">Digite um código, parte da descrição, departamento ou marca.</td></tr></tbody>';$('#itNota').textContent='Fora do WN, a busca é na posição escolhida. No WN, é na posição mais recente de cada filial.';return;}
-  $('#tbIt').innerHTML='<tbody><tr><td class="note">Buscando…</td></tr></tbody>';
+  if(!q){$('#itTot').innerHTML='';$('#tbIt').innerHTML='<tbody><tr><td class="note">Digite um código, parte da descrição, departamento ou marca.</td></tr></tbody>';$('#itNota').textContent='Fora do WN, a busca é na posição escolhida. No WN, é na posição mais recente de cada filial.';return;}
+  $('#itTot').innerHTML='';$('#tbIt').innerHTML='<tbody><tr><td class="note">Buscando…</td></tr></tbody>';
   const L=posDo(F.dia).filter(p=>lojaOk(p.filial)),pls=await payloads(L);
   const out=[];const ok=(cod,dsc)=>String(cod).includes(q)||dsc.some(t=>norm(t).includes(q));
   L.forEach((p,i)=>{const pl=pls[i];(pl.itens||[]).forEach(r=>{if(dep&&depOf(r[1])!==dep)return;const d=pl.desc[r[0]]||[];if(ok(r[0],d))out.push({f:p.filial,dia:p.dia,cod:r[0],dep:r[1],q:r[2],u:r[3],v:r[4],d});});});
@@ -513,6 +516,8 @@ async function renderItens(id){
   $('#tbIt').innerHTML=out.length?`<thead><tr><th>Filial</th><th>Depósito</th><th class="n">Item</th><th>Descrição</th><th>Departamento</th><th>Marca</th><th class="n">Peças</th><th class="n">Custo unit.</th><th class="n">Valor</th><th>Posição</th></tr></thead><tbody>`+
     out.slice(0,400).map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td><span class="flag inf">${depOf(x.dep)==='OU'?'OU · ':''}${esc(x.dep)}</span></td><td class="n">${x.cod}</td><td class="wrap">${esc(x.d[0]||'')}</td><td>${esc(x.d[1]||'')}</td><td>${esc(x.d[2]||'')}</td><td class="n">${fN(x.q)}</td><td class="n">${fR2(x.u)}</td><td class="n">${fR2(x.v)}</td><td>${fD(x.dia)}</td></tr>`).join('')+'</tbody>'
     :'<tbody><tr><td class="note">Nenhum item encontrado.</td></tr></tbody>';
+  const tq=L=>L.reduce((s,x)=>[s[0]+x.q,s[1]+x.v],[0,0]),tC=tq(out.filter(x=>+x.f===CD_FIL)),tL=tq(out.filter(x=>+x.f!==CD_FIL)),tt=(n,t)=>`${n}: <b>${fN(t[0])}</b> peças · <b>${fR(t[1])}</b>`;
+  $('#itTot').innerHTML=!out.length?'':F.vis==='ldm'?[tt('CD',tC),tt('Lojas',tL),tt('LDM',[tC[0]+tL[0],tC[1]+tL[1]])].map(x=>`<span>${x}</span>`).join(''):`<span>${tt('Total '+escopo(),F.vis==='cd'?tC:tL)}</span>`;
   $('#itNota').textContent=(out.length>400?`Mostrando 400 de ${fN(out.length)}. `:'')+'Fora do WN, a busca é na posição escolhida. No WN, é na posição mais recente de cada filial.';
 }
 let tB;$('#iBusca').addEventListener('input',()=>{clearTimeout(tB);tB=setTimeout(render,300);});
@@ -528,7 +533,8 @@ $('#deps').addEventListener('click',async e=>{const b=e.target.closest('[data-de
   const it=L.flatMap((p,i)=>(pls[i].itens||[]).filter(r=>depOf(r[1])===k).map(r=>({f:p.filial,r,d:pls[i].desc[r[0]]||[]}))).sort((a,b)=>b.r[4]-a.r[4]);
   abrirModal(`${k} · ${DEP[k].nome}`,`Posição de ${fD(F.dia)} · ${fN(it.length)} item(ns)`,it.length?`<thead><tr><th>Filial</th><th class="n">Item</th><th>Descrição</th><th>Departamento</th><th class="n">Peças</th><th class="n">Custo unit.</th><th class="n">Valor</th></tr></thead><tbody>`+it.slice(0,500).map(x=>`<tr><td>${esc(lojaDe(x.f).nome)}</td><td class="n">${x.r[0]}</td><td class="wrap">${esc(x.d[0]||'')}</td><td>${esc(x.d[1]||'')}</td><td class="n">${fN(x.r[2])}</td><td class="n">${fR2(x.r[3])}</td><td class="n">${fR2(x.r[4])}</td></tr>`).join('')+'</tbody>':'<tbody><tr><td class="note">Sem saldo neste depósito.</td></tr></tbody>');});
 $('#alCards').addEventListener('click',e=>{const b=e.target.closest('[data-al]');if(!b)return;S.al=b.dataset.al;location.hash='alertas';});
-$('#tbFil').addEventListener('click',e=>{const t=e.target.closest('[data-fil]');if(!t)return;F.fil=t.dataset.fil;const l=lojaDe(+F.fil);if(F.dist&&l.dist!==F.dist)F.dist='';setupFiltros();render();window.scrollTo({top:0,behavior:'smooth'});});
+$('#tbFil').addEventListener('click',e=>{const t=e.target.closest('[data-fil]');if(!t)return;
+  if(+t.dataset.fil===CD_FIL){F.vis='cd';F.fil='';F.dist='';}else{F.vis='lojas';F.fil=t.dataset.fil;}const l=lojaDe(+F.fil);if(F.dist&&l.dist!==F.dist)F.dist='';setupFiltros();render();window.scrollTo({top:0,behavior:'smooth'});});
 
 /* ================= atualizar dados ================= */
 let PEND=null;

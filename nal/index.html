@@ -1282,6 +1282,10 @@ function limpaLit(r){if(!r||typeof r.id!=='number'||!isFinite(r.id)||typeof r.t!
 function setForm(rows,info){const L=(rows||[]).map(limpaLit).filter(Boolean).slice(0,50000);const mudou=JSON.stringify(L)!==JSON.stringify(FORM_ROWS);
   FORM_INFO=info;if(!mudou)return false;FORM_ROWS=L;if(R){rebuild();refresh();}return true;}
 /* mesmo conversor do módulo Abertura de Litígio (chamados antigos de 1 NF e os novos, 1 por caminhão) */
+/* Depósito do pedido (30/12/2026): o NAL define por tipo de problema ao marcar Procedente (a.dep={Falta:'WN',...}); o Fiscal emite o pedido nele.
+   Pedido do Fiscal: p.peds=[{ped,nf,serie,dep}]; p.ped e p.nfp são o resumo em texto. Registros antigos têm só p.ped, sem NF. */
+const depPed=a=>{const d=a&&a.dep,k=d?Object.keys(d).filter(t=>d[t]):[];if(!k.length)return '';const u=[...new Set(k.map(t=>d[t]))];return u.length===1?u[0]:k.map(t=>t+' → '+d[t]).join(' · ');};
+const nfPed=p=>p&&p.nfp||'';
 function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date(iso);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());};
   const t=lu(c.criadoEm);a=a||{};
   if(c.v!==2)return {id:c.id,t,tm:lu(a.tm)??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:c.mot,nf:String(c.nf||''),serie:String(c.serie||''),
@@ -1291,7 +1295,7 @@ function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date
   const nfs=[...String(c.nfs||'').split(/[,;\s]+/).filter(Boolean),...fis.map(x=>x.nf+(x.serie?'/'+x.serie:''))];
   const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?['Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
   const tx=v=>v===true?'OK':v===false?'Não OK':'—';
-  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',p&&p.ped?'Pedido: '+p.ped:''].filter(Boolean).join('\n');
+  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',a.res==='Procedente'&&depPed(a)?'Depósito do pedido: '+depPed(a):'',p&&p.ped?'Pedido: '+p.ped+(nfPed(p)?' · NF '+nfPed(p):''):''].filter(Boolean).join('\n');
   return {id:c.id,t,tm:lu([a.tm,p&&p.tm].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
     nf:nfs.map(x=>x.split('/')[0]).join(', '),serie:nfs.map(x=>x.split('/')[1]||'').filter(Boolean).join(', '),
     itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),

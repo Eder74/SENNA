@@ -32,6 +32,7 @@
     ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4'],
     ['agenda','Agenda','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
     ['litigio','Abertura de Litígio','M3 7h13v10H3zM16 10h3l2 3v4h-5M9 10v3'],
+    ['multifilial','Devolução Multifilial','M3 9l2-5h14l2 5M4 9v11h16V9M16 14H8M11 11l-3 3 3 3'],
     ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4'],
     ['bo','B.O. Online','M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12h6M9 15h4'],
     ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
@@ -110,17 +111,17 @@
   const papelTxt=p=>({moderador:'Moderador',piloto:'Piloto',auditor:'Auditor',leitor:'Leitura',loja:'Lojas',monitoramento:'Monitoramento',nal:'NAL',fiscal:'Fiscal',cd:'Operação CD'}[p]||p);
   /* Auditor: faz checklists e só lê os demais módulos.
      Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
-  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo';
+  const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo'||MOD==='multifilial';
   const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
   const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
   /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens); Fiscal só informa o pedido dos litígios procedentes */
-  const MODS_PAPEL={loja:['solicitacao','litigio','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio'],
-    /* Operação CD: só consulta NFs Pendentes, NAL e Estoque (28/12/2026) */
-    cd:['central','nfs','nal','estoque']};
+  const MODS_PAPEL={loja:['solicitacao','litigio','multifilial','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio'],
+    /* Operação CD: só consulta NFs Pendentes, NAL e Estoque (28/12/2026) e abre Devolução Multifilial (30/12/2026) */
+    cd:['central','nfs','nal','estoque','multifilial']};
   /* Lojas com filial vinculada pelo moderador: também consulta os módulos abaixo, sempre pela fatia da própria filial
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
-  const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','imagens','bo'];
-  const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','imagens','bo'];
+  const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','multifilial','imagens','bo'];
+  const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','multifilial','imagens','bo'];
   /* abas que o perfil Lojas não vê em cada módulo (mapa de perfis de 21/12/2026). Digitar o endereço da aba também não abre. */
   const ABAS_OCULTAS_LOJA={ajustes:['lojas','cd','lancamentos','dados'],rotativo:['parcial','gerador','dados'],nal:['evolucao','pessoas','dados'],nfs:['mensal','rotas','dados'],estoque:['saude','dados'],io:['madrugada','conferir','base'],bo:['monitoramento','lojas']};
   function ocultarAbas(){const L=PERFIL&&PERFIL.papel==='loja'&&ABAS_OCULTAS_LOJA[MOD];if(!L)return;

@@ -60,8 +60,8 @@ service cloud.firestore {
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
     match /modulos/{modulo}/{resto=**} {
-      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos']);
-      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos']);
+      allow read: if naoLoja() && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos', 'multifilial']);
+      allow write: if papel(['piloto', 'moderador']) && !(modulo in ['agenda', 'imagens', 'bo', 'litigio', 'acessos', 'multifilial']);
     }
     // Perfil NAL consulta o módulo NAL (só leitura).
     match /modulos/nal/{resto=**} {
@@ -190,6 +190,38 @@ service cloud.firestore {
     match /modulos/bo/mon/{id} {
       allow read: if naoLoja() || monitor() || (aprovado() && resource.data.uid == request.auth.uid);
       allow write: if monitor();
+    }
+
+    // Devolução Multifilial (30/12/2026): venda faturada por uma filial (fat) e devolvida em outra (rec).
+    // dev/<id>: quem recebeu abre. ped/<id>: número do pedido, só Piloto e Moderador. nf/<id>: NF de transferência, só quem faturou a venda.
+    // A loja lê o que ela mesma abriu e o que a filial dela faturou; NAL, Fiscal e Monitoramento não leem.
+    // Os anexos têm dado do cliente (NFD): abrem só pelo código do arquivo, sem lista.
+    function mfMinha(d) { return aprovado() && papel(['loja']) && (d.uid == request.auth.uid || (lojaComFilial() && d.fat == filialLoja())); }
+    function mfDev(id) { return get(/databases/$(database)/documents/modulos/multifilial/dev/$(id)).data; }
+    function mfFatura(id) {
+      return papel(['piloto', 'moderador']) || (lojaComFilial() && mfDev(id).fat == filialLoja()) || (papel(['cd']) && mfDev(id).fat == 2);
+    }
+    function mfMesma(id) { return request.resource.data.uid == mfDev(id).uid && request.resource.data.fat == mfDev(id).fat; }
+    match /modulos/multifilial/dev/{id} {
+      allow read: if naoLoja() || mfMinha(resource.data);
+      allow create: if (naoLoja() || papel(['loja'])) && request.resource.data.uid == request.auth.uid
+        && request.resource.data.fat is int && request.resource.data.rec is int && request.resource.data.fat != request.resource.data.rec
+        && (!lojaComFilial() || request.resource.data.rec == filialLoja());
+      allow delete: if papel(['moderador']);
+    }
+    match /modulos/multifilial/ped/{id} {
+      allow read: if naoLoja() || mfMinha(resource.data);
+      allow create, update: if papel(['piloto', 'moderador']) && mfMesma(id);
+      allow delete: if papel(['moderador']);
+    }
+    match /modulos/multifilial/nf/{id} {
+      allow read: if naoLoja() || mfMinha(resource.data);
+      allow create, update: if mfFatura(id) && mfMesma(id)
+        && get(/databases/$(database)/documents/modulos/multifilial/ped/$(id)).data.get('num', '') != '';
+      allow delete: if papel(['moderador']);
+    }
+    match /modulos/multifilial/_blobs/{id} {
+      allow get, create: if naoLoja() || papel(['loja']);
     }
 
     // Bases grandes que antes vinham embutidas no HTML (cadastro de produtos e bases iniciais).

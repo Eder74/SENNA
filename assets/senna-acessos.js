@@ -12,7 +12,7 @@ const fs=SENNA.fs(),DB=SENNA.base();
 const MODS=SENNA.modulos().filter(m=>!['central','acessos'].includes(m[0])),NOME=Object.fromEntries(SENNA.modulos().map(m=>[m[0],m[1]])),nome=k=>NOME[k]||k;
 const ICO=k=>{const m=MODS.find(x=>x[0]===k);return m?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${m[2]}"/></svg>`:'';};
 /* cadência esperada: ponto de partida do S.E.N.N.A.; o Moderador ajusta na aba Oportunidades */
-const CADN={d:'Diária',s:'Semanal',x:'Sob demanda'},CAD0={rotativo:'d',nfs:'d',solicitacao:'d',nal:'d',litigio:'d',estoque:'d',ajustes:'s',pitstop:'s',reuniao:'s',checklists:'s',agenda:'s',pitwall:'s',cdnc:'s',cdemb:'s',cdrec:'s',cdcofre:'s',cdpack:'s',cdpaf:'s',cdtransf:'s'};
+const CADN={d:'Diária',s:'Semanal',x:'Sob demanda'},CAD0={rotativo:'d',nfs:'d',solicitacao:'d',nal:'d',litigio:'d',multifilial:'x',estoque:'d',ajustes:'s',pitstop:'s',reuniao:'s',checklists:'s',agenda:'s',pitwall:'s',cdnc:'s',cdemb:'s',cdrec:'s',cdcofre:'s',cdpack:'s',cdpaf:'s',cdtransf:'s'};
 let USU=[],DOCS=[],DESDE=null,CFG={},LIDO=null;const FX={per:'30',de:'',ate:'',papel:'',sem:false,met:'n'};
 const dU=i=>new Date(i+'T00:00:00Z').getUTCDay(),semana=i=>maisDias(i,-((dU(i)+6)%7));
 const lista=(a,b)=>{const o=[];for(let i=a;i<=b;i=maisDias(i,1))o.push(i);return o;};

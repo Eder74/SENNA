@@ -174,3 +174,11 @@ Como funciona:
 - **Lojas:** Solicitação de Ajustes ganhou **Minhas solicitações** (situação copiada por Piloto/Moderador para `dev` no pedido); abas internas ocultas (`ABAS_OCULTAS_LOJA` no runtime); meta de perda fixa em 0,50% da venda paga em Resultados e no Pit Stop.
 - **Usuários (29/12):** `Enviar link de senha` (e-mail do Firebase para a própria pessoa) e `Remover` (status `removido`, com opção de restaurar). O login em si só é apagado no console do Firebase › Authentication.
 - **Acessos › Luzes das filiais (29/12):** usuários habilitados por filial. 0 = vermelha, 1 ou 2 = amarela, 3 = verde, mais de 3 = atenção (`ALVO_FIL`).
+
+## Atualização de 30/12/2026 · Devolução Multifilial, Litígio, Ajustes e Estoque
+- **Exige publicar o `firestore.rules` novo** (Firebase › Firestore Database › Regras), antes de subir os arquivos. Só o módulo novo depende dele.
+- **`multifilial/` (novo, Box de Solicitações):** quem recebeu abre (`dev`), Piloto/Moderador informa o pedido e o depósito (`ped`), quem faturou a venda informa a NF de transferência (`nf`). A loja lê o que abriu e o que a filial dela faturou. Motivos e estados: listas `MOTIVOS` e `ESTADOS` no começo do script. Anexos (NFD) abrem só pelo código do arquivo.
+- **Operação CD** passa a abrir e acompanhar Devolução Multifilial.
+- **Litígio:** Procedente exige o depósito do pedido (WN, WA ou LT) por tipo de problema (`ana.dep`); o Fiscal informa pedido, NF e série (`ped.peds`, `ped.nfp`), que aparecem em Meus chamados, no Excel e no NAL. Pedido antigo sem NF continua concluído, com o aviso "falta a NF" para o Fiscal.
+- **Solicitação de Ajustes:** campo `urgente` no pedido e fila separada em Urgentes e Rotina; GCTO marcado em Aprovados para lançar (só em ganho); ícones de copiar e número da filial; histórico filtrado pelo horário do lançamento (`lancadoEm`), sem o corte do Período.
+- **Estoque:** Visão CD, Lojas ou LDM (CD + Lojas), com o total de cada um em Consultar itens.

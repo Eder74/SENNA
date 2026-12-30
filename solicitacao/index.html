@@ -129,6 +129,11 @@ tr.exc td{opacity:.6}tr.exc td:last-child{opacity:1}
 @media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}.tabs{margin-left:0;width:100%}.tabs a{flex:1;justify-content:center}.hero h1{font-size:25px}}
 @media(max-width:600px){.row2{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:minmax(0,1fr) minmax(0,.7fr) 44px}.item .desc{grid-column:1/-1;order:4}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.urg{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;cursor:pointer}.urg input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--laranja);margin-top:1px}.urg small{display:block;font-size:12.5px;color:var(--muted);font-weight:500}.urg:has(input:checked){border-color:var(--bad);background:var(--bad-bg)}
+.grp{display:flex;gap:10px;align-items:center;font-size:15px;margin:16px 0 8px;padding-left:10px;border-left:5px solid var(--laranja)}.grp.u{border-color:var(--bad)}
+.cp{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.icp{flex:none;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);cursor:pointer}.icp:hover{color:var(--laranja);border-color:var(--laranja)}.icp.ok{color:var(--ok);border-color:var(--ok)}.icp svg{width:17px;height:17px}
+.gcto{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer;white-space:nowrap}.gcto input{width:20px;height:20px;min-height:0;accent-color:var(--laranja)}
 </style>
 <style id="senna-volta-css">
 :where(a.senna-volta){display:inline-flex}
@@ -185,6 +190,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <div id="avLim" class="aviso" hidden></div>
    <label class="f">O que aconteceu?<small>Explique como a diferença apareceu (ex.: produto achado no depósito sem saldo, peça faltando na caixa, erro de contagem no inventário).</small><textarea id="fJust" maxlength="600"></textarea></label>
    <p class="err" id="eJust" hidden></p>
+   <label class="urg"><input type="checkbox" id="fUrg"><span><b>Este ajuste é urgente</b><small>Marque só quando não dá para esperar a rotina, como cliente aguardando o produto. O pedido vai para o topo da fila da Prevenção.</small></span></label>
    <button type="submit" class="btn pri big" id="btnEnviar">Enviar solicitação</button>
    <p class="err" id="eEnvio" hidden style="margin-top:10px"></p>
   </form>
@@ -213,10 +219,11 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
  </div>
  <p class="carga" id="cargaHist">Carregando o histórico do Forms…</p>
  <div class="kpis" id="kpis"></div>
- <section class="box"><h2><span class="n">FILA</span>Aguardando análise <span class="chip warn" id="nFila">0</span></h2><p class="sub">Pedidos enviados pelo S.E.N.N.A. que ainda não têm status. Os mais antigos primeiro. A observação BSeller sai do motivo, ou GCTO quando marcado sem custo.</p><div id="nfAviso"></div><div id="estAviso"></div><div id="fila"></div></section>
- <section class="box"><h2><span class="n">BSELLER</span>Aprovados para lançar <span class="chip ok" id="nLanc">0</span></h2><p class="sub">Copie as linhas, cole na planilha de lançamento e marque como lançados.</p><div id="lanc"></div></section>
+ <section class="box"><h2><span class="n">FILA</span>Aguardando análise <span class="chip warn" id="nFila">0</span></h2><p class="sub">Pedidos enviados pelo S.E.N.N.A. que ainda não têm status. Urgentes em cima, rotina embaixo e, em cada grupo, os mais antigos primeiro. O GCTO agora é marcado depois da aprovação, em Aprovados para lançar.</p><div id="nfAviso"></div><div id="estAviso"></div><div id="fila"></div></section>
+ <section class="box"><h2><span class="n">BSELLER</span>Aprovados para lançar <span class="chip ok" id="nLanc">0</span></h2><p class="sub">A observação BSeller sai do motivo. Mercadoria sem custo? Marque <b>GCTO</b> e a descrição muda na hora. Use o ícone para copiar o BSeller ou a observação de cada linha.</p><div id="lanc"></div></section>
  <section class="box"><h2><span class="n">HISTÓRICO</span>Consultar, corrigir e excluir</h2><p class="sub">Todos os pedidos do período e da loja escolhidos acima. Volte um pedido para análise, desmarque o lançamento ou exclua testes. A exclusão tira o pedido de todas as contas e pode ser desfeita em Restaurar; cada mudança fica registrada com quem fez e quando.</p>
   <div class="hfil"><label>Buscar<input id="hBusca" placeholder="Protocolo, BSeller ou Id do Forms" autocomplete="off"></label><label>Situação<select id="hSit"><option value="">Todas, menos excluídas</option><option value="pend">Aguardando análise</option><option value="apr">Aprovado, não lançado</option><option value="lan">Lançado</option><option value="nok">Não OK</option><option value="exc">Excluídas</option></select></label></div>
+  <div class="hfil" role="group" aria-label="Horário em que foi marcado como lançado"><label>Lançado no dia<input type="date" id="hLD"></label><label>Das<input type="time" id="hLI"></label><label>Até<input type="time" id="hLF"></label><label>Lotes lançados<select id="hLote"></select></label><button type="button" class="btn sm" id="hLimpa" style="align-self:flex-end;min-height:44px" hidden>Limpar horário</button></div>
   <div id="hist"></div></section>
  <section class="box"><h2><span class="n">LOJAS</span>Solicitações por loja</h2><p class="sub" id="subLojas"></p><div class="scroll" id="tLojas"></div>
   <div class="leg"><span style="--c:#13804A">OK · até 15 dias</span><span style="--c:#E9A200">Atenção · 16 a 30</span><span style="--c:#E0661B">Crítico · 31 a 60</span><span style="--c:#C42B1C">UTI · mais de 60</span></div></section>
@@ -332,7 +339,7 @@ function minhasRender(){const l=meusPedidos().slice(0,6);$('#minhas').innerHTML=
 const MS={busca:'',sit:'',lim:30};
 const MSIT={pend:['Aguardando análise','warn'],apr:['Aprovada, falta lançar','ok'],lan:['Lançada no BSeller','ok'],nok:['Não aprovada','bad'],exc:['Excluída pela Prevenção','']};
 const mSit=x=>{const s=x.dev&&x.dev.st;return MSIT[s]?s:'pend';};
-function meusPedidos(){const g=new Map();MEUS.forEach(x=>{const k=x.prot||x._id;if(!g.has(k))g.set(k,{prot:k,em:x.criadoEm||'',dia:String(x.dataLocal||x.criadoEm||'').slice(0,10),loja:x.loja,tipo:x.tipo,motivo:x.motivo,just:x.just,its:[]});g.get(k).its.push(x);});
+function meusPedidos(){const g=new Map();MEUS.forEach(x=>{const k=x.prot||x._id;if(!g.has(k))g.set(k,{prot:k,em:x.criadoEm||'',dia:String(x.dataLocal||x.criadoEm||'').slice(0,10),loja:x.loja,tipo:x.tipo,motivo:x.motivo,just:x.just,urgente:!!x.urgente,its:[]});g.get(k).its.push(x);});
   const L=[...g.values()];L.forEach(p=>p.its.sort((a,b)=>(a.item||0)-(b.item||0)));return L.sort((a,b)=>b.em.localeCompare(a.em));}
 const resumoSit=p=>{const c={};p.its.forEach(x=>{const s=mSit(x);c[s]=(c[s]||0)+1;});return Object.keys(MSIT).filter(k=>c[k]).map(k=>`<span class="chip ${MSIT[k][1]}">${p.its.length>1?c[k]+' · ':''}${MSIT[k][0]}</span>`).join(' ');};
 function meusRender(){minhasRender();if($('#vMinhas').hidden)return;
@@ -340,7 +347,7 @@ function meusRender(){minhasRender();if($('#vMinhas').hidden)return;
   $('#mKpis').innerHTML=[['Aguardando análise',c.pend,'itens com a Prevenção'],['Aprovadas',c.apr,'falta lançar no BSeller'],['Lançadas',c.lan,'ajuste feito no BSeller'],['Não aprovadas',c.nok,'veja o motivo no item']].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${fN(v)}</div><div class="d">${d}</div></div>`).join('');
   if(MEUS_ST!=='ok'){$('#mLista').innerHTML=`<p class="vazio">${MEUS_ST==='erro'?'Não foi possível ler suas solicitações agora. Recarregue a página.':'Carregando suas solicitações…'}</p>`;return;}
   const q=norm(MS.busca),L=meusPedidos().map(p=>({...p,its:p.its.filter(x=>(!MS.sit||mSit(x)===MS.sit)&&(!q||norm(p.prot).includes(q)||String(x.bseller||'').includes(q)||norm(x.desc).includes(q)))})).filter(p=>p.its.length);
-  $('#mLista').innerHTML=L.length?L.slice(0,MS.lim).map(p=>`<article class="ped"><div class="ped-h"><b>${esc(p.prot)}</b><span>${esc(fD(p.dia))} · ${esc(lojaNome(p.loja))} · ${p.tipo==='G'?'Ganho':'Perda'}</span><span style="flex-basis:100%">${esc(p.motivo||'')}</span></div>${p.its.map(x=>{const s=mSit(x),d=x.dev||{};return `<div class="ped-i"><div>${esc(x.desc||'BSeller '+x.bseller)}<small>BSeller ${esc(x.bseller)} · ${esc(x.qtd)} ${+x.qtd===1?'peça':'peças'}${x.valor?' · '+brl(x.valor):''}${s!=='pend'&&d.em?' · '+esc(fD(String(d.em).slice(0,10))):''}</small></div><span class="chip ${MSIT[s][1]}">${MSIT[s][0]}</span>${s==='nok'&&d.obs?`<p class="mot"><b>Motivo:</b> ${esc(d.obs)}</p>`:''}</div>`;}).join('')}</article>`).join('')+(L.length>MS.lim?`<p style="margin:14px 0 0"><button type="button" class="btn" id="mMais">Mostrar mais</button></p>`:'')
+  $('#mLista').innerHTML=L.length?L.slice(0,MS.lim).map(p=>`<article class="ped"><div class="ped-h"><b>${esc(p.prot)}</b>${p.urgente?'<span class="chip bad">Urgente</span>':''}<span>${esc(fD(p.dia))} · ${esc(lojaNome(p.loja))} · ${p.tipo==='G'?'Ganho':'Perda'}</span><span style="flex-basis:100%">${esc(p.motivo||'')}</span></div>${p.its.map(x=>{const s=mSit(x),d=x.dev||{};return `<div class="ped-i"><div>${esc(x.desc||'BSeller '+x.bseller)}<small>BSeller ${esc(x.bseller)} · ${esc(x.qtd)} ${+x.qtd===1?'peça':'peças'}${x.valor?' · '+brl(x.valor):''}${s!=='pend'&&d.em?' · '+esc(fD(String(d.em).slice(0,10))):''}</small></div><span class="chip ${MSIT[s][1]}">${MSIT[s][0]}</span>${s==='nok'&&d.obs?`<p class="mot"><b>Motivo:</b> ${esc(d.obs)}</p>`:''}</div>`;}).join('')}</article>`).join('')+(L.length>MS.lim?`<p style="margin:14px 0 0"><button type="button" class="btn" id="mMais">Mostrar mais</button></p>`:'')
     :`<p class="vazio">${MEUS.length?'Nada encontrado com esses filtros.':'Você ainda não enviou nenhuma solicitação.'}</p>`;
   if($('#mMais'))$('#mMais').onclick=()=>{MS.lim+=30;meusRender();};}
 $('#mBusca').addEventListener('input',e=>{MS.busca=e.target.value.trim();MS.lim=30;meusRender();});
@@ -379,7 +386,7 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
   const Lc=conflitos().filter(o=>!CIENTE.has(chaveC(o.x)));if(Lc.length&&!await trataCruz(Lc))return;
   btn.disabled=true;btn.textContent='Enviando…';
   const d=new Date(),prot='AJ-'+String(d.getFullYear()).slice(2)+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
-  const base={v:1,prot,criadoEm:new Date().toISOString(),dataLocal:agoraLocal(),uid:ME||null,loja,tipo:F.tipo,motivo:mot,nfVenda:ehTroca(mot)?$('#fNfV').value.trim():'',nfDev:ehTroca(mot)?$('#fNfD').value.trim():'',checklist:ehLit(mot)?$('#fLit').value.trim():'',just,status:null,semCusto:false,obs:'',lancado:false};
+  const base={v:1,prot,criadoEm:new Date().toISOString(),dataLocal:agoraLocal(),uid:ME||null,loja,tipo:F.tipo,motivo:mot,nfVenda:ehTroca(mot)?$('#fNfV').value.trim():'',nfDev:ehTroca(mot)?$('#fNfD').value.trim():'',checklist:ehLit(mot)?$('#fLit').value.trim():'',just,urgente:$('#fUrg').checked,status:null,semCusto:false,obs:'',lancado:false};
   let gravados=0;
   try{await DB.doc('sol/'+ME).set({ult:new Date().toISOString(),loja});
     for(let i=0;i<infos.length;i++){const x=infos[i];
@@ -388,8 +395,8 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
     const cod=(err&&err.code)||'';showErr('eEnvio',(gravados?`${gravados} de ${infos.length} itens foram enviados (protocolo ${prot}). `:'')+(cod==='permission-denied'?'Seu acesso a este módulo é só de leitura. Peça à Prevenção para liberar o envio.':'Não foi possível enviar agora. Tente de novo.'));return;}
   btn.disabled=false;btn.textContent='Enviar solicitação';
   lsSet('sol.loja',String(loja));
-  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}. Acompanhe em <a href="#minhas">Minhas solicitações</a>.`;
-  CIENTE.clear();F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';
+  const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Enviado · ${esc(prot)}</b><br>${infos.length} ${infos.length===1?'item':'itens'} de ${esc(F.tipo==='G'?'ganho':'perda')} para ${esc(lojaNome(loja))}${base.urgente?', como <b style="font-size:inherit">urgente</b>':''}. Acompanhe em <a href="#minhas">Minhas solicitações</a>.`;
+  CIENTE.clear();F.itens=[];seqItem=0;novoItem();$('#fJust').value='';$('#fNfV').value='';$('#fNfD').value='';$('#fLit').value='';$('#fUrg').checked=false;
   c.scrollIntoView({block:'start',behavior:'smooth'});toast('Solicitação enviada: '+prot);
 });
 
@@ -532,7 +539,7 @@ function perguntaCruz(L){return new Promise(ok=>{const nN=L.some(o=>o.m.length),
 async function trataCruz(L){const r=await perguntaCruz(L);
   if(r==='segue'){L.forEach(o=>CIENTE.add(chaveC(o.x)));return true;}
   if(r==='tira'){const ks=new Set(L.map(o=>o.k));F.itens=F.itens.filter(x=>!ks.has(x.k));if(!F.itens.length)novoItem();else itensRender();toast('Item retirado do pedido.');return false;}
-  F.itens=[];novoItem();['fJust','fNfV','fNfD','fLit'].forEach(id=>$('#'+id).value='');CIENTE.clear();toast('Solicitação cancelada. Nada foi enviado.');window.scrollTo({top:0,behavior:'smooth'});return false;}
+  F.itens=[];novoItem();['fJust','fNfV','fNfD','fLit'].forEach(id=>$('#'+id).value='');$('#fUrg').checked=false;CIENTE.clear();toast('Solicitação cancelada. Nada foi enviado.');window.scrollTo({top:0,behavior:'smooth'});return false;}
 /* ao terminar de digitar o código (ou trocar loja/tipo): avisa na hora */
 async function avisaItem(k){await carregaCruz();if($('#vNova').hidden||!$('#mdl').hidden||EDIT&&!CRUZ.d)return;const L=conflitos(k).filter(o=>!CIENTE.has(chaveC(o.x)));if(L.length)await trataCruz(L);}
 $('#itens').addEventListener('change',e=>{const i=e.target.closest('input[data-f="b"]');if(i)avisaItem(+i.closest('.item').dataset.k);});
@@ -612,32 +619,46 @@ $('#tCargas').addEventListener('click',async e=>{const b=e.target.closest('[data
 
 /* ===== painel ===== */
 const solLinha=x=>({id:x._id,data:x.dataLocal||String(x.criadoEm||'').slice(0,16),loja:x.loja,tipo:x.tipo,motivo:x.motivo,bseller:x.bseller,qtd:x.qtd,status:x.status==null?null:x.status,semCusto:!!x.semCusto,ori:'S',raw:x});
-function comAna(r){const a=ANA.get(r.id);if(!a)return r;return {...r,status:'status' in a?a.status:r.status,semCusto:'semCusto' in a?!!a.semCusto:r.semCusto,lancado:!!a.lancado,excluido:!!a.excluido,log:a.log};}
-function todasTudo(){return [...(HIST&&HIST.ok?HIST.map(comAna):[]),...SOL.map(x=>({...solLinha(x),lancado:!!x.lancado,excluido:!!x.excluido,log:(ANA.get(x._id)||{}).log}))];}
+/* horário em que foi marcado como lançado, em hora local (AAAA-MM-DDTHH:MM) */
+const isoLocal=t=>{const d=new Date(t);return isNaN(d)?'':d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+'T'+p2(d.getHours())+':'+p2(d.getMinutes());};
+function lancEmDe(a){if(!a||!a.lancado)return '';const l=a.lancadoEm||((a.log||[]).filter(x=>/^Lançado/.test(x.acao||'')).pop()||{}).em;return l?isoLocal(l):'';}
+function comAna(r){const a=ANA.get(r.id);if(!a)return r;return {...r,status:'status' in a?a.status:r.status,semCusto:'semCusto' in a?!!a.semCusto:r.semCusto,lancado:!!a.lancado,lancEm:lancEmDe(a),excluido:!!a.excluido,log:a.log};}
+function todasTudo(){return [...(HIST&&HIST.ok?HIST.map(comAna):[]),...SOL.map(x=>({...solLinha(x),lancado:!!x.lancado,lancEm:lancEmDe(ANA.get(x._id)),excluido:!!x.excluido,urgente:!!x.urgente,log:(ANA.get(x._id)||{}).log}))];}
 function todas(){return todasTudo().filter(r=>!r.excluido);}
 /* grava a análise e guarda um registro de quem mudou o quê */
 async function anaSet(id,campos,acao){const a=ANA.get(id)||{};const log=[...(a.log||[]),{em:new Date().toISOString(),por:ME||null,acao}].slice(-20);
   try{await DB.doc('ana/'+id).set({...a,...campos,log,analisadoEm:new Date().toISOString(),analisadoPor:ME||null});ANA.set(id,{...a,...campos,log,analisadoEm:new Date().toISOString()});espelhaTudo();return true;}catch(e){toast('Não foi possível salvar: '+((e&&e.code)||'erro'));return false;}}
-const H={busca:'',sit:'',lim:100};
+const H={busca:'',sit:'',lim:100,dia:'',ini:'',fim:''};
+const hLanc=()=>!!(H.dia||H.ini||H.fim);
+[['hLD','dia'],['hLI','ini'],['hLF','fim']].forEach(([id,k])=>$('#'+id).addEventListener('change',e=>{H[k]=e.target.value;H.lim=100;histRender();}));
+$('#hLote').addEventListener('change',e=>{const v=e.target.value;H.dia=v.slice(0,10);H.ini=H.fim=v.slice(11);H.lim=100;histRender();});
+$('#hLimpa').addEventListener('click',()=>{H.dia=H.ini=H.fim='';H.lim=100;histRender();});
 $('#hBusca').addEventListener('input',e=>{H.busca=e.target.value.trim();H.lim=100;histRender();});
 $('#hSit').addEventListener('change',e=>{H.sit=e.target.value;H.lim=100;histRender();});
 const sitDe=r=>r.excluido?'exc':r.status==null?'pend':r.status===0?'nok':r.lancado?'lan':'apr';
 const SIT_TXT={pend:['Aguardando','warn'],apr:['Aprovado','ok'],lan:['Lançado','ok'],nok:['Não OK','bad'],exc:['Excluído','']};
 function histRender(){if(!EDIT||$('#vPainel').hidden)return;
-  const q=norm(H.busca);let L=todasTudo().filter(r=>r.data.startsWith(P.per)&&(!P.loja||r.loja===+P.loja)&&(!P.ori||r.ori===P.ori));
+  const q=norm(H.busca),T=todasTudo(),fl=hLanc();
+  /* com horário de lançamento, o Período do topo (data do pedido) não corta: pedido de dezembro lançado em janeiro aparece */
+  let L=T.filter(r=>(fl||r.data.startsWith(P.per))&&(!P.loja||r.loja===+P.loja)&&(!P.ori||r.ori===P.ori));
+  {const lt=new Map();T.forEach(r=>{if(r.lancEm&&!r.excluido&&(!P.loja||r.loja===+P.loja)&&(!P.ori||r.ori===P.ori))lt.set(r.lancEm,(lt.get(r.lancEm)||0)+1);});
+    $('#hLD').value=H.dia;$('#hLI').value=H.ini;$('#hLF').value=H.fim;$('#hLimpa').hidden=!fl;
+    const at=H.dia&&H.ini&&H.ini===H.fim?H.dia+'T'+H.ini:'';$('#hLote').innerHTML='<option value="">Todos os horários</option>'+[...lt.entries()].sort((a,b)=>b[0].localeCompare(a[0])).slice(0,60).map(([k,n])=>`<option value="${k}">${fD(k)} às ${k.slice(11)} · ${n} ${n===1?'item':'itens'}</option>`).join('');$('#hLote').value=lt.has(at)?at:'';}
+  if(fl)L=L.filter(r=>r.lancEm&&(!H.dia||r.lancEm.slice(0,10)===H.dia)&&(!H.ini||r.lancEm.slice(11)>=H.ini)&&(!H.fim||r.lancEm.slice(11)<=H.fim));
   L=L.filter(r=>H.sit?sitDe(r)===H.sit:!r.excluido);
   if(q)L=L.filter(r=>norm(r.id).includes(q)||norm(r.raw&&r.raw.prot).includes(q)||String(r.bseller||'').includes(q));
-  L.sort((a,b)=>b.data.localeCompare(a.data));
+  L.sort((a,b)=>fl?b.lancEm.localeCompare(a.lancEm)||a.loja-b.loja:b.data.localeCompare(a.data));
   if(!L.length){$('#hist').innerHTML='<p class="vazio">Nada encontrado com esses filtros.</p>';return;}
   const V=L.slice(0,H.lim);
-  $('#hist').innerHTML=`<div class="scroll"><table><thead><tr><th>Data</th><th>Pedido</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo</th><th>Situação</th><th>Ações</th></tr></thead><tbody>${V.map(r=>{const st=sitDe(r),u=r.log&&r.log[r.log.length-1];
-    return `<tr class="${r.excluido?'exc':''}" data-hid="${esc(r.id)}"><td>${esc(fD(r.data))}</td><td><b>${esc(r.ori==='S'?r.raw.prot+(r.raw.item>1?' · '+r.raw.item:''):r.id)}</b><div style="font-size:12px;color:var(--muted)">${r.ori==='S'?'S.E.N.N.A.':'Forms'}</div></td><td>${esc(lojaNome(r.loja))}</td><td>${esc(r.bseller??'—')}</td><td class="num">${esc(r.qtd??'—')}</td><td class="num">${brl(valor(r))}</td><td style="max-width:240px;white-space:normal"><span class="chip ${r.tipo==='G'?'ok':'bad'}">${r.tipo==='G'?'Ganho':'Perda'}</span> ${esc(r.motivo)}</td>
+  $('#hist').innerHTML=`<div class="scroll"><table><thead><tr><th>Data</th><th>Pedido</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo</th><th>Situação</th><th>Lançado em</th><th>Ações</th></tr></thead><tbody>${V.map(r=>{const st=sitDe(r),u=r.log&&r.log[r.log.length-1];
+    return `<tr class="${r.excluido?'exc':''}" data-hid="${esc(r.id)}"><td>${esc(fD(r.data))}</td><td><b>${esc(r.ori==='S'?r.raw.prot+(r.raw.item>1?' · '+r.raw.item:''):r.id)}</b><div style="font-size:12px;color:var(--muted)">${r.ori==='S'?'S.E.N.N.A.':'Forms'}</div>${r.urgente?'<span class="chip bad">Urgente</span>':''}</td><td>${esc(lojaNome(r.loja))}</td><td>${esc(r.bseller??'—')}</td><td class="num">${esc(r.qtd??'—')}</td><td class="num">${brl(valor(r))}</td><td style="max-width:240px;white-space:normal"><span class="chip ${r.tipo==='G'?'ok':'bad'}">${r.tipo==='G'?'Ganho':'Perda'}</span> ${esc(r.motivo)}</td>
      <td><span class="chip ${SIT_TXT[st][1]}">${SIT_TXT[st][0]}</span>${u?`<div class="log">${esc(u.acao)} · ${esc(new Date(u.em).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}))}${u.por&&NOMES[u.por]?' · '+esc(NOMES[u.por]):''}</div>`:''}</td>
+     <td style="white-space:nowrap">${r.lancEm?`${esc(fD(r.lancEm))}<br><b>${esc(r.lancEm.slice(11))}</b>`:'<span style="color:var(--muted)">—</span>'}</td>
      <td><div class="acs">${r.excluido?'<button class="btn sm" data-ha="rest">Restaurar</button>':`${r.status!=null?'<button class="btn sm" data-ha="volta">Voltar para análise</button>':''}${r.lancado?'<button class="btn sm" data-ha="deslan">Desmarcar lançado</button>':''}<button class="btn sm no" data-ha="exc">Excluir</button>`}</div></td></tr>`;}).join('')}</tbody></table></div>
-   <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0"><span class="carga">${fN(L.length)} pedidos${L.length>V.length?`, mostrando ${fN(V.length)}`:''}.</span>${L.length>V.length?'<button class="btn sm" id="hMais">Mostrar mais</button>':''}<button class="btn sm" id="hCopia">Copiar lista</button></p>`;
+   <p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0"><span class="carga">${fN(L.length)} pedidos${L.length>V.length?`, mostrando ${fN(V.length)}`:''}${fl?' · filtro pelo horário do lançamento, em qualquer período':''}.</span>${L.length>V.length?'<button class="btn sm" id="hMais">Mostrar mais</button>':''}<button class="btn sm" id="hCopia">Copiar lista</button></p>`;
   const ids=[...new Set(V.map(r=>r.log&&r.log.length?r.log[r.log.length-1].por:null).filter(id=>id&&!(id in NOMES)))];if(ids.length)nomes(ids).then(histRender);
   if($('#hMais'))$('#hMais').onclick=()=>{H.lim+=200;histRender();};
-  $('#hCopia').onclick=async()=>{const t=['Data\tPedido\tOrigem\tFilial\tBSeller\tQtd\tTipo\tMotivo\tSituação',...L.map(r=>[r.data.replace('T',' '),r.ori==='S'?r.raw.prot:r.id,r.ori==='S'?'S.E.N.N.A.':'Forms',r.loja,r.bseller??'',String(r.qtd??'').replace('.',','),r.tipo==='G'?'Ganho':'Perda',r.motivo,SIT_TXT[sitDe(r)][0]].join('\t'))].join('\n');
+  $('#hCopia').onclick=async()=>{const t=['Data\tPedido\tOrigem\tFilial\tBSeller\tQtd\tTipo\tMotivo\tSituação\tLançado em',...L.map(r=>[r.data.replace('T',' '),r.ori==='S'?r.raw.prot:r.id,r.ori==='S'?'S.E.N.N.A.':'Forms',r.loja,r.bseller??'',String(r.qtd??'').replace('.',','),r.tipo==='G'?'Ganho':'Perda',r.motivo,SIT_TXT[sitDe(r)][0],(r.lancEm||'').replace('T',' ')].join('\t'))].join('\n');
     try{await navigator.clipboard.writeText(t);toast('Lista copiada.');}catch(e){toast('O navegador não deixou copiar.');}};}
 $('#hist').addEventListener('click',async e=>{const b=e.target.closest('[data-ha]');if(!b)return;const id=b.closest('tr').dataset.hid,a=b.dataset.ha;
   if(a==='exc'&&b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmar exclusão';return;}
@@ -684,7 +705,7 @@ function filaRender(){nfAvisoRender();estAvisoRender();
   const f=SOL.filter(x=>x.status==null&&!x.excluido).sort((a,b)=>String(a.criadoEm).localeCompare(String(b.criadoEm)));$('#nFila').textContent=f.length;
   if(!f.length){$('#fila').innerHTML='<p class="vazio">Nenhum pedido aguardando. Quando uma loja enviar, ele aparece aqui na hora.</p>';return;}
   const falta=[...new Set(f.map(x=>x.uid).filter(id=>id&&!(id in NOMES)))];if(falta.length)nomes(falta).then(filaRender);
-  $('#fila').innerHTML=`<div class="scroll"><table class="fila"><thead><tr><th>Protocolo</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo e justificativa</th><th>Análise</th></tr></thead><tbody>${f.map(x=>`<tr data-id="${esc(x._id)}">
+  const tab=f=>`<div class="scroll"><table class="fila"><thead><tr><th>Protocolo</th><th>Loja</th><th>Item</th><th class="num">Qtd.</th><th class="num">Valor</th><th>Motivo e justificativa</th><th>Análise</th></tr></thead><tbody>${f.map(x=>`<tr data-id="${esc(x._id)}">
    <td><b>${esc(x.prot)}</b><div style="font-size:12px;color:var(--muted)">${esc(fD(x.dataLocal||x.criadoEm))} ${esc(String(x.dataLocal||'').slice(11,16))}${x.uid&&NOMES[x.uid]?'<br>'+esc(NOMES[x.uid]):''}</div></td>
    <td>${esc(lojaNome(x.loja))}</td>
    <td><b>${esc(x.bseller)}</b><div style="font-size:12px;color:var(--muted);max-width:220px;white-space:normal">${esc(x.desc||'')}</div>${nfPend(x.loja,x.bseller).length?`<button type="button" class="chip nf" data-nfv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">NF pendente · ver</button>`:''}${estRestr(x).length?` <button type="button" class="chip est" data-estv="${esc(x._id)}" style="border:0;cursor:pointer;margin-top:4px">${esc(estChip(x))} · ver</button>`:''}${x.cruz&&x.cruz.s==='ciente'?`<div style="font-size:12px;color:var(--muted);margin-top:4px" title="${esc([...(x.cruz.nf||[]).map(n=>'NF '+n),...(x.cruz.est||[])].join(' · '))}">A loja viu o aviso e continuou</div>`:x.cruz&&x.cruz.s==='sem'?'<div style="font-size:12px;color:var(--muted);margin-top:4px">Enviado sem conferência automática</div>':''}</td>
@@ -692,17 +713,18 @@ function filaRender(){nfAvisoRender();estAvisoRender();
    <td class="num">${brl(x.valor)}${x.acima?'<div><span class="chip warn">acima do limite</span></div>':''}</td>
    <td class="just"><span class="chip ${x.tipo==='G'?'ok':'bad'}">${x.tipo==='G'?'Ganho':'Perda'}</span> ${esc(x.motivo)}${x.nfVenda?`<br>NF venda ${esc(x.nfVenda)} · NF dev. ${esc(x.nfDev)}`:''}${x.checklist?`<br>Checklist do litígio ${esc(x.checklist)}`:''}<br>“${esc(x.just)}”</td>
    <td><div class="acts"><button class="btn ok sm" data-st="1">OK</button><button class="btn no sm" data-st="0">Não OK</button></div>
-    <label style="display:flex;gap:6px;align-items:center;font-size:13px;margin:6px 0"><input type="checkbox" data-sc style="width:20px;min-height:20px" ${x.semCusto?'checked':''}> Sem custo (GCTO)</label>
-    <input type="text" data-obs placeholder="Observação (no Não OK, a loja lê)" value="${esc(x.obs||'')}" aria-label="Observação da Prevenção"></td></tr>`).join('')}</tbody></table></div>`;}
+    <input type="text" data-obs style="margin-top:6px" placeholder="Observação (no Não OK, a loja lê)" value="${esc(x.obs||'')}" aria-label="Observação da Prevenção"></td></tr>`).join('')}</tbody></table></div>`;
+  const U=f.filter(x=>x.urgente),N=f.filter(x=>!x.urgente),g=(t,L,c,v)=>`<h3 class="grp ${c}">${t} <span class="chip ${L.length?(c?'bad':'warn'):''}">${L.length}</span></h3>${L.length?tab(L):`<p class="vazio">${v}</p>`}`;
+  $('#fila').innerHTML=g('Urgentes',U,'u','Nenhum pedido urgente na fila.')+g('Rotina',N,'','Nenhum pedido de rotina na fila.');}
 
 $('#fila').addEventListener('click',async e=>{
   const v=e.target.closest('[data-nfv]');if(v){const x=SOL.find(s=>s._id===v.dataset.nfv);if(x)abrirModal(`<span class="chip nf">NF pendente</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}.</p>`+nfPend(x.loja,x.bseller).map(n=>nfTxt(n,x.loja)).join(''),[['Fechar','pri']]);return;}
   const ev=e.target.closest('[data-estv]');if(ev){const x=SOL.find(s=>s._id===ev.dataset.estv);if(x)abrirModal(`<span class="chip est">${esc(estChip(x))}</span> BSeller ${esc(x.bseller)} · ${esc(lojaNome(x.loja))}`,`<p class="sub" style="margin:6px 0 0">${esc(x.desc||'')} · pedido de ${esc(x.tipo==='G'?'ganho':'perda')} de ${esc(x.qtd)}. ${esc(estMsg(x))}</p>`+estRestr(x).map(estTxt).join(''),[['Fechar','pri']]);return;}
   const b=e.target.closest('[data-st]');if(!b)return;const tr=b.closest('tr');const id=tr.dataset.id;
-  const sc=tr.querySelector('[data-sc]').checked,obs=tr.querySelector('[data-obs]').value.trim();
+  const obs=tr.querySelector('[data-obs]').value.trim();
   if(b.dataset.st==='0'&&!obs){toast('Escreva por que não está OK. A loja vai ler esse texto.');tr.querySelector('[data-obs]').focus();return;}
   const x=SOL.find(s=>s._id===id),m=x?nfPend(x.loja,x.bseller):[],es=x?estRestr(x):[];
-  const grava=async(extra,acao)=>{b.disabled=true;if(await anaSet(id,{status:+b.dataset.st,semCusto:sc,obs,...extra},acao))toast(b.dataset.st==='1'?'Aprovado.':'Marcado como Não OK.');else b.disabled=false;};
+  const grava=async(extra,acao)=>{b.disabled=true;if(await anaSet(id,{status:+b.dataset.st,obs,...extra},acao))toast(b.dataset.st==='1'?'Aprovado.':'Marcado como Não OK.');else b.disabled=false;};
   const nfReg={...(m.length?{nfPend:m.map(n=>n.nf).join(', ')}:{}),...(es.length?{estRestr:es.map(e=>e.dep+' '+e.q).join(', ')}:{})};
   const motivo=[m.length?'NF pendente '+m.map(n=>n.nf).join(', '):'',es.length?(x.tipo==='G'?'item em ':'item em ')+es.map(e=>e.dep).join('/'):''].filter(Boolean).join(' e ');
   if(b.dataset.st==='1'&&(m.length||es.length)){abrirModal(`${m.length?'<span class="chip nf">NF pendente</span> ':''}${es.length?`<span class="chip est">${esc(estChip(x))}</span> `:''}Aprovar mesmo assim?`,
@@ -710,14 +732,21 @@ $('#fila').addEventListener('click',async e=>{
       (es.length?`<p class="sub" style="margin:10px 0 0">${esc(estMsg(x))}</p>`+es.map(estTxt).join(''):''),
       [['Voltar',''],['Aprovar mesmo assim','pri',()=>grava(nfReg,'Aprovado com '+motivo)]]);return;}
   grava(nfReg,b.dataset.st==='1'?'Aprovado':'Não OK'+(motivo?' ('+motivo+')':''));});
+const ICP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg>',ICOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+$('#lanc').addEventListener('click',async e=>{const b=e.target.closest('[data-cp]');if(!b)return;
+  try{await navigator.clipboard.writeText(b.dataset.cp);b.innerHTML=ICOK;b.classList.add('ok');toast('Copiado: '+b.dataset.cp);setTimeout(()=>{b.innerHTML=ICP;b.classList.remove('ok');},1600);}catch(x){toast('O navegador não deixou copiar.');}});
+$('#lanc').addEventListener('change',async e=>{const c=e.target.closest('[data-gcto]');if(!c)return;const v=c.checked;c.disabled=true;
+  if(await anaSet(c.closest('tr').dataset.id,{semCusto:v},v?'Marcado GCTO (sem custo)':'GCTO desmarcado')){juntaSol();toast(v?'Observação mudou para GCTO.':'Observação voltou para a do motivo.');}else{c.checked=!v;c.disabled=false;}});
 function lancRender(){
   const l=SOL.filter(x=>x.status===1&&!x.lancado&&!x.excluido).sort((a,b)=>a.loja-b.loja||String(a.criadoEm).localeCompare(String(b.criadoEm)));$('#nLanc').textContent=l.length;
   if(!l.length){$('#lanc').innerHTML='<p class="vazio">Nada pendente de lançamento.</p>';return;}
-  $('#lanc').innerHTML=`<div class="scroll"><table><thead><tr><th>Loja</th><th>BSeller</th><th class="num">Qtd.</th><th>Observação BSeller</th><th>Ação</th><th>Protocolo</th></tr></thead><tbody>${l.map(x=>`<tr><td>${esc(lojaNome(x.loja))}</td><td>${esc(x.bseller)}</td><td class="num">${esc(x.qtd)}</td><td>${esc(obsBseller(x.motivo,x.semCusto))}</td><td>${x.tipo==='G'?'GANHO - 402':'PERDA - 401'}</td><td>${esc(x.prot)}</td></tr>`).join('')}</tbody></table></div>
+  const cp=(t,q)=>`<div class="cp"><span>${esc(t)}</span><button type="button" class="icp" data-cp="${esc(t)}" title="Copiar ${q}" aria-label="Copiar ${q}: ${esc(t)}">${ICP}</button></div>`;
+  $('#lanc').innerHTML=`<div class="scroll"><table><thead><tr><th class="num">Filial</th><th>Loja</th><th>BSeller</th><th class="num">Qtd.</th><th>GCTO</th><th>Observação BSeller</th><th>Ação</th><th>Protocolo</th></tr></thead><tbody>${l.map(x=>`<tr data-id="${esc(x._id)}"><td class="num"><b>${esc(x.loja)}</b></td><td>${esc(lojaNome(x.loja))}</td><td>${cp(x.bseller,'BSeller')}</td><td class="num">${esc(x.qtd)}</td><td>${x.tipo==='G'||x.semCusto?`<label class="gcto"><input type="checkbox" data-gcto ${x.semCusto?'checked':''}> Sem custo</label>`:'<span style="color:var(--muted)" title="GCTO é um código de ganho">—</span>'}</td><td style="min-width:260px">${cp(obsBseller(x.motivo,x.semCusto),'observação')}</td><td style="white-space:nowrap">${x.tipo==='G'?'GANHO - 402':'PERDA - 401'}</td><td>${esc(x.prot)}${x.urgente?' <span class="chip bad">Urgente</span>':''}</td></tr>`).join('')}</tbody></table></div>
   <p style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><button class="btn pri" id="copiar">Copiar linhas</button><button class="btn" id="marcar">Marcar ${l.length} como lançados</button></p>`;
   $('#copiar').onclick=async()=>{const t=['Filial\tBSeller\tQtd\tObservação BSeller\tAção\tProtocolo',...l.map(x=>[x.loja,x.bseller,String(x.qtd).replace('.',','),obsBseller(x.motivo,x.semCusto),x.tipo==='G'?'GANHO - 402':'PERDA - 401',x.prot].join('\t'))].join('\n');
     try{await navigator.clipboard.writeText(t);toast('Copiado. Cole na planilha de lançamento.');}catch(e){toast('O navegador não deixou copiar. Selecione a tabela e copie com Ctrl+C.');}};
-  $('#marcar').onclick=async()=>{for(const x of l){if(!(await anaSet(x._id,{lancado:true,lancadoEm:new Date().toISOString()},'Lançado no BSeller')))return;}toast('Marcados como lançados.');};}
+  $('#marcar').onclick=async()=>{const quando=new Date().toISOString();$('#marcar').disabled=true;   /* o lote inteiro fica com o mesmo horário */
+    for(const x of l){if(!(await anaSet(x._id,{lancado:true,lancadoEm:quando},'Lançado no BSeller')))return;}toast('Marcados como lançados.');};}
 function lojasRender(rows){
   const cor=['#13804A','#E9A200','#E0661B','#C42B1C'];
   const by=new Map();rows.forEach(r=>{const o=by.get(r.loja)||{n:0,g:0,p:0,s:0,vg:0,vp:0,f:[0,0,0,0]};o.n++;if(r.tipo==='G'){o.g++;o.vg+=valor(r);}else{o.p++;o.vp+=valor(r);}if(SALDO.has(r.motivo))o.s++;const fx=faixaIO(diasIO(r));if(fx!=null)o.f[fx]++;by.set(r.loja,o);});

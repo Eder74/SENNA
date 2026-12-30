@@ -150,6 +150,10 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 .fotos .add{width:86px;height:86px;border-radius:10px;border:2px dashed var(--line);background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:12.5px;cursor:pointer}
 .st{display:inline-flex;align-items:center;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;background:var(--chip);color:var(--muted)}
 .st.fin{background:var(--ok-bg);color:var(--ok)}.st.rej{background:var(--bad-bg);color:var(--bad)}.st.esp{background:var(--warn-bg);color:var(--warn)}.st.nov{background:#E3E9FF;color:#FF7A3D}
+.st.fin{white-space:normal}
+.depbox{border:2px solid var(--laranja);border-radius:12px;padding:10px 14px;margin:0 0 12px}.depbox b{font-size:17px}
+.pl{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.3fr) minmax(0,.7fr) 44px;gap:8px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}.pl .dp{grid-column:1/-1;font-size:13px;font-weight:700}.pl label.f{margin:0}
+@media(max-width:600px){.pl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pl label.f:first-of-type{grid-column:1/-1}}
 .cls{font-size:12px;font-weight:700}.cls.PRO{color:var(--azul)}.cls.NPR{color:var(--laranja)}.cls.N50{color:var(--muted)}.cls.EAN{color:var(--warn)}
 :root[data-theme=dark] .cls.PRO{color:#9DB2FF}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .cls.PRO{color:#9DB2FF}:root:not([data-theme=light]) .st.nov{background:#1C2650;color:#C9D3FF}}
@@ -190,7 +194,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 <body>
 <header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Abertura de Litígio</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
 <section class="hero"><div class="hero-in">
- <div><h1>Abertura de litígio logístico</h1><p>Um chamado por caminhão: falta, sobra, avaria e pendência fiscal no mesmo chamado. O NAL valida e, se for procedente, o Fiscal informa o pedido.</p></div>
+ <div><h1>Abertura de litígio logístico</h1><p>Um chamado por caminhão: falta, sobra, avaria e pendência fiscal no mesmo chamado. O NAL valida e, se for procedente, o Fiscal informa o pedido e a nota fiscal.</p></div>
  <nav class="tabs" aria-label="Telas do módulo"><a href="#novo" id="tabNovo">Abrir chamado</a><a href="#meus" id="tabMeus">Meus chamados</a><a href="#nal" id="tabNal" hidden>Validação NAL</a><a href="#fiscal" id="tabFis" hidden>Pedidos (Fiscal)</a></nav>
 </div></section>
 
@@ -255,14 +259,14 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <div class="box"><h2>Regras do chamado</h2>
     <ol class="passos"><li><b>1 chamado por caminhão.</b> Todos os problemas da mesma carga entram no mesmo chamado, uma linha por problema.</li><li>Informe o <b>número correto do checklist</b> do recebimento. Sem ele o chamado tende a ser improcedente. Se você tiver o checklist e a origem não, o chamado é procedente para você.</li><li>Pendência fiscal: informe a <b>nota fiscal</b> no lugar do código BSeller.</li><li>Com avaria, o campo de fotos aparece: anexe o produto e a embalagem.</li><li>Abra assim que identificar a divergência: chamado fora do prazo pode ser improcedente.</li></ol></div>
    <div class="box"><h2>Como o chamado anda</h2>
-    <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o número do pedido.</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
+    <ol class="passos fluxo"><li><b>Loja / CD</b> abre o chamado.</li><li><b>NAL</b> valida: prazo, checklist de destino, checklist de origem e, se precisar, imagens do monitoramento.</li><li><b>Procedente?</b> Vai para o <b>Fiscal</b>, que informa o pedido e a nota fiscal (número e série).</li><li>Você acompanha tudo em <a href="#meus">Meus chamados</a>.</li></ol></div>
    <div class="box"><h2>Últimos que você abriu</h2><ul class="minhas" id="ultimos"></ul></div>
   </aside>
  </div>
 </div>
 
 <div id="vMeus" hidden>
- <section class="box"><h2><span class="n">MEUS</span>Chamados que você abriu</h2><p class="sub">Status, resultado do NAL e número do pedido atualizam sozinhos.</p><div id="meus"></div></section>
+ <section class="box"><h2><span class="n">MEUS</span>Chamados que você abriu</h2><p class="sub">Status, resultado do NAL, pedido e nota fiscal atualizam sozinhos.</p><div id="meus"></div></section>
 </div>
 
 <div id="vNal" hidden>
@@ -281,8 +285,8 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 
 <div id="vFis" hidden>
  <div class="kpis" id="kpisF"></div>
- <section class="box"><h2><span class="n">FISCAL</span>Procedentes aguardando pedido <span class="chip warn" id="nFis">0</span></h2><p class="sub">Chamados validados como procedentes pelo NAL. Abra o chamado e informe o número do pedido.</p><div id="filaF"></div></section>
- <section class="box"><h2><span class="n">FEITOS</span>Pedidos já informados</h2><p class="sub">Clique para corrigir o número, se precisar.</p><div id="feitosF"></div></section>
+ <section class="box"><h2><span class="n">FISCAL</span>Procedentes aguardando pedido <span class="chip warn" id="nFis">0</span></h2><p class="sub">Chamados validados como procedentes pelo NAL. Cada linha mostra o depósito em que o pedido deve ser emitido. Abra o chamado e informe o pedido, a NF e a série.</p><div id="filaF"></div></section>
+ <section class="box"><h2><span class="n">FEITOS</span>Pedidos já informados</h2><p class="sub">Clique para corrigir, ou para completar a NF dos pedidos gravados antes de 30/12/2026.</p><div id="feitosF"></div></section>
 </div>
 </main>
 <div class="mdl" id="mdl" hidden><div class="mdl-b" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
@@ -438,6 +442,14 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();
 function ultimosRender(){const l=lsGet('lit.ult',[]);$('#ultimos').innerHTML=l.length?l.slice(0,6).map(x=>`<li><div><b>${esc(x.p)}</b><div class="p">${esc(fDH(x.d))} · ${x.pl?'placa '+esc(x.pl)+' · ':''}${esc(x.m)}${x.nf?' · NF '+esc(x.nf):''}</div></div></li>`).join(''):'<li class="carga">Nenhum chamado aberto deste aparelho ainda.</li>';}
 
 /* ===== situação do chamado ===== */
+const DEPS={WN:'vendável',WA:'avaria e troca',LT:'litígio'};
+/* Depósito do pedido (30/12/2026): o NAL define por tipo de problema ao marcar Procedente (a.dep={Falta:'WN',...}); o Fiscal emite o pedido nele.
+   Pedido do Fiscal: p.peds=[{ped,nf,serie,dep}]; p.ped e p.nfp são o resumo em texto. Registros antigos têm só p.ped, sem NF. */
+const depPed=a=>{const d=a&&a.dep,k=d?Object.keys(d).filter(t=>d[t]):[];if(!k.length)return '';const u=[...new Set(k.map(t=>d[t]))];return u.length===1?u[0]:k.map(t=>t+' → '+d[t]).join(' · ');};
+const nfPed=p=>p&&p.nfp||'';
+const pedsDe=p=>!p?[]:Array.isArray(p.peds)&&p.peds.length?p.peds:String(p.ped||'').split(',').map(x=>x.trim()).filter(Boolean).map(ped=>({ped,nf:'',serie:''}));
+const pedTxt=p=>(pedsDe(p).length>1?'pedidos ':'pedido ')+p.ped+(nfPed(p)?' · NF '+nfPed(p):'');
+
 const anaDe=id=>ANA.get(String(id))||null;
 const pedDe=id=>PED.get(String(id))||null;
 const v2=c=>c.v===2;
@@ -448,7 +460,7 @@ function sit(c){const a=anaDe(c.id)||{},p=pedDe(c.id);
   if(!v2(c)){const st=a.st||'Em análise';const n=norm(st);
     return {k:!anaDe(c.id)?'nov':n==='concluido'?'fin':n==='rejeitado'?'imp':'ana',txt:anaDe(c.id)?st:'Aguardando análise',st,cls:a.cls||''};}
   if(a.res==='Improcedente')return {k:'imp',txt:'Improcedente',st:'Concluído',cls:'Não Procedente'};
-  if(a.res==='Procedente')return p&&p.ped?{k:'fin',txt:'Concluído · pedido '+p.ped,st:'Concluído',cls:'Procedente'}:{k:'ped',txt:'Aguardando pedido (Fiscal)',st:'Aguard. Criação Pedido',cls:'Procedente'};
+  if(a.res==='Procedente')return p&&p.ped?{k:'fin',txt:'Concluído · '+pedTxt(p),st:'Concluído',cls:'Procedente'}:{k:'ped',txt:'Aguardando pedido (Fiscal)',st:'Aguard. Criação Pedido',cls:'Procedente'};
   const mexeu=anaDe(c.id)&&(a.prazo!=null||a.cdes!=null||a.cori!=null||a.mon||a.par);
   return {k:mexeu?'ana':'nov',txt:mexeu?'Em análise NAL':'Aguardando NAL',st:'Em análise',cls:mexeu?'Em análise':''};}
 const ST_CSS={nov:'nov',ana:'esp',ped:'esp',fin:'fin',imp:'rej',exc:'rej'};
@@ -467,10 +479,11 @@ const imgChip=c=>{const t=imgTxt(c.id);return t?` <span class="chip ${t.startsWi
 
 let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{ultimosRender();meusRender();const h=rotaAtual();if(h==='nal'&&pode.verNal())painel();if(h==='fiscal'&&pode.verFis())fiscal();emitirNAL();});}
 
+const pedCel=p=>p&&p.ped?pedsDe(p).map(x=>`<div style="white-space:nowrap">Pedido <b>${esc(x.ped)}</b>${x.nf?`<br>NF <b>${esc(x.nf)}</b> · série <b>${esc(x.serie)}</b>`:''}</div>`).join(''):'<span class="carga">—</span>';
 function meusRender(){const L=[...CH.values()].filter(c=>c.uid===ME).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
-  $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Caminhão</th><th>Problemas</th><th>Origem → destino</th><th>Situação</th><th>Parecer do NAL</th><th>Pedido</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);
+  $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Caminhão</th><th>Problemas</th><th>Origem → destino</th><th>Situação</th><th>Parecer do NAL</th><th>Pedido e NF</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);
     return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${v2(c)?esc(c.placa)+'<div class="carga">lacre '+esc(c.lacre)+'</div>':'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}<div class="carga">${(c.itens||[]).length} linha${(c.itens||[]).length===1?'':'s'}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
-     <td>${chipSit(c)}</td><td style="max-width:340px;white-space:normal">${(v2(c)?a.par:(a.mlit||a.obs))?esc(v2(c)?a.par:(a.mlit||a.obs)):'<span class="carga">—</span>'}</td><td>${p&&p.ped?'<b>'+esc(p.ped)+'</b>':'<span class="carga">—</span>'}</td></tr>`;}).join('')}</tbody></table></div>`
+     <td>${chipSit(c)}</td><td style="max-width:340px;white-space:normal">${(v2(c)?a.par:(a.mlit||a.obs))?esc(v2(c)?a.par:(a.mlit||a.obs)):'<span class="carga">—</span>'}</td><td>${pedCel(p)}</td></tr>`;}).join('')}</tbody></table></div>`
    :'<p class="vazio">Você ainda não abriu chamados pelo S.E.N.N.A.</p>';}
 $('#meus').addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,'ver');});
 
@@ -480,7 +493,7 @@ function filtrados(){const per=+$('#pPer').value,uni=$('#pUni').value,tp=$('#pTi
   return [...CH.values()].filter(c=>{const s=sit(c);if(st==='exc')return s.k==='exc';if(s.k==='exc')return false;
     if(lim&&new Date(c.criadoEm).getTime()<lim)return false;if(uni&&c.orig!==uni&&c.dest!==uni)return false;if(tp&&!tiposDe(c).includes(tp))return false;
     if(st&&s.k!==st)return false;
-    if(q){const p=pedDe(c.id);const alvo=norm([c.id,c.placa,c.lacre,nfsDe(c),c.chk,p&&p.ped,...(c.itens||[]).map(x=>x.cod)].join(' '));if(!alvo.includes(q))return false;}
+    if(q){const p=pedDe(c.id);const alvo=norm([c.id,c.placa,c.lacre,nfsDe(c),c.chk,p&&p.ped,nfPed(p),...(c.itens||[]).map(x=>x.cod)].join(' '));if(!alvo.includes(q))return false;}
     return true;});}
 const cab='<thead><tr><th>Chamado</th><th>Aberto por</th><th>Origem → destino</th><th>Caminhão</th><th>Problemas</th><th class="num">Itens · valor</th><th>Situação</th></tr></thead>';
 function linha(c,fila){return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${esc(nomeDe(c)||'—')}</td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
@@ -510,6 +523,7 @@ $('#todos').addEventListener('click',e=>{const b=e.target.closest('[data-pg]');i
 ['#fila','#todos'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,pode.validar()?'nal':'ver');}));
 
 /* ===== Fiscal ===== */
+const soFisc=c=>tiposDe(c).every(t=>t===FISC);
 function fiscal(){const L=[...CH.values()].filter(c=>v2(c));const S=c=>sit(c).k;
   const fila=L.filter(c=>S(c)==='ped').sort((a,b)=>String((anaDe(a.id)||{}).resEm).localeCompare(String((anaDe(b.id)||{}).resEm)));
   const feitos=L.filter(c=>S(c)==='fin').sort((a,b)=>String(pedDe(b.id).em).localeCompare(String(pedDe(a.id).em)));
@@ -522,9 +536,9 @@ function fiscal(){const L=[...CH.values()].filter(c=>v2(c));const S=c=>sit(c).k;
    <div class="kpi"><div class="l">Pedidos informados no mês</div><div class="v">${fN(mes)}</div><div class="d">${fN(feitos.length)} no total</div></div>
    <div class="kpi"><div class="l">SLA · pedido</div><div class="v">${fDias(mediana(tPed))}</div><div class="d">mediana do procedente ao pedido</div></div>`;
   $('#nFis').textContent=fila.length;
-  const cabF='<thead><tr><th>Chamado</th><th>Origem → destino</th><th>Problemas</th><th class="num">Itens · valor</th><th>Validado em</th><th>Pedido</th></tr></thead>';
+  const cabF='<thead><tr><th>Chamado</th><th>Origem → destino</th><th>Problemas</th><th class="num">Itens · valor</th><th>Depósito</th><th>Validado em</th><th>Pedido e NF</th></tr></thead>';
   const lin=c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">placa ${esc(c.placa)}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td><td>${tipoChips(c)}</td><td class="num">${(c.itens||[]).length} · ${brl(valor(c))}</td>
-    <td>${esc(fDH(a.resEm))}${p?'':'<div>'+`<span class="idade ${espera(c)<=2?'v':espera(c)<=5?'a':'r'}">${fDias(espera(c))}</span>`+'</div>'}</td><td>${p&&p.ped?'<b>'+esc(p.ped)+'</b><div class="carga">'+esc(fDH(p.em))+'</div>':(pode.fiscal()?'<button type="button" class="btn pri sm">Informar pedido</button>':'<span class="carga">—</span>')}</td></tr>`;};
+    <td>${depPed(a)?'<b>'+esc(depPed(a))+'</b>':'<span class="carga">'+(soFisc(c)?'não se aplica':'NAL não informou')+'</span>'}</td><td>${esc(fDH(a.resEm))}${p?'':'<div>'+`<span class="idade ${espera(c)<=2?'v':espera(c)<=5?'a':'r'}">${fDias(espera(c))}</span>`+'</div>'}</td><td>${p&&p.ped?pedCel(p)+(nfPed(p)?'':'<span class="chip warn">falta a NF</span>')+'<div class="carga">'+esc(fDH(p.em))+'</div>':(pode.fiscal()?'<button type="button" class="btn pri sm">Informar pedido e NF</button>':'<span class="carga">—</span>')}</td></tr>`;};
   $('#filaF').innerHTML=fila.length?`<div class="scroll"><table class="tb">${cabF}<tbody>${fila.map(lin).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum procedente aguardando pedido. 🏁</p>';
   $('#feitosF').innerHTML=feitos.length?`<div class="scroll"><table class="tb">${cabF}<tbody>${feitos.slice(0,200).map(lin).join('')}</tbody></table></div>`:'<p class="vazio">Nenhum pedido informado ainda.</p>';}
 ['#filaF','#feitosF'].forEach(s=>$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,pode.fiscal()?'fis':'ver');}));
@@ -563,9 +577,11 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
        <p class="legend">Imagens e provas da auditoria <span class="carga" style="font-weight:500">(até 6)</span></p><div class="fotos" id="monFotos"></div><input type="file" id="monArq" accept="image/*" multiple hidden>
       </div></div>
      <div class="q"><b>5. Resultado</b><select id="qRes"><option value="Em análise">Em análise (aguardar)</option><option value="Procedente">Procedente (reclamação devida)</option><option value="Improcedente">Improcedente (divergência não confirmada)</option></select>
-      <p class="carga" id="qResDica" style="margin:6px 0 0"></p></div>
+      <p class="carga" id="qResDica" style="margin:6px 0 0"></p>
+      <div id="gDep" hidden style="margin-top:12px"><p class="legend">Depósito para gerar o pedido</p><p class="carga" style="margin:0 0 8px">O Fiscal emite o pedido no depósito que você escolher aqui.</p>
+       <div class="trat">${tiposDe(c).map(t=>`<label class="f">${esc(t)}<select data-dep="${esc(t)}"><option value="">${t===FISC?'Não se aplica':'Escolha o depósito'}</option>${Object.keys(DEPS).map(k=>`<option value="${k}" ${(a.dep||{})[t]===k?'selected':''}>${k} · ${DEPS[k]}</option>`).join('')}</select></label>`).join('')}</div></div></div>
      <div class="q"><b>6. Parecer técnico final</b> <span class="carga">a loja vê este texto</span><textarea id="qPar" maxlength="2000" placeholder="Constatações do NAL: checklists, imagens, conferência de lacre…">${esc(a.par||'')}</textarea></div>
-     ${p&&p.ped?`<div class="aviso">Pedido já informado pelo Fiscal: <b>${esc(p.ped)}</b>. Mudar o resultado não apaga o pedido.</div>`:''}
+     ${p&&p.ped?`<div class="aviso">Já informado pelo Fiscal: <b>${esc(pedTxt(p))}</b>. Mudar o resultado ou o depósito não altera o pedido.</div>`:''}
      ${(a.log||[]).length?`<p class="log">${a.log.slice(-8).map(l=>`${esc(fDH(l.em))} · ${esc(NOMES[l.por]||l.nome||'alguém')}: ${esc(l.t)}`).join('<br>')}</p>`:''}`;
     $('#mdlC').innerHTML=corpo;
     const Q={prazo:a.prazo??null,cdes:a.cdes??null,cori:a.cori??null};
@@ -579,12 +595,13 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
     const dica=ini=>{const so=semOrigem(),par=$('#qPar');resSel.querySelector('[value=Procedente]').disabled=!podeProc();resSel.querySelector('[value=Improcedente]').disabled=so&&!(ini&&jaImp);
       if(so){if(!(ini&&(a.res==='Procedente'||jaImp))){resSel.value='Procedente';if(!par.value.trim())par.value=PAR_ORI;}}
       else{if(!podeProc()&&resSel.value==='Procedente')resSel.value='Em análise';if(par.value===PAR_ORI)par.value='';}
+      $('#gDep').hidden=resSel.value!=='Procedente';
       $('#qResDica').textContent=ini&&jaImp?'Atenção: este chamado foi fechado como improcedente, mas pela regra atual é procedente (destino com checklist e origem sem). Para corrigir, mude o resultado para Procedente e salve.'
         :so?'Marcado como procedente: quem recebeu tem checklist e a origem não tem. Improcedente fica bloqueado.'
         :tresOk()?'Os 3 critérios estão OK: pode marcar como procedente.':'Procedente fica liberado com o chamado no prazo e o checklist de destino OK. Se a origem não tiver checklist, o chamado é procedente para quem abriu.';};
     $('#mdlC').querySelectorAll('.okno').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const k=g.dataset.q,v=b.dataset.v==='1';Q[k]=Q[k]===v?null:v;
       g.querySelectorAll('[data-v]').forEach(x=>x.setAttribute('aria-pressed',String(Q[k]===(x.dataset.v==='1'))));dica();}));
-    dica(true);
+    dica(true);resSel.onchange=()=>{$('#gDep').hidden=resSel.value!=='Procedente';};
     $('#qMon').onchange=e=>{$('#gMon').hidden=!e.target.checked;};
     const desFM=()=>{$('#monFotos').innerHTML=fotosM.map((f,i)=>`<figure><a href="/_blob/${esc(f)}" target="_blank" rel="noopener"><img src="/_blob/${esc(f)}" alt="Prova ${i+1}"></a><button type="button" data-mx="${i}" aria-label="Remover imagem">×</button></figure>`).join('')+(fotosM.length<6?`<button type="button" class="add" id="addMon" ${AS?'':'disabled'}>+ Imagem</button>`:'');
       const b=$('#addMon');if(b)b.onclick=()=>$('#monArq').click();};desFM();
@@ -595,7 +612,10 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
     const salvar=async excl=>{const agora=new Date().toISOString();const res=resSel.value;
       if(res==='Procedente'&&!podeProc()){toast('Procedente só com o chamado no prazo e o checklist de destino OK.');return;}
       if(res==='Improcedente'&&semOrigem()&&!jaImp){toast('Destino com checklist e origem sem: o chamado é procedente para quem abriu.');return;}
-      const n={v:2,id,prazo:Q.prazo,prazoObs:$('#qPrazoObs').value.trim(),cdes:Q.cdes,cdesObs:$('#qDesObs').value.trim(),cori:Q.cori,coriObs:$('#qOriObs').value.trim(),
+      const dep={};$('#mdlC').querySelectorAll('[data-dep]').forEach(x=>{if(x.value)dep[x.dataset.dep]=x.value;});
+      const semDep=res==='Procedente'&&excl==null?tiposDe(c).find(t=>t!==FISC&&!dep[t]):null;
+      if(semDep){toast('Procedente: escolha o depósito do pedido para '+semDep+'.');const x=$('#mdlC').querySelector('[data-dep="'+semDep+'"]');x.scrollIntoView({block:'center'});x.focus();return;}
+      const n={v:2,id,dep:res==='Procedente'&&Object.keys(dep).length?dep:null,prazo:Q.prazo,prazoObs:$('#qPrazoObs').value.trim(),cdes:Q.cdes,cdesObs:$('#qDesObs').value.trim(),cori:Q.cori,coriObs:$('#qOriObs').value.trim(),
         mon:$('#qMon').checked,img:$('#qImg').value.trim().slice(0,60),res,par:$('#qPar').value.trim(),resp:MEU_NOME||a.resp||'',tm:agora,por:ME||null};
       if(res!=='Em análise'&&n.par.length<5){toast('Escreva o parecer técnico final antes de dar o resultado.');$('#qPar').focus();return;}
       n.resEm=res!=='Em análise'?(a.res===res&&a.resEm?a.resEm:agora):null;
@@ -603,7 +623,7 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
       if(excl!=null)n.excl=excl;else if(a.excl)n.excl=true;
       const muda=[];const tx=v=>v===true?'OK':v===false?'Não OK':'—';
       if(n.prazo!==(a.prazo??null))muda.push('prazo '+tx(n.prazo));if(n.cdes!==(a.cdes??null))muda.push('checklist destino '+tx(n.cdes));if(n.cori!==(a.cori??null))muda.push('checklist origem '+tx(n.cori));
-      if(n.mon!==!!a.mon)muda.push(n.mon?'enviado ao monitoramento':'monitoramento desmarcado');if(res!==(a.res||'Em análise'))muda.push('resultado: '+res);if(excl!=null)muda.push(excl?'excluído':'restaurado');
+      if(n.mon!==!!a.mon)muda.push(n.mon?'enviado ao monitoramento':'monitoramento desmarcado');if(res!==(a.res||'Em análise'))muda.push('resultado: '+res);if(depPed(n)!==depPed(a))muda.push('depósito do pedido: '+(depPed(n)||'nenhum'));if(excl!=null)muda.push(excl?'excluído':'restaurado');
       n.log=[...(a.log||[]),...(muda.length?[{em:agora,por:ME||null,nome:MEU_NOME||'',t:muda.join(' · ')}]:[])].slice(-40);
       try{await DB.doc('ana/'+id).set({...a,...n});ANA.set(String(id),{...a,...n});
         const mp=$('#qMonPar').value.trim();if(n.mon||mp||fotosM.length||ANM.has(String(id))){const m2={id,par:mp,fotos:fotosM,tm:agora,por:ME||null};await DB.doc('anm/'+id).set(m2);ANM.set(String(id),m2);}
@@ -614,22 +634,37 @@ function abrir(id,modo){const c=CH.get(id);if(!c)return;const a=anaDe(id)||{},p=
   if(modo==='fis'){
     const sent=tiposDe(c).map(t=>t==='Falta'?'CD → loja (falta: reenvio)':t===FISC?'acerto fiscal da nota':'loja → CD (sobra/avaria: devolução)');
     corpo+=`<div class="par"><b>Parecer do NAL (procedente):</b> ${esc(a.par||'—')}</div>
-     <h3 class="etp">Pedido <small>só o número do pedido atrelado ao chamado</small></h3>
+     <h3 class="etp">Pedido e nota fiscal</h3>
+     ${depPed(a)?`<div class="depbox">Emitir o pedido no depósito: <b>${esc(depPed(a))}</b>${new Set(Object.values(a.dep)).size===1?' · '+esc(DEPS[depPed(a)]||''):''}</div>`
+       :soFisc(c)?'<p class="carga">Só pendência fiscal: o NAL não indicou depósito.</p>':'<div class="aviso">O NAL não informou o depósito deste chamado (validado antes de 30/12/2026). Confirme com o NAL antes de emitir.</div>'}
      <p class="carga" style="margin:0 0 8px">Sentido sugerido pelos problemas: ${esc([...new Set(sent)].join(' · '))}.</p>
-     <label class="f">Número do pedido<small>Mais de um pedido? Separe por vírgula.</small><input id="fPed" value="${esc(p&&p.ped||'')}" maxlength="80" autocomplete="off" placeholder="Ex.: 1234567"></label>
-     <label class="f">Observação (opcional)<textarea id="fPedObs" maxlength="500" style="min-height:60px">${esc(p&&p.obs||'')}</textarea></label>
-     ${p&&(p.log||[]).length?`<p class="log">${p.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(l.nome||NOMES[l.por]||'alguém')}: pedido ${esc(l.ped)}`).join('<br>')}</p>`:''}`;
+     <div id="peds"></div><button type="button" class="btn sm" id="addPed">+ Outro pedido</button>
+     <label class="f" style="margin-top:12px">Observação (opcional)<textarea id="fPedObs" maxlength="500" style="min-height:60px">${esc(p&&p.obs||'')}</textarea></label>
+     ${p&&(p.log||[]).length?`<p class="log">${p.log.slice(-6).map(l=>`${esc(fDH(l.em))} · ${esc(l.nome||NOMES[l.por]||'alguém')}: pedido ${esc(l.ped)}${l.nfp?' · NF '+esc(l.nfp):''}`).join('<br>')}</p>`:''}`;
     $('#mdlC').innerHTML=corpo;
-    $('#mdlA').innerHTML=`<button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">${p&&p.ped?'Corrigir pedido':'Gravar pedido'}</button>`;
+    $('#mdlA').innerHTML=`<button type="button" class="btn" id="tCan">Fechar</button><button type="button" class="btn pri" id="tOk">${p&&p.ped?'Salvar correção':'Gravar pedido e NF'}</button>`;
     $('#mdl').hidden=false;$('#tCan').onclick=fechar;
-    $('#tOk').onclick=async()=>{const ped=$('#fPed').value.trim();if(!/\d{3,}/.test(ped)){toast('Informe o número do pedido.');$('#fPed').focus();return;}
+    /* uma linha por pedido; com depósitos diferentes, já abre uma linha para cada um */
+    const deps=a.dep||{},ds=[...new Set(Object.values(deps))];
+    const PL=p&&p.ped?pedsDe(p).map(x=>({...x})):(ds.length?ds:['']).map(d=>({ped:'',nf:'',serie:'',dep:d}));
+    const desP=()=>{$('#peds').innerHTML=PL.map((x,i)=>`<div class="pl" data-pl="${i}">${x.dep?`<div class="dp">Depósito ${esc(x.dep)} <span class="carga">· ${esc(Object.keys(deps).filter(t=>deps[t]===x.dep).join(', ')||DEPS[x.dep]||'')}</span></div>`:''}
+      <label class="f">Número do pedido<input data-pk="ped" inputmode="numeric" maxlength="20" autocomplete="off" value="${esc(x.ped)}" placeholder="131327357"></label>
+      <label class="f">NF do pedido<input data-pk="nf" inputmode="numeric" maxlength="9" autocomplete="off" value="${esc(x.nf)}" placeholder="27028"></label>
+      <label class="f">Série<input data-pk="serie" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(x.serie)}" placeholder="1"></label>
+      ${PL.length>1?`<button type="button" class="x" data-prm="${i}" aria-label="Remover pedido ${i+1}">×</button>`:''}</div>`).join('');};desP();
+    $('#peds').oninput=e=>{const k=e.target.dataset.pk;if(!k)return;const v=e.target.value.replace(/\D/g,'');if(v!==e.target.value)e.target.value=v;PL[+e.target.closest('[data-pl]').dataset.pl][k]=v;};
+    $('#peds').onclick=e=>{const b=e.target.closest('[data-prm]');if(b){PL.splice(+b.dataset.prm,1);desP();}};
+    $('#addPed').onclick=()=>{if(PL.length>=6)return;PL.push({ped:'',nf:'',serie:'',dep:ds.length===1?ds[0]:''});desP();$('#peds').querySelector('[data-pl="'+(PL.length-1)+'"] input').focus();};
+    $('#tOk').onclick=async()=>{const i=PL.findIndex(x=>x.ped.length<3||!x.nf||!x.serie);
+      if(i>=0){const x=PL[i],k=x.ped.length<3?'ped':!x.nf?'nf':'serie';toast('Informe '+({ped:'o número do pedido',nf:'o número da NF',serie:'a série da NF'})[k]+(PL.length>1?' na linha '+(i+1):'')+'.');$('#peds').querySelector(`[data-pl="${i}"] [data-pk="${k}"]`).focus();return;}
       if((anaDe(id)||{}).res!=='Procedente'){toast('Este chamado não está mais procedente. Fale com o NAL.');return;}
-      const agora=new Date().toISOString();const n={id,ped:ped.slice(0,80),obs:$('#fPedObs').value.trim().slice(0,500),em:p&&p.em||agora,tm:agora,por:ME||null,nome:MEU_NOME||'',log:[...((p&&p.log)||[]),{em:agora,por:ME||null,nome:MEU_NOME||'',ped}].slice(-20)};
-      try{await DB.doc('ped/'+id).set(n);PED.set(String(id),n);toast('Pedido gravado: '+c.prot);fechar();render();}catch(x){toast('Não foi possível gravar ('+((x&&x.code)||'erro')+').');}};
+      const agora=new Date().toISOString(),peds=PL.map(x=>({ped:x.ped,nf:x.nf,serie:x.serie,dep:x.dep||''})),ped=peds.map(x=>x.ped).join(', '),nfp=peds.map(x=>x.nf+'/'+x.serie).join(', ');
+      const n={id,ped,nfp,peds,obs:$('#fPedObs').value.trim().slice(0,500),em:p&&p.em||agora,tm:agora,por:ME||null,nome:MEU_NOME||'',log:[...((p&&p.log)||[]),{em:agora,por:ME||null,nome:MEU_NOME||'',ped,nfp}].slice(-20)};
+      try{await DB.doc('ped/'+id).set(n);PED.set(String(id),n);toast('Pedido e NF gravados: '+c.prot);fechar();render();}catch(x){toast('Não foi possível gravar ('+((x&&x.code)||'erro')+').');}};
     return;}
   /* só leitura (quem abriu, auditor, leitura) */
   const res=resDe(c);
-  corpo+=`${res?`<div class="par"><b>Resultado do NAL:</b> ${esc(res)}${(v2(c)?a.par:(a.mlit||a.obs))?' · '+esc(v2(c)?a.par:(a.mlit||a.obs)):''}</div>`:''}${p&&p.ped?`<div class="par"><b>Pedido:</b> ${esc(p.ped)} · informado em ${esc(fDH(p.em))}</div>`:''}`;
+  corpo+=`${res?`<div class="par"><b>Resultado do NAL:</b> ${esc(res)}${(v2(c)?a.par:(a.mlit||a.obs))?' · '+esc(v2(c)?a.par:(a.mlit||a.obs)):''}</div>`:''}${p&&p.ped?`<div class="par"><b>Concluído:</b>${pedCel(p)}<span class="carga">informado em ${esc(fDH(p.em))}</span></div>`:''}`;
   $('#mdlC').innerHTML=corpo;$('#mdlA').innerHTML='<button type="button" class="btn" id="tCan">Fechar</button>';$('#mdl').hidden=false;$('#tCan').onclick=fechar;}
 
 /* chamados antigos (1 NF por chamado): mantém a tratativa de antes */
@@ -658,7 +693,7 @@ $('#exp').onclick=async()=>{const L=filtrados();if(!L.length){toast('Nada para e
   const rows=L.map(c=>{const r=paraNAL(c,anaDe(c.id),nomeDe(c),pedDe(c.id));const a=anaDe(c.id)||{},p=pedDe(c.id)||{};const dt=t=>t==null?'':new Date(t).toISOString().slice(0,16).replace('T',' ').replace(/^(\d{4})-(\d{2})-(\d{2})/,'$3/$2/$1');
     return {'Unidade de origem':r.orig,'Unidade de destino':r.dest,'Qual o número do checklist executado?':r.chk,'Qual o número do packing list com litígio?':r.pl,'Motivo':r.mot,'Numero da Nota Fiscal':r.nf,'Série da Nota Fiscal':r.serie,'Código BSeller + Quantidade':r.itx,'Criado':dt(r.t),'Criado por':r.por,'ID':r.id,'Status':r.st,'Observações:':r.obs,'Responsável pelo Chamado':r.resp,'Comentários':r.com,'Classificação Chamado':r.cls,'Chamado Imagens':r.img,'Motivo do Litigio':r.mlit,'N° NF Triangulação':r.nft,'Modificado':dt(r.tm),
       'Placa':c.placa||'','Lacre':c.lacre||'','Caminhão organizado':v2(c)?(c.org==='sim'?'Sim':'Não'):'','Condições da carga':c.orgObs||'','Dentro do prazo':tx(a.prazo),'Checklist destino':tx(a.cdes),'Checklist origem':tx(a.cori),'Enviado ao monitoramento':a.mon?'Sim':'',
-      'Situação S.E.N.N.A.':sit(c).txt,'Resultado em':a.resEm?fDH(a.resEm):'','Nº do pedido':p.ped||'','Pedido informado em':p.em?fDH(p.em):'','Valor estimado (R$)':Math.round(valor(c)*100)/100};});
+      'Situação S.E.N.N.A.':sit(c).txt,'Resultado em':a.resEm?fDH(a.resEm):'','Depósito do pedido':depPed(a),'Nº do pedido':p.ped||'','NF do pedido':pedsDe(p).map(x=>x.nf).filter(Boolean).join(', '),'Série da NF do pedido':pedsDe(p).map(x=>x.serie).filter(Boolean).join(', '),'Pedido informado em':p.em?fDH(p.em):'','Valor estimado (R$)':Math.round(valor(c)*100)/100};});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Litigios');const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'});
   const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nome='SENNA_Litigios_'+new Date().toISOString().slice(0,10)+'.xlsx';
   if(DL){try{await DL.save({filename:nome,data:blob});}catch(x){if(!x||x.code!=='declined')toast('Não foi possível exportar.');}}else toast('Download indisponível nesta tela.');};
@@ -676,7 +711,7 @@ function paraNAL(c,a,nome,p){const lu=iso=>{if(!iso)return null;const d=new Date
   const nfs=[...String(c.nfs||'').split(/[,;\s]+/).filter(Boolean),...fis.map(x=>x.nf+(x.serie?'/'+x.serie:''))];
   const s=(()=>{if(a.res==='Improcedente')return ['Concluído','Não Procedente'];if(a.res==='Procedente')return p&&p.ped?['Concluído','Procedente']:['Aguard. Criação Pedido','Procedente'];return ['Em análise',a.prazo!=null||a.cdes!=null||a.cori!=null?'Em análise':''];})();
   const tx=v=>v===true?'OK':v===false?'Não OK':'—';
-  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',p&&p.ped?'Pedido: '+p.ped:''].filter(Boolean).join('\n');
+  const obs=[a.prazo!=null||a.cdes!=null||a.cori!=null?`Prazo ${tx(a.prazo)} · checklist destino ${tx(a.cdes)} · checklist origem ${tx(a.cori)}${a.mon?' · enviado ao monitoramento':''}`:'',a.res==='Procedente'&&depPed(a)?'Depósito do pedido: '+depPed(a):'',p&&p.ped?'Pedido: '+p.ped+(nfPed(p)?' · NF '+nfPed(p):''):''].filter(Boolean).join('\n');
   return {id:c.id,t,tm:lu([a.tm,p&&p.tm].filter(Boolean).sort().pop())??t,orig:c.orig,dest:c.dest,chk:String(c.chk||''),pl:String(c.pl||''),mot:(c.tipos||[]).join(' + '),
     nf:nfs.map(x=>x.split('/')[0]).join(', '),serie:nfs.map(x=>x.split('/')[1]||'').filter(Boolean).join(', '),
     itx:[...its.filter(x=>x.tipo!=='Pendência fiscal').map(x=>x.cod+' : '+x.q+' ('+x.tipo+')'),...fis.map(x=>'NF '+x.nf+(x.serie?'/'+x.serie:'')+' (pendência fiscal)')].join('\n'),
@@ -725,7 +760,7 @@ async function iniciar(){
   const SUBS=new Set();
   const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('lit/'+uid+'/c').onSnapshot(s=>{for(const [k,c] of [...CH])if(c._uid===uid)CH.delete(k);s.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id)CH.set(x.id,{...x,_uid:uid});}});nomes([uid]).then(render);PRONTO=true;render();},erro);};
   if(pode.verNal()||pode.verFis()){DB.collection('lit').onSnapshot(s=>{s.docs.forEach(d=>assina(d.id));if(!s.docs.length){PRONTO=true;render();}},erro);
-    $('#pInfo').textContent='Cada chamado entra no NAL com o resultado desta validação e o número do pedido do Fiscal.';}
+    $('#pInfo').textContent='Cada chamado entra no NAL com o resultado desta validação e o pedido e a NF do Fiscal.';}
   else if(ME)assina(ME);
   ligarEmbed();
 }
