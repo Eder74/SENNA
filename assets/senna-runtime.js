@@ -32,7 +32,7 @@
     ['estoque','Estoque','M3 7l9-4 9 4-9 4-9-4zM3 12l9 4 9-4M3 17l9 4 9-4'],
     ['agenda','Agenda','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4'],
     ['litigio','Abertura de Litígio','M3 7h13v10H3zM16 10h3l2 3v4h-5M9 10v3'],
-    ['multifilial','Devolução Multifilial','M3 9l2-5h14l2 5M4 9v11h16V9M16 14H8M11 11l-3 3 3 3'],
+    ['multifilial','ERRO! Devolução Multifilial','M3 9l2-5h14l2 5M4 9v11h16V9M16 14H8M11 11l-3 3 3 3'],
     ['reuniao','Reunião de Indicadores','M3 4h18v12H3zM12 16v4M8 20h8M7 12l3-3 2 2 4-4'],
     ['bo','B.O. Online','M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6zM9 12h6M9 15h4'],
     ['imagens','Solicitação de Imagens','M3 8h3l2-3h8l2 3h3v11H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
@@ -112,29 +112,31 @@
   /* Auditor: faz checklists e só lê os demais módulos.
      Qualquer acesso aprovado envia o próprio pedido na Solicitação de Ajustes; Lojas (perfil padrão de quem pede acesso) só tem a Solicitação e a Abertura de Litígio. */
   const gravaAqui=()=>PERFIL.papel==='moderador'||PERFIL.papel==='piloto'||(PERFIL.papel==='auditor'&&(MOD==='checklists'||MOD==='agenda'))||MOD==='solicitacao'||MOD==='litigio'||MOD==='imagens'||MOD==='bo'||MOD==='multifilial';
-  const soLoja=()=>PERFIL&&PERFIL.papel==='loja';
+  /* Fiscal (30/12/2026): mesma visão das lojas, pela filial do cadastro, mais as abas Fiscais da Abertura de Litígio e da Multifilial */
+  const vistaLoja=p=>p==='loja'||p==='fiscal';const FILIAL_CD=2;
   const soMon=()=>PERFIL&&PERFIL.papel==='monitoramento';
-  /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens); Fiscal só informa o pedido dos litígios procedentes */
-  const MODS_PAPEL={loja:['solicitacao','litigio','multifilial','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],fiscal:['litigio'],
-    /* Operação CD: só consulta NFs Pendentes, NAL e Estoque (28/12/2026) e abre Devolução Multifilial (30/12/2026) */
-    cd:['central','nfs','nal','estoque','multifilial']};
+  /* NAL valida os litígios (e consulta o NAL e a Solicitação de Imagens);*/
+  const MODS_PAPEL={loja:['solicitacao','litigio','multifilial','imagens','bo'],monitoramento:['imagens','bo'],nal:['litigio','nal','imagens'],
+    /* Operação CD (30/12/2026): só dados do CD (filial 2). NAL e NFs vêm da fatia F2; o Estoque lê só as posições da filial 2 */
+    cd:['central','imagens','litigio','multifilial','nal','nfs','estoque']};
   /* Lojas com filial vinculada pelo moderador: também consulta os módulos abaixo, sempre pela fatia da própria filial
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
   const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','multifilial','imagens','bo'];
   const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','multifilial','imagens','bo'];
   /* abas que o perfil Lojas não vê em cada módulo (mapa de perfis de 21/12/2026). Digitar o endereço da aba também não abre. */
   const ABAS_OCULTAS_LOJA={ajustes:['lojas','cd','lancamentos','dados'],rotativo:['parcial','gerador','dados'],nal:['evolucao','pessoas','dados'],nfs:['mensal','rotas','dados'],estoque:['saude','dados'],io:['madrugada','conferir','base'],bo:['monitoramento','lojas']};
-  function ocultarAbas(){const L=PERFIL&&PERFIL.papel==='loja'&&ABAS_OCULTAS_LOJA[MOD];if(!L)return;
+  const ABAS_OCULTAS_CD={nal:['dados'],nfs:['dados'],estoque:['dados']};
+  function ocultarAbas(){const L=PERFIL&&(vistaLoja(PERFIL.papel)?ABAS_OCULTAS_LOJA:PERFIL.papel==='cd'?ABAS_OCULTAS_CD:{})[MOD];if(!L)return;
     const st=document.createElement('style');st.textContent=L.map(x=>`[data-page="${x}"],nav a[href="#${x}"],#page-${x}`).join(',')+'{display:none!important}';document.head.appendChild(st);
     const ini=MOD==='bo'?'nova':MOD==='io'?'rede':'painel',vig=()=>{if(L.includes(location.hash.slice(1)))location.replace('#'+ini);};vig();window.addEventListener('hashchange',vig);}
-  const filialDoPerfil=()=>{const f=PERFIL&&PERFIL.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
-  const modsDoPerfil=()=>PERFIL&&PERFIL.papel==='loja'?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
+  const filialDoPerfil=()=>{if(PERFIL&&PERFIL.papel==='cd')return FILIAL_CD;const f=PERFIL&&PERFIL.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
+  const modsDoPerfil=()=>PERFIL&&vistaLoja(PERFIL.papel)?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
   /* o que o usuário Lojas lê da fatia: coleções do módulo (c) e bases embutidas (e). Mesma lista de SENNA_FATIAS.LEITURA. */
   const FATIA_LEITURA={ajustes:{c:['cargas'],e:['ajustes-payload']},rotativo:{c:['cargas'],e:['rotativo-payload']},
     nal:{c:['cargas','form'],e:['nal-payload']},nfs:{c:['cargas','nrs'],e:['nfs-payload']},io:{c:['inventarios','acuracidades','calendario'],e:[]}};
   /* quem enxerga cada módulo: menu do celular e público do módulo Acessos */
   const quemVe=(papel,filial,mod)=>{if(mod==='acessos')return papel==='moderador';if(mod==='reuniao')return ['piloto','moderador'].includes(papel);
-    if(papel==='loja')return (Number.isInteger(+filial)&&+filial>0?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL).includes(mod);return !MODS_PAPEL[papel]||MODS_PAPEL[papel].includes(mod);};
+    if(vistaLoja(papel))return (Number.isInteger(+filial)&&+filial>0?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL).includes(mod);return !MODS_PAPEL[papel]||MODS_PAPEL[papel].includes(mod);};
   /* contador de acessos: 1 documento por pessoa e dia em acessos/<uid>_<dia>. Grava quem, qual módulo e a hora; nada do conteúdo.
      Recarregar ou voltar ao mesmo módulo em menos de 5 minutos não conta. Com 1 minuto de tela à vista, soma também o uso.
      Página embutida (iframe) e o próprio módulo Acessos não contam. Falha aqui nunca atrapalha o módulo. */
@@ -149,7 +151,7 @@
   /* quem está atrelado a uma pessoa da Agenda (tela Usuários) recebe, ao entrar, o aviso de agenda em dia ou pendente */
   function avisoAgenda(){if(window.top!==window||!PERFIL.pessoaAgenda||!['auditor','piloto','moderador'].includes(PERFIL.papel))return;
     const s=document.createElement('script');s.src=RAIZ+'assets/senna-agenda-aviso.js';s.dataset.raiz=RAIZ;document.head.appendChild(s);}
-  const lojaFatia=()=>PERFIL&&PERFIL.papel==='loja'&&filialDoPerfil()?filialDoPerfil():null;
+  const lojaFatia=()=>PERFIL&&(vistaLoja(PERFIL.papel)||PERFIL.papel==='cd')&&filialDoPerfil()?filialDoPerfil():null;
   function sair(){ls(LEMBRAR_K,null);ss(SESS_K,null);authMod.signOut(auth).then(()=>location.reload());}
   function barra(){if(document.getElementById('sx-bar'))return;const b=document.createElement('div');b.id='sx-bar';
     b.innerHTML=`<span>${esc(PERFIL.nome||PERFIL.email)} · ${esc(papelTxt(PERFIL.papel))}${lojaFatia()?' · Filial '+lojaFatia():''}</span>${PERFIL.papel==='moderador'?`<a href="${RAIZ}acessos/">Acessos</a><a href="${RAIZ}moderacao/">Usuários</a><a href="${RAIZ}importar/">Importar dados</a>`:''}<a id="sx-sair">Sair</a>`;
@@ -291,7 +293,14 @@
     /* tela Usuários: o Firebase manda à própria pessoa o link para criar outra senha; ninguém aqui vê ou define a senha dela */
     linkSenha:async em=>{await READY;if(!PERFIL||PERFIL.papel!=='moderador')throw new Error('Só o moderador envia o link.');await authMod.sendPasswordResetEmail(auth,em);},
     publicarFatias:async(mods,opt)=>{await READY;return publicarFatias(mods,opt);},
-    filial:()=>lojaFatia()};
+    filial:()=>lojaFatia(),
+    /* pessoas da mesma filial (Lojas, Fiscal ou Operação CD): o histórico de pedidos é da filial, não de cada usuário.
+       Vem sempre com a própria pessoa; sem filial, ou se a leitura falhar, é só ela. A Solicitação de Imagens não usa: lá é pessoal. */
+    equipe:()=>EQUIPE_P||(EQUIPE_P=(async()=>{await READY;const eu={id:UID,nome:PERFIL.nome||''},f=lojaFatia();if(!f)return [eu];
+      try{const cd=PERFIL.papel==='cd',q=await fs.getDocs(fs.query(fs.collection(DBF,'usuarios'),cd?fs.where('papel','==','cd'):fs.where('filial','==',f)));
+        return [eu,...q.docs.map(d=>({id:d.id,p:d.data()})).filter(x=>x.id!==UID&&(cd||vistaLoja(x.p.papel))).map(x=>({id:x.id,nome:x.p.nome||''}))];}
+      catch(e){console.warn('Histórico da filial indisponível, mostrando só o seu:',(e&&e.code)||e);return [eu];}})())};
+  let EQUIPE_P=null;
 
   /* ---------- fatias por filial (perfil Lojas) ---------- */
   let FATIAS_P=null;
@@ -320,7 +329,7 @@
     a.style.cssText='position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:2147482500;max-width:92vw;background:#7F1D1D;color:#fff;border:1px solid #FCA5A5;border-radius:10px;padding:10px 14px;font:13px/1.4 Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.4)';
     a.textContent=t+' Filial '+lojaFatia()+'.';document.body.appendChild(a);}
   /* Central: cada perfil vê só os cards dos módulos que pode abrir */
-  function filtrarCentral(){if(MOD!=='central'||!PERFIL||!['loja','cd'].includes(PERFIL.papel))return;const ok=modsDoPerfil()||[];
+  function filtrarCentral(){if(MOD!=='central'||!PERFIL||!['loja','fiscal','cd'].includes(PERFIL.papel))return;const ok=modsDoPerfil()||[];
     const aplica=()=>{const g=document.getElementById('grid');if(!g)return;let n=0;
       g.querySelectorAll('.mod').forEach(el=>{const h=el.getAttribute('href')||'';const m=(h.match(/\.\.\/([a-z]+)\//)||[])[1];
         const vale=m&&ok.includes(m);el.hidden=!vale;el.style.display=vale?'':'none';if(vale)n++;});
@@ -360,11 +369,10 @@
         if(antes&&antes!=='aprovado'){location.reload();return;}
         if(antes==='aprovado'){if(PERFIL_ANT&&(PERFIL_ANT.papel!==d.papel||PERFIL_ANT.filial!==d.filial))location.reload();return;}
         PERFIL_ANT={papel:d.papel,filial:d.filial};
-        if(d.papel==='loja'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
+        if(vistaLoja(d.papel)&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='cd'&&!modsDoPerfil().includes(MOD)){location.replace(RAIZ+'central/');return;}
         if(d.papel==='monitoramento'&&!['imagens','bo'].includes(MOD)){location.replace(RAIZ+'imagens/#fila');return;}
         if(d.papel==='nal'&&!['litigio','nal','imagens'].includes(MOD)){location.replace(RAIZ+'litigio/#nal');return;}
-        if(d.papel==='fiscal'&&MOD!=='litigio'){location.replace(RAIZ+'litigio/#fiscal');return;}
         document.getElementById('sx-ov').hidden=true;largada(false);barra();trocarBlobs(document);ocultarAbas();pronto();travarFiltros();filtrarCentral();contarAcesso();avisoAgenda();});
     });}
   const go=()=>{ui();iniciar().catch(e=>{bd().innerHTML='<b>Erro ao iniciar</b><p>'+esc(e.message||e)+'</p>';});};

@@ -1591,7 +1591,7 @@ function ajustarNav(){document.documentElement.style.setProperty('--header-h',$(
 
 /* perfil Lojas não vê Rotativo Parcial nem Gerar LDM Rotativo: a aba sai do menu e o endereço direto (#parcial, #gerador) volta ao IR Diário */
 const ABAS_FORA_LOJA=['parcial','gerador'];
-async function abasDoPerfil(){if(!window.SENNA||!SENNA.pronto)return;await SENNA.pronto;const p=SENNA.perfil&&SENNA.perfil();if(!p||p.papel!=='loja')return;
+async function abasDoPerfil(){if(!window.SENNA||!SENNA.pronto)return;await SENNA.pronto;const p=SENNA.perfil&&SENNA.perfil();if(!p||!['loja','fiscal'].includes(p.papel))return;
   ABAS_FORA_LOJA.forEach(a=>{const i=PAGES.indexOf(a);if(i>=0)PAGES.splice(i,1);document.querySelectorAll('[data-page="'+a+'"],#page-'+a).forEach(e=>e.hidden=true);document.querySelectorAll('#nav [data-page="'+a+'"]').forEach(e=>e.remove());});}
 
 async function init(){

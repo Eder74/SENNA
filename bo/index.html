@@ -380,7 +380,7 @@ function filtros(){const opt=(v,t,c)=>`<option value="${v}"${c===v?' selected':'
    <label>Distrito<select data-f="dist">${opt('','Todos',S.dist)}${DISTRITOS.map(d=>opt(d,d,S.dist)).join('')}</select></label>
    <label>Situação<select data-f="sit">${opt('','Todas',S.sit)}${opt('aberta','Em aberto',S.sit)}${opt('crit','Fora do prazo',S.sit)}${opt('bo','Aguardando B.O.',S.sit)}${opt('ajuste','Ajuste pendente',S.sit)}${opt('fim','Concluídas',S.sit)}</select></label></div>`;}
 function vLista(){const L=filtrar(lista());
-  return `<section class="box"><h2><span class="n">LISTA</span>Solicitações de B.O. online</h2><p class="sub">${VE_TUDO?'Tudo o que as lojas enviaram, com a situação de cada uma.':'As solicitações que você enviou, com a situação de cada uma.'} Toque para ver o preenchimento completo.</p>${filtros()}
+  return `<section class="box"><h2><span class="n">LISTA</span>Solicitações de B.O. online</h2><p class="sub">${VE_TUDO?'Tudo o que as lojas enviaram, com a situação de cada uma.':(window.SENNA&&SENNA.filial&&SENNA.filial()?'As solicitações da sua loja, de qualquer usuário dela, com a situação de cada uma.':'As solicitações que você enviou, com a situação de cada uma.')} Toque para ver o preenchimento completo.</p>${filtros()}
    ${L.length?`<div class="cards">${L.map(cartao).join('')}</div>`:`<p class="vazio">${Object.keys(SOL).length?'Nenhuma solicitação com esses filtros.':'Nenhuma solicitação enviada ainda.'}</p>`}</section>`;}
 function vMonit(){const L=lista().sort((a,b)=>(situacao(a).sev==='c'?0:1)-(situacao(b).sev==='c'?0:1)||String(a.enviadoEm).localeCompare(String(b.enviadoEm)));
   const g=[['bo','Aguardando abertura do B.O. pelo Jurídico'],['ajuste','B.O. aberto, falta pedir o ajuste de estoque'],['fim','Concluídas']];
@@ -516,10 +516,15 @@ async function iniciar(){rota();
   if(!DB){ST='semdb';render();return;}
   const erro=()=>{ST='erro';render();};
   const SUBS=new Set();
-  const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('sol/'+uid+'/c').onSnapshot(q=>{for(const k of Object.keys(SOL))if(SOL[k]._uid===uid)delete SOL[k];q.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id)SOL[x.id]={...x,_uid:uid};}});ST='ok';render();},erro);};
-  const leMon=q=>{MON={};q.docs.forEach(d=>{if(d.exists)MON[d.id]=d.data();});render();};
+  const assina=uid=>{if(SUBS.has(uid))return;SUBS.add(uid);DB.collection('sol/'+uid+'/c').onSnapshot(q=>{for(const k of Object.keys(SOL))if(SOL[k]._uid===uid)delete SOL[k];q.docs.forEach(d=>{if(d.exists){const x=d.data();if(x&&x.id&&daFilial(uid,x)){SOL[x.id]={...x,_uid:uid};if(!VE_TUDO&&uid!==ME)ouveMon(x.id);}}});ST='ok';render();},erro);};
+  /* 30/12/2026: histórico da filial. Os dados pessoais (pii) continuam só com quem enviou e o Monitoramento */
+  const FIL=window.SENNA&&SENNA.filial?SENNA.filial():null,MONS=new Set();
+  const daFilial=(uid,x)=>uid===ME||VE_TUDO||+x.loja===FIL;
+  const ouveMon=id=>{if(MONS.has(id))return;MONS.add(id);DB.doc('mon/'+id).onSnapshot(d=>{if(d.exists){MON2[id]=d.data();MON[id]=MON2[id];render();}},()=>{});};
+  const MON2={};
+  const leMon=q=>{MON={...MON2};q.docs.forEach(d=>{if(d.exists)MON[d.id]=d.data();});render();};
   if(VE_TUDO){DB.collection('sol').onSnapshot(q=>{q.docs.forEach(d=>assina(d.id));if(!q.docs.length){ST='ok';render();}},erro);DB.collection('mon').onSnapshot(leMon,()=>{});}
-  else if(ME){assina(ME);DB.collection('mon').where('uid','==',ME).onSnapshot(leMon,()=>{});setTimeout(()=>{if(ST==='carregando'){ST='ok';render();}},4000);}
+  else if(ME){assina(ME);if(FIL&&SENNA.equipe)SENNA.equipe().then(L=>L.forEach(p=>assina(p.id)));DB.collection('mon').where('uid','==',ME).onSnapshot(leMon,()=>{});setTimeout(()=>{if(ST==='carregando'){ST='ok';render();}},4000);}
   /* Moderador: botão para trazer o histórico do VIGIA */
   if(PAPEL==='moderador'){const box=document.createElement('section');box.className='box';box.innerHTML=`<h2><span class="n">VIGIA</span>Trazer o histórico do VIGIA</h2><p class="sub">No VIGIA, em Perfis de acesso › Cópia de segurança, use <b>Exportar cópia</b> e envie o arquivo aqui. Entram as solicitações e a etapa 2, sem os dados pessoais (eles não vão na cópia do VIGIA).</p>
     <label class="btn ghost" style="cursor:pointer">Escolher cópia do VIGIA (.json)<input type="file" id="arqVigia" accept=".json,application/json" hidden></label> <span class="carga" id="resVigia"></span>`;

@@ -199,13 +199,13 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Como funciona</h2>
     <ol class="passos"><li>Escolha a loja, o tipo e o motivo.</li><li>Informe o código BSeller e a quantidade de cada item. Confira a descrição que aparece.</li><li>O S.E.N.N.A. confere na hora se o item está em NF pendente ou em outro depósito da loja e avisa antes do envio.</li><li>Explique o que aconteceu e envie.</li><li>A Prevenção analisa. Pedidos acima de R$ 200,00 de ganho ou R$ 50,00 de perda por item passam por análise detalhada.</li></ol></div>
-   <div class="box"><h2>Últimas que você enviou</h2><p class="sub">Toque em <a href="#minhas">Minhas solicitações</a> para ver todas.</p><ul class="minhas" id="minhas"></ul></div>
+   <div class="box"><h2 id="uTit">Últimas que você enviou</h2><p class="sub">Toque em <a href="#minhas" id="uLnk">Minhas solicitações</a> para ver todas.</p><ul class="minhas" id="minhas"></ul></div>
   </aside>
  </div>
 </div>
 
 <div id="vMinhas" hidden>
- <section class="box"><h2><span class="n">MINHAS</span>Solicitações que você enviou</h2><p class="sub">A situação atualiza sozinha quando a Prevenção analisa. Quando não é aprovada, o motivo aparece no item.</p>
+ <section class="box"><h2><span class="n">HISTÓRICO</span><span id="mTit">Solicitações que você enviou</span></h2><p class="sub" id="mSub">A situação atualiza sozinha quando a Prevenção analisa. Quando não é aprovada, o motivo aparece no item.</p>
   <div class="kpis" id="mKpis"></div>
   <div class="hfil"><label>Buscar<input id="mBusca" placeholder="Protocolo, BSeller ou produto" autocomplete="off"></label><label>Situação<select id="mSit"><option value="">Todas</option><option value="pend">Aguardando análise</option><option value="apr">Aprovadas, falta lançar</option><option value="lan">Lançadas no BSeller</option><option value="nok">Não aprovadas</option><option value="exc">Excluídas</option></select></label></div>
   <div id="mLista"></div></section>
@@ -336,10 +336,11 @@ function minhasRender(){const l=meusPedidos().slice(0,6);$('#minhas').innerHTML=
 /* ===== Minhas solicitações (28/12/2026) =====
    A pessoa lê só os próprios pedidos (sol/<seu id>/i). A situação vem no campo "dev", copiado da análise (ana/) por quem é Piloto ou Moderador:
    só a situação, a data e, no Não OK, o motivo escrito. A análise completa continua fora do alcance das lojas. */
+let EQ=false;   /* histórico da filial ligado */
 const MS={busca:'',sit:'',lim:30};
 const MSIT={pend:['Aguardando análise','warn'],apr:['Aprovada, falta lançar','ok'],lan:['Lançada no BSeller','ok'],nok:['Não aprovada','bad'],exc:['Excluída pela Prevenção','']};
 const mSit=x=>{const s=x.dev&&x.dev.st;return MSIT[s]?s:'pend';};
-function meusPedidos(){const g=new Map();MEUS.forEach(x=>{const k=x.prot||x._id;if(!g.has(k))g.set(k,{prot:k,em:x.criadoEm||'',dia:String(x.dataLocal||x.criadoEm||'').slice(0,10),loja:x.loja,tipo:x.tipo,motivo:x.motivo,just:x.just,urgente:!!x.urgente,its:[]});g.get(k).its.push(x);});
+function meusPedidos(){const g=new Map();MEUS.forEach(x=>{const k=x.prot||x._id;if(!g.has(k))g.set(k,{prot:k,em:x.criadoEm||'',dia:String(x.dataLocal||x.criadoEm||'').slice(0,10),loja:x.loja,tipo:x.tipo,motivo:x.motivo,just:x.just,urgente:!!x.urgente,quem:x._quem||'',its:[]});g.get(k).its.push(x);});
   const L=[...g.values()];L.forEach(p=>p.its.sort((a,b)=>(a.item||0)-(b.item||0)));return L.sort((a,b)=>b.em.localeCompare(a.em));}
 const resumoSit=p=>{const c={};p.its.forEach(x=>{const s=mSit(x);c[s]=(c[s]||0)+1;});return Object.keys(MSIT).filter(k=>c[k]).map(k=>`<span class="chip ${MSIT[k][1]}">${p.its.length>1?c[k]+' · ':''}${MSIT[k][0]}</span>`).join(' ');};
 function meusRender(){minhasRender();if($('#vMinhas').hidden)return;
@@ -347,13 +348,18 @@ function meusRender(){minhasRender();if($('#vMinhas').hidden)return;
   $('#mKpis').innerHTML=[['Aguardando análise',c.pend,'itens com a Prevenção'],['Aprovadas',c.apr,'falta lançar no BSeller'],['Lançadas',c.lan,'ajuste feito no BSeller'],['Não aprovadas',c.nok,'veja o motivo no item']].map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${fN(v)}</div><div class="d">${d}</div></div>`).join('');
   if(MEUS_ST!=='ok'){$('#mLista').innerHTML=`<p class="vazio">${MEUS_ST==='erro'?'Não foi possível ler suas solicitações agora. Recarregue a página.':'Carregando suas solicitações…'}</p>`;return;}
   const q=norm(MS.busca),L=meusPedidos().map(p=>({...p,its:p.its.filter(x=>(!MS.sit||mSit(x)===MS.sit)&&(!q||norm(p.prot).includes(q)||String(x.bseller||'').includes(q)||norm(x.desc).includes(q)))})).filter(p=>p.its.length);
-  $('#mLista').innerHTML=L.length?L.slice(0,MS.lim).map(p=>`<article class="ped"><div class="ped-h"><b>${esc(p.prot)}</b>${p.urgente?'<span class="chip bad">Urgente</span>':''}<span>${esc(fD(p.dia))} · ${esc(lojaNome(p.loja))} · ${p.tipo==='G'?'Ganho':'Perda'}</span><span style="flex-basis:100%">${esc(p.motivo||'')}</span></div>${p.its.map(x=>{const s=mSit(x),d=x.dev||{};return `<div class="ped-i"><div>${esc(x.desc||'BSeller '+x.bseller)}<small>BSeller ${esc(x.bseller)} · ${esc(x.qtd)} ${+x.qtd===1?'peça':'peças'}${x.valor?' · '+brl(x.valor):''}${s!=='pend'&&d.em?' · '+esc(fD(String(d.em).slice(0,10))):''}</small></div><span class="chip ${MSIT[s][1]}">${MSIT[s][0]}</span>${s==='nok'&&d.obs?`<p class="mot"><b>Motivo:</b> ${esc(d.obs)}</p>`:''}</div>`;}).join('')}</article>`).join('')+(L.length>MS.lim?`<p style="margin:14px 0 0"><button type="button" class="btn" id="mMais">Mostrar mais</button></p>`:'')
-    :`<p class="vazio">${MEUS.length?'Nada encontrado com esses filtros.':'Você ainda não enviou nenhuma solicitação.'}</p>`;
+  $('#mLista').innerHTML=L.length?L.slice(0,MS.lim).map(p=>`<article class="ped"><div class="ped-h"><b>${esc(p.prot)}</b>${p.urgente?'<span class="chip bad">Urgente</span>':''}<span>${esc(fD(p.dia))} · ${esc(lojaNome(p.loja))} · ${p.tipo==='G'?'Ganho':'Perda'}${EQ&&p.quem?' · por '+esc(p.quem):''}</span><span style="flex-basis:100%">${esc(p.motivo||'')}</span></div>${p.its.map(x=>{const s=mSit(x),d=x.dev||{};return `<div class="ped-i"><div>${esc(x.desc||'BSeller '+x.bseller)}<small>BSeller ${esc(x.bseller)} · ${esc(x.qtd)} ${+x.qtd===1?'peça':'peças'}${x.valor?' · '+brl(x.valor):''}${s!=='pend'&&d.em?' · '+esc(fD(String(d.em).slice(0,10))):''}</small></div><span class="chip ${MSIT[s][1]}">${MSIT[s][0]}</span>${s==='nok'&&d.obs?`<p class="mot"><b>Motivo:</b> ${esc(d.obs)}</p>`:''}</div>`;}).join('')}</article>`).join('')+(L.length>MS.lim?`<p style="margin:14px 0 0"><button type="button" class="btn" id="mMais">Mostrar mais</button></p>`:'')
+    :`<p class="vazio">${MEUS.length?'Nada encontrado com esses filtros.':EQ?'Sua loja ainda não enviou nenhuma solicitação.':'Você ainda não enviou nenhuma solicitação.'}</p>`;
   if($('#mMais'))$('#mMais').onclick=()=>{MS.lim+=30;meusRender();};}
 $('#mBusca').addEventListener('input',e=>{MS.busca=e.target.value.trim();MS.lim=30;meusRender();});
 $('#mSit').addEventListener('change',e=>{MS.sit=e.target.value;MS.lim=30;meusRender();});
 function ouvirMeus(){if(!DB||!ME){MEUS_ST='erro';meusRender();return;}
-  DB.collection('sol/'+ME+'/i').onSnapshot(s=>{MEUS=s.docs.filter(d=>d.exists).map(d=>({...d.data(),_id:d.id}));MEUS_ST='ok';meusRender();},()=>{MEUS_ST='erro';meusRender();});}
+  /* 30/12/2026: o histórico é da filial. Quem tem filial no cadastro vê os pedidos de todos da mesma filial */
+  const POR=new Map(),fil=window.SENNA&&SENNA.filial?SENNA.filial():null;
+  const ouve=(id,nome)=>DB.collection('sol/'+id+'/i').onSnapshot(s=>{POR.set(id,s.docs.filter(d=>d.exists).map(d=>({...d.data(),_id:d.id,_quem:nome})).filter(x=>id===ME||+x.loja===fil));MEUS=[...POR.values()].flat();if(POR.has(ME))MEUS_ST='ok';meusRender();},()=>{if(id===ME){MEUS_ST='erro';meusRender();}});
+  ouve(ME,'você');
+  if(fil){EQ=true;$('#tabMinhas').textContent='Solicitações da loja';$('#mTit').textContent='Solicitações da sua loja';$('#mSub').textContent='Todos os pedidos da filial, de qualquer usuário dela. '+$('#mSub').textContent;$('#uTit').textContent='Últimas da sua loja';$('#uLnk').textContent='Solicitações da loja';
+    SENNA.equipe().then(L=>L.forEach(p=>{if(p.id!==ME)ouve(p.id,p.nome||'colega');}));meusRender();}}
 /* Piloto/Moderador: leva a situação da análise para o pedido de quem enviou (inclusive o que foi analisado antes desta tela existir) */
 let ESP_T=null,ESP_ON=false;
 const devDe=a=>a.excluido?{st:'exc'}:a.status==null?{st:'pend'}:a.status===0?{st:'nok',obs:a.obs||''}:{st:a.lancado?'lan':'apr'};

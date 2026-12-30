@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="S.E.N.N.A.">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>S.E.N.N.A. - Devolução Multifilial</title>
+<title>S.E.N.N.A. - ERRO! Devolução Multifilial</title>
 <meta name="description" content="Devolução multifilial: venda faturada por uma filial e devolvida em outra, da abertura à NF de transferência.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Roboto+Slab:wght@700;800&display=swap" rel="stylesheet">
@@ -188,6 +188,7 @@ label.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:14p
 .anx{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.arq{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:4px 4px 4px 12px;font-size:13px;max-width:100%}.arq span{overflow-wrap:anywhere}.arq button{width:30px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:18px;cursor:pointer}
 .linha{list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.linha li{border-top:4px solid var(--line);padding-top:8px;font-size:14px;color:var(--muted)}.linha li.ok{border-color:var(--ok);color:var(--text)}
 ul.passos{list-style:disc}.st{white-space:normal}
+@media(max-width:600px){.tabs{flex-wrap:wrap}.tabs a{flex:1 1 calc(50% - 6px);text-align:center;padding:10px 8px}.tabs a[hidden]{display:none}}
 @media(max-width:600px){.row3,.linha{grid-template-columns:minmax(0,1fr)}}
 </style>
 <script>/* S.E.N.N.A. no site: data/cadastro.b64.txt vem da base protegida (embutidos) */
@@ -197,10 +198,10 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 <script src="../assets/senna-tema.js"></script>
 </head>
 <body>
-<header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- Devolução Multifilial</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
+<header class="top"><div class="top-in"><span class="wm">S<i>.</i>E<i>.</i>N<i>.</i>N<i>.</i>A<i>.</i></span><span class="sep" aria-hidden="true"></span><span class="mod">- ERRO! Devolução Multifilial</span><a class="volta" href="../central/" target="_top">← S.E.N.N.A. - Central</a></div><div class="hazard" aria-hidden="true"></div></header>
 <section class="hero"><div class="hero-in">
- <div><h1>Devolução multifilial</h1><p>A venda foi faturada por uma filial e o cliente devolveu em outra. Aqui quem recebeu pede a baixa e a devolução do saldo, com tudo o que é preciso para criar o pedido e faturar a NF de transferência.</p></div>
- <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova devolução</a><a href="#acompanhar" id="tabAcomp">Acompanhar</a></nav>
+ <div><h1>ERRO! Devolução Multifilial</h1><p>Use só quando o processo automático deu erro. A venda foi faturada por uma filial, o cliente devolveu em outra e o saldo não voltou sozinho.</p></div>
+ <nav class="tabs" aria-label="Telas do módulo"><a href="#nova" id="tabNova">Nova devolução</a><a href="#fiscal" id="tabFis" hidden>Fiscal</a><a href="#consolidado" id="tabCons" hidden>Consolidado</a><a href="#loja" id="tabLoja">Solicitações da loja</a></nav>
 </div></section>
 
 <main>
@@ -211,7 +212,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    <p class="sub" id="quem">Identificando quem está abrindo…</p>
    <div id="acessoAviso" class="aviso" hidden></div>
    <div class="row2">
-    <label class="f">Quem faturou a venda<small>Vai dar a baixa e emitir a NF de transferência</small><select id="fFat"></select></label>
+    <label class="f">Loja de origem<small>Faturou a venda e vai emitir a NF de transferência</small><select id="fFat"></select></label>
     <label class="f">Quem recebeu a devolução<small>Onde a mercadoria está agora</small><select id="fRec"></select></label>
    </div>
    <p class="err" id="eUni" hidden></p>
@@ -262,25 +263,38 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
   <aside>
    <div id="confirm" class="okmsg" hidden></div>
    <div class="box"><h2>Como a devolução anda</h2>
-    <ol class="passos fluxo"><li><b>Quem recebeu</b> abre a devolução com o pedido, a NFD, o motivo e o estado do produto.</li><li><b>Operações de Loja</b> cria o pedido no depósito certo e informa o número.</li><li><b>Quem faturou a venda</b> fatura o pedido e informa a NF de transferência.</li><li>O saldo volta para quem recebeu a mercadoria e a devolução fica concluída.</li></ol></div>
+    <ol class="passos fluxo"><li><b>Quem recebeu</b> abre a devolução com o pedido, a NFD, o motivo e o estado do produto.</li><li>O <b>Fiscal</b> emite o pedido e informa o número e o depósito.</li><li>A <b>loja de origem</b>, que faturou a venda, informa a NF de transferência.</li><li>O saldo volta para quem recebeu a mercadoria e a devolução fica concluída.</li></ol></div>
    <div class="box"><h2>Antes de abrir, tenha em mãos</h2>
     <ul class="passos"><li>Número do pedido e da entrega.</li><li>NF de venda, com a série.</li><li>Arquivo da NFD.</li><li>Código BSeller e quantidade de cada item.</li></ul></div>
   </aside>
  </div>
 </div>
 
-<div id="vAcomp" hidden>
+<div id="vFis" hidden>
+ <div class="kpis" id="kFis"></div>
+ <section class="box"><h2><span class="n">FISCAL</span>Emitir pedido <span class="chip warn" id="nFis">0</span></h2><p class="sub">Mais antigas primeiro. Abra a devolução, emita o pedido e informe o número e o depósito. Depois ela volta para a loja de origem informar a NF de transferência.</p><div id="fisFila"></div></section>
+ <section class="box"><h2><span class="n">FEITOS</span>Pedidos emitidos</h2><p class="sub">Últimos 90 dias. Clique para ver ou corrigir enquanto a loja não informar a NF.</p><div id="fisFeitos"></div></section>
+</div>
+
+<div id="vCons" hidden>
  <div class="kpis" id="kpis"></div>
- <section class="box" id="bxVez"><h2><span class="n">AGORA</span>Aguardando você <span class="chip warn" id="nVez">0</span></h2><p class="sub" id="subVez"></p><div id="vez"></div></section>
- <section class="box"><h2><span class="n">TODAS</span>Devoluções <span style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel</button></h2><p class="sub" id="escopo"></p>
+ <section class="box"><h2><span class="n">REDE</span>Consolidado das devoluções <span style="flex:1"></span><button type="button" class="btn sm" id="exp">Exportar Excel</button></h2><p class="sub">Todas as filiais. Clique para ver a ficha.</p>
   <div class="ctrl">
    <label>Período<select id="pPer"><option value="30">Últimos 30 dias</option><option value="90" selected>Últimos 90 dias</option><option value="365">Últimos 12 meses</option><option value="0">Tudo</option></select></label>
    <label>Filial<select id="pUni"></select></label>
-   <label>Situação<select id="pSt"><option value="">Todas</option><option value="ped">Aguardando pedido</option><option value="nf">Aguardando NF</option><option value="fin">Concluídas</option><option value="exc">Excluídas</option></select></label>
+   <label>Situação<select id="pSt"><option value="">Todas</option><option value="ped">Aguardando pedido do Fiscal</option><option value="nf">Aguardando NF da loja</option><option value="fin">Concluídas</option><option value="exc">Excluídas</option></select></label>
    <label>Buscar<input id="pBusca" placeholder="Protocolo, pedido, entrega, NF, BSeller" autocomplete="off"></label>
   </div>
   <div id="lista"></div></section>
  <section class="box" id="bxOut" hidden><h2><span class="n">MAPEAR</span>Motivos que ainda não estão na lista</h2><p class="sub">Textos digitados em "Outro", do período escolhido. Servem para decidir quais motivos entram na lista.</p><div id="outros"></div></section>
+</div>
+
+<div id="vLoja" hidden>
+ <div class="ctrl" id="ljSel" hidden><label>Ver como a filial<select id="ljFil"></select></label></div>
+ <section class="box" id="bxVez" hidden><h2><span class="n">AGORA</span>Informar a NF de transferência <span class="chip warn" id="nVez">0</span></h2><p class="sub">O Fiscal já emitiu o pedido. Fature e informe o número e a série da NF.</p><div id="vez"></div></section>
+ <section class="box"><h2><span class="n">HISTÓRICO</span>Solicitações da loja</h2><p class="sub" id="escopo"></p>
+  <div class="ctrl"><label>Situação<select id="lSt"><option value="">Todas</option><option value="ped">Aguardando pedido do Fiscal</option><option value="nf">Aguardando NF da loja</option><option value="fin">Concluídas</option></select></label><label>Buscar<input id="lBusca" placeholder="Protocolo, pedido, entrega, NF, BSeller" autocomplete="off"></label></div>
+  <div id="listaLj"></div></section>
 </div>
 </main>
 <div class="mdl" id="mdl" hidden><div class="mdl-b" role="dialog" aria-modal="true" aria-labelledby="mdlT"><h3 id="mdlT"></h3><div id="mdlC"></div><div class="ac" id="mdlA"></div></div></div>
@@ -295,7 +309,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
    Base: e-mail "PEDIDO 20899604 / ENTREGA 127291887 BARUERI X CAJAMAR (CORREIOS)", de 29 e 30/12/2026. "Outro" pede o texto. */
 const MOTIVOS=['Desistência ou arrependimento','Insatisfação com o produto','Avaria','Atraso na entrega','Outro'];
 const ESTADOS=['Novo','Seminovo','Avariado','Quebrado','Outro'];
-/* depósito do pedido: a dica segue as regras dos depósitos (MC = devolução de produto bom, WA = avarias e trocas); quem cria o pedido decide */
+/* depósito do pedido: a dica segue as regras dos depósitos (MC = devolução de produto bom, WA = avarias e trocas); o Fiscal decide */
 const DEPS={MC:'devolução de produto bom',WA:'avarias e trocas',WN:'vendável',LT:'litígio'};
 const dicaDep=c=>c.ep==='Novo'?'MC':(c.ep==='Avariado'||c.ep==='Quebrado')?'WA':'';
 const CD=2;
@@ -315,13 +329,13 @@ const mediana=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);const m=a
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display='none',4200);}
 function showErr(id,t){const e=$('#'+id);e.textContent=t||'';e.hidden=!t;}
 
-/* ===== perfis =====
-   Abre: Lojas, Operação CD e retaguarda. Cria o pedido: Piloto e Moderador (perfil de Operações de Loja a definir).
-   Informa a NF: a loja que faturou a venda, a Operação CD quando quem faturou foi o CD, Piloto e Moderador. */
+/* ===== perfis (30/12/2026) =====
+   Nova devolução: qualquer perfil com acesso ao módulo. Fiscal e Consolidado: Fiscal, Auditor e Moderador.
+   NF de transferência: a filial que faturou a venda (Lojas, Fiscal com essa filial, ou Operação CD quando foi o CD) e o Moderador.
+   Solicitações da loja: tudo o que a filial abriu, recebeu ou faturou, de qualquer usuário dela. */
 let PAPEL='',FIL=null;
-const retag=()=>PAPEL!=='loja';
-const chefe=()=>['piloto','moderador'].includes(PAPEL);
-const pode={ped:()=>chefe(),nf:c=>chefe()||(PAPEL==='loja'&&!!FIL&&c.fat===FIL)||(PAPEL==='cd'&&c.fat===CD),exc:()=>PAPEL==='moderador'};
+const verTudo=()=>['fiscal','auditor','moderador'].includes(PAPEL);
+const pode={ped:()=>verTudo(),nf:c=>PAPEL==='moderador'||(!!FIL&&c.fat===FIL),exc:()=>PAPEL==='moderador'};
 
 let DB=null,U=null,AS=null,DL=null,ME=null,MEU_NOME='';
 const DEV=new Map(),PED=new Map(),NF=new Map();   /* id -> devolução (dev), pedido (ped) e NF de transferência (nf) */
@@ -385,39 +399,49 @@ $('#form').addEventListener('submit',async e=>{e.preventDefault();let ok=true;co
   const doc={v:1,prot:id,criadoEm:d.toISOString(),uid:ME,nome:MEU_NOME,fat,rec,via:v('fVia'),ped:v('fPed'),ent:v('fEnt'),ins:v('fIns'),nf:v('fNf'),serie:v('fSer'),nfd:F.nfd.map(a=>({...a})),
     itens:its.map(x=>{const p=CUSTO&&CUSTO.get(+x.cod);return {cod:+x.cod,q:+x.q,desc:p?p[0]:null,custo:p?p[1]:null};}),mot,motO:mot==='Outro'?v('fMotO'):'',ep:v('fEp'),ee:v('fEe'),obs:v('fObs'),fotos:F.fotos.map(a=>({...a}))};
   try{await DB.doc('dev/'+id).set(doc);}catch(x){b.disabled=false;b.textContent='Abrir devolução';showErr('eEnvio',x&&x.code==='permission-denied'?'O Firebase negou o envio. A Prevenção precisa publicar as regras novas (firestore.rules) ou conferir a filial do seu cadastro.':'Não foi possível abrir agora ('+((x&&x.code)||'erro')+'). Tente de novo.');return;}
-  DEV.set(id,doc);const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Aberta · ${id}</b><br>Pedido ${esc(doc.ped)} · ${esc(uni(fat))} x ${esc(uni(rec))}. Próximo passo: Operações de Loja cria o pedido. Acompanhe em <a href="#acompanhar">Acompanhar</a>.`;
+  DEV.set(id,doc);const c=$('#confirm');c.hidden=false;c.innerHTML=`<b>Aberta · ${id}</b><br>Pedido ${esc(doc.ped)} · ${esc(uni(fat))} x ${esc(uni(rec))}. Próximo passo: o Fiscal emite o pedido. Acompanhe em <a href="#loja">Solicitações da loja</a>.`;
   ['fVia','fPed','fEnt','fIns','fNf','fSer','fMotO','fObs','fMot','fEp','fEe'].forEach(i=>$('#'+i).value='');$('#fFat').value='';if(!$('#fRec').disabled)$('#fRec').value='';$('#gMotO').hidden=true;$('#obsDica').textContent='Opcional.';
   F.itens=[];novoItem();F.nfd.length=0;F.fotos.length=0;desNfd();desFotos();delete b.dataset.rep;b.disabled=false;b.textContent='Abrir devolução';c.scrollIntoView({block:'center',behavior:'smooth'});toast('Devolução aberta: '+id);render();});
 
 /* ===== situação ===== */
 function sit(c){const p=PED.get(c.prot)||{},n=NF.get(c.prot);
-  if(p.excl)return {k:'exc',t:'Excluída',css:'rej'};if(!p.num)return {k:'ped',t:'Aguardando pedido',css:'nov',desde:c.criadoEm};
-  if(!n)return {k:'nf',t:'Aguardando NF de transferência',css:'esp',desde:p.em};return {k:'fin',t:'Concluída · pedido '+p.num+' · NF '+n.nf+'/'+n.serie,css:'fin'};}
+  if(p.excl)return {k:'exc',t:'Excluída',css:'rej'};if(!p.num)return {k:'ped',t:'Aguardando pedido do Fiscal',css:'nov',desde:c.criadoEm};
+  if(!n)return {k:'nf',t:'Aguardando NF da loja',css:'esp',desde:p.em};return {k:'fin',t:'Concluída · pedido '+p.num+' · NF '+n.nf+'/'+n.serie,css:'fin'};}
 const chip=c=>{const s=sit(c);return `<span class="st ${s.css}">${esc(s.t)}</span>`;};
 const motTxt=c=>c.mot==='Outro'?'Outro: '+c.motO:c.mot;
 const valor=c=>(c.itens||[]).reduce((s,x)=>s+(x.custo||0)*x.q,0);
-const vez=c=>{const k=sit(c).k;return (k==='ped'&&pode.ped())||(k==='nf'&&pode.nf(c));};
-const R={kpi:''};
+const bate=(c,q)=>{const p=PED.get(c.prot)||{},n=NF.get(c.prot)||{};return norm([c.prot,c.ped,c.ent,c.ins,c.nf,p.num,n.nf,...(c.itens||[]).flatMap(x=>[x.cod,x.desc])].join(' ')).includes(q);};
 function filtradas(){const per=+$('#pPer').value,u=+$('#pUni').value,st=$('#pSt').value,q=norm($('#pBusca').value),lim=per?Date.now()-per*864e5:0;
   return [...DEV.values()].filter(c=>{const k=sit(c).k;if(st?k!==st:k==='exc')return false;if(lim&&new Date(c.criadoEm)<lim)return false;if(u&&c.fat!==u&&c.rec!==u)return false;
-    if(q){const p=PED.get(c.prot)||{},n=NF.get(c.prot)||{};if(!norm([c.prot,c.ped,c.ent,c.ins,c.nf,p.num,n.nf,...(c.itens||[]).flatMap(x=>[x.cod,x.desc])].join(' ')).includes(q))return false;}return true;}).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));}
-const tabela=(L,ac)=>`<div class="scroll"><table class="tb"><thead><tr><th>Devolução</th><th>Faturou x recebeu</th><th>Pedido · entrega</th><th>Itens</th><th>Motivo e estado</th><th>Situação</th></tr></thead><tbody>${L.map(c=>{const s=sit(c),h=s.desde?horas(s.desde):null;return `<tr class="clk" data-c="${esc(c.prot)}" tabindex="0"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${esc(uni(c.fat))} x ${esc(uni(c.rec))}<div class="carga">${esc(c.via)}</div></td><td>${esc(c.ped)}<div class="carga">${esc(c.ent)}</div></td><td>${(c.itens||[]).slice(0,2).map(x=>`<b>${esc(x.cod)}</b> · ${esc(x.q)} un`).join('<br>')}${c.itens.length>2?`<div class="carga">e mais ${c.itens.length-2}</div>`:''}</td><td>${esc(motTxt(c))}<div class="carga">produto ${esc(norm(c.ep))}, embalagem ${esc(norm(c.ee))}</div></td>
-   <td>${chip(c)}${h!=null?`<div class="idade ${h<=24?'v':h<=48?'a':'r'}">há ${fDur(h)}</div>`:''}${ac?`<div style="margin-top:6px"><button type="button" class="btn pri sm">${s.k==='ped'?'Informar pedido':'Informar NF'}</button></div>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;
+    if(q&&!bate(c,q))return false;return true;}).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));}
+const tabela=(L,ac)=>`<div class="scroll"><table class="tb"><thead><tr><th>Devolução</th><th>Origem x recebeu</th><th>Pedido · entrega</th><th>Itens</th><th>Motivo e estado</th><th>Situação</th></tr></thead><tbody>${L.map(c=>{const s=sit(c),h=s.desde?horas(s.desde):null;return `<tr class="clk" data-c="${esc(c.prot)}" tabindex="0"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}<br>por ${esc(c.uid===ME?'você':c.nome||'—')}</div></td><td>${esc(uni(c.fat))} x ${esc(uni(c.rec))}<div class="carga">${esc(c.via)}</div></td><td>${esc(c.ped)}<div class="carga">${esc(c.ent)}</div></td><td>${(c.itens||[]).slice(0,2).map(x=>`<b>${esc(x.cod)}</b> · ${esc(x.q)} un`).join('<br>')}${c.itens.length>2?`<div class="carga">e mais ${c.itens.length-2}</div>`:''}</td><td>${esc(motTxt(c))}<div class="carga">produto ${esc(norm(c.ep))}, embalagem ${esc(norm(c.ee))}</div></td>
+   <td>${chip(c)}${h!=null?`<div class="idade ${h<=24?'v':h<=48?'a':'r'}">há ${fDur(h)}</div>`:''}${ac?`<div style="margin-top:6px"><button type="button" class="btn pri sm">${s.k==='ped'?'Emitir pedido':'Informar NF'}</button></div>`:''}</td></tr>`;}).join('')}</tbody></table></div>`;
 let RT=0;const render=()=>{cancelAnimationFrame(RT);RT=requestAnimationFrame(desenha);};
-function desenha(){if($('#vAcomp').hidden)return;
-  const us=[...new Set([...DEV.values()].flatMap(c=>[c.fat,c.rec]))].sort((a,b)=>uni(a).localeCompare(uni(b))),u0=$('#pUni').value;$('#pUni').innerHTML='<option value="">Todas</option>'+us.map(n=>`<option value="${n}">${esc(uni(n))}</option>`).join('');$('#pUni').value=u0;
-  $('#escopo').textContent=retag()?'Todas as filiais. Clique para ver a ficha.':FIL?`As que você abriu e as de vendas faturadas por ${uni(FIL)}. Clique para ver a ficha.`:'As que você abriu. Clique para ver a ficha.';
-  if(ERRO||!LIDO){$('#kpis').innerHTML='';$('#bxVez').hidden=true;$('#lista').innerHTML=`<p class="vazio">${ERRO||'Carregando as devoluções…'}</p>`;return;}
-  const L=filtradas(),V=[...DEV.values()].filter(vez).sort((a,b)=>String(sit(a).desde).localeCompare(String(sit(b).desde))),k=x=>[...DEV.values()].filter(c=>sit(c).k===x);
-  const fin=L.filter(c=>sit(c).k==='fin'),p=k('ped'),n=k('nf'),mais=A=>A.length?'mais antiga há '+fDur(Math.max(...A.map(c=>horas(sit(c).desde)))):'nenhuma parada';
-  $('#kpis').innerHTML=[['Aguardando pedido',fN(p.length),mais(p),p.length?'hot':''],['Aguardando NF',fN(n.length),mais(n),n.length?'hot':''],['Concluídas no filtro',fN(fin.length),brl(fin.reduce((s,c)=>s+valor(c),0))+' a custo',''],['Tempo até concluir',fDur(mediana(fin.map(c=>horas(c.criadoEm,NF.get(c.prot).em)))),'mediana, da abertura à NF','']].map(x=>`<div class="kpi ${x[3]}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${esc(x[2])}</div></div>`).join('');
-  $('#bxVez').hidden=!V.length;$('#nVez').textContent=V.length;$('#subVez').textContent=chefe()?'Devoluções paradas esperando o número do pedido ou a NF de transferência, das mais antigas para as mais novas.':'Pedidos já criados que a sua filial precisa faturar.';
-  $('#vez').innerHTML=V.length?tabela(V,true):'';
-  $('#lista').innerHTML=L.length?tabela(L.slice(0,300),false)+(L.length>300?`<p class="carga">Mostrando 300 de ${fN(L.length)}. Use a busca ou o período.</p>`:''):`<p class="vazio">${DEV.size?'Nenhuma devolução com esses filtros.':'Nenhuma devolução aberta ainda.'}</p>`;
-  const o=new Map();if(chefe())L.filter(c=>c.mot==='Outro').forEach(c=>{const t=c.motO.trim(),q=norm(t);const x=o.get(q)||{t,n:0};x.n++;o.set(q,x);});
-  $('#bxOut').hidden=!o.size;$('#outros').innerHTML=[...o.values()].sort((a,b)=>b.n-a.n).map(x=>`<span class="chip" style="margin:0 6px 6px 0;white-space:normal">${esc(x.t)} · ${x.n}</span>`).join('');}
-['#pPer','#pUni','#pSt'].forEach(s=>$(s).onchange=render);$('#pBusca').oninput=render;
-['#vez','#lista'].forEach(s=>{$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(r.dataset.c);});$(s).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.c){e.preventDefault();abrir(e.target.dataset.c);}});});
+const kpi=L=>L.map(x=>`<div class="kpi ${x[3]||''}"><div class="l">${x[0]}</div><div class="v">${x[1]}</div><div class="d">${esc(x[2])}</div></div>`).join('');
+const mais=A=>A.length?'mais antiga há '+fDur(Math.max(...A.map(c=>horas(sit(c).desde)))):'nenhuma parada';
+const velhas=A=>A.sort((a,b)=>String(sit(a).desde).localeCompare(String(sit(b).desde)));
+const vazio=t=>`<p class="vazio">${t}</p>`;
+function desenha(){const t=tela();if(t==='nova')return;const T=[...DEV.values()],k=x=>T.filter(c=>sit(c).k===x);
+  if(ERRO||!LIDO){const h=vazio(ERRO||'Carregando as devoluções…');['#kpis','#kFis','#fisFeitos'].forEach(q=>$(q).innerHTML='');['#lista','#fisFila','#listaLj'].forEach(q=>$(q).innerHTML=h);return;}
+  if(t==='fiscal'){const P=velhas(k('ped')),lim=Date.now()-90*864e5,E=T.filter(c=>{const p=PED.get(c.prot);return p&&p.num&&!p.excl&&new Date(p.em)>=lim;}).sort((a,b)=>PED.get(b.prot).em.localeCompare(PED.get(a.prot).em));
+    $('#nFis').textContent=P.length;
+    $('#kFis').innerHTML=kpi([['Para emitir pedido',fN(P.length),mais(P),P.length?'hot':''],['Aguardando NF da loja',fN(k('nf').length),mais(k('nf'))],['Tempo até o pedido',fDur(mediana(E.map(c=>horas(c.criadoEm,PED.get(c.prot).em)))),'mediana dos últimos 90 dias']]);
+    $('#fisFila').innerHTML=P.length?tabela(P,true):vazio('Nenhuma devolução esperando pedido.');$('#fisFeitos').innerHTML=E.length?tabela(E.slice(0,200),false):vazio('Nenhum pedido emitido nos últimos 90 dias.');}
+  if(t==='consolidado'){const us=[...new Set(T.flatMap(c=>[c.fat,c.rec]))].sort((a,b)=>uni(a).localeCompare(uni(b))),u0=$('#pUni').value;$('#pUni').innerHTML='<option value="">Todas</option>'+us.map(n=>`<option value="${n}">${esc(uni(n))}</option>`).join('');$('#pUni').value=us.includes(+u0)?u0:'';
+    const L=filtradas(),fin=L.filter(c=>sit(c).k==='fin'),p=k('ped'),n=k('nf');
+    $('#kpis').innerHTML=kpi([['Aguardando pedido do Fiscal',fN(p.length),mais(p),p.length?'hot':''],['Aguardando NF da loja',fN(n.length),mais(n),n.length?'hot':''],['Concluídas no filtro',fN(fin.length),brl(fin.reduce((s,c)=>s+valor(c),0))+' a custo'],['Tempo até concluir',fDur(mediana(fin.map(c=>horas(c.criadoEm,NF.get(c.prot).em)))),'mediana, da abertura à NF']]);
+    $('#lista').innerHTML=L.length?tabela(L.slice(0,300),false)+(L.length>300?`<p class="carga">Mostrando 300 de ${fN(L.length)}. Use a busca ou o período.</p>`:''):vazio(DEV.size?'Nenhuma devolução com esses filtros.':'Nenhuma devolução aberta ainda.');
+    const o=new Map();L.filter(c=>c.mot==='Outro').forEach(c=>{const t=c.motO.trim(),q=norm(t),x=o.get(q)||{t,n:0};x.n++;o.set(q,x);});
+    $('#bxOut').hidden=!o.size;$('#outros').innerHTML=[...o.values()].sort((a,b)=>b.n-a.n).map(x=>`<span class="chip" style="margin:0 6px 6px 0;white-space:normal">${esc(x.t)} · ${x.n}</span>`).join('');}
+  if(t==='loja'){const f=FIL||+$('#ljFil').value||null,q=norm($('#lBusca').value),st=$('#lSt').value;
+    $('#escopo').textContent=f?`Tudo o que envolve ${uni(f)}: o que a filial recebeu e abriu e o que ela faturou, de qualquer usuário dela.`:'As que você abriu.';
+    const M=T.filter(c=>(f?c.fat===f||c.rec===f||(!!FIL&&c.uid===ME):c.uid===ME)&&sit(c).k!=='exc'),V=velhas(M.filter(c=>sit(c).k==='nf'&&(!f||c.fat===f)&&pode.nf(c)));
+    $('#bxVez').hidden=!V.length;$('#nVez').textContent=V.length;$('#vez').innerHTML=V.length?tabela(V,true):'';
+    const L=M.filter(c=>(!st||sit(c).k===st)&&(!q||bate(c,q))).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+    $('#listaLj').innerHTML=L.length?tabela(L.slice(0,300),false):vazio(M.length?'Nenhuma devolução com esses filtros.':'Nenhuma devolução ainda.');}
+}
+['#pPer','#pUni','#pSt','#lSt','#ljFil'].forEach(s=>$(s).onchange=render);['#pBusca','#lBusca'].forEach(s=>$(s).oninput=render);
+['#vez','#lista','#listaLj','#fisFila','#fisFeitos'].forEach(s=>{$(s).addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(r.dataset.c);});$(s).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.c){e.preventDefault();abrir(e.target.dataset.c);}});});
 
 /* ===== ficha ===== */
 const fechar=()=>{$('#mdl').hidden=true;};
@@ -427,20 +451,20 @@ function abrir(id){const c=DEV.get(id);if(!c)return;const s=sit(c),p=PED.get(id)
   const et=(ok,t,d)=>`<li class="${ok?'ok':''}"><b>${t}</b><div class="carga">${d}</div></li>`;
   const fPed=pode.ped()&&s.k!=='exc'&&!n,fNf=!!p.num&&s.k!=='exc'&&pode.nf(c),dc=dicaDep(c);
   $('#mdlT').innerHTML=`${esc(c.prot)} ${chip(c)}`;
-  $('#mdlC').innerHTML=`<ol class="linha">${et(true,'Devolução aberta',`${esc(fDH(c.criadoEm))} · ${esc(c.nome||'—')}`)}${et(!!p.num,'Pedido criado',p.num?`<b>${esc(p.num)}</b> · depósito ${esc(p.dep)} · ${esc(fDH(p.em))} · ${esc(p.nome||'—')}`:'Operações de Loja')}${et(!!n,'NF de transferência',n?`<b>${esc(n.nf)}</b> · série <b>${esc(n.serie)}</b> · ${esc(fDH(n.em))} · ${esc(n.nome||'—')}`:esc(uni(c.fat)))}</ol>
-   <div class="det"><div><span>Quem faturou a venda</span>${esc(uni(c.fat))}</div><div><span>Quem recebeu a devolução</span>${esc(uni(c.rec))}</div><div><span>Como chegou</span>${esc(c.via)}</div><div><span>Pedido</span>${esc(c.ped)}</div><div><span>Entrega</span>${esc(c.ent)}</div><div><span>Instância</span>${esc(c.ins||'—')}</div><div><span>NF de venda</span>${esc(c.nf)}/${esc(c.serie)}</div><div><span>Motivo</span>${esc(motTxt(c))}</div><div><span>Produto · embalagem</span>${esc(c.ep)} · ${esc(c.ee)}</div></div>
+  $('#mdlC').innerHTML=`<ol class="linha">${et(true,'Devolução aberta',`${esc(fDH(c.criadoEm))} · ${esc(c.nome||'—')}`)}${et(!!p.num,'Pedido emitido',p.num?`<b>${esc(p.num)}</b> · depósito ${esc(p.dep)} · ${esc(fDH(p.em))} · ${esc(p.nome||'—')}`:'Fiscal')}${et(!!n,'NF de transferência',n?`<b>${esc(n.nf)}</b> · série <b>${esc(n.serie)}</b> · ${esc(fDH(n.em))} · ${esc(n.nome||'—')}`:esc(uni(c.fat)))}</ol>
+   <div class="det"><div><span>Loja de origem</span>${esc(uni(c.fat))}</div><div><span>Quem recebeu a devolução</span>${esc(uni(c.rec))}</div><div><span>Como chegou</span>${esc(c.via)}</div><div><span>Pedido</span>${esc(c.ped)}</div><div><span>Entrega</span>${esc(c.ent)}</div><div><span>Instância</span>${esc(c.ins||'—')}</div><div><span>NF de venda</span>${esc(c.nf)}/${esc(c.serie)}</div><div><span>Motivo</span>${esc(motTxt(c))}</div><div><span>Produto · embalagem</span>${esc(c.ep)} · ${esc(c.ee)}</div></div>
    <div class="scroll"><table class="tb"><thead><tr><th>BSeller</th><th>Descrição</th><th class="num">Qtd.</th><th class="num">Custo</th><th class="num">Total</th></tr></thead><tbody>${c.itens.map(x=>`<tr><td>${esc(x.cod)}</td><td>${esc(x.desc||'não encontrado no cadastro')}</td><td class="num">${fN(x.q)}</td><td class="num">${brl(x.custo)}</td><td class="num">${x.custo!=null?brl(x.custo*x.q):'—'}</td></tr>`).join('')}</tbody></table></div>
    ${c.obs?`<div class="par"><b>Observação:</b> ${esc(c.obs)}</div>`:''}${p.obs?`<div class="par"><b>Observação do pedido:</b> ${esc(p.obs)}</div>`:''}
    <div class="anx" style="margin-top:10px">${arqs(c.nfd)} ${arqs(c.fotos)} ${n?arqs(n.arq):''}</div>
-   ${fPed?`<h3 class="etp">${p.num?'Corrigir pedido':'Pedido'} <small>Operações de Loja</small></h3><div class="row2"><label class="f">Número do pedido criado<input id="xPed" inputmode="numeric" maxlength="12" autocomplete="off" value="${esc(p.num||'')}" placeholder="131327357"></label><label class="f">Depósito<select id="xDep"><option value="">Escolha</option>${Object.keys(DEPS).map(k=>`<option value="${k}" ${p.dep===k?'selected':''}>${k} · ${DEPS[k]}</option>`).join('')}</select></label></div>${dc?`<p class="carga" style="margin:-6px 0 12px">Produto ${esc(norm(c.ep))}: pela regra dos depósitos, o indicado é ${dc} (${DEPS[dc]}).</p>`:''}<label class="f">Observação (opcional)<input id="xObs" maxlength="300" autocomplete="off" value="${esc(p.obs||'')}"></label><button type="button" class="btn pri" id="xPedOk">${p.num?'Salvar correção':'Gravar pedido'}</button>`:''}
+   ${fPed?`<h3 class="etp">${p.num?'Corrigir pedido':'Pedido'} <small>Fiscal</small></h3><div class="row2"><label class="f">Número do pedido<input id="xPed" inputmode="numeric" maxlength="12" autocomplete="off" value="${esc(p.num||'')}" placeholder="131327357"></label><label class="f">Depósito<select id="xDep"><option value="">Escolha</option>${Object.keys(DEPS).map(k=>`<option value="${k}" ${p.dep===k?'selected':''}>${k} · ${DEPS[k]}</option>`).join('')}</select></label></div>${dc?`<p class="carga" style="margin:-6px 0 12px">Produto ${esc(norm(c.ep))}: pela regra dos depósitos, o indicado é ${dc} (${DEPS[dc]}).</p>`:''}<label class="f">Observação (opcional)<input id="xObs" maxlength="300" autocomplete="off" value="${esc(p.obs||'')}"></label><button type="button" class="btn pri" id="xPedOk">${p.num?'Salvar correção':'Gravar pedido'}</button>`:''}
    ${fNf?`<h3 class="etp">${n?'Corrigir NF de transferência':'NF de transferência'} <small>${esc(uni(c.fat))}</small></h3><div class="row2"><label class="f">Número da NF<input id="xNf" inputmode="numeric" maxlength="9" autocomplete="off" value="${esc(n?n.nf:'')}"></label><label class="f">Série<input id="xSer" inputmode="numeric" maxlength="3" autocomplete="off" value="${esc(n?n.serie:'')}"></label></div><p class="legend">Arquivo da NF <span class="carga" style="font-weight:500">(opcional, PDF)</span></p><div class="anx" id="xArq"></div><p class="err" id="eArq" hidden></p><button type="button" class="btn pri" id="xNfOk" style="margin-top:12px">${n?'Salvar correção':'Gravar NF e concluir'}</button>`:''}`;
   $('#mdlA').innerHTML=`${pode.exc()?`<button type="button" class="btn ${p.excl?'':'no'}" id="xExc">${p.excl?'Restaurar':'Excluir (teste ou duplicada)'}</button><span style="flex:1"></span>`:''}<button type="button" class="btn" id="xFec">Fechar</button>`;
   $('#mdl').hidden=false;$('#xFec').onclick=fechar;
-  const base={id,uid:c.uid,fat:c.fat},agora=()=>new Date().toISOString();
+  const base={id,uid:c.uid,fat:c.fat,rec:c.rec},agora=()=>new Date().toISOString();
   const grava=async(col,M,doc,msg)=>{try{await DB.doc(col+'/'+id).set(doc);M.set(id,doc);toast(msg);fechar();render();return true;}catch(x){toast('Não foi possível gravar ('+((x&&x.code)||'erro')+').');return false;}};
   const so=el=>{if(el)el.oninput=()=>{const v=el.value.replace(/\D/g,'');if(v!==el.value)el.value=v;};};['#xPed','#xNf','#xSer'].forEach(q=>so($(q)));
   if(fPed)$('#xPedOk').onclick=async e=>{const num=$('#xPed').value,dep=$('#xDep').value;if(num.length<4){toast('Informe o número do pedido.');$('#xPed').focus();return;}if(!dep){toast('Escolha o depósito do pedido.');$('#xDep').focus();return;}
-    e.target.disabled=true;const t=agora();if(!await grava('ped',PED,{...p,...base,num,dep,obs:$('#xObs').value.trim(),em:p.em||t,tm:t,por:ME,nome:MEU_NOME},'Pedido gravado. Próximo passo: '+uni(c.fat)+' fatura e informa a NF.'))e.target.disabled=false;};
+    e.target.disabled=true;const t=agora();if(!await grava('ped',PED,{...p,...base,num,dep,obs:$('#xObs').value.trim(),em:p.em||t,tm:t,por:ME,nome:MEU_NOME},'Pedido gravado. Voltou para '+uni(c.fat)+' informar a NF de transferência.'))e.target.disabled=false;};
   if(fNf){const A=[...((n&&n.arq)||[])];anexos('#xArq',A,2,'application/pdf,image/*','eArq');
     $('#xNfOk').onclick=async e=>{const nf=$('#xNf').value,serie=$('#xSer').value;if(!nf||!serie){toast('Informe o número e a série da NF.');$(nf?'#xSer':'#xNf').focus();return;}
       e.target.disabled=true;const t=agora();if(!await grava('nf',NF,{...base,nf,serie,arq:A,em:n?n.em:t,tm:t,por:ME,nome:MEU_NOME},'NF gravada: devolução concluída.'))e.target.disabled=false;};}
@@ -449,12 +473,14 @@ function abrir(id){const c=DEV.get(id);if(!c)return;const s=sit(c),p=PED.get(id)
 
 /* ===== Excel ===== */
 $('#exp').onclick=async()=>{const L=filtradas();if(!L.length){toast('Nada para exportar no filtro.');return;}if(!window.XLSX){toast('A biblioteca do Excel não carregou.');return;}
-  const rows=L.flatMap(c=>{const p=PED.get(c.prot)||{},n=NF.get(c.prot)||{};return c.itens.map(x=>({'Protocolo':c.prot,'Aberta em':fDH(c.criadoEm),'Aberta por':c.nome||'','Quem faturou':uni(c.fat),'Quem recebeu':uni(c.rec),'Como chegou':c.via,'Pedido':c.ped,'Entrega':c.ent,'Instância':c.ins||'','NF de venda':c.nf,'Série':c.serie,'BSeller':x.cod,'Descrição':x.desc||'','Qtd.':x.q,'Custo unitário':x.custo,'Valor':x.custo!=null?Math.round(x.custo*x.q*100)/100:null,'Motivo':motTxt(c),'Estado do produto':c.ep,'Estado da embalagem':c.ee,'Situação':sit(c).t,'Pedido criado':p.num||'','Depósito':p.dep||'','Pedido em':p.em?fDH(p.em):'','NF de transferência':n.nf||'','Série da NF':n.serie||'','NF em':n.em?fDH(n.em):'','Observação':c.obs||''}));});
+  const rows=L.flatMap(c=>{const p=PED.get(c.prot)||{},n=NF.get(c.prot)||{};return c.itens.map(x=>({'Protocolo':c.prot,'Aberta em':fDH(c.criadoEm),'Aberta por':c.nome||'','Loja de origem':uni(c.fat),'Quem recebeu':uni(c.rec),'Como chegou':c.via,'Pedido':c.ped,'Entrega':c.ent,'Instância':c.ins||'','NF de venda':c.nf,'Série':c.serie,'BSeller':x.cod,'Descrição':x.desc||'','Qtd.':x.q,'Custo unitário':x.custo,'Valor':x.custo!=null?Math.round(x.custo*x.q*100)/100:null,'Motivo':motTxt(c),'Estado do produto':c.ep,'Estado da embalagem':c.ee,'Situação':sit(c).t,'Pedido do Fiscal':p.num||'','Depósito':p.dep||'','Pedido em':p.em?fDH(p.em):'','NF de transferência':n.nf||'','Série da NF':n.serie||'','NF em':n.em?fDH(n.em):'','Observação':c.obs||''}));});
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Devolucoes');
-  try{await DL.save({filename:'SENNA_Devolucao_Multifilial_'+new Date().toISOString().slice(0,10)+'.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])});}catch(x){toast('Não foi possível exportar.');}};
+  try{await DL.save({filename:'SENNA_ERRO_Devolucao_Multifilial_'+new Date().toISOString().slice(0,10)+'.xlsx',data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})])});}catch(x){toast('Não foi possível exportar.');}};
 
 /* ===== telas e início ===== */
-function rota(){const a=location.hash==='#acompanhar';$('#vNova').hidden=a;$('#vAcomp').hidden=!a;$('#tabNova').setAttribute('aria-current',a?'false':'page');$('#tabAcomp').setAttribute('aria-current',a?'page':'false');if(a)render();}
+const VIS={nova:['#vNova','#tabNova'],fiscal:['#vFis','#tabFis'],consolidado:['#vCons','#tabCons'],loja:['#vLoja','#tabLoja']};
+function tela(){let h=location.hash.slice(1);if(h==='acompanhar')h=verTudo()?'consolidado':'loja';return !VIS[h]||((h==='fiscal'||h==='consolidado')&&!verTudo())?'nova':h;}
+function rota(){const t=tela();$('#tabFis').hidden=$('#tabCons').hidden=!verTudo();Object.entries(VIS).forEach(([k,[v,a]])=>{$(v).hidden=k!==t;$(a).setAttribute('aria-current',k===t?'page':'false');});render();}
 window.addEventListener('hashchange',rota);
 (async()=>{const use=n=>window.claude.use(n).catch(()=>null);
   U=await use('user');DB=await use('db');AS=await use('assets');DL=await use('downloads');await SENNA.pronto;
@@ -462,10 +488,11 @@ window.addEventListener('hashchange',rota);
   const me=await U.me();ME=me.id;MEU_NOME=me.name||'';$('#quem').textContent='Abrindo como '+(MEU_NOME||'usuário identificado')+'. Seu nome fica registrado na devolução.';
   desNfd=anexos('#aNfd',F.nfd,3,'application/pdf,image/*','eNfd');desFotos=anexos('#aFotos',F.fotos,6,'image/*','eFotos');
   /* Lojas abrem pela própria filial; Operação CD, pelo CD */
-  const meu=FIL||(PAPEL==='cd'?CD:null);if(meu){$('#fRec').value=String(meu);$('#fRec').disabled=true;$('#fRec').title='Filial do seu cadastro';}
-  if(PAPEL==='loja'&&!FIL){const a=$('#acessoAviso');a.hidden=false;a.textContent='Seu cadastro está sem filial: você consegue abrir, mas não vê as devoluções que a sua loja precisa faturar. Peça à Prevenção para incluir a filial.';}
-  /* loja lê só o que abriu e o que a filial dela faturou; a retaguarda e o CD leem tudo */
-  const cons=col=>{const C=DB.collection(col);return retag()?[C]:[C.where('uid','==',ME),...(FIL?[C.where('fat','==',FIL)]:[])];};
+  const meu=FIL;if(meu){$('#fRec').value=String(meu);$('#fRec').disabled=true;$('#fRec').title='Filial do seu cadastro';}
+  if(['loja','fiscal'].includes(PAPEL)&&!FIL){const a=$('#acessoAviso');a.hidden=false;a.textContent='Seu cadastro está sem filial: você consegue abrir, mas não vê o histórico da loja nem informa a NF de transferência. Peça à Prevenção para incluir a filial.';}
+  if(verTudo()&&!FIL){$('#ljSel').hidden=false;$('#ljFil').innerHTML='<option value="">As que eu abri</option>'+UNI.map(([n,t])=>`<option value="${n}">${esc(t)}</option>`).join('');}
+  /* Fiscal, Auditor e Moderador leem a rede; os demais, o que abriram e o que a filial deles recebeu ou faturou */
+  const cons=col=>{const C=DB.collection(col);return verTudo()?[C]:[C.where('uid','==',ME),...(FIL?[C.where('fat','==',FIL),C.where('rec','==',FIL)]:[])];};
   [['dev',DEV],['ped',PED],['nf',NF]].forEach(([col,M])=>{const partes=[];cons(col).forEach((q,i)=>q.onSnapshot(s=>{partes[i]=s.docs.map(d=>[d.id,d.data()]);M.clear();partes.forEach(P=>(P||[]).forEach(([k,v])=>M.set(k,v)));if(col==='dev')LIDO=true;render();},
     e=>{ERRO=e&&e.code==='permission-denied'?'O Firebase negou a leitura. A Prevenção precisa publicar as regras novas (firestore.rules).':'Não foi possível ler as devoluções ('+esc((e&&e.code)||'erro')+').';render();}));});
   rota();})();

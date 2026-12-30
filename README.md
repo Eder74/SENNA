@@ -182,3 +182,10 @@ Como funciona:
 - **Litígio:** Procedente exige o depósito do pedido (WN, WA ou LT) por tipo de problema (`ana.dep`); o Fiscal informa pedido, NF e série (`ped.peds`, `ped.nfp`), que aparecem em Meus chamados, no Excel e no NAL. Pedido antigo sem NF continua concluído, com o aviso "falta a NF" para o Fiscal.
 - **Solicitação de Ajustes:** campo `urgente` no pedido e fila separada em Urgentes e Rotina; GCTO marcado em Aprovados para lançar (só em ganho); ícones de copiar e número da filial; histórico filtrado pelo horário do lançamento (`lancadoEm`), sem o corte do Período.
 - **Estoque:** Visão CD, Lojas ou LDM (CD + Lojas), com o total de cada um em Consultar itens.
+
+## Atualização de 30/12/2026 (tarde) · Perfis Fiscal e Operação CD, histórico por filial e ERRO! Devolução Multifilial
+- **Ordem:** 1) publicar o `firestore.rules`; 2) subir os arquivos; 3) Usuários › **Publicar dados das lojas** (cria a cópia do CD, `lojas/F2`, para NAL e NFs).
+- **Operação CD:** só dados da filial 2. NAL e NFs vêm da fatia `lojas/F2`; o Estoque lê só as posições da filial 2. Abre litígio, imagens e Multifilial.
+- **Fiscal:** mesma visão das Lojas, pela filial do cadastro, mais as abas Fiscais (rede inteira) do Litígio e da Multifilial. Sem filial, só o Box de Solicitações.
+- **ERRO! Devolução Multifilial:** Nova devolução → Fiscal emite o pedido → loja de origem informa a NF. Abas Fiscal e Consolidado: Fiscal, Auditor e Moderador.
+- **Histórico por filial** (`SENNA.equipe()`): Ajustes, Litígio, B.O. e Multifilial. Imagens continua pessoal, assim como os dados pessoais do B.O.

@@ -1317,7 +1317,7 @@ async function conectar(){
   DB=db; setDbStatus('warn','Sincronizando cargas…');
   const timer=setTimeout(()=>setDbStatus('warn','Base compartilhada sem resposta: dados podem estar desatualizados'),10000);
   /* Lojas: meta fixa de 0,50% sobre a venda paga (28/12/2026). A meta gravada em config/params é a de uso interno. */
-  const LJ=!!(window.SENNA&&SENNA.perfil&&(SENNA.perfil()||{}).papel==='loja');
+  const LJ=!!(window.SENNA&&SENNA.perfil&&['loja','fiscal'].includes((SENNA.perfil()||{}).papel));
   if(LJ){META=-0.005;F.base='vp';$('#fBase').value='vp';$('#fBase').closest('label').style.display='none';render();}
   else DB.doc('config/params').onSnapshot(s=>{const d=s.exists?s.data():null;if(d&&typeof d.meta==='number'){META=d.meta;render();}},()=>{});
   DB.collection('cargas').onSnapshot(async snap=>{

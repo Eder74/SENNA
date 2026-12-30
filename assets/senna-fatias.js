@@ -13,6 +13,8 @@
     [19,'Araraquara'],[21,'Jacareí'],[22,'Presidente Prudente'],[23,'Mogi das Cruzes'],[24,'Guarulhos'],[25,'Marília'],[26,'Barueri'],[27,'Embu das Artes'],
     [28,'Osasco'],[29,'Piracicaba'],[31,'Interlagos'],[32,'Outlet']];
   const FILIAIS=LOJAS.map(l=>l[0]);
+  /* NAL e NFs também têm a fatia do CD (F2), lida pela Operação CD (30/12/2026) */
+  const filiaisDe=mod=>['nal','nfs'].includes(mod)?[...FILIAIS,2]:FILIAIS;
   const norm=s=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
   const IDX=new Map(LOJAS.map(([n,nome])=>[norm(nome),n]));
   /* mesmo de-para do NAL e das NFs (nome da unidade -> número da filial) */
@@ -92,10 +94,11 @@
   /* ---------- publicação ---------- */
   async function publicar(fs,DB,mods,opt){opt=opt||{};const log=opt.log||(()=>{});const uid=opt.uid||null;
     const lista=(mods&&mods.length?mods:Object.keys(SPEC)).filter(m=>SPEC[m]);const res={};
-    for(const mod of lista){const S=SPEC[mod];const t0=Date.now();
+    for(const mod of lista){const S=SPEC[mod],FILS=filiaisDe(mod);const t0=Date.now();
       const manRef=fs.doc(DB,'lojas/_pub/m/'+mod);let man={src:{}};
       try{const s=await fs.getDoc(manRef);if(s.exists())man=Object.assign({src:{}},s.data());}catch(e){}
-      if(opt.forcar)Object.keys(man.src).forEach(k=>man.src[k].fp='');
+      /* filial nova na lista (ex.: o CD): regrava tudo uma vez, sem precisar marcar "regravar tudo" */
+      if(opt.forcar||FILS.some(f=>!(man.filiais||[]).includes(f)))Object.keys(man.src).forEach(k=>man.src[k].fp='');
       /* gravação em lotes (no máximo ~4 MB e 400 operações por lote) */
       let lote=fs.writeBatch(DB),ops=0,tam=0,nEsc=0;
       const fecha=async()=>{if(ops){await lote.commit();nEsc+=ops;}lote=fs.writeBatch(DB);ops=0;tam=0;};
@@ -112,32 +115,32 @@
       for(const [nome,fmt,corta] of (S.emb||[])){const m=await fs.getDoc(fs.doc(DB,'embutidos/'+nome));if(!m.exists())continue;const md=m.data();
         await fonte('e:'+nome,String(md.atualizadoEm||md.importadoEm||'')+'|'+md.partes,async ant=>{const z=await lerPac('embutidos/'+nome,md.partes);
           const dado=fmt==='json'?JSON.parse(await gunzipTxt(z)):await gunzipTxt(z);const pn={};
-          for(const f of FILIAIS){const fat=corta(dado,f);const zf=await gzipTxt(fmt==='json'?JSON.stringify(fat):fat);
+          for(const f of FILS){const fat=corta(dado,f);const zf=await gzipTxt(fmt==='json'?JSON.stringify(fat):fat);
             pn[f]=await gravaPac(`lojas/F${f}/e/${nome}`,{fatia:f,origem:nome,publicadoEm:new Date().toISOString()},zf,ant[f]);}return pn;});}
       for(const [col,corta] of (S.pac||[])){const q=await fs.getDocs(fs.collection(DB,`modulos/${mod}/${col}`));
         for(const d of q.docs){const meta=d.data();const k=col+'/'+d.id;
           await fonte('p:'+k,String(meta.criadoEm||meta.quando||'')+'|'+meta.partes,async ant=>{const body=JSON.parse(await gunzipTxt(await lerPac(`modulos/${mod}/${k}`,meta.partes)));const pn={};
-            for(const f of FILIAIS){const r=corta(meta,body,f);pn[f]=await gravaPac(raiz(f)+k,r.meta,await gzipTxt(JSON.stringify(r.body)),ant[f]);}return pn;});}}
+            for(const f of FILS){const r=corta(meta,body,f);pn[f]=await gravaPac(raiz(f)+k,r.meta,await gzipTxt(JSON.stringify(r.body)),ant[f]);}return pn;});}}
       for(const [k,corta] of (S.unico||[])){const s=await fs.getDoc(fs.doc(DB,`modulos/${mod}/${k}`));if(!s.exists())continue;const meta=s.data();
         await fonte('p:'+k,String(meta.quando||'')+'|'+meta.n+'|'+meta.partes,async ant=>{const body=JSON.parse(await gunzipTxt(await lerPac(`modulos/${mod}/${k}`,meta.partes)));const pn={};
-          for(const f of FILIAIS){const r=corta(meta,body,f);pn[f]=await gravaPac(raiz(f)+k,r.meta,await gzipTxt(JSON.stringify(r.body)),ant[f]);}return pn;});}
+          for(const f of FILS){const r=corta(meta,body,f);pn[f]=await gravaPac(raiz(f)+k,r.meta,await gzipTxt(JSON.stringify(r.body)),ant[f]);}return pn;});}
       for(const [col,corta] of (S.doc||[])){const q=await fs.getDocs(fs.collection(DB,`modulos/${mod}/${col}`));
         for(const d of q.docs){const dado=d.data();const k=col+'/'+d.id;
           await fonte('d:'+k,JSON.stringify(dado).length+'|'+(dado.criadoEm||''),async()=>{const pn={};
-            for(const f of FILIAIS){const r=corta(dado,f);if(r){await put(raiz(f)+k,r);pn[f]=1;}else await del(raiz(f)+k);}return pn;});}}
+            for(const f of FILS){const r=corta(dado,f);if(r){await put(raiz(f)+k,r);pn[f]=1;}else await del(raiz(f)+k);}return pn;});}}
       for(const [k,corta] of (S.um||[])){const s=await fs.getDoc(fs.doc(DB,`modulos/${mod}/${k}`));if(!s.exists())continue;const dado=s.data();
-        await fonte('d:'+k,JSON.stringify(dado).length+'|'+(dado.em||''),async()=>{const pn={};for(const f of FILIAIS){await put(raiz(f)+k,corta(dado,f));pn[f]=1;}return pn;});}
+        await fonte('d:'+k,JSON.stringify(dado).length+'|'+(dado.em||''),async()=>{const pn={};for(const f of FILS){await put(raiz(f)+k,corta(dado,f));pn[f]=1;}return pn;});}
       for(const [col,eDaFilial] of (S.cop||[])){const q=await fs.getDocs(fs.collection(DB,`modulos/${mod}/${col}`));
         for(const d of q.docs){const meta=d.data();const k=col+'/'+d.id;
           await fonte('c:'+k,String(meta.atualizadoEm||'')+'|'+meta.partes,async ant=>{const pn={};const z=await lerPac(`modulos/${mod}/${k}`,meta.partes);
-            for(const f of FILIAIS){if(eDaFilial(meta,f)){pn[f]=await gravaPac(raiz(f)+k,meta,z,ant[f]);}
+            for(const f of FILS){if(eDaFilial(meta,f)){pn[f]=await gravaPac(raiz(f)+k,meta,z,ant[f]);}
               else if(ant[f]){await del(raiz(f)+k);for(let i=0;i<ant[f];i++)await del(`${raiz(f)}${k}/partes/p${i}`);}}return pn;});}}
       /* fonte que sumiu (carga excluída, inventário apagado): apaga a fatia de todas as filiais */
       for(const chave of Object.keys(man.src)){if(vistos.has(chave))continue;const [tp,...r]=chave.split(':');const k=r.join(':');const pn=man.src[chave].pn||{};
         for(const f of Object.keys(pn)){const base=tp==='e'?`lojas/F${f}/e/${k}`:raiz(f)+k;await del(base);if(tp!=='d')for(let i=0;i<(pn[f]||0);i++)await del(`${base}/partes/p${i}`);}
         delete man.src[chave];mud++;}
       await fecha();
-      await fs.setDoc(manRef,{src:man.src,publicadoEm:new Date().toISOString(),por:uid,filiais:FILIAIS});
+      await fs.setDoc(manRef,{src:man.src,publicadoEm:new Date().toISOString(),por:uid,filiais:FILS});
       res[mod]={fontesAlteradas:mud,gravacoes:nEsc,segundos:Math.round((Date.now()-t0)/1000)};
       log(`${mod}: ${mud} fonte(s) atualizada(s), ${nEsc} gravações, ${res[mod].segundos}s`);}
     return res;}

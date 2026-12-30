@@ -14,7 +14,7 @@
   const chNF=r=>norm(r.nf)+'|'+norm(r.o)+'|'+norm(r.d);
   const GUARDA=new Map();   /* cargas já lidas nesta página */
   async function lerNfs(fs,DB,fil){
-    const P=SENNA.perfil(),raiz=P.papel==='loja'?'lojas/F'+fil+'/m/nfs/':'modulos/nfs/';
+    const P=SENNA.perfil(),raiz=['loja','fiscal'].includes(P.papel)?'lojas/F'+fil+'/m/nfs/':'modulos/nfs/';
     const [qc,qn]=await Promise.all([fs.getDocs(fs.collection(DB,raiz+'cargas')),fs.getDocs(fs.collection(DB,raiz+'nrs'))]);
     const metas=qc.docs.map(d=>Object.assign({key:d.id},d.data())).sort((a,b)=>(a.quando||0)-(b.quando||0));
     const corpo=async m=>{const k=raiz+m.key;if(!GUARDA.has(k))GUARDA.set(k,await pacote(fs,DB,raiz+'cargas/'+m.key,m.partes));return GUARDA.get(k);};

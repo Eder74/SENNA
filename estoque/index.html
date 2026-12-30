@@ -299,6 +299,7 @@ const S={de:'',para:'',dep:'WT',al:'',pag:'painel'};
 const dias=()=>[...new Set(POS.map(p=>p.dia))].sort();
 const posDo=(dia)=>POS.filter(p=>p.dia===dia);
 /* Visão: cd (filial 2), lojas (todas menos a 2) ou ldm (CD + lojas, sem filtro de distrito e filial) */
+let SO_CD=false;
 const visOk=n=>F.vis==='ldm'||(F.vis==='cd')===(+n===CD_FIL);
 const lojaOk=n=>{if(F.vis==='ldm')return true;if(F.vis==='cd')return +n===CD_FIL;if(+n===CD_FIL)return false;const l=lojaDe(n);return (!F.dist||l.dist===F.dist)&&(!F.fil||String(n)===F.fil);};
 const escopo=()=>F.vis==='ldm'?'da LDM (CD + lojas)':F.vis==='cd'?'do CD':F.fil?'da filial':F.dist?'do distrito':'das lojas';
@@ -634,7 +635,9 @@ async function iniciar(){
   const t=setTimeout(()=>statusDb('warn','Base sem resposta: os dados podem estar incompletos'),10000);
   try{
     const r=await DB.doc('config/regras').get();if(r.exists)REG={...REGRAS_PADRAO,...r.data()};
-    const s=await DB.collection('posicoes').get();POS=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).filter(p=>p.dia&&p.dep).map(p=>({...p,depOrig:p.dep,dep:depNorm(p.dep)}));
+    /* Operação CD: só a filial 2, na tela e na leitura */
+    if(window.SENNA&&SENNA.perfil&&(SENNA.perfil()||{}).papel==='cd'){SO_CD=true;F.vis='cd';$('#fVis').value='cd';$('#fVis').closest('label').hidden=true;}
+    const s=await (SO_CD?DB.collection('posicoes').where('filial','==',CD_FIL):DB.collection('posicoes')).get();POS=s.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()})).filter(p=>p.dia&&p.dep).map(p=>({...p,depOrig:p.dep,dep:depNorm(p.dep)}));
     clearTimeout(t);statusDb(POS.length?'ok':'warn',POS.length?`${dias().length} dia(s) · ${POS.length} posições`:'Banco vazio');
   }catch(e){clearTimeout(t);statusDb('off','Erro ao ler a base ('+(e&&e.code||'erro')+')');}
   setupFiltros();$('#loading').remove();irPara(location.hash.slice(1)||'painel');

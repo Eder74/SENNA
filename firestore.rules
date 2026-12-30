@@ -9,25 +9,31 @@ service cloud.firestore {
       return logado() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)) && eu().status == 'aprovado';
     }
     function papel(lista) { return aprovado() && eu().papel in lista; }
-    // Lojas: só envia e acompanha os próprios pedidos (Solicitação de Ajustes, Litígio e Solicitação de Imagens).
+    // Lojas: envia e acompanha os pedidos da própria filial (Imagens é pessoal). Fiscal: mesma visão das lojas, mais as abas Fiscais.
+    // Operação CD: como uma loja, fixa na filial 2 (só dados do CD).
     // Monitoramento: só enxerga a Solicitação de Imagens (fila, verificação e retorno); não lê os outros módulos.
-    // NAL: valida os litígios e consulta o NAL e o status da Solicitação de Imagens. Fiscal: só informa o pedido dos litígios procedentes.
-    function naoLoja() { return aprovado() && !(eu().papel in ['loja', 'monitoramento', 'nal', 'fiscal']); }
+    // NAL: valida os litígios e consulta o NAL e o status da Solicitação de Imagens.
+    function naoLoja() { return aprovado() && !(eu().papel in ['loja', 'monitoramento', 'nal', 'fiscal', 'cd']); }
     function monitor() { return papel(['monitoramento', 'moderador']); }
-    // Lojas com filial vinculada pelo moderador (campo "filial" no cadastro, só o moderador grava).
-    function filialLoja() { return (papel(['loja']) && eu().get('filial', 0) is int) ? eu().get('filial', 0) : 0; }
+    // Filial de quem está logado: Lojas e Fiscal usam o campo "filial" do cadastro (só o moderador grava); Operação CD é sempre a 2.
+    function visLoja() { return papel(['loja', 'fiscal']); }
+    function filialDe(u) { return u.papel == 'cd' ? 2 : ((u.papel in ['loja', 'fiscal'] && u.get('filial', 0) is int) ? u.get('filial', 0) : 0); }
+    function filialLoja() { return aprovado() ? filialDe(eu()) : 0; }
+    // Colega de filial: o dono do pedido (uid no caminho) tem a mesma filial no cadastro.
+    function mesmaFilial(uid) { return lojaComFilial() && filialDe(get(/databases/$(database)/documents/usuarios/$(uid)).data) == filialLoja(); }
     function lojaComFilial() { return filialLoja() > 0; }
     function minhaFatia(f) { return lojaComFilial() && f == 'F' + string(filialLoja()); }
 
     // Cadastro de usuários: cada pessoa só cria o próprio pedido, sempre como pendente/leitura.
     match /usuarios/{uid} {
-      allow read: if (logado() && request.auth.uid == uid) || (aprovado() && eu().papel != 'loja');
+      allow read: if (logado() && request.auth.uid == uid) || (aprovado() && eu().papel != 'loja')
+        || (papel(['loja']) && lojaComFilial() && resource.data.filial == filialLoja());
       allow create: if logado() && request.auth.uid == uid
         && request.resource.data.keys().hasOnly(['nome', 'email', 'status', 'papel', 'criadoEm'])
         && request.resource.data.status == 'pendente' && request.resource.data.papel == 'loja';
       allow update, delete: if papel(['moderador']);
     }
-    // Cada pessoa aprovada lê o próprio cadastro; a lista de usuários (nomes e e-mails) é só de quem não é Lojas.
+    // Lojas lê o próprio cadastro e o dos colegas da mesma filial (para montar o histórico da loja); os demais perfis leem a lista.
 
     // Contador de acessos (módulo Acessos): 1 documento por pessoa e dia. Cada um só grava o próprio, com campos fixos; só o Moderador lê.
     match /acessos/{id} {
@@ -53,9 +59,26 @@ service cloud.firestore {
     //  - metas/configuração e o resumo do Pit Stop dos módulos de consulta;
     //  - Pit Stop inteiro (pódio da rede liberado) e Estoque inteiro (consulta de itens da LDM inteira, para vender com estoque de outra filial).
     match /modulos/{modulo}/{col}/{resto=**} {
-      allow read: if (papel(['loja']) && modulo == 'central') || lojaComFilial() && (modulo in ['pitstop', 'estoque']
+      allow read: if (papel(['loja', 'fiscal', 'cd']) && modulo == 'central') || visLoja() && lojaComFilial() && (modulo in ['pitstop', 'estoque']
         || (modulo in ['ajustes', 'rotativo', 'nal', 'nfs', 'io'] && col in ['config', 'pitstop'])
         || (modulo == 'solicitacao' && col == 'pitstop'));
+    }
+
+    // Operação CD: metas e configuração do NAL e das NFs (os dados vêm da fatia lojas/F2) e, no Estoque, só as posições da filial 2.
+    match /modulos/{modulo}/{col}/{resto=**} {
+      allow read: if papel(['cd']) && (modulo in ['nal', 'nfs'] && col in ['config', 'pitstop'] || modulo == 'estoque' && col in ['config', 'status']);
+    }
+    match /modulos/estoque/posicoes/{id} {
+      allow read: if papel(['cd']) && resource.data.filial == 2;
+    }
+    match /modulos/estoque/posicoes/{id}/partes/{p} {
+      allow read: if papel(['cd']) && id.matches('.*_f2');
+    }
+    match /modulos/estoque/atual/f2/{resto=**} {
+      allow read: if papel(['cd']);
+    }
+    match /modulos/estoque/atual/f2 {
+      allow read: if papel(['cd']);
     }
 
     // Dados dos módulos: aprovados leem; piloto e moderador gravam.
@@ -107,7 +130,7 @@ service cloud.firestore {
       allow read, write: if aprovado() && request.auth.uid == uid;
     }
     match /modulos/solicitacao/sol/{uid}/i/{item} {
-      allow read: if aprovado() && request.auth.uid == uid;
+      allow read: if aprovado() && (request.auth.uid == uid || mesmaFilial(uid));
       allow create, update: if aprovado() && request.auth.uid == uid;
     }
 
@@ -122,7 +145,7 @@ service cloud.firestore {
       allow write: if aprovado() && request.auth.uid == uid;
     }
     match /modulos/litigio/lit/{uid}/c/{id} {
-      allow read: if litVe() || (aprovado() && request.auth.uid == uid);
+      allow read: if litVe() || (aprovado() && (request.auth.uid == uid || mesmaFilial(uid)));
       allow create: if aprovado() && request.auth.uid == uid && request.resource.data.uid == uid;
       allow update, delete: if papel(['piloto', 'moderador']);
     }
@@ -178,7 +201,7 @@ service cloud.firestore {
       allow write: if (aprovado() && request.auth.uid == uid) || (papel(['moderador']) && uid == '_vigia');
     }
     match /modulos/bo/sol/{uid}/c/{id} {
-      allow read: if naoLoja() || monitor() || (aprovado() && request.auth.uid == uid);
+      allow read: if naoLoja() || monitor() || (aprovado() && (request.auth.uid == uid || mesmaFilial(uid)));
       allow create: if (aprovado() && request.auth.uid == uid && request.resource.data.uid == uid) || (papel(['moderador']) && uid == '_vigia');
       allow update, delete: if papel(['moderador']);
     }
@@ -189,39 +212,40 @@ service cloud.firestore {
     }
     match /modulos/bo/mon/{id} {
       allow read: if naoLoja() || monitor() || (aprovado() && resource.data.uid == request.auth.uid);
+      // colega de filial: só documento a documento (inclusive o que ainda não existe), nunca a lista
+      allow get: if lojaComFilial() && (resource == null || mesmaFilial(resource.data.uid));
       allow write: if monitor();
     }
 
-    // Devolução Multifilial (30/12/2026): venda faturada por uma filial (fat) e devolvida em outra (rec).
-    // dev/<id>: quem recebeu abre. ped/<id>: número do pedido, só Piloto e Moderador. nf/<id>: NF de transferência, só quem faturou a venda.
-    // A loja lê o que ela mesma abriu e o que a filial dela faturou; NAL, Fiscal e Monitoramento não leem.
+    // ERRO! Devolução Multifilial (30/12/2026): venda faturada por uma filial (fat, loja de origem) e devolvida em outra (rec).
+    // dev/<id>: quem recebeu abre. ped/<id>: pedido, só Fiscal, Auditor e Moderador. nf/<id>: NF de transferência, só a loja de origem e o Moderador.
+    // Fiscal, Auditor e Moderador leem a rede. Os demais leem o que abriram e o que a filial deles recebeu ou faturou.
     // Os anexos têm dado do cliente (NFD): abrem só pelo código do arquivo, sem lista.
-    function mfMinha(d) { return aprovado() && papel(['loja']) && (d.uid == request.auth.uid || (lojaComFilial() && d.fat == filialLoja())); }
+    function mfTudo() { return papel(['fiscal', 'auditor', 'moderador']); }
+    function mfAcesso() { return naoLoja() || papel(['loja', 'fiscal', 'cd']); }
+    function mfMinha(d) { return mfAcesso() && (d.uid == request.auth.uid || (lojaComFilial() && (d.fat == filialLoja() || d.rec == filialLoja()))); }
     function mfDev(id) { return get(/databases/$(database)/documents/modulos/multifilial/dev/$(id)).data; }
-    function mfFatura(id) {
-      return papel(['piloto', 'moderador']) || (lojaComFilial() && mfDev(id).fat == filialLoja()) || (papel(['cd']) && mfDev(id).fat == 2);
-    }
-    function mfMesma(id) { return request.resource.data.uid == mfDev(id).uid && request.resource.data.fat == mfDev(id).fat; }
+    function mfMesma(id) { return request.resource.data.uid == mfDev(id).uid && request.resource.data.fat == mfDev(id).fat && request.resource.data.rec == mfDev(id).rec; }
     match /modulos/multifilial/dev/{id} {
-      allow read: if naoLoja() || mfMinha(resource.data);
-      allow create: if (naoLoja() || papel(['loja'])) && request.resource.data.uid == request.auth.uid
+      allow read: if mfTudo() || mfMinha(resource.data);
+      allow create: if mfAcesso() && request.resource.data.uid == request.auth.uid
         && request.resource.data.fat is int && request.resource.data.rec is int && request.resource.data.fat != request.resource.data.rec
         && (!lojaComFilial() || request.resource.data.rec == filialLoja());
       allow delete: if papel(['moderador']);
     }
     match /modulos/multifilial/ped/{id} {
-      allow read: if naoLoja() || mfMinha(resource.data);
-      allow create, update: if papel(['piloto', 'moderador']) && mfMesma(id);
+      allow read: if mfTudo() || mfMinha(resource.data);
+      allow create, update: if mfTudo() && mfMesma(id);
       allow delete: if papel(['moderador']);
     }
     match /modulos/multifilial/nf/{id} {
-      allow read: if naoLoja() || mfMinha(resource.data);
-      allow create, update: if mfFatura(id) && mfMesma(id)
+      allow read: if mfTudo() || mfMinha(resource.data);
+      allow create, update: if (papel(['moderador']) || (lojaComFilial() && mfDev(id).fat == filialLoja())) && mfMesma(id)
         && get(/databases/$(database)/documents/modulos/multifilial/ped/$(id)).data.get('num', '') != '';
       allow delete: if papel(['moderador']);
     }
     match /modulos/multifilial/_blobs/{id} {
-      allow get, create: if naoLoja() || papel(['loja']);
+      allow get, create: if mfAcesso();
     }
 
     // Bases grandes que antes vinham embutidas no HTML (cadastro de produtos e bases iniciais).

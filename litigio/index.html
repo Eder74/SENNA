@@ -266,7 +266,7 @@ window.fetch=async(u,o)=>{const k=typeof u==="string"?u.replace(/^\.\//,""):"";i
 </div>
 
 <div id="vMeus" hidden>
- <section class="box"><h2><span class="n">MEUS</span>Chamados que você abriu</h2><p class="sub">Status, resultado do NAL, pedido e nota fiscal atualizam sozinhos.</p><div id="meus"></div></section>
+ <section class="box"><h2><span class="n">MEUS</span><span id="meusT">Chamados que você abriu</span></h2><p class="sub">Status, resultado do NAL, pedido e nota fiscal atualizam sozinhos.</p><div id="meus"></div></section>
 </div>
 
 <div id="vNal" hidden>
@@ -330,7 +330,7 @@ const fim1=s=>{const n=norm(s);return n==='concluido'||n==='rejeitado';};
    Auditor e Leitura veem a fila do NAL sem editar. */
 let PAPEL='';
 const pode={
-  abrir:()=>PAPEL!=='fiscal'&&PAPEL!=='monitoramento',
+  abrir:()=>PAPEL!=='monitoramento',   /* Fiscal também abre: mesma visão das lojas (30/12/2026) */
   verNal:()=>['nal','piloto','moderador','auditor','leitor'].includes(PAPEL),
   validar:()=>['nal','piloto','moderador'].includes(PAPEL),
   fiscal:()=>['fiscal','moderador'].includes(PAPEL),
@@ -480,11 +480,13 @@ const imgChip=c=>{const t=imgTxt(c.id);return t?` <span class="chip ${t.startsWi
 let RT=0;function render(){cancelAnimationFrame(RT);RT=requestAnimationFrame(()=>{ultimosRender();meusRender();const h=rotaAtual();if(h==='nal'&&pode.verNal())painel();if(h==='fiscal'&&pode.verFis())fiscal();emitirNAL();});}
 
 const pedCel=p=>p&&p.ped?pedsDe(p).map(x=>`<div style="white-space:nowrap">Pedido <b>${esc(x.ped)}</b>${x.nf?`<br>NF <b>${esc(x.nf)}</b> · série <b>${esc(x.serie)}</b>`:''}</div>`).join(''):'<span class="carga">—</span>';
-function meusRender(){const L=[...CH.values()].filter(c=>c.uid===ME).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
+/* chamados da filial: a própria pessoa e quem tem a mesma filial no cadastro */
+const EQP=new Map();
+function meusRender(){const L=[...CH.values()].filter(c=>EQP.has(c._uid||c.uid)).sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm));
   $('#meus').innerHTML=L.length?`<div class="scroll"><table class="tb"><thead><tr><th>Chamado</th><th>Caminhão</th><th>Problemas</th><th>Origem → destino</th><th>Situação</th><th>Parecer do NAL</th><th>Pedido e NF</th></tr></thead><tbody>${L.map(c=>{const a=anaDe(c.id)||{},p=pedDe(c.id);
-    return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}</div></td><td>${v2(c)?esc(c.placa)+'<div class="carga">lacre '+esc(c.lacre)+'</div>':'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}<div class="carga">${(c.itens||[]).length} linha${(c.itens||[]).length===1?'':'s'}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
+    return `<tr class="clk" data-c="${c.id}"><td><b>${esc(c.prot)}</b><div class="carga">${esc(fDH(c.criadoEm))}${EQP.size>1?'<br>por '+esc((c._uid||c.uid)===ME?'você':c.nome||EQP.get(c._uid||c.uid)||'colega'):''}</div></td><td>${v2(c)?esc(c.placa)+'<div class="carga">lacre '+esc(c.lacre)+'</div>':'NF '+esc(c.nf)+'/'+esc(c.serie)}</td><td>${tipoChips(c)}<div class="carga">${(c.itens||[]).length} linha${(c.itens||[]).length===1?'':'s'}</div></td><td>${esc(c.orig)} → ${esc(c.dest)}</td>
      <td>${chipSit(c)}</td><td style="max-width:340px;white-space:normal">${(v2(c)?a.par:(a.mlit||a.obs))?esc(v2(c)?a.par:(a.mlit||a.obs)):'<span class="carga">—</span>'}</td><td>${pedCel(p)}</td></tr>`;}).join('')}</tbody></table></div>`
-   :'<p class="vazio">Você ainda não abriu chamados pelo S.E.N.N.A.</p>';}
+   :'<p class="vazio">Nenhum chamado aberto pelo S.E.N.N.A. ainda.</p>';}
 $('#meus').addEventListener('click',e=>{const r=e.target.closest('[data-c]');if(r)abrir(+r.dataset.c,'ver');});
 
 /* ===== Validação NAL ===== */
@@ -762,6 +764,7 @@ async function iniciar(){
   if(pode.verNal()||pode.verFis()){DB.collection('lit').onSnapshot(s=>{s.docs.forEach(d=>assina(d.id));if(!s.docs.length){PRONTO=true;render();}},erro);
     $('#pInfo').textContent='Cada chamado entra no NAL com o resultado desta validação e o pedido e a NF do Fiscal.';}
   else if(ME)assina(ME);
+  if(ME){EQP.set(ME,MEU_NOME);if(window.SENNA&&SENNA.equipe&&SENNA.filial&&SENNA.filial()){$('#meusT').textContent=PAPEL==='cd'?'Chamados abertos pelo CD':'Chamados abertos pela sua loja';SENNA.equipe().then(L=>{L.forEach(p=>{EQP.set(p.id,p.nome);assina(p.id);});render();});}render();}
   ligarEmbed();
 }
 iniciar();
