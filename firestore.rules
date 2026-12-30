@@ -64,6 +64,12 @@ service cloud.firestore {
         || (modulo == 'solicitacao' && col == 'pitstop'));
     }
 
+    // Fiscal sem filial no cadastro: consulta o Box de Resultados da rede inteira, só leitura. Com filial, segue a regra das Lojas.
+    function fiscalRede() { return papel(['fiscal']) && !lojaComFilial(); }
+    match /modulos/{modulo}/{resto=**} {
+      allow read: if fiscalRede() && modulo in ['ajustes', 'rotativo', 'nal', 'nfs', 'io', 'estoque'];
+    }
+
     // Operação CD: metas e configuração do NAL e das NFs (os dados vêm da fatia lojas/F2) e, no Estoque, só as posições da filial 2.
     match /modulos/{modulo}/{col}/{resto=**} {
       allow read: if papel(['cd']) && (modulo in ['nal', 'nfs'] && col in ['config', 'pitstop'] || modulo == 'estoque' && col in ['config', 'status']);
@@ -253,7 +259,8 @@ service cloud.firestore {
     // Lojas, Monitoramento, NAL e Fiscal só leem o Cadastro de Itens (descrição e custo na Solicitação e no Litígio);
     // o NAL lê também a base dele. As bases completas dos módulos (com todas as filiais) ficam fora do alcance do Lojas.
     match /embutidos/{nome}/{resto=**} {
-      allow read: if naoLoja() || (aprovado() && nome == 'cadastro-produtos') || (papel(['nal']) && nome == 'nal-payload');
+      allow read: if naoLoja() || (aprovado() && nome == 'cadastro-produtos') || (papel(['nal']) && nome == 'nal-payload')
+        || (fiscalRede() && nome in ['ajustes-payload', 'rotativo-payload', 'nal-payload', 'nfs-payload']);
       allow write: if papel(['piloto', 'moderador']);
     }
   }

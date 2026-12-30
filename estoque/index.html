@@ -199,7 +199,9 @@ a.senna-volta.senna-volta:focus-visible{outline:2px solid #FE5000;outline-offset
 
   <section id="page-itens" hidden>
     <div class="filters"><label style="flex:1;min-width:240px">Buscar por código, descrição, departamento ou marca<input type="text" id="iBusca" placeholder="Ex.: 4468097, compressor, Lavadoras"></label>
-      <label>Depósito<select id="iDep"><option value="">Todos</option></select></label></div>
+      <label>Depósito<select id="iDep"><option value="">Todos</option></select></label>
+      <button class="btn blue" id="itExp" type="button" style="align-self:flex-end">Exportar estoque</button></div>
+    <p class="note" id="itExpNota" style="margin:0 0 10px"></p>
     <div class="note" id="itTot" role="status" style="display:flex;gap:6px 22px;flex-wrap:wrap;margin:0 0 10px;font-size:14px"></div><div class="panel"><div class="scroll"><table class="tb" id="tbIt"></table></div><p class="note" id="itNota" style="margin:10px 0 0"></p></div>
   </section>
 
@@ -502,7 +504,41 @@ $('#sDepChips').addEventListener('click',e=>{const b=e.target.closest('[data-sd]
 $('#tbDP').addEventListener('click',e=>{const t=e.target.closest('[data-sdep]');if(!t)return;S.dep=t.dataset.sdep;render();});
 
 async function carregarAtual(f){if(ATUAL.has(f))return ATUAL.get(f);let x=null;try{const m=await DB.doc('atual/f'+f).get();if(m.exists){const d=m.data();x={dia:d.dia,...(await getPayload('atual/f'+f,d.partes||1))};}}catch(e){}ATUAL.set(f,x);return x;}
+/* ===== exportar estoque (30/12/2026): segue Visão, Distrito, Filial, Posição do dia, Depósito e a busca. Sem busca, sai o estoque inteiro do filtro.
+   Lojas e Fiscal com filial exportam só a própria filial (a consulta na tela continua aberta para a LDM inteira). */
+const minhaFil=()=>{const P=window.SENNA&&SENNA.perfil?SENNA.perfil():null;return P&&['loja','fiscal'].includes(P.papel)?SENNA.filial():null;};
+const expPos=()=>{const m=minhaFil();return posDo(F.dia).filter(p=>m?+p.filial===m:lojaOk(p.filial));};
+function expNota(){const m=minhaFil(),n=expPos().length,q=$('#iBusca').value.trim(),dep=$('#iDep').value;
+  $('#itExp').disabled=!n;$('#itExpNota').textContent=!n?'Sem posição para exportar neste filtro.':`O Excel sai com ${m?'a sua filial, '+lojaDe(m).nome:n===1?lojaDe(expPos()[0].filial).nome:n+' filiais'}, ${dep?'depósito '+dep:'todos os depósitos'}${q?' e só os itens da busca':''}.`;}
+async function exportarEstoque(){const b=$('#itExp'),L=expPos();if(!L.length)return;
+  if(!window.XLSX||!DL){toast('Não foi possível exportar: recarregue a página e tente de novo.');return;}
+  const q=norm($('#iBusca').value),dep=$('#iDep').value,dia=F.dia,rot=b.textContent;b.disabled=true;
+  const rows=[],res=[],falha=[],ok=(cod,d)=>!q||String(cod).includes(q)||d.some(t=>norm(t).includes(q)),r2x=v=>Math.round(v*100)/100;
+  try{for(let i=0;i<L.length;i++){const p=L[i],nome=lojaDe(p.filial).nome;b.textContent=`Lendo ${i+1} de ${L.length}…`;let pc=0,vl=0,n=0,diaWN='';
+      const put=(cod,d,qt,u,v,dp)=>{if(!ok(cod,d))return;rows.push([nome,cod,d[0]||'',d[1]||'',qt,u,r2x(v),dp]);pc+=qt;vl+=v;n++;};
+      try{if(dep!=='WN'){const pl=await payload(p);(pl.itens||[]).forEach(r=>{if(!dep||depOf(r[1])===dep)put(r[0],pl.desc[r[0]]||[],r[2],r[3],r[4],r[1]);});}
+        if(!dep||dep==='WN'){if(ATUAL.get(p.filial)===null)ATUAL.delete(p.filial);const a=await carregarAtual(p.filial);
+          if(a){diaWN=a.dia;(a.itens||[]).forEach(r=>put(r[0],a.desc[r[0]]||[],r[1],r[2],r[1]*r[2],'WN'));}else if(((p.dep||{}).WN||{}).l>0)throw new Error('WN');}
+        res.push([nome,dep==='WN'?'':fD(p.dia),diaWN?fD(diaWN):'',n,pc,r2x(vl)]);
+      }catch(e){falha.push(nome);}}
+    /* arquivo incompleto engana mais do que ajuda: se uma filial não abriu, não gera */
+    if(falha.length){toast('Exportação cancelada: não foi possível ler '+falha.join(', ')+'. Tente de novo.');return;}
+    if(!rows.length){toast('Nenhum item para exportar neste filtro.');return;}
+    if(rows.length>1048575){toast('São '+fN(rows.length)+' linhas, mais do que cabe no Excel. Filtre por filial ou depósito.');return;}
+    b.textContent='Gerando o Excel…';await new Promise(r=>setTimeout(r,30));
+    const ws=XLSX.utils.aoa_to_sheet([['Filial','Item','Descrição','Departamento','Peças','Custo Unit.','Valor','Tipo de Depósito'],...rows]);
+    for(let i=2;i<=rows.length+1;i++){ws['E'+i].z='#,##0';if(ws['F'+i])ws['F'+i].z='#,##0.00';if(ws['G'+i])ws['G'+i].z='#,##0.00';}
+    ws['!cols']=[18,11,52,26,10,13,15,17].map(wch=>({wch}));ws['!autofilter']={ref:'A1:H'+(rows.length+1)};
+    const w2=XLSX.utils.aoa_to_sheet([['Filial','Posição (exceto WN)','Posição do WN','Linhas','Peças','Valor'],...res,['Total','','',res.reduce((s,x)=>s+x[3],0),res.reduce((s,x)=>s+x[4],0),r2x(res.reduce((s,x)=>s+x[5],0))]]);
+    for(let i=2;i<=res.length+2;i++){w2['D'+i].z='#,##0';w2['E'+i].z='#,##0';w2['F'+i].z='#,##0.00';}w2['!cols']=[18,20,16,10,12,16].map(wch=>({wch}));
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Estoque');XLSX.utils.book_append_sheet(wb,w2,'Resumo');
+    const um=L.length===1?norm(lojaDe(L[0].filial).nome).replace(/[^a-z0-9]+/g,'_'):F.vis;
+    await DL.save({filename:`SENNA_Estoque_${um}${dep?'_'+dep:''}_${dia}.xlsx`,data:new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx',compression:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+    toast(fN(rows.length)+' linhas exportadas.'+(res.some(x=>x[1]&&x[2]&&x[1]!==x[2])?' O WN é da posição mais recente: veja as datas na aba Resumo.':''));
+  }catch(e){if(!e||e.code!=='declined')toast('Não foi possível exportar.');}finally{b.textContent=rot;b.disabled=false;}}
+$('#itExp').onclick=exportarEstoque;
 async function renderItens(id){
+  expNota();
   const q=norm($('#iBusca').value),dep=$('#iDep').value;
   if(!$('#iDep').options.length||$('#iDep').options.length<2)$('#iDep').innerHTML='<option value="">Todos</option>'+DEPS.map(d=>`<option value="${d.k}">${d.k} · ${d.nome}</option>`).join('');
   if(!q){$('#itTot').innerHTML='';$('#tbIt').innerHTML='<tbody><tr><td class="note">Digite um código, parte da descrição, departamento ou marca.</td></tr></tbody>';$('#itNota').textContent='Fora do WN, a busca é na posição escolhida. No WN, é na posição mais recente de cada filial.';return;}

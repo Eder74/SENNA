@@ -189,3 +189,8 @@ Como funciona:
 - **Fiscal:** mesma visão das Lojas, pela filial do cadastro, mais as abas Fiscais (rede inteira) do Litígio e da Multifilial. Sem filial, só o Box de Solicitações.
 - **ERRO! Devolução Multifilial:** Nova devolução → Fiscal emite o pedido → loja de origem informa a NF. Abas Fiscal e Consolidado: Fiscal, Auditor e Moderador.
 - **Histórico por filial** (`SENNA.equipe()`): Ajustes, Litígio, B.O. e Multifilial. Imagens continua pessoal, assim como os dados pessoais do B.O.
+
+## Atualização de 30/12/2026 (fim da tarde) · Fiscal no Box de Resultados e exportação do Estoque
+- **Ordem:** 1) publicar o `firestore.rules`; 2) subir os arquivos.
+- **Fiscal sem filial:** Box de Solicitações + Box de Resultados com a rede inteira, só leitura, sem Atualizar dados. Com filial, igual a Lojas.
+- **Estoque › Consultar itens › Exportar estoque:** segue os filtros da tela. Aba Estoque com 8 colunas e aba Resumo com a data da posição de cada filial (o WN é sempre da posição mais recente). Lojas exporta só a própria filial. Se uma filial não abrir, o arquivo não é gerado.

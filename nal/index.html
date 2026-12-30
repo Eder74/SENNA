@@ -1312,7 +1312,7 @@ function copiaLitigios(){clearTimeout(COPIA_T);COPIA_T=setTimeout(async()=>{try{
   for(let p=partes;p<ant;p++){try{await SDB.doc('form/litigios/partes/p'+p).delete();}catch(e){}}}catch(e){console.warn('cópia dos litígios não gravada',e);}},20000);}
 function assinLit(L){let h=0;const t=JSON.stringify(L);for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h;}
 async function ligarForm(){
-  let soCopia=false;if(window.SENNA&&typeof SENNA.fs==='function'){try{await SENNA.pronto;const P=SENNA.perfil();soCopia=!!(P&&['loja','fiscal','cd'].includes(P.papel));}catch(e){}}
+  let soCopia=false;if(window.SENNA&&typeof SENNA.fs==='function'){try{await SENNA.pronto;const P=SENNA.perfil();soCopia=!!(P&&(['loja','cd'].includes(P.papel)||(P.papel==='fiscal'&&SENNA.filial())));}catch(e){}}
   if(window.SENNA&&typeof SENNA.fs==='function'&&!soCopia){
     try{await SENNA.pronto;const fs=SENNA.fs(),base=SENNA.base();const CH=new Map(),AN=new Map(),PD=new Map(),NM=new Map(),subs=new Set();
       const upd=()=>{const m=setForm([...CH.values()].filter(c=>!(AN.get(String(c.id))||{}).excl).map(c=>paraNAL(c,AN.get(String(c.id)),NM.get(c.uid)||c.nome||'',PD.get(String(c.id)))),{quando:Date.now(),origem:'ao vivo'});copiaLitigios();return m;};

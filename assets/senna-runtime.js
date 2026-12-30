@@ -123,20 +123,24 @@
      (lojas/F<filial>/..., ver assets/senna-fatias.js). Sem filial no cadastro, fica só com os 4 módulos de pedido. */
   const MODS_LOJA_FILIAL=['central','ajustes','solicitacao','rotativo','nal','pitstop','nfs','io','estoque','litigio','multifilial','imagens','bo'];
   const MODS_LOJA_SEM_FILIAL=['central','solicitacao','litigio','multifilial','imagens','bo'];
+  /* Fiscal sem filial (30/12/2026): Box de Solicitações + Box de Resultados com a rede inteira, só navegação. Com filial, fica igual a Lojas. */
+  const MODS_FISCAL_REDE=['central','ajustes','rotativo','nal','nfs','io','estoque','solicitacao','litigio','multifilial','imagens','bo'];
+  const modsVistaLoja=(papel,filial)=>Number.isInteger(+filial)&&+filial>0?MODS_LOJA_FILIAL:papel==='fiscal'?MODS_FISCAL_REDE:MODS_LOJA_SEM_FILIAL;
+  const ABAS_OCULTAS_FISCAL={ajustes:['dados'],rotativo:['parcial','gerador','dados'],nal:['dados'],nfs:['dados'],estoque:['dados'],io:['madrugada','conferir','base'],bo:['monitoramento','lojas']};
   /* abas que o perfil Lojas não vê em cada módulo (mapa de perfis de 21/12/2026). Digitar o endereço da aba também não abre. */
   const ABAS_OCULTAS_LOJA={ajustes:['lojas','cd','lancamentos','dados'],rotativo:['parcial','gerador','dados'],nal:['evolucao','pessoas','dados'],nfs:['mensal','rotas','dados'],estoque:['saude','dados'],io:['madrugada','conferir','base'],bo:['monitoramento','lojas']};
   const ABAS_OCULTAS_CD={nal:['dados'],nfs:['dados'],estoque:['dados']};
-  function ocultarAbas(){const L=PERFIL&&(vistaLoja(PERFIL.papel)?ABAS_OCULTAS_LOJA:PERFIL.papel==='cd'?ABAS_OCULTAS_CD:{})[MOD];if(!L)return;
+  function ocultarAbas(){const L=PERFIL&&(PERFIL.papel==='fiscal'&&!filialDoPerfil()?ABAS_OCULTAS_FISCAL:vistaLoja(PERFIL.papel)?ABAS_OCULTAS_LOJA:PERFIL.papel==='cd'?ABAS_OCULTAS_CD:{})[MOD];if(!L)return;
     const st=document.createElement('style');st.textContent=L.map(x=>`[data-page="${x}"],nav a[href="#${x}"],#page-${x}`).join(',')+'{display:none!important}';document.head.appendChild(st);
     const ini=MOD==='bo'?'nova':MOD==='io'?'rede':'painel',vig=()=>{if(L.includes(location.hash.slice(1)))location.replace('#'+ini);};vig();window.addEventListener('hashchange',vig);}
   const filialDoPerfil=()=>{if(PERFIL&&PERFIL.papel==='cd')return FILIAL_CD;const f=PERFIL&&PERFIL.filial;return Number.isInteger(+f)&&+f>0?+f:null;};
-  const modsDoPerfil=()=>PERFIL&&vistaLoja(PERFIL.papel)?(filialDoPerfil()?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
+  const modsDoPerfil=()=>PERFIL&&vistaLoja(PERFIL.papel)?modsVistaLoja(PERFIL.papel,PERFIL.filial):MODS_PAPEL[PERFIL&&PERFIL.papel]||null;
   /* o que o usuário Lojas lê da fatia: coleções do módulo (c) e bases embutidas (e). Mesma lista de SENNA_FATIAS.LEITURA. */
   const FATIA_LEITURA={ajustes:{c:['cargas'],e:['ajustes-payload']},rotativo:{c:['cargas'],e:['rotativo-payload']},
     nal:{c:['cargas','form'],e:['nal-payload']},nfs:{c:['cargas','nrs'],e:['nfs-payload']},io:{c:['inventarios','acuracidades','calendario'],e:[]}};
   /* quem enxerga cada módulo: menu do celular e público do módulo Acessos */
   const quemVe=(papel,filial,mod)=>{if(mod==='acessos')return papel==='moderador';if(mod==='reuniao')return ['piloto','moderador'].includes(papel);
-    if(vistaLoja(papel))return (Number.isInteger(+filial)&&+filial>0?MODS_LOJA_FILIAL:MODS_LOJA_SEM_FILIAL).includes(mod);return !MODS_PAPEL[papel]||MODS_PAPEL[papel].includes(mod);};
+    if(vistaLoja(papel))return modsVistaLoja(papel,filial).includes(mod);return !MODS_PAPEL[papel]||MODS_PAPEL[papel].includes(mod);};
   /* contador de acessos: 1 documento por pessoa e dia em acessos/<uid>_<dia>. Grava quem, qual módulo e a hora; nada do conteúdo.
      Recarregar ou voltar ao mesmo módulo em menos de 5 minutos não conta. Com 1 minuto de tela à vista, soma também o uso.
      Página embutida (iframe) e o próprio módulo Acessos não contam. Falha aqui nunca atrapalha o módulo. */
